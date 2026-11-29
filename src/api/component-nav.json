@@ -1,0 +1,23 @@
+{
+	"title": "导航",
+	"description": "顶部水平导航与垂直导航。",
+	"docs": "https://layui.dev/docs/2/nav/",
+	"modules": ["element"],
+	"sections": [
+		{
+			"title": "水平导航",
+			"html": "<ul class=\"layui-nav\"><li class=\"layui-nav-item layui-this\"><a href=\"#\">首页</a></li><li class=\"layui-nav-item\"><a href=\"#\">产品</a></li><li class=\"layui-nav-item\"><a href=\"#\">文档</a></li><li class=\"layui-nav-item\"><a href=\"#\">关于</a></li></ul>"
+		},
+		{
+			"title": "垂直导航",
+			"html": "<ul class=\"layui-nav layui-nav-tree\" lay-filter=\"demo-nav\"><li class=\"layui-nav-item layui-this\"><a href=\"#\">控制台</a></li><li class=\"layui-nav-item\"><a href=\"#\">订单管理</a></li><li class=\"layui-nav-item\"><a href=\"#\">系统设置</a></li></ul>"
+		}
+	],
+	"demos": [
+		{
+			"id": "nav-basic",
+			"type": "element",
+			"title": "导航渲染"
+		}
+	]
+}

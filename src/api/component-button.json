@@ -1,0 +1,21 @@
+{
+	"title": "按钮",
+	"description": "主题按钮、尺寸、圆角、图标与按钮组。",
+	"docs": "https://layui.dev/docs/2/button/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "主题按钮",
+			"html": "<button class=\"layui-btn\">默认按钮</button> <button class=\"layui-btn layui-btn-primary\">原始按钮</button> <button class=\"layui-btn layui-btn-normal\">常用按钮</button> <button class=\"layui-btn layui-btn-warm\">警告按钮</button> <button class=\"layui-btn layui-btn-danger\">危险按钮</button>"
+		},
+		{
+			"title": "尺寸与圆角",
+			"html": "<button class=\"layui-btn layui-btn-lg\">大型</button> <button class=\"layui-btn\">默认</button> <button class=\"layui-btn layui-btn-sm\">小型</button> <button class=\"layui-btn layui-btn-xs\">迷你</button> <button class=\"layui-btn layui-btn-radius\">圆角</button>"
+		},
+		{
+			"title": "图标与按钮组",
+			"html": "<button class=\"layui-btn layui-btn-primary\"><i class=\"layui-icon layui-icon-add-1\"></i> 新增</button> <div class=\"layui-btn-group\"><button class=\"layui-btn layui-btn-primary\">增加</button><button class=\"layui-btn layui-btn-primary\">编辑</button><button class=\"layui-btn layui-btn-primary\">删除</button></div>"
+		}
+	],
+	"demos": []
+}

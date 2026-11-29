@@ -1,0 +1,13 @@
+{
+	"title": "字体图标",
+	"description": "使用 layui-icon 前缀引用内置图标。",
+	"docs": "https://layui.dev/docs/2/icon/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "常用图标",
+			"html": "<div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-home layui-font-24\"></i><p>layui-icon-home</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-console layui-font-24\"></i><p>layui-icon-console</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-list layui-font-24\"></i><p>layui-icon-list</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-user layui-font-24\"></i><p>layui-icon-user</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-search layui-font-24\"></i><p>layui-icon-search</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-edit layui-font-24\"></i><p>layui-icon-edit</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-delete layui-font-24\"></i><p>layui-icon-delete</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-add-1 layui-font-24\"></i><p>layui-icon-add-1</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-ok layui-font-24\"></i><p>layui-icon-ok</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-close layui-font-24\"></i><p>layui-icon-close</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-refresh layui-font-24\"></i><p>layui-icon-refresh</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-date layui-font-24\"></i><p>layui-icon-date</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-email layui-font-24\"></i><p>layui-icon-email</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-location layui-font-24\"></i><p>layui-icon-location</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-set layui-font-24\"></i><p>layui-icon-set</p></div><div class=\"layui-col-md2 layui-text-center layui-padding-3\"><i class=\"layui-icon layui-icon-help layui-font-24\"></i><p>layui-icon-help</p></div>"
+		}
+	],
+	"demos": []
+}

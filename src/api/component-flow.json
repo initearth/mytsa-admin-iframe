@@ -1,0 +1,13 @@
+{
+	"title": "流加载",
+	"description": "信息流列表样式与加载更多区域。",
+	"docs": "https://layui.dev/docs/2/flow/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "信息流",
+			"html": "<ul class=\"layui-flow-list\"><li class=\"layui-panel layui-margin-bottom\">流加载条目一</li><li class=\"layui-panel layui-margin-bottom\">流加载条目二</li><li class=\"layui-panel layui-margin-bottom\">流加载条目三</li></ul><button class=\"layui-btn layui-btn-primary\">加载更多</button>"
+		}
+	],
+	"demos": []
+}

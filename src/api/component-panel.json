@@ -1,0 +1,13 @@
+{
+	"title": "面板",
+	"description": "卡片与面板容器。",
+	"docs": "https://layui.dev/docs/2/panel/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "面板",
+			"html": "<div class=\"layui-row layui-col-space15\"><div class=\"layui-col-md6\"><div class=\"layui-panel\">这是一个 layui-panel 面板</div></div><div class=\"layui-col-md6\"><div class=\"layui-card\"><div class=\"layui-card-header\">卡片标题</div><div class=\"layui-card-body\">卡片内容</div></div></div></div>"
+		}
+	],
+	"demos": []
+}

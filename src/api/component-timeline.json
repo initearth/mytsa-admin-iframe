@@ -1,0 +1,13 @@
+{
+	"title": "时间线",
+	"description": "layui-timeline 静态时间线。",
+	"docs": "https://layui.dev/docs/2/timeline/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "时间线",
+			"html": "<ul class=\"layui-timeline\"><li class=\"layui-timeline-item\"><i class=\"layui-icon layui-timeline-axis\">&#xe63f;</i><div class=\"layui-timeline-content layui-text\"><h3 class=\"layui-timeline-title\">创建项目</h3><p>初始化仓库与基础结构</p></div></li><li class=\"layui-timeline-item\"><i class=\"layui-icon layui-timeline-axis\">&#xe63f;</i><div class=\"layui-timeline-content layui-text\"><h3 class=\"layui-timeline-title\">完成开发</h3><p>组件页面开发完成</p></div></li></ul>"
+		}
+	],
+	"demos": []
+}

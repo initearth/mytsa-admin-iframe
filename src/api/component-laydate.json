@@ -1,0 +1,19 @@
+{
+	"title": "日期时间选择器",
+	"description": "laydate 模块的基础日期选择。",
+	"docs": "https://layui.dev/docs/2/laydate/",
+	"modules": ["laydate"],
+	"sections": [
+		{
+			"title": "日期输入",
+			"html": "<div class=\"layui-form\"><input class=\"layui-input\" id=\"demo-laydate-basic\" placeholder=\"yyyy-MM-dd\"></div>"
+		}
+	],
+	"demos": [
+		{
+			"id": "laydate-basic",
+			"type": "laydate",
+			"title": "日期选择器"
+		}
+	]
+}

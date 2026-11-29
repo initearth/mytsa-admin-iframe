@@ -1,0 +1,37 @@
+{
+	"title": "标签页组件",
+	"description": "2.10+ 标签页组件 tabs。",
+	"docs": "https://layui.dev/docs/2/tabs/",
+	"modules": ["tabs"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "tabs-basic",
+			"type": "tabs",
+			"title": "基础标签页",
+			"header": [
+				{
+					"title": "面板一"
+				},
+				{
+					"title": "面板二"
+				},
+				{
+					"title": "面板三"
+				}
+			],
+			"body": [
+				{
+					"content": "标签内容一"
+				},
+				{
+					"content": "标签内容二"
+				},
+				{
+					"content": "标签内容三"
+				}
+			],
+			"index": 0
+		}
+	]
+}

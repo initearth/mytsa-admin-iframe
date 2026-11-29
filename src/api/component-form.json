@@ -1,0 +1,20 @@
+{
+	"title": "表单",
+	"description": "表单容器、布局与常用控件组合。",
+	"docs": "https://layui.dev/docs/2/form/",
+	"modules": ["form"],
+	"sections": [
+		{
+			"title": "基础表单",
+			"html": "<form class=\"layui-form\" lay-filter=\"demo-form\"><div class=\"layui-form-item\"><label class=\"layui-form-label\">用户名</label><div class=\"layui-input-block\"><input class=\"layui-input\" name=\"username\" placeholder=\"请输入用户名\"></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">角色</label><div class=\"layui-input-block\"><select name=\"role\"><option value=\"admin\">管理员</option><option value=\"user\">普通用户</option></select></div></div><div class=\"layui-form-item\"><div class=\"layui-input-block\"><button class=\"layui-btn\" lay-submit lay-filter=\"demo-submit\">提交</button></div></div></form>"
+		}
+	],
+	"demos": [
+		{
+			"id": "form-basic",
+			"type": "form",
+			"filter": "demo-form",
+			"title": "表单渲染"
+		}
+	]
+}

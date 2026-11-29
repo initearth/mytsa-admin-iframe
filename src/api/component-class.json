@@ -1,0 +1,13 @@
+{
+	"title": "通用类",
+	"description": "内外边距、文本对齐与显示控制类。",
+	"docs": "https://layui.dev/docs/2/class/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "通用类",
+			"html": "<div class=\"layui-row layui-col-space10\"><div class=\"layui-col-md4 layui-bg-blue layui-padding-3\">layui-padding-3</div><div class=\"layui-col-md4 layui-bg-green layui-text-center\">layui-text-center</div><div class=\"layui-col-md4 layui-bg-orange layui-font-18\">layui-font-18</div></div>"
+		}
+	],
+	"demos": []
+}

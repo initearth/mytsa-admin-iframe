@@ -1,0 +1,58 @@
+{
+	"title": "数据表格",
+	"description": "table 模块的基础列、排序与分页。",
+	"docs": "https://layui.dev/docs/2/table/",
+	"modules": ["table"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "table-basic",
+			"type": "table",
+			"title": "基础表格",
+			"cols": [
+				[
+					{
+						"field": "id",
+						"title": "ID",
+						"width": 80,
+						"sort": true
+					},
+					{
+						"field": "username",
+						"title": "用户名"
+					},
+					{
+						"field": "city",
+						"title": "城市"
+					},
+					{
+						"field": "experience",
+						"title": "积分",
+						"sort": true
+					}
+				]
+			],
+			"data": [
+				{
+					"id": 1,
+					"username": "张三",
+					"city": "成都",
+					"experience": 88
+				},
+				{
+					"id": 2,
+					"username": "李四",
+					"city": "杭州",
+					"experience": 92
+				},
+				{
+					"id": 3,
+					"username": "王五",
+					"city": "重庆",
+					"experience": 76
+				}
+			],
+			"page": true
+		}
+	]
+}

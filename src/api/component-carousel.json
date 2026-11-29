@@ -1,0 +1,26 @@
+{
+	"title": "轮播",
+	"description": "carousel 模块的基础轮播。",
+	"docs": "https://layui.dev/docs/2/carousel/",
+	"modules": ["carousel"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "carousel-basic",
+			"type": "carousel",
+			"title": "基础轮播",
+			"width": "100%",
+			"height": "240px",
+			"data": [
+				{
+					"src": "../theme/login/images/banner.webp",
+					"alt": "轮播一"
+				},
+				{
+					"src": "../theme/login/images/banner.webp",
+					"alt": "轮播二"
+				}
+			]
+		}
+	]
+}

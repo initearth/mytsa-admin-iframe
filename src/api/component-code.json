@@ -1,0 +1,13 @@
+{
+	"title": "代码修饰器",
+	"description": "layui-code 代码块高亮。",
+	"docs": "https://layui.dev/docs/2/code/",
+	"modules": ["code"],
+	"sections": [
+		{
+			"title": "代码示例",
+			"html": "<pre class=\"layui-code\" lay-title=\"JavaScript\">layui.use(function(){\n  var layer = layui.layer;\n  layer.msg(\"Hello World\");\n});</pre>"
+		}
+	],
+	"demos": []
+}

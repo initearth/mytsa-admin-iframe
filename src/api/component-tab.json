@@ -1,0 +1,20 @@
+{
+	"title": "Tab 标签页",
+	"description": "element 模块的传统 Tab 组件。",
+	"docs": "https://layui.dev/docs/2/tab/",
+	"modules": ["element"],
+	"sections": [
+		{
+			"title": "传统 Tab",
+			"html": "<div class=\"layui-tab\" lay-filter=\"demo-tab\"><ul class=\"layui-tab-title\"><li class=\"layui-this\">标签一</li><li>标签二</li><li>标签三</li></ul><div class=\"layui-tab-content\"><div class=\"layui-tab-item layui-show\">内容一</div><div class=\"layui-tab-item\">内容二</div><div class=\"layui-tab-item\">内容三</div></div></div>"
+		}
+	],
+	"demos": [
+		{
+			"id": "tab-basic",
+			"type": "element",
+			"filter": "demo-tab",
+			"title": "Tab 渲染"
+		}
+	]
+}

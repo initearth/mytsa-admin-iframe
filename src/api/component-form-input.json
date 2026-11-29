@@ -1,0 +1,20 @@
+{
+	"title": "输入框",
+	"description": "单行文本、密码框与文本域。",
+	"docs": "https://layui.dev/docs/2/form/input.html",
+	"modules": ["form"],
+	"sections": [
+		{
+			"title": "输入框",
+			"html": "<form class=\"layui-form\" lay-filter=\"demo-form-input\"><div class=\"layui-form-item\"><label class=\"layui-form-label\">用户名</label><div class=\"layui-input-block\"><input class=\"layui-input\" placeholder=\"请输入\"></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">密码</label><div class=\"layui-input-block\"><input type=\"password\" class=\"layui-input\" placeholder=\"请输入密码\"></div></div><div class=\"layui-form-item layui-form-text\"><label class=\"layui-form-label\">备注</label><div class=\"layui-input-block\"><textarea class=\"layui-textarea\" placeholder=\"请输入备注\"></textarea></div></div></form>"
+		}
+	],
+	"demos": [
+		{
+			"id": "form-input",
+			"type": "form",
+			"filter": "demo-form-input",
+			"title": "输入框渲染"
+		}
+	]
+}

@@ -1,0 +1,37 @@
+{
+	"title": "下拉菜单",
+	"description": "dropdown 模块的触发菜单。",
+	"docs": "https://layui.dev/docs/2/dropdown/",
+	"modules": ["dropdown"],
+	"sections": [
+		{
+			"title": "下拉菜单",
+			"html": "<button class=\"layui-btn layui-btn-primary\" id=\"demo-dropdown-basic\">下拉菜单 <i class=\"layui-icon layui-icon-down\"></i></button>"
+		}
+	],
+	"demos": [
+		{
+			"id": "dropdown-basic",
+			"type": "dropdown",
+			"title": "下拉菜单",
+			"elem": "#demo-dropdown-basic",
+			"data": [
+				{
+					"title": "编辑",
+					"id": "edit"
+				},
+				{
+					"title": "删除",
+					"id": "delete"
+				},
+				{
+					"type": "-"
+				},
+				{
+					"title": "更多",
+					"id": "more"
+				}
+			]
+		}
+	]
+}

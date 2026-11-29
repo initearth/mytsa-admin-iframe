@@ -1,0 +1,13 @@
+{
+	"title": "徽章",
+	"description": "数字徽章、状态点与小圆点。",
+	"docs": "https://layui.dev/docs/2/badge/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "徽章",
+			"html": "<span class=\"layui-badge\">6</span> <span class=\"layui-badge layui-bg-green\">新</span> <span class=\"layui-badge layui-bg-orange\">热</span> <button class=\"layui-btn\">消息<span class=\"layui-badge\">9</span></button> <span class=\"layui-badge-dot\"></span>"
+		}
+	],
+	"demos": []
+}

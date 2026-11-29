@@ -1,0 +1,19 @@
+{
+	"title": "工具函数",
+	"description": "util 模块的批量事件与常用工具。",
+	"docs": "https://layui.dev/docs/2/util/",
+	"modules": ["util", "layer"],
+	"sections": [
+		{
+			"title": "批量事件",
+			"html": "<button class=\"layui-btn\" data-util-demo=\"fixbar\">固定边栏</button> <button class=\"layui-btn layui-btn-normal\" data-util-demo=\"countdown\">倒计时</button>"
+		}
+	],
+	"demos": [
+		{
+			"id": "util-basic",
+			"type": "util",
+			"title": "util 事件"
+		}
+	]
+}

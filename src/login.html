@@ -129,12 +129,12 @@
 		<script src="component/layui/layui.js"></script>
 		<script src="component/request/request.js"></script>
 		<script>
-			layui.use(['form', 'http'], function () {
+			layui.use(['form', 'request'], function () {
 				var form = layui.form;
-				var http = layui.http;
+				var http = layui.request.createHttp();
 
 				form.on('submit(login)', function (data) {
-					http.post('/api/login', data.field, { withAuth: false })
+					http.post('/api/login', data.field, { meta: { auth: false } })
 						.then(function () {
 							window.location.href = 'panel.html';
 						})

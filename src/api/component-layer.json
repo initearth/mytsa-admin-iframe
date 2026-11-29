@@ -1,0 +1,19 @@
+{
+	"title": "弹层组件",
+	"description": "layer 模块的常用弹层。",
+	"docs": "https://layui.dev/docs/2/layer/",
+	"modules": ["layer"],
+	"sections": [
+		{
+			"title": "弹层触发",
+			"html": "<button class=\"layui-btn\" data-layer-demo=\"msg\">普通提示</button> <button class=\"layui-btn layui-btn-normal\" data-layer-demo=\"alert\">弹出层</button> <button class=\"layui-btn layui-btn-warm\" data-layer-demo=\"confirm\">询问层</button> <button class=\"layui-btn layui-btn-danger\" data-layer-demo=\"loading\">加载层</button>"
+		}
+	],
+	"demos": [
+		{
+			"id": "layer-basic",
+			"type": "layer",
+			"title": "弹层交互"
+		}
+	]
+}

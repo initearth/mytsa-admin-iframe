@@ -1,0 +1,17 @@
+{
+	"title": "颜色",
+	"description": "主题色、背景色与文字色类。",
+	"docs": "https://layui.dev/docs/2/color/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "背景色",
+			"html": "<div class=\"layui-col-md2 layui-bg-red layui-text-center layui-padding-3\">red</div><div class=\"layui-col-md2 layui-bg-orange layui-text-center layui-padding-3\">orange</div><div class=\"layui-col-md2 layui-bg-green layui-text-center layui-padding-3\">green</div><div class=\"layui-col-md2 layui-bg-cyan layui-text-center layui-padding-3\">cyan</div><div class=\"layui-col-md2 layui-bg-blue layui-text-center layui-padding-3\">blue</div><div class=\"layui-col-md2 layui-bg-black layui-text-center layui-padding-3\">black</div>"
+		},
+		{
+			"title": "文字色",
+			"html": "<span class=\"layui-font-red layui-font-18\">layui-font-red</span>&nbsp;&nbsp;<span class=\"layui-font-orange layui-font-18\">layui-font-orange</span>&nbsp;&nbsp;<span class=\"layui-font-green layui-font-18\">layui-font-green</span>&nbsp;&nbsp;<span class=\"layui-font-cyan layui-font-18\">layui-font-cyan</span>&nbsp;&nbsp;<span class=\"layui-font-blue layui-font-18\">layui-font-blue</span>&nbsp;&nbsp;<span class=\"layui-font-black layui-font-18\">layui-font-black</span>"
+		}
+	],
+	"demos": []
+}

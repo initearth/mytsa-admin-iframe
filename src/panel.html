@@ -164,14 +164,15 @@
 		<script src="component/mytsa/mytsa.js"></script>
 
 		<script>
-			layui.use(['admin', 'http'], function () {
+			layui.use(['admin', 'request'], function () {
 				var admin = layui.admin;
-				var http = layui.http;
+				var http = layui.request.createHttp();
 				var configPath = 'api/mytsa.config.json';
 
 				admin.setConfigurationPath(configPath);
 				admin.setConfigurationProvider(function () {
 					return http.get(configPath).then(function (response) {
+						console.log(response);
 						return response.data;
 					});
 				});

@@ -1,0 +1,13 @@
+{
+	"title": "固定边栏",
+	"description": "Layui 固定侧边栏样式。",
+	"docs": "https://layui.dev/docs/2/fixbar/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "固定边栏",
+			"html": "<div class=\"layui-panel layui-padding-15\">页面右侧为固定工具栏示例区域，可放置返回顶部、反馈与帮助入口。</div><ul class=\"layui-fixbar\"><li class=\"layui-icon layui-icon-chart\" lay-type=\"bar1\"></li><li class=\"layui-icon layui-icon-help\" lay-type=\"bar2\"></li><li class=\"layui-icon layui-icon-top\" lay-type=\"bar3\"></li></ul>"
+		}
+	],
+	"demos": []
+}

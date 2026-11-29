@@ -12,6 +12,7 @@ MyTSA 是基于 [Layui](https://layui.dev/) 的 iframe 后台管理系统前端�
 - 背景皮肤：独立于主题与配色，可选图片、整体透明度与整页蒙层，默认不加载
 - iframe 子页主题同步（`postMessage`），按 `site.scope` 隔离本地存储
 - iframe 水印组件，仅在存在 `.watermark` 容器时绘制
+- 请求模块：实例隔离、拦截器、统一响应与错误、上传下载、取消和可选鉴权插件
 - 登录页、404 页面、打印样式与构建产物内容哈希
 
 ## 环境要求
@@ -47,7 +48,7 @@ npm run preview
 | `npm run check`         | 校验产物文件、资源引用、主题配置与体积预算 |
 | `npm run check:package` | 校验 npm 包名、版本、文件清单与包体上限    |
 | `npm run e2e`           | 在临时静态服务上执行页面与资源链路检查     |
-| `npm run test`          | 运行配置、构建与工具函数单测               |
+| `npm run test`          | 运行配置、构建、请求模块与工具函数单测     |
 | `npm run lint`          | ESLint 检查                                |
 | `npm run lint:fix`      | ESLint 检查并自动修复                      |
 | `npm run format`        | 格式化源码、脚本、测试、配置与文档         |
@@ -155,7 +156,175 @@ MyTSA
 
 ## 登录与权限
 
-`login.html` 通过请求模块向 `/api/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成，前端仅持久化 token。
+`login.html` 通过请求实例向 `/api/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；token 存储与注入由业务层通过鉴权插件显式配置。
+
+## 请求模块
+
+请求模块以 `createHttp(defaults)` 创建独立实例，不提供全局可变默认实例。页面中先引入请求入口，再通过 `layui.use` 获取：
+
+```html
+<script src="component/layui/layui.js"></script>
+<script src="component/request/request.js"></script>
+<script>
+	layui.use(['request'], function () {
+		var http = layui.request.createHttp({
+			baseURL: '/api',
+			timeout: 30000,
+			headers: { Accept: 'application/json' },
+		});
+	});
+</script>
+```
+
+### 基本用法
+
+```js
+http.get('/users', { params: { page: 1 } }).then(function (response) {
+	console.log(response.data, response.statusCode, response.header);
+});
+
+http.post('/users', { name: 'new' });
+http.put('/users/1', { name: 'updated' });
+http.patch('/users/1', { name: 'patched' });
+http.delete('/users/1');
+
+http.request({ url: '/users', method: 'POST', data: { name: 'new' } });
+```
+
+成功时 Promise 解析为统一结构：
+
+```js
+{
+	data,        // 经过 transformResponse 后的数据
+	statusCode,  // HTTP 状态码
+	statusText,  // 状态文本
+	header,      // 归一化响应头
+	config,      // 最终生效配置
+	raw,         // 原始响应内容
+	task,        // 原生 XHR 或其他任务对象
+}
+```
+
+失败时 reject `RequestError`，错误码为 `ERR_INVALID_CONFIG`、`ERR_NETWORK`、`ERR_BAD_STATUS`、`ERR_BAD_RESPONSE`、`ERR_CANCELED` 或 `ERR_INTERCEPTOR`。可用 `layui.request.isRequestError(error)` 和 `layui.request.isCancel(error)` 判断。
+
+### 配置优先级
+
+配置按以下顺序合并，后者优先：
+
+```text
+内置默认配置 < createHttp(defaults) < 单次请求配置
+```
+
+常用配置：
+
+| 配置                 | 说明                                                 |
+| -------------------- | ---------------------------------------------------- |
+| `url`                | 请求地址；绝对地址不拼接 `baseURL`                   |
+| `method`             | HTTP 方法，默认 `GET`                                |
+| `params`             | URL 查询参数，使用 `paramsSerializer` 可自定义序列化 |
+| `data`               | 请求体；普通对象会转换为 JSON 并设置 `Content-Type`  |
+| `headers`            | 请求头，与实例默认 `headers` 合并                    |
+| `timeout`            | 超时时间，默认 `30000` 毫秒                          |
+| `withCredentials`    | 是否携带跨域 Cookie，默认 `false`                    |
+| `responseType`       | `json`、`text`、`blob`、`arraybuffer` 或 `document`  |
+| `validateStatus`     | 状态判定函数，默认接受 `200 <= status < 300`         |
+| `transformRequest`   | 请求数据转换函数 `(data, headers, config)`           |
+| `transformResponse`  | 响应数据转换函数 `(data, raw, config)`               |
+| `signal`             | 取消信号，来自 `createCancelSource()`                |
+| `adapter`            | 单次请求适配器覆盖，便于测试或特殊传输               |
+| `meta`               | 业务元数据；鉴权插件默认读取 `meta.auth`             |
+| `onTask`             | 拿到原生任务对象时调用                               |
+| `onUploadProgress`   | 上传进度回调                                         |
+| `onDownloadProgress` | 下载进度回调                                         |
+
+### 拦截器
+
+请求和响应拦截器都属于实例，按注册顺序 FIFO 执行：
+
+```js
+var id = http.interceptors.request.use(function (config) {
+	config.headers['X-Trace'] = 'trace-id';
+	return config;
+});
+
+http.interceptors.response.use(
+	function (response) {
+		return response;
+	},
+	function (error) {
+		return Promise.reject(error);
+	}
+);
+
+http.interceptors.request.eject(id);
+```
+
+请求链失败会进入响应错误链；`onRejected` 可以恢复为正常的 `response` 或 `config`。
+
+### 取消请求
+
+```js
+var source = layui.request.createCancelSource();
+
+http.get('/slow', { signal: source.signal }).catch(function (error) {
+	console.log(layui.request.isCancel(error)); // true
+});
+
+source.cancel('用户取消');
+```
+
+### 上传与下载
+
+```js
+http.upload('/upload', {
+	file: fileInput.files[0],
+	name: 'file',
+	formData: { category: 'avatar' },
+	onUploadProgress: function (progress) {
+		console.log(progress.percent);
+	},
+});
+
+http.download('/export', {
+	params: { id: 1 },
+	fileName: 'users.xlsx',
+	onDownloadProgress: function (progress) {
+		console.log(progress.percent);
+	},
+});
+```
+
+上传使用 `FormData + XMLHttpRequest`；下载默认 `blob` 并自动保存，设置 `autoSave: false` 可只获取 `Blob`。文件名优先读取 `Content-Disposition`，其次使用 `fileName`，最后从 URL 路径推断。
+
+### 鉴权插件
+
+核心不感知 token 存储与刷新流程，可按需注册鉴权插件：
+
+```js
+var auth = layui.request.createAuthInterceptor({
+	client: http,
+	getToken: function () {
+		return layui.data('mytsa').mytsa_token;
+	},
+	applyToken: function (token, config) {
+		config.headers.Authorization = 'Bearer ' + token;
+		return config;
+	},
+	refresh: function () {
+		return http.post('/auth/refresh').then(function (response) {
+			return response.data.token;
+		});
+	},
+	onUnauthorized: function () {
+		window.location.href = 'login.html';
+	},
+});
+
+http.interceptors.request.use(auth.onRequest);
+http.interceptors.response.use(undefined, auth.onResponseError);
+```
+
+插件只处理 `meta.auth !== false` 的请求；收到 401 后共享同一次刷新任务，并重试原请求一次。`getToken` 可以返回 Promise，失败时回退到 `fallbackToken`。
 
 ## 构建说明
 

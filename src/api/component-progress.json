@@ -1,0 +1,13 @@
+{
+	"title": "进度条",
+	"description": "不同尺寸与颜色的进度条。",
+	"docs": "https://layui.dev/docs/2/progress/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "进度条",
+			"html": "<div class=\"layui-progress layui-margin-bottom\"><div class=\"layui-progress-bar\" lay-percent=\"30%\"></div></div><div class=\"layui-progress layui-progress-big layui-margin-bottom\"><div class=\"layui-progress-bar layui-bg-green\" lay-percent=\"60%\"></div></div><div class=\"layui-progress layui-margin-bottom\"><div class=\"layui-progress-bar layui-bg-orange\" lay-percent=\"85%\"></div></div>"
+		}
+	],
+	"demos": []
+}

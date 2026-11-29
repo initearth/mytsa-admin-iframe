@@ -1,0 +1,36 @@
+{
+	"title": "组件构建器",
+	"description": "2.10+ 组件构建器的统一渲染与事件接口。",
+	"docs": "https://layui.dev/docs/2/component/",
+	"modules": ["tabs"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "component-tabs",
+			"type": "tabs",
+			"title": "构建器风格标签",
+			"header": [
+				{
+					"title": "render"
+				},
+				{
+					"title": "reload"
+				},
+				{
+					"title": "on"
+				}
+			],
+			"body": [
+				{
+					"content": "component.render(options) 创建组件实例"
+				},
+				{
+					"content": "component.reload(id, options) 重载实例"
+				},
+				{
+					"content": "component.on('event(id)', callback) 绑定事件"
+				}
+			]
+		}
+	]
+}

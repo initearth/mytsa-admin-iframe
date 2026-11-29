@@ -1,0 +1,17 @@
+{
+	"title": "栅格",
+	"description": "基于 layui-row / layui-col-* 的响应式布局。",
+	"docs": "https://layui.dev/docs/2/layout/grid.html",
+	"modules": [],
+	"sections": [
+		{
+			"title": "基础栅格",
+			"html": "<div class=\"layui-row layui-col-space15\"><div class=\"layui-col-md6\"><div class=\"layui-panel\"><p>layui-col-md6</p></div></div><div class=\"layui-col-md6\"><div class=\"layui-panel\"><p>layui-col-md6</p></div></div><div class=\"layui-col-md4\"><div class=\"layui-panel\"><p>layui-col-md4</p></div></div><div class=\"layui-col-md8\"><div class=\"layui-panel\"><p>layui-col-md8</p></div></div></div>"
+		},
+		{
+			"title": "响应式栅格",
+			"html": "<div class=\"layui-row layui-col-space15\"><div class=\"layui-col-md6\"><div class=\"layui-panel\"><p>md6 / sm12 / xs12</p></div></div><div class=\"layui-col-md6\"><div class=\"layui-panel\"><p>md6 / sm12 / xs12</p></div></div></div>"
+		}
+	],
+	"demos": []
+}

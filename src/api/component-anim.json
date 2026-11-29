@@ -1,0 +1,13 @@
+{
+	"title": "动画",
+	"description": "Layui 内置 CSS 动画类。",
+	"docs": "https://layui.dev/docs/2/anim/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "动画示例",
+			"html": "<div class=\"layui-col-md4 layui-anim layui-anim-upbit layui-bg-blue layui-padding-3\">layui-anim-upbit</div><div class=\"layui-col-md4 layui-anim layui-anim-scale layui-bg-green layui-padding-3\">layui-anim-scale</div><div class=\"layui-col-md4 layui-anim layui-anim-rotate layui-bg-orange layui-padding-3\">layui-anim-rotate</div>"
+		}
+	],
+	"demos": []
+}

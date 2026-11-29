@@ -1,0 +1,78 @@
+{
+	"title": "树形表格",
+	"description": "treeTable 模块支持树形数据与表格列。",
+	"docs": "https://layui.dev/docs/2/treeTable/",
+	"modules": ["treeTable"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "treetable-basic",
+			"type": "treeTable",
+			"title": "树形表格",
+			"tree": {
+				"view": {
+					"expandAllDefault": true
+				}
+			},
+			"cols": [
+				[
+					{
+						"type": "checkbox",
+						"fixed": "left"
+					},
+					{
+						"field": "id",
+						"title": "ID",
+						"width": 90
+					},
+					{
+						"field": "name",
+						"title": "名称"
+					},
+					{
+						"field": "owner",
+						"title": "负责人"
+					}
+				]
+			],
+			"data": [
+				{
+					"id": 1,
+					"name": "系统管理",
+					"owner": "管理员",
+					"children": [
+						{
+							"id": 2,
+							"name": "用户管理",
+							"owner": "张三"
+						},
+						{
+							"id": 3,
+							"name": "角色管理",
+							"owner": "李四",
+							"children": [
+								{
+									"id": 4,
+									"name": "权限分配",
+									"owner": "王五"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": 5,
+					"name": "业务管理",
+					"owner": "赵六",
+					"children": [
+						{
+							"id": 6,
+							"name": "订单管理",
+							"owner": "孙七"
+						}
+					]
+				}
+			]
+		}
+	]
+}

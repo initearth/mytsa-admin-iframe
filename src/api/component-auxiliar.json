@@ -1,0 +1,13 @@
+{
+	"title": "辅助元素",
+	"description": "分割线、引用与字段集。",
+	"docs": "https://layui.dev/docs/2/auxiliar/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "辅助元素",
+			"html": "<fieldset class=\"layui-elem-field layui-field-title\"><legend>字段集标题</legend><div class=\"layui-field-box\">字段集内容</div></fieldset><blockquote class=\"layui-elem-quote\">Layui 辅助引用块</blockquote><hr class=\"layui-hr\">"
+		}
+	],
+	"demos": []
+}

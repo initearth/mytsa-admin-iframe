@@ -1,0 +1,13 @@
+{
+	"title": "菜单",
+	"description": "侧边菜单与父子层级。",
+	"docs": "https://layui.dev/docs/2/menu/",
+	"modules": [],
+	"sections": [
+		{
+			"title": "侧边菜单",
+			"html": "<ul class=\"layui-nav layui-nav-tree layui-inline\"><li class=\"layui-nav-item layui-this\"><a href=\"\">工作台</a></li><li class=\"layui-nav-item\"><a href=\"javascript:;\">内容管理</a><dl class=\"layui-nav-child\"><dd><a href=\"\">文章管理</a></dd><dd><a href=\"\">分类管理</a></dd></dl></li><li class=\"layui-nav-item\"><a href=\"\">系统设置</a></li></ul>"
+		}
+	],
+	"demos": []
+}

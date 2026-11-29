@@ -1,0 +1,17 @@
+{
+	"title": "分页",
+	"description": "laypage 模块的基础分页。",
+	"docs": "https://layui.dev/docs/2/laypage/",
+	"modules": ["laypage"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "laypage-basic",
+			"type": "laypage",
+			"title": "基础分页",
+			"count": 65,
+			"limit": 10,
+			"curr": 1
+		}
+	]
+}

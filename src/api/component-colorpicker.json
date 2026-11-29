@@ -1,0 +1,20 @@
+{
+	"title": "颜色选择器",
+	"description": "colorpicker 模块的基础用法。",
+	"docs": "https://layui.dev/docs/2/colorpicker/",
+	"modules": ["colorpicker"],
+	"sections": [
+		{
+			"title": "颜色选择",
+			"html": "<div id=\"demo-colorpicker-basic\"></div>"
+		}
+	],
+	"demos": [
+		{
+			"id": "colorpicker-basic",
+			"type": "colorpicker",
+			"title": "颜色选择器",
+			"color": "#16baaa"
+		}
+	]
+}

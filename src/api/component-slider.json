@@ -1,0 +1,21 @@
+{
+	"title": "滑块",
+	"description": "slider 模块的基础滑块。",
+	"docs": "https://layui.dev/docs/2/slider/",
+	"modules": ["slider"],
+	"sections": [
+		{
+			"title": "滑块",
+			"html": "<div id=\"demo-slider-basic\"></div><p>当前值：<span id=\"demo-slider-value\">50</span></p>"
+		}
+	],
+	"demos": [
+		{
+			"id": "slider-basic",
+			"type": "slider",
+			"title": "基础滑块",
+			"value": 50,
+			"target": "#demo-slider-value"
+		}
+	]
+}

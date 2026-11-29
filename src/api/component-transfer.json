@@ -1,0 +1,43 @@
+{
+	"title": "穿梭框",
+	"description": "transfer 模块的左右列表穿梭。",
+	"docs": "https://layui.dev/docs/2/transfer/",
+	"modules": ["transfer"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "transfer-basic",
+			"type": "transfer",
+			"title": ["候选文人", "获奖文人"],
+			"height": 240,
+			"showSearch": true,
+			"data": [
+				{
+					"value": "1",
+					"title": "李白"
+				},
+				{
+					"value": "2",
+					"title": "杜甫"
+				},
+				{
+					"value": "3",
+					"title": "苏轼"
+				},
+				{
+					"value": "4",
+					"title": "李清照"
+				},
+				{
+					"value": "5",
+					"title": "鲁迅",
+					"disabled": true
+				},
+				{
+					"value": "6",
+					"title": "巴金"
+				}
+			]
+		}
+	]
+}

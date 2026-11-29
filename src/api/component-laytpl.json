@@ -1,0 +1,24 @@
+{
+	"title": "模板引擎",
+	"description": "laytpl 模块的数据模板渲染。",
+	"docs": "https://layui.dev/docs/2/laytpl/",
+	"modules": ["laytpl"],
+	"sections": [
+		{
+			"title": "模板输出",
+			"html": "<div id=\"demo-laytpl-basic\"></div>"
+		}
+	],
+	"demos": [
+		{
+			"id": "laytpl-basic",
+			"type": "laytpl",
+			"title": "用户卡片",
+			"template": "<div class=\"layui-panel\"><h3>{{ d.name }}</h3><p>经验：{{ d.exp }}</p></div>",
+			"data": {
+				"name": "Layui 组件展示",
+				"exp": 99
+			}
+		}
+	]
+}

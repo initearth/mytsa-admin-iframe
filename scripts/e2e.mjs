@@ -171,9 +171,10 @@ try {
 		!/component\/iframe\/iframe\.js/.test(index.text)
 	);
 	ok(
-		'panel.html 通过 http 模块加载后台配置',
+		'panel.html 通过 request 实例加载后台配置',
 		/component\/request\/request\.js/.test(index.text) &&
-			/layui\.use\(\[['"]admin['"],\s*['"]http['"]\]/.test(index.text) &&
+			/layui\.use\(\[['"]admin['"],\s*['"]request['"]\]/.test(index.text) &&
+			/request\.createHttp\(/.test(index.text) &&
 			/http\.get\(/.test(index.text)
 	);
 	ok('panel.html 与登录资源隔离', !/(?:theme\/login|component\/login)\//.test(index.text));
@@ -219,9 +220,14 @@ try {
 	ok(
 		'login.html 引入请求模块入口',
 		/component\/request\/request\.js/.test(login.text) &&
-			/layui\.use\(\[['"]form['"],\s*['"]http['"]\]/.test(login.text)
+			/layui\.use\(\[['"]form['"],\s*['"]request['"]\]/.test(login.text)
 	);
-	ok('login.html 通过 http 模块提交登录请求', /http\s*\.\s*post\(/.test(login.text));
+	ok(
+		'login.html 通过 request 实例提交登录请求',
+		/request\.createHttp\(/.test(login.text) &&
+			/http\s*\.\s*post\(/.test(login.text) &&
+			/meta:\s*\{\s*auth:\s*false\s*\}/.test(login.text)
+	);
 	ok(
 		'login.html 声明 referrer no-referrer',
 		/<meta\s+name="referrer"[^>]*no-referrer/i.test(login.text)
@@ -319,14 +325,17 @@ try {
 		'colors[].header / shades 缺失'
 	);
 
-	const pages = [
-		'/panel.html',
-		'/login.html',
-		'/iframe/home.html',
-		'/iframe/workbench.html',
-		'/iframe/table.html',
-		'/iframe/layui.html',
-	];
+	const collectMenuHrefs = (items) =>
+		items.flatMap((item) => {
+			if (Array.isArray(item.children)) {
+				return collectMenuHrefs(item.children);
+			}
+			return item.href ? [item.href.replace(/^\/+/, '')] : [];
+		});
+	const menuPages = [...new Set(collectMenuHrefs(menuData))].map(
+		(href) => `/${href.replace(/^\/+/, '')}`
+	);
+	const pages = ['/panel.html', '/login.html', ...menuPages];
 	const pageSources = [
 		{ page: '/panel.html', html: index.text },
 		{ page: '/login.html', html: login.text },
@@ -379,24 +388,75 @@ try {
 	);
 	const requestEntry = await request(base, '/component/request/request.js');
 	ok(
-		'request.js 按 mytsa 组件方式注册 http 模块',
+		'request.js 按 mytsa 组件方式注册 request 模块及子模块',
 		requestEntry.status === 200 &&
 			/layui\.extend\(/.test(requestEntry.text) &&
 			/\{\/\}/.test(requestEntry.text) &&
-			/module\/http/.test(requestEntry.text),
+			/module\/index/.test(requestEntry.text) &&
+			/module\/adapter\/upload/.test(requestEntry.text) &&
+			/module\/plugins\/auth/.test(requestEntry.text),
 		`HTTP ${requestEntry.status}`
+	);
+	const requestIndex = await request(base, '/component/request/module/index.js');
+	ok(
+		'request 模块导出实例、取消与鉴权插件入口',
+		requestIndex.status === 200 &&
+			/createHttp/.test(requestIndex.text) &&
+			/createCancelSource/.test(requestIndex.text) &&
+			/createAuthInterceptor/.test(requestIndex.text) &&
+			/\(["']request['"],/.test(requestIndex.text),
+		`HTTP ${requestIndex.status}`
 	);
 	const httpModule = await request(base, '/component/request/module/http.js');
 	ok(
-		'HTTP 请求模块提供 token 注入、持久化与鉴权失败处理',
+		'请求核心提供实例隔离、拦截器与上传下载',
 		httpModule.status === 200 &&
-			/Authorization/.test(httpModule.text) &&
-			/Bearer/.test(httpModule.text) &&
-			/layui\.data\(/.test(httpModule.text) &&
-			/401/.test(httpModule.text) &&
-			/withAuth/.test(httpModule.text) &&
-			/\(["']http['"],/.test(httpModule.text),
+			/createHttp/.test(httpModule.text) &&
+			/interceptors/.test(httpModule.text) &&
+			/upload/.test(httpModule.text) &&
+			/download/.test(httpModule.text),
 		`HTTP ${httpModule.status}`
+	);
+	const errorModule = await request(base, '/component/request/module/error.js');
+	ok(
+		'统一错误模块保留稳定错误码',
+		errorModule.status === 200 &&
+			/ERR_INVALID_CONFIG/.test(errorModule.text) &&
+			/ERR_NETWORK/.test(errorModule.text) &&
+			/ERR_BAD_STATUS/.test(errorModule.text) &&
+			/ERR_BAD_RESPONSE/.test(errorModule.text) &&
+			/ERR_CANCELED/.test(errorModule.text) &&
+			/ERR_INTERCEPTOR/.test(errorModule.text),
+		`HTTP ${errorModule.status}`
+	);
+	const uploadModule = await request(base, '/component/request/module/adapter/upload.js');
+	ok(
+		'上传适配器使用 FormData 并支持进度',
+		uploadModule.status === 200 &&
+			/FormData/.test(uploadModule.text) &&
+			/onUploadProgress/.test(uploadModule.text),
+		`HTTP ${uploadModule.status}`
+	);
+	const downloadModule = await request(base, '/component/request/module/adapter/download.js');
+	ok(
+		'下载适配器支持文件名解析与自动保存',
+		downloadModule.status === 200 &&
+			/Content-Disposition/.test(downloadModule.text) &&
+			/autoSave/.test(downloadModule.text) &&
+			/createObjectURL/.test(downloadModule.text),
+		`HTTP ${downloadModule.status}`
+	);
+	const authModule = await request(base, '/component/request/module/plugins/auth.js');
+	ok(
+		'鉴权插件提供 401 单飞刷新且核心不依赖 layui.data',
+		authModule.status === 200 &&
+			/createAuthInterceptor/.test(authModule.text) &&
+			/onResponseError/.test(authModule.text) &&
+			/_authRetried/.test(authModule.text) &&
+			/BAD_STATUS/.test(authModule.text) &&
+			/\.request\(/.test(authModule.text) &&
+			!/layui\.data\(/.test(authModule.text),
+		`HTTP ${authModule.status}`
 	);
 	const mytsaBundle = await request(base, '/component/mytsa/css/mytsa.bundle.css');
 	ok('mytsa 合并样式可访问', mytsaBundle.status === 200, `HTTP ${mytsaBundle.status}`);

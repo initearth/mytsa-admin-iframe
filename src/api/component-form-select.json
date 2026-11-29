@@ -1,0 +1,20 @@
+{
+	"title": "下拉选择",
+	"description": "原生 select 经 form 模块渲染。",
+	"docs": "https://layui.dev/docs/2/form/select.html",
+	"modules": ["form"],
+	"sections": [
+		{
+			"title": "下拉选择",
+			"html": "<form class=\"layui-form\" lay-filter=\"demo-form-select\"><div class=\"layui-form-item\"><label class=\"layui-form-label\">城市</label><div class=\"layui-input-block\"><select><option>成都</option><option>重庆</option><option>杭州</option></select></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">多选</label><div class=\"layui-input-block\"><select multiple><option selected>选项一</option><option>选项二</option></select></div></div></form>"
+		}
+	],
+	"demos": [
+		{
+			"id": "form-select",
+			"type": "form",
+			"filter": "demo-form-select",
+			"title": "下拉选择渲染"
+		}
+	]
+}

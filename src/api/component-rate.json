@@ -1,0 +1,30 @@
+{
+	"title": "评分组件",
+	"description": "rate 模块的评分展示。",
+	"docs": "https://layui.dev/docs/2/rate/",
+	"modules": ["rate"],
+	"sections": [],
+	"demos": [
+		{
+			"id": "rate-basic",
+			"type": "rate",
+			"title": "基础评分",
+			"value": 3
+		},
+		{
+			"id": "rate-text",
+			"type": "rate",
+			"title": "显示文字",
+			"value": 4,
+			"text": true
+		},
+		{
+			"id": "rate-half",
+			"type": "rate",
+			"title": "半星评分",
+			"value": 3.5,
+			"half": true,
+			"text": true
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"title": "复选框",
+	"description": "复选框与复选框组。",
+	"docs": "https://layui.dev/docs/2/form/checkbox.html",
+	"modules": ["form"],
+	"sections": [
+		{
+			"title": "复选框",
+			"html": "<form class=\"layui-form\" lay-filter=\"demo-form-checkbox\"><div class=\"layui-form-item\"><div class=\"layui-input-block\"><input type=\"checkbox\" title=\"写作\" checked><input type=\"checkbox\" title=\"阅读\"><input type=\"checkbox\" title=\"音乐\" disabled></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">分组</label><div class=\"layui-input-block\"><input type=\"checkbox\" name=\"like[write]\" title=\"写作\" checked><input type=\"checkbox\" name=\"like[read]\" title=\"阅读\"></div></div></form>"
+		}
+	],
+	"demos": [
+		{
+			"id": "form-checkbox",
+			"type": "form",
+			"filter": "demo-form-checkbox",
+			"title": "复选框渲染"
+		}
+	]
+}
