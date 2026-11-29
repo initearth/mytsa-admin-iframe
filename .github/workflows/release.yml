@@ -7,6 +7,12 @@ on:
 
 permissions:
     contents: read
+
+# 同一标签重复推送时排队等待，避免两个发布任务并发写同一个 Release
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
 jobs:
     quality:
         name: Lint, build and verify
@@ -16,13 +22,11 @@ jobs:
         name: Publish dist
         needs: quality
         runs-on: ubuntu-latest
+        timeout-minutes: 30
         permissions:
             contents: write
             packages: write
             id-token: write
-        env:
-            # 用于判断公共 npm 源是否配置了发布令牌
-            NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         steps:
             - name: Checkout
               uses: actions/checkout@v7
@@ -32,12 +36,10 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
-                  registry-url: https://npm.pkg.github.com/
-                  scope: '@initearth'
 
             - name: Verify tag matches package version
               run: |
-                  VERSION="$(node -p "require('./package.json').version")"
+                  VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
                   if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
                     echo "Tag ${GITHUB_REF_NAME} does not match package.json version v${VERSION}" >&2
                     exit 1
@@ -49,6 +51,9 @@ jobs:
                   name: dist
                   path: dist
 
+            - name: Verify dist
+              run: test -f dist/panel.html
+
             - name: Package dist
               run: |
                   cd dist
@@ -59,27 +64,39 @@ jobs:
               with:
                   name: mytsa-admin-iframe-dist
                   path: mytsa-admin-iframe-*.zip
+                  retention-days: 30
                   if-no-files-found: error
+
+            # 只在发布步骤注入令牌，避免令牌暴露给打包、上传等无关步骤
+            - name: Detect npm token
+              id: npm-token
+              env:
+                  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+              run: |
+                  if [ -n "${NPM_TOKEN}" ]; then
+                    echo "available=true" >> "$GITHUB_OUTPUT"
+                  fi
 
             # GitHub Packages 要求包 scope 与仓库 owner 一致；
             # 仓库归属 initearth 时才发布，否则跳过（只发 npm 公共源）
             - name: Publish to GitHub Packages
               if: github.repository_owner == 'initearth'
-              run: |
-                  echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
-                  npm publish --ignore-scripts --registry=https://npm.pkg.github.com/
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            # 未配置 NPM_TOKEN 时跳过公共源发布
-            - name: Publish to npm registry
-              if: env.NPM_TOKEN != ''
               run: |
-                  echo "@initearth:registry=https://registry.npmjs.org/" >> .npmrc
-                  echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
-                  npm publish --ignore-scripts --registry=https://registry.npmjs.org/ --access public --provenance
+                  printf '@initearth:registry=https://npm.pkg.github.com/\n' > .npmrc
+                  printf '//npm.pkg.github.com/:_authToken=%s\n' "${NODE_AUTH_TOKEN}" >> .npmrc
+                  npm publish --ignore-scripts --registry=https://npm.pkg.github.com/
+
+            # 未配置 NPM_TOKEN 时跳过公共源发布；每次重写 .npmrc，避免两个源的 scope 配置互相覆盖
+            - name: Publish to npm registry
+              if: steps.npm-token.outputs.available == 'true'
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+              run: |
+                  printf '@initearth:registry=https://registry.npmjs.org/\n' > .npmrc
+                  printf '//registry.npmjs.org/:_authToken=%s\n' "${NODE_AUTH_TOKEN}" >> .npmrc
+                  npm publish --ignore-scripts --registry=https://registry.npmjs.org/ --access public --provenance
 
             - name: Publish GitHub Release
               env:

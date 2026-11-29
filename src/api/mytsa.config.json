@@ -45,28 +45,32 @@
 			{
 				"id": "01",
 				"label": "皮肤 1",
-				"src": "/theme/skins/01.jpg",
+				"src": "/theme/skins/01/full.jpg",
+				"thumb": "/theme/skins/01/thumb.jpg",
 				"opacity": 15,
 				"mask": "rgba(0, 0, 0, 0.15)"
 			},
 			{
 				"id": "02",
 				"label": "皮肤 2",
-				"src": "/theme/skins/02.jpg",
+				"src": "/theme/skins/02/full.jpg",
+				"thumb": "/theme/skins/02/thumb.jpg",
 				"opacity": 20,
 				"mask": "rgba(0, 0, 0, 0.2)"
 			},
 			{
 				"id": "03",
 				"label": "皮肤 3",
-				"src": "/theme/skins/03.jpg",
+				"src": "/theme/skins/03/full.jpg",
+				"thumb": "/theme/skins/03/thumb.jpg",
 				"opacity": 15,
 				"mask": "rgba(255, 255, 255, 0.12)"
 			},
 			{
 				"id": "04",
 				"label": "皮肤 4",
-				"src": "/theme/skins/04.jpg",
+				"src": "/theme/skins/04/full.jpg",
+				"thumb": "/theme/skins/04/thumb.jpg",
 				"opacity": 25,
 				"mask": "rgba(0, 0, 0, 0.25)"
 			}

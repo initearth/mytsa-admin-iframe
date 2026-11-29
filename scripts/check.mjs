@@ -58,7 +58,8 @@ const BUDGETS = [
 	{
 		label: '项目 CSS',
 		match: (path) => path.endsWith('.css') && !path.startsWith('component/layui/'),
-		limit: 16 * 1024,
+		// 当前打包产物约 21KB（含皮肤透明度相关的 color-mix 规则），留出发布余量
+		limit: 24 * 1024,
 	},
 	{
 		label: '图片',
@@ -198,5 +199,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤20KB、项目 CSS≤16KB、图片≤40KB、JSON≤12KB（component/layui/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤20KB、项目 CSS≤24KB、图片≤40KB、JSON≤12KB（component/layui/ 不参与）'
 );

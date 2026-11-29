@@ -79,7 +79,11 @@ MyTSA
 │       ├── admin/                  # 后台样式与图片
 │       ├── iframe/                 # iframe 子页样式与脚本
 │       ├── login/                  # 登录页样式与图片
-│       └── skins/                  # 背景皮肤图片
+│       └── skins/                  # 背景皮肤（每个皮肤一个目录）
+│           ├── 01/
+│           │   ├── full.jpg        # 原图，用于页面背景
+│           │   └── thumb.jpg       # 缩略图，用于设置面板
+│           └── 02/ 03/ 04/         # 结构相同
 ├── scripts/
 │   ├── build.mjs                   # 构建入口
 │   ├── check.mjs                   # 产物校验
@@ -124,26 +128,28 @@ MyTSA
 背景皮肤是独立于主题模式与配色方案的全局能力：
 
 - 默认不加载：`--skin-image: none`，配置只提供皮肤清单，不预加载图片
-- 选中皮肤后全局按 `--skin-alpha` 半透明，背景图透出；未选皮肤保持不透明
-- 整体透明度默认 15%，可在设置面板调整
+- 选中皮肤后主框架按 `--skin-alpha`、iframe 按 `--iframe-skin-alpha` 半透明，背景图透出；未选皮肤保持不透明
+- 默认 15%，设置面板提供「主框架透明度」与「iframe 透明度」两个滑块，分别独立调整与保存
 - 整页蒙层由 `body::after` 实现，取色器开启 `alpha`，颜色与透明度合并配置
+- `src` 指向全尺寸原图（`full.jpg`），作为页面背景使用；`thumb` 指向缩略图（`thumb.jpg`），仅用于设置面板列表，缺省时回退到 `src`
 - 每个皮肤可在配置中携带默认方案，点击时自动套用：
 
 ```json
 {
 	"id": "01",
 	"label": "皮肤 1",
-	"src": "/theme/skins/01.jpg",
+	"src": "/theme/skins/01/full.jpg",
+	"thumb": "/theme/skins/01/thumb.jpg",
 	"opacity": 15,
 	"mask": "rgba(0, 0, 0, 0.15)"
 }
 ```
 
-皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`theme-custom-*`、`skin-background`、`skin-opacity`、`skin-mask-color`。
+皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`theme-custom-*`、`skin-background`、`skin-opacity`、`skin-iframe-opacity`、`skin-mask-color`。
 
 ## iframe 与主题同步
 
-- 主框架以 `postMessage`（`mytsa-theme`）向 iframe 推送主题模式与强调色，作用域通过 `mytsa_scope` 参数传递
+- 主框架以 `postMessage`（`mytsa-theme`）向 iframe 推送主题模式、强调色与 iframe 专用透明度，作用域通过 `mytsa_scope` 参数传递
 - 暗黑模式使用 `.dark` 类驱动 layui 组件样式；iframe 背景透明，透出主框架的背景皮肤
 - 水印组件仅在 iframe 子页存在 `.watermark` 容器时绘制，未放置容器的页面不会执行水印逻辑
 

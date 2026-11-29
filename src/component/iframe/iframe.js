@@ -26,6 +26,8 @@
 			if (schemeMeta && defaultScheme) {
 				schemeMeta.setAttribute('content', defaultScheme);
 			}
+			// 重置配色不应清掉独立的 iframe 皮肤透明度
+			syncSkinFromParent();
 			return;
 		}
 		if (data.mode === 'dark') {
@@ -49,12 +51,16 @@
 		}
 	}
 
-	// 皮肤透明度独立于主题配色，嵌入时直接读取父文档变量，保证首屏一致
+	// 皮肤透明度独立于主题配色，嵌入时读取父文档的 iframe 专用变量，保证首屏一致
 	function syncSkinFromParent() {
 		try {
 			if (window.parent && window.parent !== window && window.parent.document) {
-				var value =
-					window.parent.document.documentElement.style.getPropertyValue('--skin-alpha');
+				var parentStyle = window.parent.document.documentElement.style;
+				var value = parentStyle.getPropertyValue('--iframe-skin-alpha');
+				if (!value) {
+					// 兼容旧版父页面未下发独立变量的情况
+					value = parentStyle.getPropertyValue('--skin-alpha');
+				}
 				if (value) {
 					document.documentElement.style.setProperty('--skin-alpha', value);
 				}

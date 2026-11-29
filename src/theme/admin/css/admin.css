@@ -69,7 +69,11 @@ body::after {
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a:hover,
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd.layui-this > a {
-	background-color: var(--global-selected-color);
+	background-color: color-mix(
+		in srgb,
+		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
 	color: var(--scheme-selected-text, #ffffff);
 }
 
@@ -93,7 +97,11 @@ body::after {
 	border-bottom: 1px solid var(--scheme-border-muted);
 	box-sizing: border-box;
 	position: relative;
-	background-color: var(--scheme-logo);
+	background-color: color-mix(
+		in srgb,
+		var(--scheme-logo) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
 	width: 230px;
 }
 

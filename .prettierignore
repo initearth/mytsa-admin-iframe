@@ -3,6 +3,7 @@ dist/
 src/component/layui/
 src/theme/admin/images/
 src/theme/login/images/
+src/theme/skins/
 src/robots.txt
 package-lock.json
 *.min.*

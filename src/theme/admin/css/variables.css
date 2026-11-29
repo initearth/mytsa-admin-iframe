@@ -35,4 +35,5 @@
 	/** 皮肤背景（独立于主题模式与配色方案，默认不加载） */
 	--skin-image: none;
 	--skin-alpha: 1;
+	--iframe-skin-alpha: 1;
 }

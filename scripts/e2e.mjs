@@ -514,7 +514,7 @@ try {
 			/\.layui-nav-item\.user>\.layui-nav-child dd>a\{color:var\(--scheme-side-text\)/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:(?:var\(--global-selected-color\)|color-mix\(in srgb,var\(--global-selected-color\))/.test(
 				adminBundle.text
 			) &&
 			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this>a[^{]*\{[^}]*color:var\(--scheme-selected-text/.test(

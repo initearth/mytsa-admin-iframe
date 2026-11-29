@@ -38,7 +38,11 @@
 .layui-nav-tree .layui-this,
 .layui-nav-tree .layui-this > a,
 .layui-nav-tree .layui-this > a:hover {
-	background-color: var(--global-selected-color);
+	background-color: color-mix(
+		in srgb,
+		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
 }
 
 .mytsa-nav-tree .toast {
@@ -195,11 +199,19 @@
 .light-theme .mytsa-nav-tree .layui-this a,
 .light-theme .mytsa-nav-tree .layui-this {
 	color: var(--scheme-selected-text, #ffffff) !important;
-	background-color: var(--global-selected-color) !important;
+	background-color: color-mix(
+		in srgb,
+		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	) !important;
 }
 
 .light-theme .mytsa-nav-tree .layui-this a:hover {
-	background-color: var(--global-selected-color) !important;
+	background-color: color-mix(
+		in srgb,
+		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	) !important;
 }
 
 .light-theme .mytsa-nav-tree .layui-nav-bar {

@@ -64,6 +64,11 @@
 	background-color: var(--global-selected-color) !important;
 }
 
+.mytsa-tab-page > .layui-tab-title .layui-this,
+.mytsa-tab-page > .layui-tab-title .layui-this .title {
+	color: var(--global-selected-color);
+}
+
 .mytsa-tab-page > .layui-tab-title .layui-tab-close:hover {
 	background-color: color-mix(
 		in srgb,
