@@ -1,12 +1,40 @@
 {
 	"title": "通用类",
-	"description": "内外边距、文本对齐与显示控制类。",
+	"description": "layui.css 中不以组件形式存在的公共 class 选择器：布局、显示隐藏、三角、内外边距、背景色、文字与文本容器。",
 	"docs": "https://layui.dev/docs/2/class/",
 	"modules": [],
 	"sections": [
 		{
-			"title": "通用类",
-			"html": "<div class=\"layui-row layui-col-space10\"><div class=\"layui-col-md4 layui-bg-blue layui-padding-3\">layui-padding-3</div><div class=\"layui-col-md4 layui-bg-green layui-text-center\">layui-text-center</div><div class=\"layui-col-md4 layui-bg-orange layui-font-18\">layui-font-18</div></div>"
+			"title": "公共类",
+			"html": "<blockquote class='layui-elem-quote'>公共类是 <em>layui.css</em> 中并不以组件形式存在的公共 class 选择器，而又能用于任何地方。</blockquote>"
+		},
+		{
+			"title": "普通类",
+			"html": "<table class='layui-table'><thead><tr><th>类名</th><th>描述</th></tr></thead><tbody><tr><td>layui-main</td><td>设置一个固定宽度为 1160px 的水平居中块</td></tr><tr><td>layui-border-box</td><td>设置元素及其所有子元素均为 box-sizing: border-box 模型</td></tr><tr><td>layui-clear</td><td>清除前面的同级元素产生的浮动</td></tr><tr><td>layui-clear-space <sup>2.8+</sup></td><td>清除容器内的空白符</td></tr><tr><td>layui-inline</td><td>设置元素为内联块状结构</td></tr><tr><td>layui-ellip</td><td>设置单行文本溢出并显示省略号</td></tr><tr><td>layui-unselect</td><td>屏蔽选中</td></tr><tr><td>layui-disabled</td><td>设置元素为不可点击状态</td></tr><tr><td>layui-circle</td><td>设置元素为圆形，需确保 width 和 height 相同</td></tr></tbody></table>"
+		},
+		{
+			"title": "显示隐藏",
+			"html": "<table class='layui-table'><thead><tr><th>类名</th><th>描述</th></tr></thead><tbody><tr><td>layui-show</td><td>设置元素为 display: block 可见状态</td></tr><tr><td>layui-hide</td><td>设置元素为 display: none 隐藏状态，且不占用空间</td></tr><tr><td>layui-show-v</td><td>设置元素为 visibility: visible 可见状态</td></tr><tr><td>layui-hide-v</td><td>设置元素为 visibility: hidden 不可见状态，且依旧占用空间</td></tr></tbody></table>"
+		},
+		{
+			"title": "三角实体",
+			"html": "<p class='layui-text'>向上三角：<i class='layui-edge layui-edge-top'></i> <i class='layui-edge layui-edge-top' style='border-bottom-color: black;'></i></p><hr><p class='layui-text'>向右三角：<i class='layui-edge layui-edge-right'></i> <i class='layui-edge layui-edge-right' style='border-left-color: black;'></i></p><hr><p class='layui-text'>向下三角：<i class='layui-edge layui-edge-bottom'></i> <i class='layui-edge layui-edge-bottom' style='border-top-color: black;'></i></p><hr><p class='layui-text'>向左三角：<i class='layui-edge layui-edge-left'></i> <i class='layui-edge layui-edge-left' style='border-right-color: black;'></i></p><p class='layui-text'>基础类 layui-edge，方向类可选 layui-edge-top / right / bottom / left，通过 border-color 即可设定三角颜色。</p>"
+		},
+		{
+			"title": "内外边距",
+			"html": "<table class='layui-table'><thead><tr><th>内边距类</th><th>值</th><th>外边距类</th><th>值</th></tr></thead><tbody><tr><td>layui-padding-1</td><td>4px</td><td>layui-margin-1</td><td>4px</td></tr><tr><td>layui-padding-2</td><td>8px</td><td>layui-margin-2</td><td>8px</td></tr><tr><td>layui-padding-3</td><td>16px</td><td>layui-margin-3</td><td>16px</td></tr><tr><td>layui-padding-4</td><td>32px</td><td>layui-margin-4</td><td>32px</td></tr><tr><td>layui-padding-5</td><td>48px</td><td>layui-margin-5</td><td>48px</td></tr></tbody></table>"
+		},
+		{
+			"title": "背景颜色",
+			"html": "<div class='layui-row layui-col-space10'><div class='layui-col-md3 layui-bg-red layui-padding-3 layui-text-center'>layui-bg-red</div><div class='layui-col-md3 layui-bg-orange layui-padding-3 layui-text-center'>layui-bg-orange</div><div class='layui-col-md3 layui-bg-green layui-padding-3 layui-text-center'>layui-bg-green</div><div class='layui-col-md3 layui-bg-blue layui-padding-3 layui-text-center'>layui-bg-blue</div><div class='layui-col-md3 layui-bg-purple layui-padding-3 layui-text-center'><sup>2.8+</sup> layui-bg-purple</div><div class='layui-col-md3 layui-bg-black layui-padding-3 layui-text-center'>layui-bg-black</div><div class='layui-col-md3 layui-bg-gray layui-padding-3 layui-text-center'>layui-bg-gray</div></div>"
+		},
+		{
+			"title": "文字大小与颜色",
+			"html": "<p class='layui-text'><span class='layui-font-12'>12px</span> <span class='layui-font-14'>14px</span> <span class='layui-font-16'>16px</span> <span class='layui-font-18'>18px</span> <span class='layui-font-20'>20px</span> <span class='layui-font-22'>22px</span> <span class='layui-font-24'>24px</span></p><p class='layui-text'>文字大小类为 layui-font-12 / 13 / 14 / 16 / 18 / 20 / 22 / 24 / 26 / 28 / 30 / 32。</p><p class='layui-text'><span class='layui-font-red'>红</span> <span class='layui-font-orange'>橙</span> <span class='layui-font-green'>绿</span> <span class='layui-font-blue'>蓝</span> <span class='layui-font-purple'>紫</span> <span class='layui-font-black'>深</span> <span class='layui-font-gray'>浅</span></p>"
+		},
+		{
+			"title": "文本容器",
+			"html": "<blockquote class='layui-elem-quote'>通过设置 <em>class='layui-text'</em> 定义一段包含标题、段落、列表等组合的文本区域，通常用于 Markdown 文档。本页中的说明段落即使用了该类。</blockquote>"
 		}
 	],
 	"demos": []

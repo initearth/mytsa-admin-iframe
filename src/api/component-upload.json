@@ -1,4 +1,82 @@
 {
-	"code": 0,
-	"msg": "演示数据，不接收真实上传"
+	"title": "上传组件",
+	"description": "upload 用于处理文件上传的前端交互逻辑，可以更好地协助后端实现文件从本地到服务端上传的对接，支持图片、文件、视频、音频与多文件上传。",
+	"docs": "https://layui.dev/docs/2/upload/",
+	"modules": ["upload"],
+	"sections": [
+		{
+			"title": "上传组件",
+			"html": "<blockquote class='layui-elem-quote'>上传组件 <em>upload</em> 是用于处理文件上传的前端交互逻辑，可以更好地协助后端实现文件从本地到服务端上传的对接。</blockquote><blockquote class='layui-elem-quote layui-quote-nm'>贴士：以下示例均没有设置真实上传接口，因此每次上传都会报异常提示，这属于正常现象。实际使用时设置成您的真实上传接口即可。</blockquote>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var upload = layui.upload</td><td>获得 upload 模块</td></tr><tr><td>upload.render(options)</td><td>upload 组件渲染，核心方法，返回当前实例对象</td></tr><tr><td>inst.upload()</td><td>对当前实例提交上传。文件选择后会自动上传，而上传失败时可用该方法重新上传</td></tr><tr><td>inst.reload(options)</td><td>对当前实例进行完整重载，所有属性均可参与到重载中</td></tr><tr><td>inst.config</td><td>获得当前实例的属性选项</td></tr></tbody></table>"
+		},
+		{
+			"title": "渲染",
+			"html": "<p class='layui-text'>注：除 <em>elem</em> 属性外，其他基础属性也可以直接写在元素的 <em>lay-options</em> 属性中实现批量渲染。</p><pre class='layui-code'>&lt;button type='button' class='layui-btn' id='ID-test-upload'&gt;上传&lt;/button&gt;\n\nlayui.use(function(){\n  var upload = layui.upload;\n  upload.render({\n    elem: '#ID-test-upload',\n    url: '/api/upload', // 上传接口\n    done: function(res){ // 上传成功回调\n      if(res.code == 0){ /* … */ }\n    }\n  });\n});</pre>"
+		},
+		{
+			"title": "属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>类型</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定元素选择器或 DOM 对象</td><td>string/DOM</td><td>-</td></tr><tr><td>url</td><td>上传接口</td><td>string</td><td>-</td></tr><tr><td>field</td><td>文件域的字段名</td><td>string</td><td>file</td></tr><tr><td>data</td><td>传递给上传接口的额外参数，支持静态赋值和函数动态赋值</td><td>object</td><td>-</td></tr><tr><td>headers</td><td>上传接口的请求头，如 { token: 'abc123' }</td><td>object</td><td>-</td></tr><tr><td>accept</td><td>允许上传时校验的文件类型：images 图片、file 所有文件、video 视频、audio 音频</td><td>string</td><td>images</td></tr><tr><td>acceptMime</td><td>规定打开文件选择框时筛选的文件 MIME 类型，多个用逗号隔开，如 'image/jpeg, image/png'</td><td>string</td><td>-</td></tr><tr><td>exts</td><td>允许上传的文件后缀，一般结合 accept 设定，如 'zip|rar|7z'。默认为常见图片后缀</td><td>string</td><td>-</td></tr><tr><td>auto</td><td>是否选完文件后自动上传。为 false 时需设置 bindAction 指向其它按钮提交上传</td><td>boolean</td><td>true</td></tr><tr><td>size</td><td>设置文件最大可允许上传的大小，单位 KB。默认不限制</td><td>number</td><td>0</td></tr><tr><td>multiple</td><td>是否允许多文件上传</td><td>boolean</td><td>false</td></tr><tr><td>number</td><td>同时可上传的文件数量，一般当 multiple: true 时使用</td><td>number</td><td>-</td></tr><tr><td>unified <sup>2.8.8+</sup></td><td>选择多文件时，是否统一上传，即只发送一次请求</td><td>boolean</td><td>false</td></tr><tr><td>drag</td><td>是否接受拖拽的文件上传</td><td>boolean</td><td>true</td></tr></tbody></table>"
+		},
+		{
+			"title": "拖拽上传",
+			"html": "<p class='layui-text'>将绑定元素定义为 <em>layui-upload-drag</em> 结构，即可接受点击或拖拽上传：</p><div class='layui-upload-drag' id='demo-upload-drag-area'><i class='layui-icon layui-icon-upload-drag'></i><p>点击或拖拽文件到此处上传</p></div>"
+		},
+		{
+			"title": "回调函数",
+			"html": "<table class='layui-table'><thead><tr><th>回调</th><th>描述</th></tr></thead><tbody><tr><td>choose</td><td>选择文件后的回调。obj.pushFile() 将文件追加到文件队列；obj.preview(index, file, result) 可预读本地文件</td></tr><tr><td>before</td><td>文件提交上传前的回调，返回 false 可阻止上传（2.9.11+ 亦支持返回 Promise/Deferred）</td></tr><tr><td>progress</td><td>执行上传请求后的回调，参数 n 为进度百分比，可配合 element 进度条使用</td></tr><tr><td>done</td><td>执行单次文件上传请求后的回调，参数 res 为接口返回值、index 为文件索引</td></tr><tr><td>allDone</td><td>多文件上传且全部完毕后的状态回调，返回 total、successful、failed</td></tr><tr><td>error</td><td>上传请求出现异常的回调（网络异常、URL 404 等），参数中的 upload 为重新上传的方法</td></tr></tbody></table>"
+		},
+		{
+			"title": "跨域方案",
+			"html": "<p class='layui-text'>upload 组件支持跨域上传，一般有以下两种场景：</p><ul class='layui-text'><li>自建上传服务：在服务端配置 CORS 开启跨资源共享，即对接口所在的服务器设置 Access-Control-Allow-Origin 相关 header 信息。</li><li>第三方上传服务：如阿里云、腾讯云等，只需按照不同平台对应的上传 SDK 进行操作即可。</li></ul>"
+		}
+	],
+	"demos": [
+		{
+			"id": "upload-image",
+			"type": "upload",
+			"title": "图片上传",
+			"url": "",
+			"accept": "images",
+			"acceptMime": "image/*"
+		},
+		{
+			"id": "upload-file",
+			"type": "upload",
+			"title": "过滤文件类型",
+			"url": "",
+			"accept": "file",
+			"exts": "zip|rar|7z"
+		},
+		{
+			"id": "upload-size",
+			"type": "upload",
+			"title": "限制文件大小",
+			"url": "",
+			"accept": "file",
+			"size": 100
+		},
+		{
+			"id": "upload-multiple",
+			"type": "upload",
+			"title": "多文件上传",
+			"url": "",
+			"accept": "file",
+			"multiple": true,
+			"number": 3
+		},
+		{
+			"id": "upload-drag",
+			"type": "upload",
+			"title": "拖拽上传（绑定上方区域）",
+			"url": "",
+			"accept": "file",
+			"options": {
+				"elem": "#demo-upload-drag-area",
+				"drag": true
+			}
+		}
+	]
 }

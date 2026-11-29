@@ -1,20 +1,49 @@
 {
 	"title": "表单",
-	"description": "表单容器、布局与常用控件组合。",
+	"description": "form 是包含输入框、选择框、复选框、开关、单选框等表单项组件的集合，主要用于对表单域进行各类动态化渲染和相关的交互操作。",
 	"docs": "https://layui.dev/docs/2/form/",
-	"modules": ["form"],
+	"modules": ["form", "laydate"],
 	"sections": [
 		{
-			"title": "基础表单",
-			"html": "<form class=\"layui-form\" lay-filter=\"demo-form\"><div class=\"layui-form-item\"><label class=\"layui-form-label\">用户名</label><div class=\"layui-input-block\"><input class=\"layui-input\" name=\"username\" placeholder=\"请输入用户名\"></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">角色</label><div class=\"layui-input-block\"><select name=\"role\"><option value=\"admin\">管理员</option><option value=\"user\">普通用户</option></select></div></div><div class=\"layui-form-item\"><div class=\"layui-input-block\"><button class=\"layui-btn\" lay-submit lay-filter=\"demo-submit\">提交</button></div></div></form>"
+			"title": "表单组件",
+			"html": "<blockquote class='layui-elem-quote'>表单组件 <em>form</em> 是包含输入框、选择框、复选框、开关、单选框等表单项组件的集合，主要用于对表单域进行各类动态化渲染和相关的交互操作。form 是 Layui 最常用的组件之一。</blockquote>"
+		},
+		{
+			"title": "综合演示",
+			"html": "<form class='layui-form' lay-filter='demo-form'><div class='layui-form-item'><label class='layui-form-label'>用户名</label><div class='layui-input-block'><input type='text' name='username' lay-verify='required' lay-reqText='用户名不能为空' placeholder='请输入用户名' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>手机</label><div class='layui-input-block'><input type='tel' name='phone' lay-verify='required|phone' placeholder='请输入手机号' autocomplete='off' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>邮箱</label><div class='layui-input-block'><input type='email' name='email' lay-verify='email' lay-vertype='alert' placeholder='非必填，但若有值则验证邮箱格式' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>生日</label><div class='layui-input-block'><input type='text' name='date' id='demo-form-date-input' lay-verify='date' placeholder='yyyy-MM-dd' autocomplete='off' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>角色</label><div class='layui-input-block'><select name='role'><option value=''>请选择</option><option value='admin'>管理员</option><option value='user'>普通用户</option></select></div></div><div class='layui-form-item'><label class='layui-form-label'>分组</label><div class='layui-input-block'><select name='quiz'><option value=''>请选择问题</option><optgroup label='城市记忆'><option value='0'>你工作的第一个城市</option></optgroup><optgroup label='学生时代'><option value='1' disabled>你的工号</option><option value='2'>你最喜欢的老师</option></optgroup></select></div></div><div class='layui-form-item' pane><label class='layui-form-label'>爱好</label><div class='layui-input-block'><input type='checkbox' name='like[write]' title='写作' checked><input type='checkbox' name='like[read]' title='阅读'><input type='checkbox' name='like[game]' title='游戏' disabled><input type='checkbox' name='like[ind]' title='半选' data-indeterminate></div></div><div class='layui-form-item' pane><label class='layui-form-label'>标签框</label><div class='layui-input-block'><input type='checkbox' name='like1[write]' lay-skin='tag' title='写作'><input type='checkbox' name='like1[read]' lay-skin='tag' title='阅读'></div></div><div class='layui-form-item' pane><label class='layui-form-label'>状态</label><div class='layui-input-block'><input type='checkbox' name='enabled' lay-skin='switch' title='启用|停用' checked><input type='checkbox' name='enabled2' lay-skin='switch' title='|OFF' disabled></div></div><div class='layui-form-item' pane><label class='layui-form-label'>性别</label><div class='layui-input-block'><input type='radio' name='sex' value='1' title='男'><input type='radio' name='sex' value='0' title='女' checked><input type='radio' name='sex' value='-1'><input type='radio' name='sex' value='' title='禁用' disabled></div></div><div class='layui-form-item layui-form-text'><label class='layui-form-label'>备注</label><div class='layui-input-block'><textarea name='remark' placeholder='请输入备注' class='layui-textarea'></textarea></div></div><div class='layui-form-item'><div class='layui-input-block'><button class='layui-btn' lay-submit lay-filter='demo-submit'>立即提交</button><button type='reset' class='layui-btn layui-btn-primary'>重置</button></div></div></form>"
+		},
+		{
+			"title": "表单布局",
+			"html": "<p class='layui-text'>普通布局必须按照规定的层级定义相应的 class：</p><table class='layui-table'><tbody><tr><td>layui-form</td><td>定义一个表单域，通常设置在 form 标签上，普通 div 标签亦可</td></tr><tr><td>layui-form-item</td><td>定义一个块级元素的表单项容器</td></tr><tr><td>layui-form-label</td><td>定义标签</td></tr><tr><td>layui-input-block</td><td>定义表单项父容器为块级元素</td></tr><tr><td>layui-input-inline / layui-inline</td><td>定义表单项父容器为行内块元素</td></tr></tbody></table><p class='layui-text'>行内布局示例（价格范围）：</p><form class='layui-form' lay-filter='demo-form-inline'><div class='layui-form-item'><div class='layui-inline'><label class='layui-form-label'>范围</label><div class='layui-input-inline' style='width: 100px;'><input type='text' name='price_min' placeholder='￥' autocomplete='off' class='layui-input'></div><div class='layui-form-mid'>-</div><div class='layui-input-inline' style='width: 100px;'><input type='text' name='price_max' placeholder='￥' autocomplete='off' class='layui-input'></div></div></div></form><blockquote class='layui-elem-quote'>form 还可以借助栅格实现更灵活的响应式布局，将 layui-form-item 放入 layui-row / layui-col-md* 等栅格结构中即可。</blockquote>"
+		},
+		{
+			"title": "忽略渲染（lay-ignore）",
+			"html": "<p class='layui-text'>给表单元素或其父元素设置 <em>lay-ignore</em> 属性，可让该元素保留系统原始的 UI 风格，不做美化渲染：</p><div class='layui-form'><div class='layui-form-item'><div class='layui-inline'>未设置 ignore 时：</div><div class='layui-inline'><input type='checkbox' name='like[write]' title='checkbox'></div></div><div class='layui-form-item'><div class='layui-inline'>忽略指令直接设置：</div><div class='layui-inline'><input type='checkbox' name='like[write]' lay-ignore title='写作'><input type='radio' name='sex' value='1' lay-ignore title='男'><select name='quiz' lay-ignore><option value=''>请选择</option><option value='AAAAA' selected>AAAAA</option><option value='BBBBB'>BBBBB</option></select></div></div><div class='layui-form-item'><div class='layui-inline'>忽略指令父元素设置：</div><div class='layui-inline' lay-ignore><input type='checkbox' name='like[write]' title='写作'><input type='radio' name='sex' value='1' title='男'><select name='quiz'><option value=''>请选择</option><option value='CCCCC' selected>CCCCC</option><option value='EEEEE'>EEEEE</option></select></div></div></div>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var form = layui.form</td><td>获得 form 模块。</td></tr><tr><td>form.render(type, filter)</td><td>表单域组件渲染，核心方法。type 可选 input、select、checkbox、radio，不填则渲染所有类型；filter 对应表单域 lay-filter 值。</td></tr><tr><td>form.verify(obj)</td><td>自定义表单验证的规则。</td></tr><tr><td>form.validate(elem) <em>2.7+</em></td><td>主动触发执行验证，通过返回 true，否则返回 false。</td></tr><tr><td>form.val(filter, obj)</td><td>表单赋值或取值：obj 存在则赋值，不存在则取值。</td></tr><tr><td>form.submit(filter, callback) <em>2.7+</em></td><td>主动执行指定表单的提交。</td></tr><tr><td>form.on('event(filter)', callback)</td><td>事件。event 支持 select、checkbox、switch、radio、submit。</td></tr><tr><td>form.set(options) / form.config</td><td>设置 / 获取 form 组件全局配置项。</td></tr></tbody></table>"
+		},
+		{
+			"title": "表单属性（lay-*）",
+			"html": "<table class='layui-table'><thead><tr><th>属性</th><th>描述</th></tr></thead><tbody><tr><td>title</td><td>设置表单元素标题，一般用于 checkbox、radio 元素</td></tr><tr><td>lay-filter</td><td>设置表单元素的过滤器，用于相关方法的参数匹配</td></tr><tr><td>lay-verify</td><td>验证规则，内置支持 required、phone、email、url、number、date、identity，支持多条规则以 | 分隔，如 lay-verify='required|number'；亦可使用 form.verify 定义的自定义规则值</td></tr><tr><td>lay-vertype</td><td>验证异常时的提示层模式：tips 吸附层、alert 对话框、msg 默认</td></tr><tr><td>lay-reqtext</td><td>设置必填项的默认提示文本</td></tr><tr><td>lay-skin</td><td>设置 UI 风格，用于 checkbox、radio 元素</td></tr><tr><td>lay-search</td><td>给 select 开启搜索功能</td></tr><tr><td>lay-submit</td><td>设置元素（一般为 button 标签）触发 submit 提交事件</td></tr><tr><td>lay-ignore</td><td>设置表单元素忽略渲染，保留系统原始 UI 风格</td></tr></tbody></table>"
+		},
+		{
+			"title": "渲染与验证",
+			"html": "<pre class='layui-code'>// 动态插入表单元素后需主动渲染\nform.render(); // 渲染全部表单\nform.render('select'); // 仅渲染 select 元素\nform.render(null, 'test'); // 仅渲染 lay-filter='test' 容器内的全部表单\n\n// 验证\n// lay-verify='required'  lay-verify='email'  lay-verify='required|number'\nform.verify({\n  ruleName: function(value, elem){ // 自定义验证规则\n    if (value.length &lt; 6) {\n      return '不能小于 6 个字符'; // 返回文本即为提示信息\n    }\n  }\n});</pre>"
+		},
+		{
+			"title": "提交与事件",
+			"html": "<pre class='layui-code'>// 提交事件：对按钮设置 lay-submit 属性后触发\nform.on('submit(demo-submit)', function(data){\n  var field = data.field; // 获取表单全部字段值\n  console.log(data.elem); // 当前触发事件的元素 DOM 对象\n  return false; // 阻止默认 form 跳转\n});\n\n// 赋值 / 取值\nform.val('demo-form', { // filter 为表单域 lay-filter 值\n  username: '张三',\n  sex: '1'\n});\nvar data = form.val('demo-form'); // 取值</pre>"
 		}
 	],
 	"demos": [
+		{ "id": "form-basic", "type": "form", "filter": "demo-form", "title": "表单渲染" },
 		{
-			"id": "form-basic",
-			"type": "form",
-			"filter": "demo-form",
-			"title": "表单渲染"
+			"id": "form-date",
+			"type": "laydate",
+			"options": { "elem": "#demo-form-date-input" },
+			"title": "生日选择"
 		}
 	]
 }

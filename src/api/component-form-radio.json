@@ -1,12 +1,24 @@
 {
 	"title": "单选框",
-	"description": "基础单选框与单选框组。",
+	"description": "单选框是对 input type=radio 元素的美化替代，支持自定义标题模板与任意风格。",
 	"docs": "https://layui.dev/docs/2/form/radio.html",
 	"modules": ["form"],
 	"sections": [
 		{
 			"title": "单选框",
-			"html": "<form class=\"layui-form\" lay-filter=\"demo-form-radio\"><div class=\"layui-form-item\"><label class=\"layui-form-label\">性别</label><div class=\"layui-input-block\"><input type=\"radio\" name=\"sex\" value=\"male\" title=\"男\" checked><input type=\"radio\" name=\"sex\" value=\"female\" title=\"女\"></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">状态</label><div class=\"layui-input-block\"><input type=\"radio\" name=\"status\" value=\"1\" title=\"启用\" checked><input type=\"radio\" name=\"status\" value=\"0\" title=\"停用\"></div></div></form>"
+			"html": "<blockquote class='layui-elem-quote'>单选框组件是对 <em>&lt;input type='radio'&gt;</em> 元素的美化替代。</blockquote>"
+		},
+		{
+			"title": "普通单选框",
+			"html": "<form class='layui-form' lay-filter='demo-form-radio'><div class='layui-form-item'><div class='layui-input-block'><input type='radio' name='AAA' value='1' title='默认'><input type='radio' name='AAA' value='2' title='选中' checked><input type='radio' name='AAA' value='3' title='禁用' disabled></div></div></form><p class='layui-text'>属性说明：</p><table class='layui-table'><tbody><tr><td>title</td><td>设置单选框标题</td></tr><tr><td>checked</td><td>设置默认选中</td></tr><tr><td>disabled</td><td>设置禁用状态</td></tr><tr><td>value</td><td>设置值，否则选中时返回默认值 on（浏览器默认机制）。同组单选框一般设置相同 name</td></tr><tr><td>lay-skin</td><td>设置单选框风格，可选值：none（2.9.8+ 无样式），默认风格可不填</td></tr></tbody></table>"
+		},
+		{
+			"title": "自定义标题模板",
+			"html": "<p class='layui-text'>在 radio 元素后的相邻元素设置特定属性 <em>lay-radio</em>，可以与 radio 标题进行绑定：</p><form class='layui-form' lay-filter='demo-form-radio-custom'><div class='layui-form-item'><div class='layui-input-block'><input type='radio' name='BBB' value='0' title='默认'><div lay-radio>保密 <i class='layui-icon layui-icon-user'></i></div><input type='radio' name='BBB' value='1' checked><div lay-radio>管理员 <i class='layui-icon layui-icon-vercode'></i></div></div></div></form>"
+		},
+		{
+			"title": "单选框事件",
+			"html": "<p class='layui-text'><em>form.on('radio(filter)', callback);</em> —— radio 为单选框事件固定名称，filter 为单选框元素对应的 lay-filter 属性值。该事件在单选框被点击或选中时触发，callback 返回参数：</p><table class='layui-table'><tbody><tr><td>data.elem</td><td>获得 radio 原始 DOM 对象</td></tr><tr><td>data.elem.checked</td><td>获得 radio 选中状态</td></tr><tr><td>data.elem.value</td><td>获得 radio 值</td></tr><tr><td>data.othis</td><td>获得 radio 元素被替换后的 jQuery 对象</td></tr></tbody></table>"
 		}
 	],
 	"demos": [
@@ -15,6 +27,12 @@
 			"type": "form",
 			"filter": "demo-form-radio",
 			"title": "单选框渲染"
+		},
+		{
+			"id": "form-radio-custom",
+			"type": "form",
+			"filter": "demo-form-radio-custom",
+			"title": "自定义标题模板渲染"
 		}
 	]
 }

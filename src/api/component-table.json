@@ -1,34 +1,80 @@
 {
-	"title": "数据表格",
-	"description": "table 模块的基础列、排序与分页。",
+	"title": "表格组件",
+	"description": "table 是 Layui 中使用率极高的组件，以表格的承载方式对数据进行渲染、重载、排序、统计、分页等一系列交互操作，并提供了丰富的 API 用于扩展。",
 	"docs": "https://layui.dev/docs/2/table/",
 	"modules": ["table"],
-	"sections": [],
+	"sections": [
+		{
+			"title": "表格组件",
+			"html": "<blockquote class='layui-elem-quote'>表格组件 <em>table</em> 是 Layui 中使用率极高的一个组件，它以表格的承载方式对数据进行渲染、重载、排序、统计、分页等等一系列交互操作，并提供了丰富的 API 用于扩展，基本涵盖了日常业务所涉及的大部分需求。以下示例中的数据均为「静态模拟数据」，实际使用时换成您的真实接口即可。</blockquote>"
+		},
+		{
+			"title": "渲染方式",
+			"html": "<p class='layui-text'>table 提供了以下三种渲染模式，实际使用时一般按情况选择其中一种即可：</p><table class='layui-table'><thead><tr><th>渲染方式</th><th>描述</th></tr></thead><tbody><tr><td>方法配置渲染</td><td>通过核心方法 <em>table.render(options)</em> 完成的渲染（推荐），返回当前实例对象，包含 config、reload、resize 等成员</td></tr><tr><td>模板配置渲染</td><td>通过 <em>&lt;table&gt;</em> 标签的 <em>lay-options='{}'</em> 属性定义模板，组件自动解析并完成渲染（2.8+ 推荐，兼容 lay-data）</td></tr><tr><td>静态表格渲染</td><td>通过 <em>table.init(filter, options)</em> 对一段已包含数据的静态表格进行动态化转换</td></tr></tbody></table>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var table = layui.table</td><td>获得 table 模块</td></tr><tr><td>table.set(options)</td><td>设定全局默认属性项，必须先设置再执行渲染等操作</td></tr><tr><td>table.render(options)</td><td>table 组件渲染，核心方法</td></tr><tr><td>table.reload(id, options, deep)</td><td>表格完整重载，deep 为深度重载（2.6+）</td></tr><tr><td>table.reloadData(id, options) <sup>2.7+</sup></td><td>表格数据重载，仅重载数据不重载属性</td></tr><tr><td>table.checkStatus(id)</td><td>获取选中行相关数据</td></tr><tr><td>table.getData(id)</td><td>获取当前页所有行表格数据</td></tr><tr><td>table.setRowChecked(id, opts) <sup>2.8+</sup></td><td>设置行选中状态</td></tr><tr><td>table.exportFile(id, data, opts)</td><td>导出表格数据到本地文件</td></tr><tr><td>table.on('event(filter)', callback)</td><td>table 相关事件，如 toolbar、sort、row、rowDouble、colTool 等</td></tr></tbody></table>"
+		},
+		{
+			"title": "基础属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>类型</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定原始 table 元素，方法渲染方式必填</td><td>string/DOM</td><td>-</td></tr><tr><td>url</td><td>异步数据接口</td><td>string</td><td>-</td></tr><tr><td>data</td><td>直接赋值的数据源，与 url 二选一</td><td>array</td><td>-</td></tr><tr><td>cols</td><td>设置表头属性集，二维数组，详见官方文档「表头属性」</td><td>array</td><td>-</td></tr><tr><td>width / height</td><td>设置容器宽度 / 高度，默认自适应</td><td>number</td><td>-</td></tr><tr><td>cellMinWidth</td><td>常规单元格的最小宽度</td><td>number</td><td>60</td></tr><tr><td>page</td><td>是否开启分页</td><td>boolean</td><td>false</td></tr><tr><td>limit / limits</td><td>每页显示条数 / 每页条数的选择项</td><td>number/array</td><td>10 / [10,20,30,…]</td></tr><tr><td>loading</td><td>是否显示加载条</td><td>boolean</td><td>true</td></tr><tr><td>totalRow</td><td>是否开启合计行区域</td><td>boolean</td><td>false</td></tr><tr><td>escape</td><td>是否开启对内容的编码（转义 html）</td><td>boolean</td><td>true</td></tr><tr><td>autoSort</td><td>是否由前端自动进行排序（默认后端排序）</td><td>boolean</td><td>true</td></tr><tr><td>text</td><td>自定义文本，如空数据时的异常提示等</td><td>object</td><td>-</td></tr></tbody></table>"
+		},
+		{
+			"title": "表头属性（cols）",
+			"html": "<p class='layui-text'>表头属性是基础属性 <em>cols</em> 的子集，其使用频率甚至超过基础属性本身：</p><table class='layui-table'><thead><tr><th>属性名</th><th>描述</th></tr></thead><tbody><tr><td>field</td><td>数据字段名</td></tr><tr><td>title</td><td>列标题</td></tr><tr><td>width / minWidth</td><td>列宽 / 最小列宽</td></tr><tr><td>sort</td><td>是否开启排序</td></tr><tr><td>fixed</td><td>固定列，可选 left、right</td></tr><tr><td>type</td><td>列类型：checkbox、radio、numbers（序号）、space（空）</td></tr><tr><td>templet</td><td>自定义列模板，可为模板字符、选择器或函数</td></tr><tr><td>edit</td><td>单元格编辑类型：text 文本框</td></tr><tr><td>hide</td><td>是否初始隐藏列</td></tr><tr><td>align / style</td><td>单元格对齐方式 / 单元格样式</td></tr><tr><td>LAY_CHECKED</td><td>数据中含该字段且为 true 时，复选框列初始为选中状态</td></tr></tbody></table><pre class='layui-code'>table.render({\n  elem: '#test',\n  cols: [[\n    { type: 'checkbox', fixed: 'left' },\n    { field: 'id', title: 'ID', width: 80, sort: true },\n    { field: 'username', title: '用户名' }\n  ]],\n  data: [], // 或 url: '/api/data'\n  page: true\n});</pre>"
+		},
+		{
+			"title": "重载",
+			"html": "<p class='layui-text'>即对一段已经渲染好的表格重新设置属性并渲染，一般按照实际需求选择使用：</p><table class='layui-table'><thead><tr><th>重载方式</th><th>API</th><th>描述</th></tr></thead><tbody><tr><td>完整重载</td><td>table.reload(id, options, deep)</td><td>所有属性均可参与到重载中，表格会有一个直观的刷新效果</td></tr><tr><td>仅数据重载</td><td>table.reloadData(id, options, deep) <sup>2.7+</sup></td><td>仅重载数据相关属性，不重载 cols、url 等结构性属性</td></tr></tbody></table>"
+		}
+	],
 	"demos": [
 		{
 			"id": "table-basic",
 			"type": "table",
-			"title": "基础表格",
+			"title": "基础表格（分页与排序）",
 			"cols": [
 				[
-					{
-						"field": "id",
-						"title": "ID",
-						"width": 80,
-						"sort": true
-					},
-					{
-						"field": "username",
-						"title": "用户名"
-					},
-					{
-						"field": "city",
-						"title": "城市"
-					},
+					{ "field": "id", "title": "ID", "width": 80, "sort": true },
+					{ "field": "username", "title": "用户名" },
+					{ "field": "city", "title": "城市" },
+					{ "field": "experience", "title": "积分", "sort": true }
+				]
+			],
+			"data": [
+				{ "id": 1, "username": "张三", "city": "成都", "experience": 88 },
+				{ "id": 2, "username": "李四", "city": "杭州", "experience": 92 },
+				{ "id": 3, "username": "王五", "city": "重庆", "experience": 76 },
+				{ "id": 4, "username": "赵六", "city": "北京", "experience": 65 },
+				{ "id": 5, "username": "孙七", "city": "上海", "experience": 97 },
+				{ "id": 6, "username": "周八", "city": "广州", "experience": 71 },
+				{ "id": 7, "username": "吴九", "city": "深圳", "experience": 84 },
+				{ "id": 8, "username": "郑十", "city": "武汉", "experience": 59 },
+				{ "id": 9, "username": "王一一", "city": "南京", "experience": 90 },
+				{ "id": 10, "username": "李二二", "city": "西安", "experience": 66 },
+				{ "id": 11, "username": "张三三", "city": "苏州", "experience": 78 },
+				{ "id": 12, "username": "刘四四", "city": "长沙", "experience": 82 }
+			],
+			"page": true
+		},
+		{
+			"id": "table-fixed",
+			"type": "table",
+			"title": "固定列与复选框列",
+			"cols": [
+				[
+					{ "type": "checkbox", "fixed": "left" },
+					{ "field": "id", "title": "ID", "width": 80, "sort": true, "fixed": "left" },
+					{ "field": "username", "title": "用户名", "width": 120 },
+					{ "field": "city", "title": "城市" },
+					{ "field": "sign", "title": "签名" },
 					{
 						"field": "experience",
 						"title": "积分",
-						"sort": true
+						"width": 90,
+						"sort": true,
+						"fixed": "right"
 					}
 				]
 			],
@@ -37,22 +83,78 @@
 					"id": 1,
 					"username": "张三",
 					"city": "成都",
+					"sign": "人生就像一场修行",
 					"experience": 88
 				},
 				{
 					"id": 2,
 					"username": "李四",
 					"city": "杭州",
+					"sign": "心若阳光，何惧悲伤",
 					"experience": 92
 				},
 				{
 					"id": 3,
 					"username": "王五",
 					"city": "重庆",
+					"sign": "代码即生活",
 					"experience": 76
+				},
+				{
+					"id": 4,
+					"username": "赵六",
+					"city": "北京",
+					"sign": "热爱可抵岁月漫长",
+					"experience": 65
 				}
+			]
+		},
+		{
+			"id": "table-toolbar",
+			"type": "table",
+			"title": "开启头部工具栏与斑马纹",
+			"toolbar": true,
+			"even": true,
+			"cols": [
+				[
+					{ "type": "checkbox" },
+					{ "field": "id", "title": "ID", "width": 80, "sort": true },
+					{ "field": "username", "title": "用户名" },
+					{ "field": "city", "title": "城市" },
+					{ "field": "experience", "title": "积分", "sort": true }
+				]
 			],
-			"page": true
+			"data": [
+				{ "id": 1, "username": "张三", "city": "成都", "experience": 88 },
+				{ "id": 2, "username": "李四", "city": "杭州", "experience": 92 },
+				{ "id": 3, "username": "王五", "city": "重庆", "experience": 76 },
+				{ "id": 4, "username": "赵六", "city": "北京", "experience": 65 }
+			]
+		},
+		{
+			"id": "table-totalrow",
+			"type": "table",
+			"title": "开启统计行",
+			"totalRow": true,
+			"page": true,
+			"cols": [
+				[
+					{ "field": "id", "title": "ID", "width": 80, "sort": true },
+					{ "field": "username", "title": "用户名" },
+					{ "field": "experience", "title": "积分", "totalRow": true },
+					{ "field": "score", "title": "得分", "totalRow": true, "totalRowText": "合计" }
+				]
+			],
+			"data": [
+				{ "id": 1, "username": "张三", "experience": 88, "score": 80 },
+				{ "id": 2, "username": "李四", "experience": 92, "score": 85 },
+				{ "id": 3, "username": "王五", "experience": 76, "score": 90 },
+				{ "id": 4, "username": "赵六", "experience": 65, "score": 70 },
+				{ "id": 5, "username": "孙七", "experience": 97, "score": 88 },
+				{ "id": 6, "username": "周八", "experience": 71, "score": 75 },
+				{ "id": 7, "username": "吴九", "experience": 84, "score": 82 },
+				{ "id": 8, "username": "郑十", "experience": 59, "score": 68 }
+			]
 		}
 	]
 }

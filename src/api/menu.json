@@ -8,7 +8,7 @@
 			{
 				"id": "10",
 				"title": "首页",
-				"icon": "layui-icon layui-icon-console",
+				"icon": "layui-icon layui-icon-home",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/home.html"
@@ -24,15 +24,31 @@
 		]
 	},
 	{
+		"id": "core",
+		"title": "基础规范",
+		"icon": "layui-icon layui-icon-code-circle",
+		"type": 0,
+		"children": [
+			{
+				"id": "core-base",
+				"title": "底层方法",
+				"icon": "layui-icon layui-icon-fonts-code",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/layui.html"
+			}
+		]
+	},
+	{
 		"id": "ui",
 		"title": "页面元素",
-		"icon": "layui-icon layui-icon-auz",
+		"icon": "layui-icon layui-icon-component",
 		"type": 0,
 		"children": [
 			{
 				"id": "ui-grid",
 				"title": "栅格",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-cols",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/grid.html"
@@ -40,15 +56,31 @@
 			{
 				"id": "ui-color",
 				"title": "颜色",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-picture",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/color.html"
 			},
 			{
+				"id": "ui-class",
+				"title": "通用类",
+				"icon": "layui-icon layui-icon-fonts-strong",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/class.html"
+			},
+			{
+				"id": "ui-anim",
+				"title": "动画",
+				"icon": "layui-icon layui-icon-refresh",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/anim.html"
+			},
+			{
 				"id": "ui-button",
 				"title": "按钮",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-flag",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/button.html"
@@ -56,26 +88,42 @@
 			{
 				"id": "ui-icon",
 				"title": "字体图标",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-fonts-html",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/icon.html"
 			},
 			{
-				"id": "ui-anim",
-				"title": "动画",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/anim.html"
-			},
-			{
 				"id": "ui-badge",
 				"title": "徽章",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-circle-dot",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/badge.html"
+			},
+			{
+				"id": "ui-panel",
+				"title": "面板",
+				"icon": "layui-icon layui-icon-template",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/panel.html"
+			},
+			{
+				"id": "ui-timeline",
+				"title": "时间线",
+				"icon": "layui-icon layui-icon-time",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/timeline.html"
+			},
+			{
+				"id": "ui-progress",
+				"title": "进度条",
+				"icon": "layui-icon layui-icon-loading",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/progress.html"
 			},
 			{
 				"id": "ui-auxiliar",
@@ -86,65 +134,33 @@
 				"href": "iframe/auxiliar.html"
 			},
 			{
-				"id": "ui-class",
-				"title": "通用类",
-				"icon": "layui-icon layui-icon-face-smile",
+				"id": "ui-code",
+				"title": "代码修饰器",
+				"icon": "layui-icon layui-icon-fonts-code",
 				"type": 1,
 				"openType": "_iframe",
-				"href": "iframe/class.html"
-			},
-			{
-				"id": "ui-panel",
-				"title": "面板",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/panel.html"
-			},
-			{
-				"id": "ui-progress",
-				"title": "进度条",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/progress.html"
-			},
-			{
-				"id": "ui-timeline",
-				"title": "时间线",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/timeline.html"
+				"href": "iframe/code.html"
 			},
 			{
 				"id": "ui-fixbar",
 				"title": "固定边栏",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-top",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/fixbar.html"
-			},
-			{
-				"id": "ui-code",
-				"title": "代码修饰器",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/code.html"
 			}
 		]
 	},
 	{
 		"id": "form",
 		"title": "表单组件",
-		"icon": "layui-icon layui-icon-auz",
+		"icon": "layui-icon layui-icon-form",
 		"type": 0,
 		"children": [
 			{
 				"id": "form-basic",
 				"title": "表单",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-form",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/form.html"
@@ -152,7 +168,7 @@
 			{
 				"id": "form-input",
 				"title": "输入框",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-edit",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/form-input.html"
@@ -160,7 +176,7 @@
 			{
 				"id": "form-select",
 				"title": "下拉选择",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-triangle-d",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/form-select.html"
@@ -168,7 +184,7 @@
 			{
 				"id": "form-checkbox",
 				"title": "复选框",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-ok",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/form-checkbox.html"
@@ -176,7 +192,7 @@
 			{
 				"id": "form-radio",
 				"title": "单选框",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-radio",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/form-radio.html"
@@ -184,7 +200,7 @@
 			{
 				"id": "form-date",
 				"title": "日期选择",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-date",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/laydate.html"
@@ -192,7 +208,7 @@
 			{
 				"id": "form-upload",
 				"title": "文件上传",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-upload-drag",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/upload.html"
@@ -200,7 +216,7 @@
 			{
 				"id": "form-color",
 				"title": "颜色选择",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-picture",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/colorpicker.html"
@@ -208,7 +224,7 @@
 			{
 				"id": "form-slider",
 				"title": "滑块",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-slider",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/slider.html"
@@ -216,7 +232,7 @@
 			{
 				"id": "form-rate",
 				"title": "评分",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-rate",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/rate.html"
@@ -226,13 +242,13 @@
 	{
 		"id": "data",
 		"title": "数据展示",
-		"icon": "layui-icon layui-icon-auz",
+		"icon": "layui-icon layui-icon-table",
 		"type": 0,
 		"children": [
 			{
 				"id": "data-table",
 				"title": "数据表格",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-table",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/component-table.html"
@@ -240,7 +256,7 @@
 			{
 				"id": "data-treetable",
 				"title": "树形表格",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-tree",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/treeTable.html"
@@ -248,7 +264,7 @@
 			{
 				"id": "data-tree",
 				"title": "树组件",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-leaf",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/tree.html"
@@ -256,31 +272,31 @@
 			{
 				"id": "data-page",
 				"title": "分页",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-list",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/laypage.html"
 			},
 			{
-				"id": "data-carousel",
-				"title": "轮播",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/carousel.html"
-			},
-			{
 				"id": "data-flow",
 				"title": "流加载",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-water",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/flow.html"
 			},
 			{
+				"id": "data-carousel",
+				"title": "轮播",
+				"icon": "layui-icon layui-icon-carousel",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/carousel.html"
+			},
+			{
 				"id": "data-tabs",
 				"title": "标签页组件",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-tabs",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/tabs.html"
@@ -288,79 +304,87 @@
 			{
 				"id": "data-tab",
 				"title": "Tab 标签页",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-template-1",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/tab.html"
-			},
-			{
-				"id": "data-nav",
-				"title": "导航",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/nav.html"
-			},
-			{
-				"id": "data-menu",
-				"title": "菜单",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/menu.html"
 			}
 		]
 	},
 	{
 		"id": "interact",
-		"title": "弹层与交互",
-		"icon": "layui-icon layui-icon-auz",
+		"title": "导航交互",
+		"icon": "layui-icon layui-icon-app",
 		"type": 0,
 		"children": [
 			{
-				"id": "it-layer",
-				"title": "弹层组件",
-				"icon": "layui-icon layui-icon-face-smile",
+				"id": "it-nav",
+				"title": "导航",
+				"icon": "layui-icon layui-icon-website",
 				"type": 1,
 				"openType": "_iframe",
-				"href": "iframe/layer.html"
+				"href": "iframe/nav.html"
+			},
+			{
+				"id": "it-menu",
+				"title": "菜单",
+				"icon": "layui-icon layui-icon-app",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/menu.html"
 			},
 			{
 				"id": "it-dropdown",
 				"title": "下拉菜单",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-down",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/dropdown.html"
 			},
 			{
+				"id": "it-layer",
+				"title": "弹层组件",
+				"icon": "layui-icon layui-icon-layer",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/layer.html"
+			},
+			{
 				"id": "it-transfer",
 				"title": "穿梭框",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-transfer",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/transfer.html"
-			},
+			}
+		]
+	},
+	{
+		"id": "tools",
+		"title": "模板与工具",
+		"icon": "layui-icon layui-icon-util",
+		"type": 0,
+		"children": [
 			{
-				"id": "it-laytpl",
+				"id": "tools-laytpl",
 				"title": "模板引擎",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-template-1",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/laytpl.html"
 			},
 			{
-				"id": "it-util",
+				"id": "tools-util",
 				"title": "工具函数",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-util",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/util.html"
 			},
 			{
-				"id": "it-component",
+				"id": "tools-component",
 				"title": "组件构建器",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-component",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/component.html"
@@ -369,97 +393,17 @@
 	},
 	{
 		"id": "9",
-		"title": "列表页面",
-		"icon": "layui-icon layui-icon-auz",
+		"title": "应用示例",
+		"icon": "layui-icon layui-icon-website",
 		"type": 0,
 		"children": [
 			{
 				"id": "91",
 				"title": "查询表格",
-				"icon": "layui-icon layui-icon-face-smile",
+				"icon": "layui-icon layui-icon-search",
 				"type": 1,
 				"openType": "_iframe",
 				"href": "iframe/table.html"
-			}
-		]
-	},
-	{
-		"id": "2",
-		"title": "扩展组件",
-		"icon": "layui-icon layui-icon-auz",
-		"type": 0,
-		"children": [
-			{
-				"id": "21",
-				"title": "核心方法",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/layui.html"
-			},
-			{
-				"id": "22",
-				"title": "组件展示首页",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/component.html"
-			}
-		]
-	},
-	{
-		"id": "result",
-		"title": "结果页面",
-		"icon": "layui-icon layui-icon-auz",
-		"type": 0,
-		"children": [
-			{
-				"id": "success",
-				"title": "成功页面",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/layui.html"
-			},
-			{
-				"id": "failure",
-				"title": "失败页面",
-				"icon": "layui-icon layui-icon-face-cry",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/layui.html"
-			}
-		]
-	},
-	{
-		"id": "exception",
-		"title": "异常页面",
-		"icon": "layui-icon layui-icon-auz",
-		"type": 0,
-		"children": [
-			{
-				"id": "403",
-				"title": "403",
-				"icon": "layui-icon layui-icon-face-smile",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/layui.html"
-			},
-			{
-				"id": "404-menu",
-				"title": "404",
-				"icon": "layui-icon layui-icon-face-cry",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/layui.html"
-			},
-			{
-				"id": "500",
-				"title": "500",
-				"icon": "layui-icon layui-icon-face-cry",
-				"type": 1,
-				"openType": "_iframe",
-				"href": "iframe/layui.html"
 			}
 		]
 	}

@@ -1,12 +1,28 @@
 {
 	"title": "代码修饰器",
-	"description": "layui-code 代码块高亮。",
+	"description": "代码预览组件 code：对代码区块的修饰和对应的效果预览，可轻松适配第三方语法高亮器。",
 	"docs": "https://layui.dev/docs/2/code/",
 	"modules": ["code"],
 	"sections": [
 		{
-			"title": "代码示例",
-			"html": "<pre class=\"layui-code\" lay-title=\"JavaScript\">layui.use(function(){\n  var layer = layui.layer;\n  layer.msg(\"Hello World\");\n});</pre>"
+			"title": "Code 预览组件",
+			"html": "<blockquote class='layui-elem-quote'>代码预览组件 <em>code</em> 主要用于对代码区块的修饰和对应的效果预览，如 Layui 各组件文档中的示例演示。</blockquote><p class='layui-text'>除了在 layui.code(options) 方法中传递属性，也可以直接写在元素的 lay-options 属性上。</p>"
+		},
+		{
+			"title": "基础示例",
+			"html": "<pre class='layui-code' lay-title='JavaScript'>layui.use(function(){\n  var layer = layui.layer;\n  layer.msg('Hello World');\n});</pre><pre class='layui-code' lay-title='HTML' lay-options='{theme: \"dark\"}'>&lt;div class='layui-panel'&gt;\n  面板任意内容\n&lt;/div&gt;</pre><p class='layui-text'>第二段代码通过 <em>lay-options='{theme: \"dark\"}'</em> 开启深色主题。</p>"
+		},
+		{
+			"title": "方法",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>layui.code(options)</td><td>code 组件渲染，核心方法。参数 options 为基础属性选项</td></tr><tr><td>codeInst.config <sup>2.8.17+</sup></td><td>当前实例配置项</td></tr><tr><td>codeInst.reload(options) <sup>2.8.17+</sup></td><td>重载当前实例</td></tr><tr><td>codeInst.reloadCode(options) <sup>2.8.17+</sup></td><td>仅重载 code 部分</td></tr></tbody></table>"
+		},
+		{
+			"title": "属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>类型</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定元素选择器或 DOM 对象</td><td>string/DOM</td><td>-</td></tr><tr><td>code <sup>2.8.18+</sup></td><td>设置原始 code 值，默认取目标元素中的内容</td><td>string</td><td>-</td></tr><tr><td>preview <sup>2.8+</sup></td><td>是否开启 Code 预览功能：true 普通预览、false 关闭（默认）、'iframe' 在 iframe 中预览</td><td>boolean/string</td><td>false</td></tr><tr><td>layout <sup>2.8+</sup></td><td>开启预览后的面板布局方式，可选成员 code、preview，按数组顺序排列</td><td>array</td><td>-</td></tr><tr><td>style / codeStyle / previewStyle <sup>2.8+</sup></td><td>设置公共样式，及 code、预览区域的局部样式（局部样式优先）</td><td>string</td><td>-</td></tr><tr><td>title</td><td>设置 code 区域的标题</td><td>string</td><td>-</td></tr><tr><td>theme <sup>2.9+</sup></td><td>code 主题，可选 light、dark</td><td>string</td><td>light</td></tr><tr><td>id <sup>2.8+</sup></td><td>设置实例的唯一索引，以便用于其他操作</td><td>string</td><td>-</td></tr></tbody></table>"
+		},
+		{
+			"title": "小贴士",
+			"html": "<blockquote class='layui-elem-quote'>code 组件可广泛应用于技术类文档、博客等页面，可轻松适配第三方主流语法高亮器。</blockquote>"
 		}
 	],
 	"demos": []

@@ -17,7 +17,11 @@ layui.use(['jquery'], function () {
 		return [
 			'<div class="layui-card layui-margin-bottom">',
 			'<div class="layui-card-header">' + esc(demo.title || '示例 ' + (index + 1)) + '</div>',
-			'<div class="layui-card-body"><div id="demo-' + esc(demo.id) + '"></div></div>',
+			'<div class="layui-card-body"><div id="demo-' +
+				esc(demo.id) +
+				'">' +
+				(demo.html || '') +
+				'</div></div>',
 			'</div>',
 		].join('');
 	}
@@ -57,8 +61,12 @@ layui.use(['jquery'], function () {
 
 	function optionsOf(demo) {
 		var options = $.extend({}, demo, demo.options || {});
-		delete options.id;
-		delete options.type;
+		if (options.id === demo.id) {
+			delete options.id;
+		}
+		if (options.type === demo.type) {
+			delete options.type;
+		}
 		delete options.title;
 		delete options.options;
 		delete options.template;
@@ -80,6 +88,7 @@ layui.use(['jquery'], function () {
 
 	var renderers = {
 		form: function (demo) {
+			$content.find('[data-indeterminate]').prop('indeterminate', true);
 			layui.form.render(null, demo.filter || null);
 		},
 		table: function (demo) {
@@ -185,14 +194,82 @@ layui.use(['jquery'], function () {
 				}
 			});
 		},
-		util: function () {
+		util: function (demo) {
 			$content.find('[data-util-demo]').on('click', function () {
 				layui.layer.msg('util 事件：' + $(this).data('util-demo'));
+			});
+			if (demo.options && demo.options.mode === 'fixbar') {
+				run(demo, function (options) {
+					delete options.mode;
+					layui.util.fixbar(options);
+				});
+			}
+		},
+		flow: function (demo) {
+			run(demo, function (options) {
+				var elem = options.elem || '#demo-' + demo.id;
+				if (options.mode === 'lazyimg') {
+					layui.flow.lazyimg({
+						elem: elem + ' img',
+						scrollElem: options.scrollElem || elem,
+						id: options.id,
+					});
+					return;
+				}
+				var items = demo.items || [];
+				var perPage = demo.perPage || 6;
+				layui.flow.load({
+					elem: elem,
+					scrollElem: options.scrollElem,
+					isAuto: options.isAuto === undefined ? true : options.isAuto,
+					isLazyimg: options.isLazyimg || false,
+					end: options.end || '<p class="layui-text layui-text-center">没有更多了</p>',
+					id: options.id,
+					done: function (page, next) {
+						setTimeout(function () {
+							var start = (page - 1) * perPage;
+							var list = items.slice(start, start + perPage);
+							next(list.join(''), start + perPage < items.length);
+						}, 300);
+					},
+				});
 			});
 		},
 	};
 
+	function bindAnimDemos() {
+		var $target = $content.find('#demo-anim-target');
+		$content.find('#demo-anim-btn').on('click', function () {
+			var anim = 'layui-anim-down';
+			$target.removeClass(anim);
+			setTimeout(function () {
+				$target.addClass(anim);
+			});
+		});
+		$content.find('[data-anim]').on('click', function () {
+			var othis = $(this);
+			var anim = othis.attr('data-anim') || '';
+			if (!anim) {
+				return;
+			}
+			if (othis.hasClass('layui-anim-loop')) {
+				othis.removeClass(anim);
+				return;
+			}
+			othis.removeClass(anim);
+			setTimeout(function () {
+				othis.addClass(anim);
+			});
+			if (anim === 'layui-anim-fadeout') {
+				setTimeout(function () {
+					othis.removeClass(anim);
+				}, 1300);
+			}
+		});
+	}
+
 	function init(data) {
+		bindAnimDemos();
 		(data.demos || []).forEach(function (demo) {
 			var renderer = renderers[demo.type];
 			if (renderer) {

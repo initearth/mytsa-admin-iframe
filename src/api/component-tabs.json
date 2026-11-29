@@ -1,37 +1,86 @@
 {
 	"title": "标签页组件",
-	"description": "2.10+ 标签页组件 tabs。",
+	"description": "tabs 是 2.10 版本新增的加强型组件，可替代原 element 模块中的 tab 组件，支持动态操作、可关闭标签与丰富事件。",
 	"docs": "https://layui.dev/docs/2/tabs/",
 	"modules": ["tabs"],
-	"sections": [],
+	"sections": [
+		{
+			"title": "标签页组件",
+			"html": "<blockquote class='layui-elem-quote'><em>tabs</em> 是 2.10 版本新增的加强型组件，可替代原 <em>element</em> 模块中的 <em>tab</em> 组件，广泛应用于 Web 页面。旧 tab 组件仍会在后续若干版本中保留，但建议开发者尽量提前过渡到当前新的 tabs 组件。</blockquote>"
+		},
+		{
+			"title": "渲染",
+			"html": "<p class='layui-text'>组件支持以下三种渲染方式：</p><table class='layui-table'><thead><tr><th>方式</th><th>描述</th></tr></thead><tbody><tr><td>自动渲染</td><td>元素加载完毕后，自动对 <em>class='layui-tabs'</em> 目标元素完成一次渲染</td></tr><tr><td>方法渲染</td><td>通过 <em>tabs.render(options)</em> 传入 header / body 数组动态渲染，无需书写 HTML 结构</td></tr><tr><td>任意元素渲染</td><td>当 header、body 传入元素选择器数组（如 ['#tabsHeader', '&gt;li']）时，可为任意已有元素绑定标签切换功能</td></tr></tbody></table><pre class='layui-code'>&lt;div id='test'&gt;&lt;/div&gt;\n\nlayui.use(function(){\n  var tabs = layui.tabs;\n  tabs.render({\n    elem: '#test',\n    header: [{ title: 'Tab1' }, { title: 'Tab2' }],\n    body: [{ content: 'Tab content 1' }, { content: 'Tab content 2' }],\n    index: 0 // 初始选中标签索引\n  });\n});</pre>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var tabs = layui.tabs</td><td>获得 tabs 模块</td></tr><tr><td>tabs.render(options)</td><td>tabs 组件渲染，核心方法</td></tr><tr><td>tabs.add(id, opts)</td><td>新增一个标签项。opts 支持 title、content、id、mode（append/prepend/before/after）、active、closable、done 等</td></tr><tr><td>tabs.close(id, index, force)</td><td>关闭指定标签项，index 可为索引或 lay-id，force 为 true 时忽略 beforeClose 事件</td></tr><tr><td>tabs.closeMult(id, mode, index)</td><td>批量关闭标签。mode 可选 other（关闭其他）、right（关闭右侧）、all（全部关闭）</td></tr><tr><td>tabs.change(id, index, force)</td><td>切换到指定的标签项</td></tr><tr><td>tabs.data(id)</td><td>获取当前标签页相关数据（options、index、length 等）</td></tr><tr><td>tabs.getHeaderItem(id, index)</td><td>获取指定的标签头部项</td></tr><tr><td>tabs.getBodyItem(id, index)</td><td>获取指定的标签内容项</td></tr><tr><td>tabs.refresh(id)</td><td>刷新标签视图，如标签头部的滚动结构等</td></tr></tbody></table>"
+		},
+		{
+			"title": "属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>类型</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>组件渲染指定的目标元素选择器或 DOM 对象</td><td>string/DOM</td><td>-</td></tr><tr><td>id</td><td>组件渲染的唯一实例 ID</td><td>string</td><td>-</td></tr><tr><td>className</td><td>给主容器追加 CSS 类名，以便自定义样式</td><td>string</td><td>-</td></tr><tr><td>trigger</td><td>标签切换的触发事件</td><td>string</td><td>click</td></tr><tr><td>headerMode</td><td>标签头部的显示模式：auto 自动（默认）、scroll 始终滚动、normal 常规</td><td>string</td><td>auto</td></tr><tr><td>index</td><td>初始选中的标签索引或标签 lay-id 属性值</td><td>number/string</td><td>-</td></tr><tr><td>closable</td><td>是否开启标签项关闭功能</td><td>boolean</td><td>false</td></tr><tr><td>header</td><td>标签头部列表。传对象数组为方法渲染数据，传选择器数组则绑定任意元素</td><td>array</td><td>-</td></tr><tr><td>body</td><td>标签内容列表。成员为 { content: '…' } 或选择器</td><td>array</td><td>-</td></tr></tbody></table>"
+		},
+		{
+			"title": "事件",
+			"html": "<p class='layui-text'>通过 <em>tabs.on('event(id)', callback)</em> 绑定组件事件，在 before 类事件中 <em>return false</em> 可阻止默认的切换或关闭行为。</p><table class='layui-table'><thead><tr><th>event</th><th>描述</th></tr></thead><tbody><tr><td>afterRender</td><td>标签渲染后的事件</td></tr><tr><td>beforeChange</td><td>标签切换前的事件，数据中含 from / to 信息</td></tr><tr><td>afterChange</td><td>标签切换后的事件</td></tr><tr><td>beforeClose</td><td>标签关闭前的事件</td></tr><tr><td>afterClose</td><td>标签关闭后的事件</td></tr></tbody></table><pre class='layui-code'>tabs.on('beforeChange(testID)', function(data){\n  console.log(data.from.index); // 切换前的选中标签索引\n  console.log(data.to.index);   // 切换后的选中标签索引\n  // return false; // 阻止标签默认切换\n});</pre>"
+		}
+	],
 	"demos": [
 		{
-			"id": "tabs-basic",
+			"id": "tabs-method",
 			"type": "tabs",
-			"title": "基础标签页",
-			"header": [
-				{
-					"title": "面板一"
-				},
-				{
-					"title": "面板二"
-				},
-				{
-					"title": "面板三"
-				}
-			],
+			"title": "方法渲染",
+			"header": [{ "title": "Tab1" }, { "title": "Tab2" }, { "title": "Tab3" }],
 			"body": [
-				{
-					"content": "标签内容一"
-				},
-				{
-					"content": "标签内容二"
-				},
-				{
-					"content": "标签内容三"
-				}
+				{ "content": "Tab content 1" },
+				{ "content": "Tab content 2" },
+				{ "content": "Tab content 3" }
 			],
 			"index": 0
+		},
+		{
+			"id": "tabs-closable",
+			"type": "tabs",
+			"title": "可关闭标签",
+			"closable": true,
+			"header": [
+				{ "title": "首页" },
+				{ "title": "订单" },
+				{ "title": "用户" },
+				{ "title": "设置" }
+			],
+			"body": [
+				{ "content": "点击标签右上角的关闭图标可关闭标签项。" },
+				{ "content": "订单标签内容。" },
+				{ "content": "用户标签内容。" },
+				{ "content": "设置标签内容。" }
+			]
+		},
+		{
+			"id": "tabs-scroll",
+			"type": "tabs",
+			"title": "头部始终滚动模式",
+			"headerMode": "scroll",
+			"header": [
+				{ "title": "标签一" },
+				{ "title": "标签二" },
+				{ "title": "标签三" },
+				{ "title": "标签四" },
+				{ "title": "标签五" },
+				{ "title": "标签六" },
+				{ "title": "标签七" },
+				{ "title": "标签八" }
+			],
+			"body": [
+				{ "content": "内容一" },
+				{ "content": "内容二" },
+				{ "content": "内容三" },
+				{ "content": "内容四" },
+				{ "content": "内容五" },
+				{ "content": "内容六" },
+				{ "content": "内容七" },
+				{ "content": "内容八" }
+			]
 		}
 	]
 }

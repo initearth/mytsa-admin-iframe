@@ -1,20 +1,33 @@
 {
 	"title": "输入框",
-	"description": "单行文本、密码框与文本域。",
+	"description": "输入框组件是对文本框 input 和多行文本框 textarea 元素的扩展，支持前后置点缀、动态点缀等增强结构。",
 	"docs": "https://layui.dev/docs/2/form/input.html",
 	"modules": ["form"],
 	"sections": [
 		{
-			"title": "输入框",
-			"html": "<form class=\"layui-form\" lay-filter=\"demo-form-input\"><div class=\"layui-form-item\"><label class=\"layui-form-label\">用户名</label><div class=\"layui-input-block\"><input class=\"layui-input\" placeholder=\"请输入\"></div></div><div class=\"layui-form-item\"><label class=\"layui-form-label\">密码</label><div class=\"layui-input-block\"><input type=\"password\" class=\"layui-input\" placeholder=\"请输入密码\"></div></div><div class=\"layui-form-item layui-form-text\"><label class=\"layui-form-label\">备注</label><div class=\"layui-input-block\"><textarea class=\"layui-textarea\" placeholder=\"请输入备注\"></textarea></div></div></form>"
+			"title": "输入框 / 文本域",
+			"html": "<blockquote class='layui-elem-quote'>输入框组件是对文本框 <em>&lt;input type='text'&gt;</em> 和多行文本框 <em>&lt;textarea&gt;</em> 元素的扩展。</blockquote>"
+		},
+		{
+			"title": "普通输入框与文本域",
+			"html": "<form class='layui-form' lay-filter='demo-form-input'><div class='layui-form-item'><label class='layui-form-label'>文本框</label><div class='layui-input-block'><input type='text' name='text' placeholder='文本框' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>密码框</label><div class='layui-input-block'><input type='password' name='pwd' placeholder='请输入密码' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>禁用 / 只读</label><div class='layui-input-block'><input type='text' name='disabled' value='禁用或只读状态' disabled placeholder='请输入' class='layui-input'></div></div><div class='layui-form-item layui-form-text'><label class='layui-form-label'>多行文本框</label><div class='layui-input-block'><textarea name='area' placeholder='多行文本框' class='layui-textarea'></textarea></div></div></form>"
+		},
+		{
+			"title": "输入框点缀（2.8+）",
+			"html": "<p class='layui-text'>输入框点缀是指给普通输入框附加其他元素来进行动静态修饰，其结构包含：容器、前缀、输入框、后缀。可用类如下：</p><table class='layui-table'><tbody><tr><td>layui-input-group</td><td>前置和后置结构（自适应结构，可灵活控制前后置内容与输入框的宽度比例）</td></tr><tr><td>layui-input-wrap</td><td>前缀和后缀结构（纯修饰结构，前后缀宽度固定且其元素不可触及）</td></tr><tr><td>layui-input-prefix / layui-input-suffix</td><td>定义前缀 / 后缀</td></tr><tr><td>layui-input-split</td><td>叠加在前缀或后缀上时显示分隔框</td></tr></tbody></table><div class='layui-input-group' style='width: 320px;'><div class='layui-input-split layui-input-prefix'>前置信息</div><input type='text' lay-affix='clear' placeholder='前置和后置' autocomplete='off' class='layui-input'><div class='layui-input-split layui-input-suffix'>后置信息</div></div><div class='layui-input-wrap' style='width: 320px;'><div class='layui-input-prefix'><i class='layui-icon layui-icon-username'></i></div><input type='text' lay-affix='clear' placeholder='前缀图标' autocomplete='off' class='layui-input'></div><div class='layui-input-wrap' style='width: 320px;'><input type='text' placeholder='后缀图标' autocomplete='off' class='layui-input'><div class='layui-input-suffix'><i class='layui-icon layui-icon-down'></i></div></div><div class='layui-input-wrap' style='width: 320px;'><div class='layui-input-prefix'><i class='layui-icon layui-icon-date'></i></div><input type='text' placeholder='前缀和后缀' autocomplete='off' class='layui-input'><div class='layui-input-suffix'><i class='layui-icon layui-icon-down'></i></div></div><p class='layui-text'>注意「前置和后置」与「前缀和后缀」二者使用时切勿混淆。</p>"
+		},
+		{
+			"title": "动态点缀（2.8+）",
+			"html": "<p class='layui-text'>通过对输入框元素设置 <em>lay-affix</em> 属性来开启动态点缀：</p><table class='layui-table'><thead><tr><th>点缀</th><th>属性值</th><th>说明</th></tr></thead><tbody><tr><td>数字输入框</td><td>lay-affix='number'（2.8.9+）</td><td>替代原生数字输入框，支持 step、min、max、lay-precision 等属性</td></tr><tr><td>密码框显隐</td><td>lay-affix='eye'</td><td>一般搭配 input type='password' 使用，控制内容显示和隐藏</td></tr><tr><td>内容清除</td><td>lay-affix='clear'</td><td>一般搭配 input type='text' 使用，用于清除输入框的内容</td></tr></tbody></table><form class='layui-form' lay-filter='demo-form-input-affix'><div class='layui-input-wrap' style='width: 320px; margin-bottom: 10px;'><div class='layui-input-prefix'><i class='layui-icon layui-icon-password'></i></div><input type='password' lay-affix='eye' placeholder='密码显隐演示' autocomplete='off' class='layui-input'></div><div class='layui-input-wrap' style='width: 320px; margin-bottom: 10px;'><input type='text' lay-affix='clear' placeholder='内容清除演示' autocomplete='off' class='layui-input'></div><div style='width: 320px; margin-bottom: 10px;'><input type='number' lay-affix='number' lay-precision='2' step='0.01' min='0' max='10' placeholder='数字输入框（0~10）' autocomplete='off' class='layui-input'></div><div class='layui-input-wrap' style='width: 320px;'><textarea class='layui-textarea' placeholder='文本域内容清除演示' lay-affix='clear'></textarea></div></form>"
 		}
 	],
 	"demos": [
+		{ "id": "form-input", "type": "form", "filter": "demo-form-input", "title": "输入框渲染" },
 		{
-			"id": "form-input",
+			"id": "form-input-affix",
 			"type": "form",
-			"filter": "demo-form-input",
-			"title": "输入框渲染"
+			"filter": "demo-form-input-affix",
+			"title": "动态点缀渲染"
 		}
 	]
 }

@@ -1,14 +1,31 @@
 {
-	"title": "树形表格",
-	"description": "treeTable 模块支持树形数据与表格列。",
+	"title": "树表组件",
+	"description": "treeTable 是基于 table 组件延伸的树形表格组件（2.8+），支持常见的树组件功能，包括层级数据、平铺数据转换与异步加载。",
 	"docs": "https://layui.dev/docs/2/treeTable/",
 	"modules": ["treeTable"],
-	"sections": [],
+	"sections": [
+		{
+			"title": "树表组件",
+			"html": "<blockquote class='layui-elem-quote'>树表组件 <em>treeTable</em> 是基于 <em>table</em> 组件延伸的树形表格组件，支持常见的树组件功能。注意：该组件不支持 IE8，若要支持，可自行添加 polyfill 实现兼容。以下示例中的数据均为「静态模拟数据」，实际使用时换成真实接口即可。</blockquote>"
+		},
+		{
+			"title": "渲染与重载",
+			"html": "<p class='layui-text'><em>table</em> 组件的所有 API 与基础属性均适用于 <em>treeTable</em> 组件，渲染与重载的使用方式与 table 完全相同：</p><table class='layui-table'><thead><tr><th>重载方式</th><th>API</th></tr></thead><tbody><tr><td>完整重载</td><td>treeTable.reload(id, options)</td></tr><tr><td>仅数据重载</td><td>treeTable.reloadData(id, options)</td></tr></tbody></table>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>treeTable.render(options)</td><td>treeTable 组件渲染，核心方法</td></tr><tr><td>treeTable.getData(id, isSimpleData)</td><td>获取树表当前页数据，isSimpleData 为 true 时返回简单数据结构</td></tr><tr><td>treeTable.reloadAsyncNode(id, index)</td><td>异步模式下重载指定节点</td></tr><tr><td>treeTable.getNodeById(id, dataId)</td><td>获取节点信息集</td></tr><tr><td>treeTable.getNodesByFilter(id, filter, opts)</td><td>获取符合过滤规则的节点信息集</td></tr><tr><td>treeTable.updateNode(id, index, data)</td><td>更新行数据</td></tr><tr><td>treeTable.removeNode(id, index)</td><td>删除行记录</td></tr><tr><td>treeTable.addNodes(id, opts)</td><td>新增行记录</td></tr><tr><td>treeTable.expandNode(id, opts)</td><td>展开或关闭节点</td></tr><tr><td>treeTable.expandAll(id, expandFlag)</td><td>展开或关闭全部节点</td></tr><tr><td>treeTable.setRowChecked(id, opts)</td><td>设置行选中状态</td></tr><tr><td>treeTable.checkStatus(id)</td><td>获取选中行相关数据</td></tr><tr><td>treeTable.on('event(filter)', callback)</td><td>treeTable 相关事件</td></tr></tbody></table>"
+		},
+		{
+			"title": "tree 属性集",
+			"html": "<p class='layui-text'>treeTable 在 table 基础上专门提供了 <em>tree</em> 属性集：</p><table class='layui-table'><thead><tr><th>属性</th><th>描述</th></tr></thead><tbody><tr><td>tree.customName</td><td>自定义属性名集合：children、isParent、name、id、pid（默认 parentId）、icon</td></tr><tr><td>tree.view</td><td>视图相关属性集合：indent 缩进量（默认 14）、showIcon、iconOpen/iconClose/iconLeaf、dblClickExpand、expandAllDefault（2.8.7+ 默认展开全部节点）等</td></tr><tr><td>tree.data</td><td>数据相关属性集合：isSimpleData 是否使用平铺数据格式、rootPid 根节点的 pid 属性值、cascade 复选级联方式（all/parent/children/none）</td></tr><tr><td>tree.async</td><td>异步相关属性集合：enable 开启异步加载、url 接口地址、format 子节点数据处理回调、autoParam 自动参数等。异步加载子节点不应跟 isSimpleData 同时开启</td></tr><tr><td>tree.callback</td><td>事件回调集合：beforeExpand 展开前回调（返回 false 取消操作）、onExpand 展开或关闭后回调</td></tr></tbody></table><pre class='layui-code'>treeTable.render({\n  elem: '#id',\n  tree: {\n    view: { expandAllDefault: true },\n    data: { isSimpleData: true, rootPid: 0 }\n  },\n  cols: [[\n    { field: 'id', title: 'ID', width: 90 },\n    { field: 'name', title: '名称' }\n  ]],\n  data: []\n});</pre>"
+		}
+	],
 	"demos": [
 		{
 			"id": "treetable-basic",
 			"type": "treeTable",
-			"title": "树形表格",
+			"title": "层级数据渲染",
 			"tree": {
 				"view": {
 					"expandAllDefault": true
@@ -16,23 +33,10 @@
 			},
 			"cols": [
 				[
-					{
-						"type": "checkbox",
-						"fixed": "left"
-					},
-					{
-						"field": "id",
-						"title": "ID",
-						"width": 90
-					},
-					{
-						"field": "name",
-						"title": "名称"
-					},
-					{
-						"field": "owner",
-						"title": "负责人"
-					}
+					{ "type": "checkbox", "fixed": "left" },
+					{ "field": "id", "title": "ID", "width": 90 },
+					{ "field": "name", "title": "名称" },
+					{ "field": "owner", "title": "负责人" }
 				]
 			],
 			"data": [
@@ -41,22 +45,12 @@
 					"name": "系统管理",
 					"owner": "管理员",
 					"children": [
-						{
-							"id": 2,
-							"name": "用户管理",
-							"owner": "张三"
-						},
+						{ "id": 2, "name": "用户管理", "owner": "张三" },
 						{
 							"id": 3,
 							"name": "角色管理",
 							"owner": "李四",
-							"children": [
-								{
-									"id": 4,
-									"name": "权限分配",
-									"owner": "王五"
-								}
-							]
+							"children": [{ "id": 4, "name": "权限分配", "owner": "王五" }]
 						}
 					]
 				},
@@ -64,14 +58,34 @@
 					"id": 5,
 					"name": "业务管理",
 					"owner": "赵六",
-					"children": [
-						{
-							"id": 6,
-							"name": "订单管理",
-							"owner": "孙七"
-						}
-					]
+					"children": [{ "id": 6, "name": "订单管理", "owner": "孙七" }]
 				}
+			]
+		},
+		{
+			"id": "treetable-simple",
+			"type": "treeTable",
+			"title": "平铺数据转换",
+			"tree": {
+				"data": {
+					"isSimpleData": true,
+					"rootPid": 0
+				}
+			},
+			"cols": [
+				[
+					{ "field": "id", "title": "ID", "width": 90 },
+					{ "field": "name", "title": "名称" },
+					{ "field": "owner", "title": "负责人" }
+				]
+			],
+			"data": [
+				{ "id": 1, "name": "系统管理", "owner": "管理员", "parentId": 0 },
+				{ "id": 2, "name": "用户管理", "owner": "张三", "parentId": 1 },
+				{ "id": 3, "name": "角色管理", "owner": "李四", "parentId": 1 },
+				{ "id": 4, "name": "权限分配", "owner": "王五", "parentId": 3 },
+				{ "id": 5, "name": "业务管理", "owner": "赵六", "parentId": 0 },
+				{ "id": 6, "name": "订单管理", "owner": "孙七", "parentId": 5 }
 			]
 		}
 	]

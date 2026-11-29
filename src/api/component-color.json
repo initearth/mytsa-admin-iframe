@@ -1,16 +1,32 @@
 {
 	"title": "颜色",
-	"description": "主题色、背景色与文字色类。",
+	"description": "Layui 2.x 色彩体系：基色调、辅色调、中色调与七色调。",
 	"docs": "https://layui.dev/docs/2/color/",
 	"modules": [],
 	"sections": [
 		{
-			"title": "背景色",
-			"html": "<div class=\"layui-col-md2 layui-bg-red layui-text-center layui-padding-3\">red</div><div class=\"layui-col-md2 layui-bg-orange layui-text-center layui-padding-3\">orange</div><div class=\"layui-col-md2 layui-bg-green layui-text-center layui-padding-3\">green</div><div class=\"layui-col-md2 layui-bg-cyan layui-text-center layui-padding-3\">cyan</div><div class=\"layui-col-md2 layui-bg-blue layui-text-center layui-padding-3\">blue</div><div class=\"layui-col-md2 layui-bg-black layui-text-center layui-padding-3\">black</div>"
+			"title": "色彩理念",
+			"html": "<blockquote class='layui-elem-quote'>Layui 试图在清新与深沉之间寻求某种柔和，以不过分刺激大脑皮层的神经介质，反馈出经久耐看的微妙视图。您可以在我们精心调配的如下色系中合理搭配，减少不必要的违和感，从而使您的 Web 页面看上去尽可能融洽。</blockquote>"
 		},
 		{
-			"title": "文字色",
-			"html": "<span class=\"layui-font-red layui-font-18\">layui-font-red</span>&nbsp;&nbsp;<span class=\"layui-font-orange layui-font-18\">layui-font-orange</span>&nbsp;&nbsp;<span class=\"layui-font-green layui-font-18\">layui-font-green</span>&nbsp;&nbsp;<span class=\"layui-font-cyan layui-font-18\">layui-font-cyan</span>&nbsp;&nbsp;<span class=\"layui-font-blue layui-font-18\">layui-font-blue</span>&nbsp;&nbsp;<span class=\"layui-font-black layui-font-18\">layui-font-black</span>"
+			"title": "基色调",
+			"html": "<div class='layui-row layui-col-space15 ws-docs-color'><div class='layui-col-sm4'><div class='layui-bg-green'><p>#16baaa</p><p>蓝绿色</p></div></div><div class='layui-col-sm4'><div style='background-color:#16b777;color:#fff'><p>#16b777</p><p>清新绿</p></div></div><div class='layui-col-sm4'><div class='layui-bg-blue'><p>#1e9fff</p><p>经典蓝</p></div></div></div><p class='ws-docs-color-desc'>Layui 选取以象征清新与包容的「蓝绿色」作为主色调，它介于蓝与绿之间，亦可称之为「青色」，所谓青者，取之于蓝而深于绿，此间包罗万象，跨越时空。这也是我们对技术创作与人生哲学之间的一点思考。</p>"
+		},
+		{
+			"title": "辅色调",
+			"html": "<div class='layui-row layui-col-space15 ws-docs-color'><div class='layui-col-sm3'><div class='layui-bg-red'><p>#ff5722</p><p>错误 - Danger</p></div></div><div class='layui-col-sm3'><div class='layui-bg-orange'><p>#ffb800</p><p>警示 - Warning</p></div></div><div class='layui-col-sm3'><div style='background-color:#16b777;color:#fff'><p>#16b777</p><p>成功 - Success</p></div></div><div class='layui-col-sm3'><div style='background-color:#31bdec;color:#fff'><p>#31bdec</p><p>引导 - Info</p></div></div></div><p class='ws-docs-color-desc'>页面中同样也少不了辅助色彩的点缀，以对不同含义的内容加以区分。Layui 从暖色系（红/橙）和冷色系（绿/蓝）中，各自调取了我们认为最具代表性的颜色值，它们通常在不同的场景中发挥着不同的作用。</p>"
+		},
+		{
+			"title": "中色调",
+			"html": "<div class='layui-row layui-col-space15 ws-docs-color ws-docs-necolor'><div class='layui-col-md6'><div style='background-color:#fafafa;color:#5f5f5f'><p>#fafafa</p></div></div><div class='layui-col-md6'><div style='background-color:#f6f6f6;color:#5f5f5f'><p>#f7f7f7</p></div></div><div class='layui-col-md2'><div style='background-color:#eeeeee;color:#5f5f5f'><p>#eeeeee</p></div></div><div class='layui-col-md2'><div style='background-color:#e2e2e2;color:#5f5f5f'><p>#e2e2e2</p></div></div><div class='layui-col-md2'><div style='background-color:#dddddd;color:#5f5f5f'><p>#dddddd</p></div></div><div class='layui-col-md2'><div style='background-color:#d2d2d2;color:#5f5f5f'><p>#d2d2d2</p></div></div><div class='layui-col-md2'><div style='background-color:#cccccc;color:#5f5f5f'><p>#cccccc</p></div></div><div class='layui-col-md2'><div style='background-color:#c2c2c2;color:#5f5f5f'><p>#c2c2c2</p></div></div><div class='layui-col-md6'><div class='layui-bg-black'><p>#2f363c</p></div></div><div class='layui-col-md6'><div style='background-color:#23292e;color:#fff'><p>#23292e</p></div></div></div><p class='ws-docs-color-desc'>中性的颜色是页面中的重要组成部分，也被称之为无彩色系，一般用于文本、背景和边框等。它能对由彩色进行视觉冲淡，以达到和谐自然的效果。Layui 认为恰当的灰度调配代表着极简，这是一种神奇的色系，是视觉疲劳的栖息，低调而优雅，且永不过时。</p>"
+		},
+		{
+			"title": "七色调",
+			"html": "<div class='layui-row layui-col-space15 ws-docs-color ws-docs-bgcolor'><div class='layui-bg-red'>#ff5722 - 红</div><div class='layui-bg-orange'>#ffb800 - 橙</div><div class='layui-bg-green'>#16baaa - 绿</div><div class='layui-bg-blue'>#1e9fff - 蓝</div><div class='layui-bg-purple'>#a233c6 - 紫</div><div class='layui-bg-black'>#2f363c - 深</div><div class='layui-bg-gray'>#fafafa - 浅</div></div><p class='ws-docs-color-desc'>Layui 的色调基础，除了前面提到的主辅中色之外，还建立在以上罗列的七种颜色之上。你同样也可以遵循我们提供的色调方案去扩展你的页面元素，使得能与 Layui 的主题风格无缝融合。</p>"
+		},
+		{
+			"title": "标语",
+			"html": "<blockquote class='layui-elem-quote'>不热衷于视觉设计的开发者不是一个好作家。 —— 贤心</blockquote>"
 		}
 	],
 	"demos": []

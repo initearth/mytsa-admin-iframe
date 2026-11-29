@@ -1,19 +1,94 @@
 {
 	"title": "日期时间选择器",
-	"description": "laydate 模块的基础日期选择。",
+	"description": "laydate 提供了年、月、日、时、分、秒的多类型选择面板，也是 Layui 的常用组件之一。",
 	"docs": "https://layui.dev/docs/2/laydate/",
 	"modules": ["laydate"],
 	"sections": [
 		{
-			"title": "日期输入",
-			"html": "<div class=\"layui-form\"><input class=\"layui-input\" id=\"demo-laydate-basic\" placeholder=\"yyyy-MM-dd\"></div>"
+			"title": "日期与时间选择器",
+			"html": "<blockquote class='layui-elem-quote'>日期与时间选择器 <em>laydate</em> 提供了年、月、日、时、分、秒的多类型选择面板，也是 Layui 的常用组件之一。</blockquote>"
+		},
+		{
+			"title": "示例输入框",
+			"html": "<div class='layui-form'><div class='layui-form-item'><label class='layui-form-label'>日期选择器</label><div class='layui-input-block'><input type='text' id='demo-laydate-date' placeholder='yyyy-MM-dd' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>日期时间</label><div class='layui-input-block'><input type='text' id='demo-laydate-datetime' placeholder='yyyy-MM-dd HH:mm:ss' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>年选择器</label><div class='layui-input-block'><input type='text' id='demo-laydate-year' placeholder='yyyy' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>年月选择器</label><div class='layui-input-block'><input type='text' id='demo-laydate-month' placeholder='yyyy-MM' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>时间选择器</label><div class='layui-input-block'><input type='text' id='demo-laydate-time' placeholder='HH:mm:ss' class='layui-input'></div></div><div class='layui-form-item'><label class='layui-form-label'>范围选择</label><div class='layui-input-block'><input type='text' id='demo-laydate-range' placeholder=' - ' class='layui-input'></div></div></div><p class='layui-text'>点击对应输入框即可弹出对应类型的面板。type 属性支持：year 年、month 年月、date 日期（默认）、time 时间、datetime 日期时间。</p>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var laydate = layui.laydate</td><td>获得 laydate 模块。</td></tr><tr><td>laydate.render(options)</td><td>laydate 组件渲染，核心方法。除 elem 外，其他基础属性也可直接写在元素的 lay-options 属性中。</td></tr><tr><td>laydate.hint(id, opts) <em>2.8+</em></td><td>在对应的 laydate 组件面板上弹出提示层，opts 支持 content、ms。</td></tr><tr><td>laydate.getInst(id) <em>2.8+</em></td><td>获取组件对应的渲染实例。</td></tr><tr><td>laydate.unbind(id) <em>2.8+</em></td><td>对目标元素解除当前实例的绑定。</td></tr><tr><td>laydate.close(id) <em>2.7+</em></td><td>关闭日期面板，id 不填则关闭当前打开的日期面板。</td></tr><tr><td>laydate.getEndDate(month, year)</td><td>获取某月的最后一天。</td></tr></tbody></table>"
+		},
+		{
+			"title": "属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定元素选择器或 DOM 对象</td><td>-</td></tr><tr><td>type</td><td>面板选择类型：year 年、month 年月、date 日期、time 时间、datetime 日期时间</td><td>date</td></tr><tr><td>range</td><td>开启左右面板的范围选择，支持 boolean、自定义连接符 string、开始结束双选择器 array</td><td>false</td></tr><tr><td>format</td><td>自定义日期和时间值的返回格式，格式符：yyyy、MM、dd、HH、mm、ss</td><td>yyyy-MM-dd</td></tr><tr><td>value</td><td>默认值，遵循 format 设定</td><td>-</td></tr><tr><td>isInitValue</td><td>是否将 value 填入输入框</td><td>true</td></tr><tr><td>min / max</td><td>最小 / 最大日期时间值，支持字符串或数字（天）</td><td>-</td></tr><tr><td>position</td><td>弹出方式：absolute、fixed、static</td><td>absolute</td></tr><tr><td>btns</td><td>工具按钮，如 ['clear', 'now', 'confirm']</td><td>['clear', 'now', 'confirm']</td></tr><tr><td>ready / change / done</td><td>面板渲染后 / 日期时间被切换后 / 选择完毕的回调函数</td><td>-</td></tr></tbody></table>"
+		},
+		{
+			"title": "贴士",
+			"html": "<blockquote class='layui-elem-quote'>laydate 曾经可作为单独组件使用，鉴于维护成本的考量，目前 laydate 组件已完全集成到 Layui 中，而单独版本已不做同步维护。因此，建议直接使用 layui 中的 laydate 即可。</blockquote>"
 		}
 	],
 	"demos": [
 		{
-			"id": "laydate-basic",
+			"id": "laydate-static",
 			"type": "laydate",
-			"title": "日期选择器"
+			"title": "静态面板（position: static）",
+			"options": {
+				"elem": "#demo-laydate-static",
+				"position": "static",
+				"show": true
+			}
+		},
+		{
+			"id": "laydate-date",
+			"type": "laydate",
+			"title": "日期选择器（绑定上方输入框）",
+			"options": {
+				"elem": "#demo-laydate-date"
+			}
+		},
+		{
+			"id": "laydate-range",
+			"type": "laydate",
+			"title": "日期范围选择器（绑定上方输入框）",
+			"options": {
+				"elem": "#demo-laydate-range",
+				"type": "date",
+				"range": true
+			}
+		},
+		{
+			"id": "laydate-datetime",
+			"type": "laydate",
+			"title": "日期时间选择器（绑定上方输入框）",
+			"options": {
+				"elem": "#demo-laydate-datetime",
+				"type": "datetime"
+			}
+		},
+		{
+			"id": "laydate-year",
+			"type": "laydate",
+			"title": "年选择器（绑定上方输入框）",
+			"options": {
+				"elem": "#demo-laydate-year",
+				"type": "year"
+			}
+		},
+		{
+			"id": "laydate-month",
+			"type": "laydate",
+			"title": "年月选择器（绑定上方输入框）",
+			"options": {
+				"elem": "#demo-laydate-month",
+				"type": "month"
+			}
+		},
+		{
+			"id": "laydate-time",
+			"type": "laydate",
+			"title": "时间选择器（绑定上方输入框）",
+			"options": {
+				"elem": "#demo-laydate-time",
+				"type": "time"
+			}
 		}
 	]
 }

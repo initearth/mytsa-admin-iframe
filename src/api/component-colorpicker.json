@@ -1,20 +1,58 @@
 {
 	"title": "颜色选择器",
-	"description": "colorpicker 模块的基础用法。",
+	"description": "colorpicker 用于对颜色的快捷选择，支持 hex、rgb、rgba 三种颜色类型，可开启透明度与预定义颜色。",
 	"docs": "https://layui.dev/docs/2/colorpicker/",
 	"modules": ["colorpicker"],
 	"sections": [
 		{
-			"title": "颜色选择",
-			"html": "<div id=\"demo-colorpicker-basic\"></div>"
+			"title": "颜色选择器",
+			"html": "<blockquote class='layui-elem-quote'>颜色选择器 <em>colorpicker</em> 用于对颜色的快捷选择，支持 <em>hex,rgb,rgba</em> 三种颜色类型。</blockquote>"
+		},
+		{
+			"title": "渲染",
+			"html": "<p class='layui-text'>核心方法为 <em>colorpicker.render(options)</em>，除 <em>elem</em> 属性外，其他基础属性也可以直接写在元素的 <em>lay-options</em> 属性中，从而实现批量渲染。</p><pre class='layui-code'>&lt;div id='ID-test-colorpicker'&gt;&lt;/div&gt;\n&lt;div class='class-test-colorpicker' lay-options=&quot;{color: '#333'}&quot;&gt;&lt;/div&gt;\n\nlayui.use(function(){\n  var colorpicker = layui.colorpicker;\n  // 单个渲染\n  colorpicker.render({\n    elem: '#ID-test-colorpicker'\n  });\n  // 批量渲染\n  colorpicker.render({\n    elem: '.class-test-colorpicker'\n  });\n});</pre>"
+		},
+		{
+			"title": "属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定元素选择器或 DOM 对象</td><td>-</td></tr><tr><td>color</td><td>默认颜色值，格式跟随 format 属性</td><td>-</td></tr><tr><td>format</td><td>颜色显示/输入格式，支持 hex、rgb；若同时开启 alpha，则颜色值自动变为 rgba</td><td>hex</td></tr><tr><td>alpha</td><td>是否开启透明度</td><td>false</td></tr><tr><td>predefine</td><td>是否开启预定义颜色栏</td><td>false</td></tr><tr><td>colors</td><td>设置可选的颜色列表，需开启 predefine: true 有效</td><td>-</td></tr><tr><td>size</td><td>颜色框的尺寸，可选值：lg、sm、xs</td><td>sm</td></tr><tr><td>change</td><td>颜色被改变的回调函数，参数为当前颜色值</td><td>-</td></tr><tr><td>done</td><td>颜色选择完毕的回调函数，点击「确认」和「清除」按钮均会触发</td><td>-</td></tr><tr><td>cancel <em>2.8+</em></td><td>取消颜色选择的回调函数，一般点击非颜色选择面板区域触发</td><td>-</td></tr><tr><td>close <em>2.8+</em></td><td>颜色选择面板被关闭后即触发</td><td>-</td></tr></tbody></table><pre class='layui-code'>colorpicker.render({\n  elem: '#id',\n  change: function(value){\n    console.log(value); // 当前颜色值\n  },\n  done: function(value){\n    console.log(value); // 当前选中的颜色值\n  }\n});</pre>"
+		},
+		{
+			"title": "兼容性",
+			"html": "<blockquote class='layui-elem-quote'>colorpicker 组件支持 Chrome、Edge、Firefox 等所有高级浏览器，不支持 IE10 低版本浏览器。</blockquote>"
 		}
 	],
 	"demos": [
 		{
 			"id": "colorpicker-basic",
 			"type": "colorpicker",
-			"title": "颜色选择器",
+			"title": "基础用法",
 			"color": "#16baaa"
+		},
+		{
+			"id": "colorpicker-rgba",
+			"type": "colorpicker",
+			"title": "开启透明度（rgb + alpha 即 rgba）",
+			"color": "rgba(43,150,206,1)",
+			"format": "rgb",
+			"alpha": true
+		},
+		{
+			"id": "colorpicker-predefine",
+			"type": "colorpicker",
+			"title": "预定义颜色 + 大尺寸",
+			"color": "#16b777",
+			"predefine": true,
+			"colors": [
+				"#009688",
+				"#16baaa",
+				"#16b777",
+				"#1e9fff",
+				"#ff5722",
+				"#ffb800",
+				"#a233c6",
+				"#31bdec"
+			],
+			"size": "lg"
 		}
 	]
 }

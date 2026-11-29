@@ -1,12 +1,24 @@
 {
 	"title": "徽章",
-	"description": "数字徽章、状态点与小圆点。",
+	"description": "徽章 badge 通常作为修饰用途而存在：普通徽章、边框徽章与小圆点，可搭配按钮、导航、选项卡等元素。",
 	"docs": "https://layui.dev/docs/2/badge/",
-	"modules": [],
+	"modules": ["element"],
 	"sections": [
 		{
 			"title": "徽章",
-			"html": "<span class=\"layui-badge\">6</span> <span class=\"layui-badge layui-bg-green\">新</span> <span class=\"layui-badge layui-bg-orange\">热</span> <button class=\"layui-btn\">消息<span class=\"layui-badge\">9</span></button> <span class=\"layui-badge-dot\"></span>"
+			"html": "<blockquote class='layui-elem-quote'>徽章 <em>badge</em> 通常作为修饰用途而存在，它们本身细小而并不显眼，但掺杂在其它元素中就显得尤为突出了。</blockquote>"
+		},
+		{
+			"title": "普通徽章",
+			"html": "<span class='layui-badge'>6</span> <span class='layui-badge'>99</span> <span class='layui-badge'>61728</span> <span class='layui-badge'>赤</span> <span class='layui-badge layui-bg-orange'>橙</span> <span class='layui-badge layui-bg-green'>绿</span> <span class='layui-badge layui-bg-cyan'>青</span> <span class='layui-badge layui-bg-blue'>蓝</span> <span class='layui-badge layui-bg-black'>深</span> <span class='layui-badge layui-bg-gray'>浅</span><p class='layui-text'>边框徽章：</p><span class='layui-badge-rim'>6</span> <span class='layui-badge-rim'>Hot</span>"
+		},
+		{
+			"title": "小圆点",
+			"html": "<span class='layui-badge-dot'></span> <span class='layui-badge-dot layui-bg-orange'></span> <span class='layui-badge-dot layui-bg-green'></span> <span class='layui-badge-dot layui-bg-cyan'></span> <span class='layui-badge-dot layui-bg-blue'></span> <span class='layui-badge-dot layui-bg-black'></span> <span class='layui-badge-dot layui-bg-gray'></span>"
+		},
+		{
+			"title": "徽章的搭配",
+			"html": "<button class='layui-btn'>按钮甲 <span class='layui-badge layui-bg-gray'>1</span></button> <button class='layui-btn'>按钮乙 <span class='layui-badge-dot layui-bg-orange'></span></button><ul class='layui-nav' style='margin-top: 16px;'><li class='layui-nav-item'><a href='javascript:;'>菜单甲<span class='layui-badge'>9</span></a></li><li class='layui-nav-item'><a href='javascript:;'>菜单乙<span class='layui-badge-dot'></span></a></li></ul><div class='layui-tab layui-tab-brief' style='margin-top: 16px;'><ul class='layui-tab-title'><li class='layui-this'>标签1</li><li>标签2<span class='layui-badge-dot'></span></li><li>标签3<span class='layui-badge'>99+</span></li></ul><div class='layui-tab-content'></div></div><p class='layui-text'>徽章还可以自由佩戴在其他更多元素中，此处不做逐一列举。</p>"
 		}
 	],
 	"demos": []

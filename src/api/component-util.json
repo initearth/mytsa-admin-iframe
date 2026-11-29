@@ -1,19 +1,35 @@
 {
-	"title": "工具函数",
-	"description": "util 模块的批量事件与常用工具。",
+	"title": "工具模块",
+	"description": "util 是由工具类方法和小组件组成的集合，提供倒计时、相对时间、日期格式化、HTML 转义与批量事件处理等能力。",
 	"docs": "https://layui.dev/docs/2/util/",
 	"modules": ["util", "layer"],
 	"sections": [
 		{
-			"title": "批量事件",
-			"html": "<button class=\"layui-btn\" data-util-demo=\"fixbar\">固定边栏</button> <button class=\"layui-btn layui-btn-normal\" data-util-demo=\"countdown\">倒计时</button>"
+			"title": "工具模块",
+			"html": "<blockquote class='layui-elem-quote'>工具模块 <em>util</em> 是由工具类方法和小组件组成的集合。</blockquote>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var util = layui.util</td><td>获得 util 模块</td></tr><tr><td>util.fixbar(options)</td><td>固定条组件</td></tr><tr><td>util.countdown(options)</td><td>倒计时组件，支持 date、now、ready、clock、done 属性，实例含 clear() / reload() 方法</td></tr><tr><td>util.timeAgo(time, onlyDate)</td><td>某个时间在多久前。3 分钟内返回「刚刚」，30 天内返回「若干分钟/小时/天前」，超过 30 天返回日期字符</td></tr><tr><td>util.toDateString(time, format, options)</td><td>将毫秒数或日期对象转换成日期格式字符，默认格式 yyyy-MM-dd HH:mm:ss</td></tr><tr><td>util.digit(num, length)</td><td>数字前置补零，如 util.digit(7, 3) 返回 '007'</td></tr><tr><td>util.escape(str) / util.unescape(str)</td><td>转义和还原 HTML 字符</td></tr><tr><td>util.openWin(options) <sup>2.8+</sup></td><td>打开浏览器新标签页，基于 window.open() 的二次封装</td></tr><tr><td>util.on(attr, events, options)</td><td>批量事件处理，attr 默认读取元素上的 lay-on 属性（2.9+ 可省略）</td></tr></tbody></table>"
+		},
+		{
+			"title": "toDateString 格式列表",
+			"html": "<p class='layui-text'>参数 <em>format</em> 可用的格式列表（中括号中的字符会原样保留，2.8.13+）：</p><table class='layui-table'><thead><tr><th>格式</th><th>示例</th><th>描述</th></tr></thead><tbody><tr><td>yy / yyyy</td><td>23 / 2023</td><td>年，两位数 / 四位数</td></tr><tr><td>M / MM</td><td>1-12 / 01-12</td><td>月</td></tr><tr><td>d / dd</td><td>1-31 / 01-31</td><td>日</td></tr><tr><td>H / HH</td><td>0-23 / 00-23</td><td>小时，24 小时制</td></tr><tr><td>h / hh</td><td>1-12 / 01-12</td><td>小时，12 小时制</td></tr><tr><td>A</td><td>上午 / 下午</td><td>meridiem</td></tr><tr><td>m / mm</td><td>0-59 / 00-59</td><td>分钟</td></tr><tr><td>s / ss</td><td>0-59 / 00-59</td><td>秒</td></tr><tr><td>SSS</td><td>000-999</td><td>毫秒，三位数</td></tr></tbody></table>"
+		},
+		{
+			"title": "批量事件处理",
+			"html": "<p class='layui-text'>通过 <em>util.on(attr, events, options)</em> 可以对元素进行批量事件绑定，元素上通过 <em>lay-on</em>（或自定义属性名）声明事件名。以下按钮通过本页渲染器模拟了该交互（点击触发对应事件并给出提示）：</p><pre class='layui-code'>&lt;button class='layui-btn' lay-on='e1'&gt;事件 1&lt;/button&gt;\n\nlayui.use('util', function(){\n  var util = layui.util;\n  // 2.9+ 版本可省略 attr 参数，默认读取 lay-on\n  util.on({\n    e1: function(){\n      console.log(this); // 当前触发事件的 DOM 元素\n      layer.msg('触发了事件 1');\n    }\n  });\n});</pre>"
+		},
+		{
+			"title": "批量事件演示",
+			"html": "<button class='layui-btn' data-util-demo='e1'>事件 1</button> <button class='layui-btn layui-btn-normal' data-util-demo='e2'>事件 2</button> <button class='layui-btn layui-btn-primary' data-util-demo='e3'>事件 3</button>"
 		}
 	],
 	"demos": [
 		{
 			"id": "util-basic",
 			"type": "util",
-			"title": "util 事件"
+			"title": "批量事件"
 		}
 	]
 }

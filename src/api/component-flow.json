@@ -1,13 +1,92 @@
 {
 	"title": "流加载",
-	"description": "信息流列表样式与加载更多区域。",
+	"description": "流加载 flow 用于信息流和图片列表场景中的滚动按需加载，新内容随滚动追加显示，对前后端体验和性能优化有一定帮助。",
 	"docs": "https://layui.dev/docs/2/flow/",
-	"modules": [],
+	"modules": ["flow", "code"],
 	"sections": [
 		{
-			"title": "信息流",
-			"html": "<ul class=\"layui-flow-list\"><li class=\"layui-panel layui-margin-bottom\">流加载条目一</li><li class=\"layui-panel layui-margin-bottom\">流加载条目二</li><li class=\"layui-panel layui-margin-bottom\">流加载条目三</li></ul><button class=\"layui-btn layui-btn-primary\">加载更多</button>"
+			"title": "流加载",
+			"html": "<blockquote class='layui-elem-quote'>流加载 <em>flow</em> 是用于信息流和图片列表场景中的滚动按需加载，对前后端的体验和性能优化具有一定帮助。信息流是分页的另一种表现形式，新加载的内容不替换原有的内容，而是随着滚动条滚动而追加显示。</blockquote>"
+		},
+		{
+			"title": "信息流示例",
+			"html": "<pre class='layui-code' lay-title='滚动加载'>layui.use('flow', function(){\n  var flow = layui.flow;\n\n  // 流加载实例\n  flow.load({\n    elem: '#ID-flow-demo', // 流加载容器\n    scrollElem: '#ID-flow-demo', // 滚动条所在元素\n    done: function(page, next){ // 执行下一页的回调\n      // 模拟数据插入\n      setTimeout(function(){\n        var lis = [];\n        for(var i = 0; i &lt; 8; i++){\n          lis.push('&lt;li&gt;'+ ( (page-1)*8 + i + 1 ) +'&lt;/li&gt;');\n        }\n        // 第二参数：满足「加载更多」的条件，即后面仍有分页\n        next(lis.join(''), page &lt; 10); // 此处假设总页数为 10\n      }, 520);\n    }\n  });\n});</pre><p class='layui-text'>将 <em>isAuto</em> 设为 false 时，会在列表底部生成一个「加载更多」按钮（可通过 <em>moreText</em> 自定义文本），点击该按钮加载下一页数据。</p>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var flow = layui.flow</td><td>获得 flow 模块</td></tr><tr><td>基础接口 <sup>2.13+</sup></td><td>该组件由 component 构建，因此继承其提供的基础接口</td></tr><tr><td>flow.load(options)</td><td>信息流加载，核心方法</td></tr><tr><td>flow.lazyimg(options)</td><td>图片懒加载</td></tr></tbody></table>"
+		},
+		{
+			"title": "信息流属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>类型</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定元素选择器或 DOM 对象</td><td>string</td><td>-</td></tr><tr><td>scrollElem</td><td>指定触发流加载的滚动条所在元素选择器</td><td>string</td><td>document</td></tr><tr><td>isAuto</td><td>是否自动加载。设为 false 时在列表底部生成「加载更多」按钮</td><td>boolean</td><td>true</td></tr><tr><td>moreText <sup>2.9.11+</sup></td><td>设置「加载更多」按钮的文本</td><td>string</td><td>加载更多</td></tr><tr><td>end</td><td>设置加载完毕后的最尾部的内容，可传入任意 HTML 字符</td><td>string</td><td>没有更多了</td></tr><tr><td>isLazyimg</td><td>是否开启图片懒加载，与 flow.load 搭配使用</td><td>boolean</td><td>false</td></tr><tr><td>done</td><td>执行下一页的回调，返回当前页 page 与 next(html, hasMore) 函数</td><td>function</td><td>-</td></tr></tbody></table>"
+		},
+		{
+			"title": "图片懒加载",
+			"html": "<pre class='layui-code' lay-title='lazyimg'>flow.lazyimg({\n  elem: '#ID-flow-demo-lazyimg img', // 需进行懒加载的图片元素\n  scrollElem: '#ID-flow-demo-lazyimg' // 滚动条所在元素，默认 document\n});</pre><p class='layui-text'>将 <em>&lt;img src='占位图地址' lay-src='图片实际地址'&gt;</em> 放入容器，无论滚动条上滑还是下滑，都会始终加载当前屏的图片。</p>"
 		}
 	],
-	"demos": []
+	"demos": [
+		{
+			"id": "flow-auto",
+			"type": "flow",
+			"title": "自动加载（滚动条在容器内）",
+			"perPage": 4,
+			"items": [
+				"<div class='flow-item'>条目 1</div>",
+				"<div class='flow-item'>条目 2</div>",
+				"<div class='flow-item'>条目 3</div>",
+				"<div class='flow-item'>条目 4</div>",
+				"<div class='flow-item'>条目 5</div>",
+				"<div class='flow-item'>条目 6</div>",
+				"<div class='flow-item'>条目 7</div>",
+				"<div class='flow-item'>条目 8</div>",
+				"<div class='flow-item'>条目 9</div>",
+				"<div class='flow-item'>条目 10</div>",
+				"<div class='flow-item'>条目 11</div>",
+				"<div class='flow-item'>条目 12</div>"
+			],
+			"options": {
+				"scrollElem": "#demo-flow-auto",
+				"id": "flow-auto-demo"
+			}
+		},
+		{
+			"id": "flow-manual",
+			"type": "flow",
+			"title": "手动加载（点击「加载更多」按钮）",
+			"perPage": 5,
+			"items": [
+				"<div class='flow-item'>数据 1</div>",
+				"<div class='flow-item'>数据 2</div>",
+				"<div class='flow-item'>数据 3</div>",
+				"<div class='flow-item'>数据 4</div>",
+				"<div class='flow-item'>数据 5</div>",
+				"<div class='flow-item'>数据 6</div>",
+				"<div class='flow-item'>数据 7</div>",
+				"<div class='flow-item'>数据 8</div>",
+				"<div class='flow-item'>数据 9</div>",
+				"<div class='flow-item'>数据 10</div>",
+				"<div class='flow-item'>数据 11</div>",
+				"<div class='flow-item'>数据 12</div>",
+				"<div class='flow-item'>数据 13</div>",
+				"<div class='flow-item'>数据 14</div>",
+				"<div class='flow-item'>数据 15</div>"
+			],
+			"options": {
+				"isAuto": false,
+				"scrollElem": "#demo-flow-manual",
+				"id": "flow-manual-demo"
+			}
+		},
+		{
+			"id": "flow-lazyimg",
+			"type": "flow",
+			"title": "图片懒加载（滚动加载当前屏图片）",
+			"html": "<img src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' lay-src='../theme/login/images/banner.webp'><img src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' lay-src='../theme/login/images/banner.webp'><img src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' lay-src='../theme/login/images/banner.webp'><img src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' lay-src='../theme/login/images/banner.webp'><img src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' lay-src='../theme/login/images/banner.webp'><img src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' lay-src='../theme/login/images/banner.webp'>",
+			"options": {
+				"mode": "lazyimg",
+				"id": "flow-lazyimg-demo"
+			}
+		}
+	]
 }

@@ -1,19 +1,31 @@
 {
 	"title": "下拉菜单",
-	"description": "dropdown 模块的触发菜单。",
+	"description": "dropdown 是基于基础菜单结构衍生的多功能通用下拉菜单组件，可用作下拉菜单、右键菜单等独立面板弹出交互。",
 	"docs": "https://layui.dev/docs/2/dropdown/",
 	"modules": ["dropdown"],
 	"sections": [
 		{
 			"title": "下拉菜单",
-			"html": "<button class=\"layui-btn layui-btn-primary\" id=\"demo-dropdown-basic\">下拉菜单 <i class=\"layui-icon layui-icon-down\"></i></button>"
+			"html": "<blockquote class='layui-elem-quote'>下拉菜单 <em>dropdown</em> 是基于基础菜单结构衍生的多功能通用下拉菜单组件，它将原本静态呈现的菜单，通过各种事件的形式触发，从而以独立面板的形式弹出。不仅可用作常见的下拉菜单，更可用于右键菜单来实现更多的交互可能。</blockquote><p class='layui-text'>点击下方按钮查看效果：</p><button class='layui-btn layui-btn-primary' id='demo-dropdown-basic'>下拉菜单 <i class='layui-icon layui-icon-down'></i></button> <button class='layui-btn layui-btn-primary' id='demo-dropdown-content'>自定义内容面板 <i class='layui-icon layui-icon-down layui-font-12'></i></button> <button class='layui-btn layui-btn-primary' id='demo-dropdown-context'>右键菜单（contextmenu）</button> <button class='layui-btn layui-btn-primary' id='demo-dropdown-style'>自定义内容与样式</button>"
+		},
+		{
+			"title": "data 格式",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>类型</th></tr></thead><tbody><tr><td>title</td><td>菜单标题</td><td>string</td></tr><tr><td>id</td><td>菜单项唯一索引</td><td>number/string</td></tr><tr><td>type</td><td>菜单项类型：normal 普通（默认）、group 纵向组合收缩菜单、parent 横向父级菜单、- 分割线</td><td>string</td></tr><tr><td>href</td><td>菜单项的 url 地址，若填写则点击直接跳转</td><td>string</td></tr><tr><td>target</td><td>url 打开方式，需设置 href 后生效，如 _blank</td><td>string</td></tr><tr><td>disabled <em>2.8+</em></td><td>菜单项是否禁用状态</td><td>boolean</td></tr><tr><td>templet</td><td>自定义当前菜单项模板，优先级高于全局 templet</td><td>string/function</td></tr><tr><td>child</td><td>子级菜单数据集合，参数同父级，可无限嵌套</td><td>array</td></tr></tbody></table><p class='layui-text'>注 <em>2.8.14+</em>：可通过 <em>customName</em> 属性对 data 中常用字段进行自定义名称，如 <em>customName: {id: 'id', title: 'title', children: 'child'}</em>。</p>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>var dropdown = layui.dropdown</td><td>获得 dropdown 模块。</td></tr><tr><td>dropdown.render(options)</td><td>dropdown 组件渲染，核心方法。除 elem 外其他基础属性亦可写在元素 lay-options 属性中。</td></tr><tr><td>dropdown.reload(id, options)</td><td>完整重载，所有属性均可参与重载。</td></tr><tr><td>dropdown.reloadData(id, options) <em>2.8+</em></td><td>仅重载数据或内容，与数据无关的属性不参与重载。</td></tr><tr><td>dropdown.close(id) <em>2.8+</em></td><td>关闭对应的组件面板。</td></tr><tr><td>dropdown.open(id) <em>2.9.8+</em></td><td>打开对应的组件面板。</td></tr></tbody></table>"
+		},
+		{
+			"title": "属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性名</th><th>描述</th><th>默认值</th></tr></thead><tbody><tr><td>elem</td><td>绑定元素选择器或 DOM 对象</td><td>-</td></tr><tr><td>data</td><td>下拉菜单的数据源，格式见「data 格式」</td><td>-</td></tr><tr><td>id</td><td>实例唯一索引，未设置时默认取 elem 元素的 id 属性值</td><td>-</td></tr><tr><td>trigger</td><td>触发组件的事件类型，支持 click、hover、mousedown、contextmenu 等</td><td>click</td></tr><tr><td>show</td><td>是否渲染即显示组件面板</td><td>false</td></tr><tr><td>align</td><td>面板相对绑定元素的水平对齐方式：left、center、right</td><td>left</td></tr><tr><td>isAllowSpread / isSpreadItem</td><td>是否允许菜单组展开收缩 / 是否初始展开子菜单</td><td>true</td></tr><tr><td>accordion <em>2.8.18+</em></td><td>是否开启手风琴效果</td><td>false</td></tr><tr><td>delay</td><td>延迟触发的毫秒数，仅 trigger: 'hover' 时生效，如 300 或 [200, 300]</td><td>[200, 300]</td></tr><tr><td>shade <em>2.8+</em></td><td>弹出时的遮罩，支持透明度数字或 [透明度, 背景色] 数组</td><td>0</td></tr><tr><td>templet</td><td>全局定义菜单列表模板，支持任意 html 与 laytpl 模板语法</td><td>-</td></tr><tr><td>content</td><td>自定义组件内容，替代默认的菜单结构</td><td>-</td></tr><tr><td>clickScope <em>2.8+</em></td><td>设置触发点击事件的菜单范围，设为 all 则父子菜单均可触发事件</td><td>-</td></tr></tbody></table>"
 		}
 	],
 	"demos": [
 		{
 			"id": "dropdown-basic",
 			"type": "dropdown",
-			"title": "下拉菜单",
+			"title": "基础下拉菜单（绑定上方按钮）",
 			"elem": "#demo-dropdown-basic",
 			"data": [
 				{
@@ -29,9 +41,61 @@
 				},
 				{
 					"title": "更多",
-					"id": "more"
+					"id": "more",
+					"child": [
+						{
+							"title": "复制",
+							"id": "copy"
+						},
+						{
+							"title": "粘贴",
+							"id": "paste"
+						}
+					]
 				}
 			]
+		},
+		{
+			"id": "dropdown-content",
+			"type": "dropdown",
+			"title": "自定义内容面板（hover 触发）",
+			"elem": "#demo-dropdown-content",
+			"trigger": "hover",
+			"content": "<div style='padding: 12px 16px; width: 220px;'><h3 class='layui-font-16'>面板标题</h3><p class='layui-text'>在 content 属性中传入任意的 html 内容，可替代默认的下拉菜单结构，从而实现更丰富的弹出内容。</p></div>"
+		},
+		{
+			"id": "dropdown-context",
+			"type": "dropdown",
+			"title": "右键菜单（contextmenu 触发）",
+			"elem": "#demo-dropdown-context",
+			"trigger": "contextmenu",
+			"data": [
+				{
+					"title": "刷新",
+					"id": "refresh"
+				},
+				{
+					"title": "重命名",
+					"id": "rename"
+				},
+				{
+					"type": "-"
+				},
+				{
+					"title": "删除",
+					"id": "delete"
+				}
+			]
+		},
+		{
+			"id": "dropdown-style",
+			"type": "dropdown",
+			"title": "自定义内容与样式（hover 触发，居中对齐）",
+			"elem": "#demo-dropdown-style",
+			"trigger": "hover",
+			"align": "center",
+			"style": "background-color: #666; color: #fff; padding: 15px;",
+			"content": "自定义内容 123"
 		}
 	]
 }
