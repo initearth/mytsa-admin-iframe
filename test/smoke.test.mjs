@@ -27,6 +27,11 @@ describe('菜单数据', () => {
 		const collect = (items) => {
 			for (const item of items) {
 				ids.push(item.id);
+				assert.match(
+					item.icon,
+					/^layui-icon layui-icon-/,
+					`菜单图标缺少 layui-icon 基础类：${item.id} -> ${item.icon}`
+				);
 				if (item.children) collect(item.children);
 			}
 		};

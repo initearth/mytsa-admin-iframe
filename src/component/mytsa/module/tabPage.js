@@ -8,8 +8,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 		element = layui.element,
 		sanitize = layui.sanitize,
 		escapeHtml = sanitize.escapeHtml,
-		safeUrl = sanitize.safeUrl,
-		isFrameBlank = sanitize.isFrameBlank;
+		safeUrl = sanitize.safeUrl;
 
 	var tabPage = function (opt) {
 		this.option = opt;
@@ -140,13 +139,15 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 		$frame.after($hint);
 	}
 
-	// 判断 iframe 是否已从初始 about:blank 导航到目标地址；
-	// 跨域页面访问 location 会抛异常，能抛异常说明已完成导航
-	function isFrameNavigated(frame) {
+	// 判断 iframe 的目标文档是否已加载完成。
+	// 组件页正文由脚本在 load 之后注入，不能用 body 文本是否为空判断失败；
+	// 初始 about:blank 的文档 URL 仍是 about:blank，据此与真实目标文档区分。
+	function isFrameLoaded(frame) {
 		try {
-			var href = frame.contentWindow.location.href;
-			return !!href && href !== 'about:blank';
+			var doc = frame && frame.contentDocument;
+			return !!doc && doc.readyState === 'complete' && !!doc.URL && doc.URL !== 'about:blank';
 		} catch (error) {
+			// 跨域文档无法读取，按已导航处理，避免把可访问的 iframe 误判为失败
 			return true;
 		}
 	}
@@ -170,23 +171,19 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 			}
 			settled = true;
 			window.clearTimeout(timer);
+			clearFrameError(frame);
 			if (failed) {
 				showFrameError(frame, url);
 			}
 		}
 
 		// 新建 iframe 会先产生一次初始 about:blank 的 load 事件，
-		// 此时不应判为失败；只有真正导航到目标地址后才做内容判定
+		// 此时目标文档尚未就绪，不应判为失败
 		$(frame).on('load.mytsaGuard', function () {
-			if (!isFrameNavigated(frame)) {
+			if (!isFrameLoaded(frame)) {
 				return;
 			}
-			window.clearTimeout(timer);
-			settled = true;
-			clearFrameError(frame);
-			if (isFrameBlank(frame)) {
-				showFrameError(frame, url);
-			}
+			settle(false);
 		});
 
 		timer = window.setTimeout(function () {
@@ -194,12 +191,8 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 		}, 15000);
 
 		// 缓存命中等情况下 iframe 可能在绑定事件前就已完成导航，补一次同步判定
-		if (
-			frame.contentDocument &&
-			frame.contentDocument.readyState === 'complete' &&
-			isFrameNavigated(frame)
-		) {
-			settle(isFrameBlank(frame));
+		if (isFrameLoaded(frame)) {
+			settle(false);
 		}
 	}
 
@@ -596,8 +589,12 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 			});
 		}
 
+		$iframe.each(function () {
+			clearFrameError(this);
+		});
 		$iframe.attr('src', $iframe.attr('src'));
-		$iframe.off('load').on('load', function () {
+		// 只用独立命名空间解绑刷新回调，保留 load.mytsaGuard 的加载守卫
+		$iframe.off('load.mytsaRefresh').on('load.mytsaRefresh', function () {
 			if (!$iframeLoad || !$iframeLoad.length) {
 				return;
 			}

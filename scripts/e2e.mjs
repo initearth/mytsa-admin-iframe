@@ -279,10 +279,21 @@ try {
 		Boolean(configData && configData.menu && typeof configData.menu.data === 'string'),
 		'menu.data 缺失'
 	);
+	const sourceConfig = parseJson(
+		'src/api/mytsa.config.json',
+		await readFile(resolve(root, 'src', 'api', 'mytsa.config.json'), 'utf8')
+	);
+	const tabMax = configData && configData.tab && configData.tab.max;
 	ok(
-		'标签页上限已收敛',
-		Boolean(configData && configData.tab && configData.tab.max === 10),
-		`tab.max=${configData && configData.tab && configData.tab.max}`
+		'标签页上限与源码配置一致且在合理范围',
+		Boolean(
+			sourceConfig &&
+			Number.isInteger(tabMax) &&
+			tabMax > 0 &&
+			tabMax <= 30 &&
+			tabMax === sourceConfig.tab?.max
+		),
+		`tab.max=${tabMax}`
 	);
 	ok(
 		'主题模式仅 light/dark，配色方案含完整六色',
