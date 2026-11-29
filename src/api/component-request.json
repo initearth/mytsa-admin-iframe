@@ -1,0 +1,70 @@
+{
+	"title": "request 请求模块",
+	"description": "request 是基于 Promise 与 XHR 适配器的轻量请求模块，提供实例配置、请求/响应拦截器、取消令牌、统一错误码以及上传下载适配，可脱离后端独立演示。",
+	"docs": "https://layui.dev",
+	"modules": ["request"],
+	"sections": [
+		{
+			"title": "请求模块",
+			"html": "<blockquote class='layui-elem-quote'>request 模块位于 <em>component/request/</em>，通过 <em>layui.use('request')</em> 获取。核心用法：<em>request.createHttp(defaults)</em> 创建实例，实例提供 request、get、post、put、patch、delete、upload、download 等方法，并支持拦截器、取消与统一错误处理。以下演示均基于本地资源与模拟适配器，无需真实后端。</blockquote>"
+		},
+		{
+			"title": "快速上手",
+			"html": "<pre class='layui-code' lay-title='创建实例并发起请求'>layui.use('request', function(){\n  var request = layui.request;\n\n  var http = request.createHttp({\n    baseURL: '', // 基础地址，可与 url 拼接\n    timeout: 8000 // 超时时间（毫秒）\n  });\n\n  http.get('/api/user', { params: { id: 1 } }).then(function(res){\n    console.log(res.statusCode, res.data); // 响应对象：data / statusCode / header / config\n  }).catch(function(err){\n    if (request.isCancel(err)) {\n      // 取消请求\n    } else {\n      console.error(err.code, err.message); // 统一错误码\n    }\n  });\n});</pre>"
+		},
+		{
+			"title": "API",
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>request.createHttp(defaults)</td><td>创建请求实例，defaults 为实例级默认配置</td></tr><tr><td>http.request(config)</td><td>通用请求方法，config 支持 url、method、params、data、headers、timeout、signal、adapter 等</td></tr><tr><td>http.get / delete / head / options(url, options)</td><td>快捷方法（无请求体）</td></tr><tr><td>http.post / put / patch(url, data, options)</td><td>快捷方法（携带请求体，对象默认序列化为 JSON）</td></tr><tr><td>http.upload(url, options)</td><td>上传适配，支持 FormData 与进度回调</td></tr><tr><td>http.download(url, options)</td><td>下载适配，默认 responseType blob 并自动保存</td></tr><tr><td>http.interceptors.request / response</td><td>拦截器管理器：use(onFulfilled, onRejected)、eject(id)、clear()</td></tr><tr><td>http.defaults</td><td>实例合并后的默认配置</td></tr><tr><td>request.createCancelSource()</td><td>创建取消令牌：{ signal, cancel(reason) }，配合 config.signal 使用</td></tr><tr><td>request.isRequestError(value) / isCancel(value)</td><td>判断请求错误 / 是否为取消错误</td></tr><tr><td>request.createAuthInterceptor(options)</td><td>鉴权插件：自动附加令牌并在失效时触发刷新</td></tr></tbody></table>"
+		},
+		{
+			"title": "基础属性",
+			"html": "<table class='layui-table'><thead><tr><th>属性</th><th>描述</th><th>默认值</th></tr></thead><tbody><tr><td>url / method</td><td>请求地址 / 方法</td><td>'' / GET</td></tr><tr><td>baseURL</td><td>基础地址，与 url 拼接（url 为绝对地址时不拼接）</td><td>''</td></tr><tr><td>params / paramsSerializer</td><td>URL 查询参数 / 自定义序列化函数</td><td>null</td></tr><tr><td>data / headers</td><td>请求体 / 请求头</td><td>null / {}</td></tr><tr><td>timeout</td><td>超时时间（毫秒）</td><td>30000</td></tr><tr><td>responseType</td><td>响应类型，如 json、blob</td><td>json</td></tr><tr><td>validateStatus</td><td>状态码校验函数，不通过则抛出 ERR_BAD_STATUS</td><td>200 ~ 299</td></tr><tr><td>transformRequest / transformResponse</td><td>自定义请求 / 响应转换函数</td><td>null</td></tr><tr><td>signal</td><td>取消令牌的 signal，用于中断请求</td><td>null</td></tr><tr><td>adapter</td><td>自定义适配器函数，传入即替代内置 XHR / 上传 / 下载适配</td><td>null</td></tr><tr><td>onUploadProgress / onDownloadProgress</td><td>上传 / 下载进度回调</td><td>null</td></tr></tbody></table>"
+		},
+		{
+			"title": "错误码",
+			"html": "<p class='layui-text'>所有异常都会被统一转换为 <em>RequestError</em>，通过 <em>err.code</em> 区分：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ERR_INVALID_CONFIG</td><td>请求配置非法（如 url 为空）</td></tr><tr><td>ERR_NETWORK</td><td>网络异常</td></tr><tr><td>ERR_BAD_STATUS</td><td>HTTP 状态码不符合 validateStatus</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>响应解析或转换失败</td></tr><tr><td>ERR_CANCELED</td><td>请求已被取消</td></tr><tr><td>ERR_INTERCEPTOR</td><td>拦截器或适配器执行异常</td></tr></tbody></table>"
+		}
+	],
+	"demos": [
+		{
+			"id": "request-basic",
+			"type": "request",
+			"title": "真实请求（GET 本地 JSON，params 自动拼接）",
+			"options": {
+				"mode": "basic"
+			}
+		},
+		{
+			"id": "request-alias",
+			"type": "request",
+			"title": "方法别名（get / post / put / delete，模拟适配器回显）",
+			"options": {
+				"mode": "alias"
+			}
+		},
+		{
+			"id": "request-interceptor",
+			"type": "request",
+			"title": "拦截器（请求附加令牌，响应解包数据）",
+			"options": {
+				"mode": "interceptor"
+			}
+		},
+		{
+			"id": "request-error",
+			"type": "request",
+			"title": "统一错误处理（请求不存在的资源，预期 404）",
+			"options": {
+				"mode": "error"
+			}
+		},
+		{
+			"id": "request-cancel",
+			"type": "request",
+			"title": "取消请求（模拟慢请求，400ms 后取消）",
+			"options": {
+				"mode": "cancel"
+			}
+		}
+	]
+}

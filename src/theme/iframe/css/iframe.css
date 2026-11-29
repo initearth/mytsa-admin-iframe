@@ -206,3 +206,18 @@ body[data-component='flow'] .component-demo-content .layui-card-body > div[id^='
 	border: none;
 	background-color: #f2f2f2;
 }
+
+/* 请求模块演示页：日志输出区 */
+body[data-component='request'] .request-demo-log {
+	padding: 10px 12px;
+	background: #f8f8f8;
+	border: 1px solid #eee;
+	border-radius: 4px;
+	line-height: 1.9;
+	word-break: break-all;
+}
+
+body[data-component='request'] .request-demo-log:empty::after {
+	content: '执行中…';
+	color: #999;
+}

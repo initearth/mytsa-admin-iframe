@@ -235,6 +235,155 @@ layui.use(['jquery'], function () {
 				});
 			});
 		},
+		request: function (demo) {
+			run(demo, function (options) {
+				var request = layui.request;
+				var requestError = layui.requestError;
+				var out = $('#demo-' + demo.id);
+				if (!out.find('.request-demo-log').length) {
+					out.append('<div class="request-demo-log layui-text"></div>');
+				}
+				var $log = out.find('.request-demo-log');
+				var log = function (text) {
+					$log.append('<div class="request-demo-line">' + esc(text) + '</div>');
+				};
+				var mode = options.mode || 'basic';
+
+				if (mode === 'basic') {
+					var httpBasic = request.createHttp({ timeout: 8000 });
+					log('GET ../api/component-color.json?lang=zh-CN');
+					httpBasic
+						.get('../api/component-color.json', { params: { lang: 'zh-CN' } })
+						.then(function (res) {
+							log('✔ statusCode: ' + res.statusCode);
+							log('✔ 数据 title: ' + ((res.data && res.data.title) || ''));
+							log('✔ 顶层字段: ' + Object.keys(res.data || {}).join(', '));
+						})
+						.catch(function (err) {
+							log('✘ ' + err.code + ' ' + err.message);
+						});
+					return;
+				}
+
+				if (mode === 'alias') {
+					var echoAdapter = function (config) {
+						return Promise.resolve({
+							statusCode: 200,
+							header: {},
+							data: {
+								method: config.method,
+								url: config.url,
+								hasBody: config.data !== null && config.data !== undefined,
+							},
+						});
+					};
+					var httpEcho = request.createHttp({ adapter: echoAdapter });
+					Promise.all([
+						httpEcho.get('/api/users', { params: { id: 1 } }),
+						httpEcho.post('/api/users', { name: 'layui' }),
+						httpEcho.put('/api/users/1', { name: 'layui' }),
+						httpEcho.delete('/api/users/1'),
+					]).then(function (list) {
+						list.forEach(function (res) {
+							log(
+								'✔ ' +
+									res.data.method +
+									' ' +
+									res.data.url +
+									'（携带请求体: ' +
+									res.data.hasBody +
+									'）'
+							);
+						});
+					});
+					return;
+				}
+
+				if (mode === 'interceptor') {
+					var mockAdapter = function () {
+						return new Promise(function (resolve) {
+							setTimeout(function () {
+								resolve({
+									statusCode: 200,
+									header: {},
+									data: { code: 0, msg: 'ok', list: ['a', 'b', 'c'] },
+								});
+							}, 300);
+						});
+					};
+					var httpMock = request.createHttp({ adapter: mockAdapter });
+					httpMock.interceptors.request.use(function (config) {
+						config.headers['X-Token'] = 'demo-token';
+						log('请求拦截器：附加 X-Token，URL：' + config.url);
+						return config;
+					});
+					httpMock.interceptors.response.use(function (res) {
+						log('响应拦截器：code=' + res.data.code + '，解包 list 字段');
+						res.data = res.data.list;
+						return res;
+					});
+					httpMock.post('/api/mock/login', { user: 'layui' }).then(function (res) {
+						log('✔ 最终数据: ' + JSON.stringify(res.data));
+					});
+					return;
+				}
+
+				if (mode === 'error') {
+					var httpFail = request.createHttp({});
+					log('GET ../api/__not_found__.json（预期 404）');
+					httpFail.get('../api/__not_found__.json').catch(function (err) {
+						log('✘ isRequestError: ' + request.isRequestError(err));
+						log('✘ code: ' + err.code);
+						log('✘ message: ' + err.message);
+						log('✘ statusCode: ' + (err.response ? err.response.statusCode : '-'));
+					});
+					return;
+				}
+
+				if (mode === 'cancel') {
+					var RequestError = requestError.RequestError;
+					var CODES = requestError.CODES;
+					var slowAdapter = function (config) {
+						return new Promise(function (resolve, reject) {
+							var timer = setTimeout(function () {
+								resolve({ statusCode: 200, header: {}, data: 'ok' });
+							}, 2000);
+							var onAbort = function () {
+								clearTimeout(timer);
+								reject(
+									new RequestError('请求已被取消', {
+										code: CODES.CANCELED,
+										config: config,
+									})
+								);
+							};
+							if (!config.signal) {
+								return;
+							}
+							if (config.signal.aborted) {
+								return onAbort();
+							}
+							config.signal.addEventListener('abort', onAbort);
+						});
+					};
+					var httpSlow = request.createHttp({ adapter: slowAdapter });
+					var source = request.createCancelSource();
+					log('发出慢请求（约 2s 完成），400ms 后调用 source.cancel()');
+					httpSlow
+						.get('/api/mock/slow', { signal: source.signal })
+						.then(function (res) {
+							log('✔ 完成: ' + res.data);
+						})
+						.catch(function (err) {
+							log('✘ isCancel: ' + request.isCancel(err) + '，code: ' + err.code);
+						});
+					setTimeout(function () {
+						source.cancel('用户主动取消');
+						log('已调用 source.cancel("用户主动取消")');
+					}, 400);
+				}
+			});
+		},
 	};
 
 	function bindAnimDemos() {

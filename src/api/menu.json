@@ -406,5 +406,21 @@
 				"href": "iframe/table.html"
 			}
 		]
+	},
+	{
+		"id": "request",
+		"title": "请求模块",
+		"icon": "layui-icon layui-icon-engine",
+		"type": 0,
+		"children": [
+			{
+				"id": "request-demo",
+				"title": "请求演示",
+				"icon": "layui-icon layui-icon-link",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/request.html"
+			}
+		]
 	}
 ]
