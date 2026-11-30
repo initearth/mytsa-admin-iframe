@@ -56,7 +56,9 @@ describe('菜单数据', () => {
 				['_iframe', '_layer', '_blank'].includes(leaf.openType),
 				`菜单 openType 非法：${leaf.id} -> ${leaf.openType}`
 			);
-			assert.ok(await exists(join(src, leaf.href)), `菜单指向的页面不存在：${leaf.href}`);
+			// href 允许携带查询参数（如同一页面的不同演示分组），存在性按页面路径判断
+			const page = leaf.href.split(/[?#]/)[0];
+			assert.ok(await exists(join(src, page)), `菜单指向的页面不存在：${leaf.href}`);
 		}
 	});
 

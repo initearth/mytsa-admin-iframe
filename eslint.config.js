@@ -4,7 +4,16 @@ import globals from 'globals';
 export default [
 	{
 		// 忽略第三方/构建产物/缓存
-		ignores: ['node_modules/**', 'dist/**', 'src/component/layui/**', '.codeartsdoer/**'],
+		ignores: [
+			'node_modules/**',
+			'dist/**',
+			'server/**',
+			'src/component/layui/**',
+			'src/theme/plugin/**',
+			// extend.js 为自定义扩展入口脚手架，暂不参与 lint
+			'src/theme/extend/js/**',
+			'.codeartsdoer/**',
+		],
 	},
 	js.configs.recommended,
 	{

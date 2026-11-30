@@ -128,6 +128,7 @@
 		<!-- 资 源 引 入 -->
 		<script src="component/layui/layui.js"></script>
 		<script src="component/request/request.js"></script>
+		<script src="theme/request/js/request.config.js"></script>
 		<script>
 			layui.use(['form', 'request'], function () {
 				var form = layui.form;
@@ -135,7 +136,16 @@
 
 				form.on('submit(login)', function (data) {
 					http.post('/api/login', data.field, { meta: { auth: false } })
-						.then(function () {
+						.then(function (response) {
+							var data = response.data || {};
+							var token = data.token || (data.data && data.data.token);
+							if (token) {
+								try {
+									localStorage.setItem('mytsa-token', token);
+								} catch (error) {
+									// 存储异常（隐私模式等）不中断登录流程
+								}
+							}
 							window.location.href = 'panel.html';
 						})
 						.catch(function (error) {

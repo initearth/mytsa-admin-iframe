@@ -59,8 +59,33 @@ layui.define([], function (exports) {
 		return result;
 	}
 
+	// 全局基础配置：由 theme/request/js/request.config.js 通过 window.REQUEST_GLOBAL_DEFAULTS
+	// 静态注入，或通过 setGlobalDefaults 运行时合并；优先级低于实例 defaults 与单次配置
+	var GLOBAL_DEFAULTS = {};
+
+	function injectedGlobals() {
+		if (typeof window === 'undefined' || !isPlainObject(window.REQUEST_GLOBAL_DEFAULTS)) {
+			return {};
+		}
+		return window.REQUEST_GLOBAL_DEFAULTS;
+	}
+
+	function globalLayer() {
+		return merge(GLOBAL_DEFAULTS, injectedGlobals());
+	}
+
+	function setGlobalDefaults(partial) {
+		if (isPlainObject(partial)) {
+			GLOBAL_DEFAULTS = merge(GLOBAL_DEFAULTS, partial);
+		}
+		return clone(GLOBAL_DEFAULTS);
+	}
+
 	function resolveConfig(instanceDefaults, requestConfig) {
-		return merge(merge(DEFAULTS, instanceDefaults || {}), requestConfig || {});
+		return merge(
+			merge(merge(DEFAULTS, globalLayer()), instanceDefaults || {}),
+			requestConfig || {}
+		);
 	}
 
 	exports('requestConfig', {
@@ -69,5 +94,6 @@ layui.define([], function (exports) {
 		clone: clone,
 		merge: merge,
 		resolveConfig: resolveConfig,
+		setGlobalDefaults: setGlobalDefaults,
 	});
 });

@@ -1,6 +1,11 @@
 node_modules/
 dist/
 dist*.tmp/
+server/vendor/
+server/runtime/
+server/public/uploads/
+server/public/static/
+server/.env
 *.log
 .DS_Store
 .idea/

@@ -414,12 +414,108 @@
 		"type": 0,
 		"children": [
 			{
-				"id": "request-demo",
-				"title": "请求演示",
-				"icon": "layui-icon layui-icon-link",
+				"id": "request-api",
+				"title": "API",
+				"icon": "layui-icon layui-icon-list",
 				"type": 1,
 				"openType": "_iframe",
-				"href": "iframe/request.html"
+				"href": "iframe/request.html?group=api"
+			},
+			{
+				"id": "request-guide",
+				"title": "Guide",
+				"icon": "layui-icon layui-icon-read",
+				"type": 0,
+				"children": [
+					{
+						"id": "request-demo-basic",
+						"title": "基础请求",
+						"icon": "layui-icon layui-icon-link",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=basic"
+					},
+					{
+						"id": "request-demo-config",
+						"title": "请求配置",
+						"icon": "layui-icon layui-icon-set",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=config"
+					},
+					{
+						"id": "request-demo-interceptor",
+						"title": "拦截器",
+						"icon": "layui-icon layui-icon-code-circle",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=interceptor"
+					},
+					{
+						"id": "request-demo-cancel",
+						"title": "取消请求",
+						"icon": "layui-icon layui-icon-close",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=cancel"
+					},
+					{
+						"id": "request-demo-upload",
+						"title": "上传",
+						"icon": "layui-icon layui-icon-upload",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=upload"
+					},
+					{
+						"id": "request-demo-download",
+						"title": "下载",
+						"icon": "layui-icon layui-icon-download-circle",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=download"
+					},
+					{
+						"id": "request-demo-error",
+						"title": "错误处理",
+						"icon": "layui-icon layui-icon-error",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=error"
+					},
+					{
+						"id": "request-demo-auth",
+						"title": "鉴权插件",
+						"icon": "layui-icon layui-icon-vercode",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=auth"
+					}
+				]
+			},
+			{
+				"id": "request-example",
+				"title": "完整示例",
+				"icon": "layui-icon layui-icon-template-1",
+				"type": 0,
+				"children": [
+					{
+						"id": "request-example-auth",
+						"title": "auth",
+						"icon": "layui-icon layui-icon-vercode",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=auth-full"
+					},
+					{
+						"id": "request-example-normal",
+						"title": "普通请求",
+						"icon": "layui-icon layui-icon-link",
+						"type": 1,
+						"openType": "_iframe",
+						"href": "iframe/request.html?group=normal-request"
+					}
+				]
 			}
 		]
 	}

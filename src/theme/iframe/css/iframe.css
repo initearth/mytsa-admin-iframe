@@ -20,6 +20,24 @@
 	background: #f6f6f6;
 }
 
+/* 演示分组标题（如 request 页的多个文档小节） */
+.component-demo-group {
+	margin: 26px 0 14px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #eee;
+}
+
+.component-demo-group h2 {
+	margin: 0 0 4px;
+	font-size: 18px;
+}
+
+.component-demo-group p {
+	margin: 0;
+	color: #5f5f5f;
+	font-size: 13px;
+}
+
 /* 颜色文档页：按 Layui 2.x 色系展示色板 */
 body[data-component='color'] .ws-docs-color > div > div,
 body[data-component='color'] .ws-docs-bgcolor > div {
@@ -172,7 +190,104 @@ body[data-component='request'] .request-demo-log {
 	word-break: break-all;
 }
 
+body[data-component='request'] .request-demo-controls {
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-demo-controls .layui-btn {
+	margin-right: 8px;
+}
+
 body[data-component='request'] .request-demo-log:empty::after {
 	content: '执行中…';
 	color: #999;
+}
+
+/* 请求模块 Guide 页：请求控制台 */
+body[data-component='request'] .request-pg-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-pg-method {
+	width: 110px;
+	flex: none;
+}
+
+body[data-component='request'] .request-pg-row .request-pg-url {
+	flex: 1;
+	min-width: 240px;
+	width: auto;
+}
+
+body[data-component='request'] .request-pg-tuning {
+	font-size: 13px;
+	color: #5f5f5f;
+}
+
+body[data-component='request'] .request-pg-tuning label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: 16px;
+}
+
+body[data-component='request'] .request-pg-tuning .layui-input {
+	width: 120px;
+	height: 30px;
+	padding: 2px 8px;
+}
+
+body[data-component='request'] .request-pg-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	color: #5f5f5f;
+	cursor: pointer;
+}
+
+body[data-component='request'] .request-pg-params {
+	width: 100%;
+	min-height: 68px;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	resize: vertical;
+}
+
+body[data-component='request'] .request-pg-progress {
+	height: 6px;
+	border-radius: 3px;
+	background: #eee;
+	overflow: hidden;
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-pg-progress-inner {
+	height: 100%;
+	width: 0;
+	background: #16baaa;
+	transition: width 0.15s;
+}
+
+body[data-component='request'] .request-pg-status {
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-pg-status.request-pg-ok {
+	color: #16b777;
+}
+
+body[data-component='request'] .request-pg-status.request-pg-err {
+	color: #ff5722;
+}
+
+body[data-component='request'] .request-pg-history-item {
+	padding: 4px 0;
+	border-top: 1px dashed #eee;
+	font-size: 12px;
+	color: #8d8d8d;
 }

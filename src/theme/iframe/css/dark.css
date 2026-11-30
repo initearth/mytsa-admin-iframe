@@ -125,6 +125,87 @@ html.mytsa-embedded .iframe-container {
 	color: var(--lay-color-text-2);
 }
 
+/* 表格容器各区域（视图 / 头部 / 工具栏 / 分页 / 合计 / 列工具条）在暗色下的适配：
+   浅色背景来自 extend.css 的 --scheme-card-bg 兜底白色，必须整组覆盖 */
+.dark .layui-table-view,
+.dark .layui-table-header,
+.dark .layui-table-tool,
+.dark .layui-table-page,
+.dark .layui-table-total,
+.dark .layui-table-column,
+.dark .layui-table-mend,
+.dark .layui-table-grid-down {
+	background-color: var(--lay-color-bg-2);
+}
+
+.dark .layui-table-total,
+.dark .layui-table-column,
+.dark .layui-table-mend,
+.dark .layui-table-fixed-r {
+	border-color: var(--lay-color-border-2);
+}
+
+.dark .layui-table-grid-down {
+	color: var(--lay-color-text-3);
+}
+
+.dark .layui-table-grid-down:hover {
+	background-color: var(--lay-color-fill-1);
+}
+
+/* 表格内的 primary 复选框（未选中态）在暗色下不使用白色方块 */
+.dark .layui-form-checkbox[lay-skin='primary']:not(.layui-form-checked) > i {
+	background-color: transparent;
+	border-color: var(--lay-color-border-3);
+}
+
+.dark .layui-form-checkbox[lay-skin='primary'] > div {
+	color: var(--lay-color-text-2);
+}
+
+/* 演示分组标题在暗色下的适配 */
+.dark .component-demo-group {
+	border-bottom-color: var(--lay-color-border-2);
+}
+
+.dark .component-demo-group h2 {
+	color: var(--lay-color-text-1);
+}
+
+.dark .component-demo-group p {
+	color: var(--lay-color-text-3);
+}
+
+/* 穿梭框（transfer）在暗色下的适配 */
+.dark .layui-transfer-box,
+.dark .layui-transfer-header,
+.dark .layui-transfer-search {
+	border-color: var(--lay-color-border-2);
+}
+
+.dark .layui-transfer-box {
+	background-color: var(--lay-color-bg-2);
+}
+
+.dark .layui-transfer-search .layui-icon-search {
+	color: var(--lay-color-text-3);
+}
+
+.dark .layui-transfer-data li:hover {
+	background-color: var(--lay-color-fill-1);
+}
+
+.dark .layui-transfer-data .layui-none {
+	color: var(--lay-color-text-4);
+}
+
+/* layui 对禁用按钮使用了 !important，需同样覆盖 */
+.dark .layui-transfer-active .layui-btn-disabled {
+	background-color: var(--lay-color-bg-4) !important;
+	border-color: var(--lay-color-border-2) !important;
+	color: var(--lay-color-text-4) !important;
+}
+
 .dark .layui-table td,
 .dark .layui-table th,
 .dark .layui-table-header,
@@ -311,4 +392,211 @@ html.mytsa-embedded .iframe-container {
 
 .dark .layui-code-item {
 	border-color: var(--lay-color-border-2);
+}
+
+/* 日期时间选择器（laydate）在暗色下的适配 */
+.dark .layui-laydate,
+.dark .layui-laydate-hint {
+	background-color: var(--lay-color-bg-3);
+	border-color: var(--lay-color-border-2);
+	color: var(--lay-color-text-2);
+	box-shadow: var(--lay-shadow-2);
+}
+
+.dark .layui-laydate-header {
+	color: var(--lay-color-text-1);
+}
+
+.dark .layui-laydate-header i {
+	color: var(--lay-color-text-3);
+}
+
+.dark .layui-laydate-header i:hover,
+.dark .layui-laydate-header span:hover {
+	color: var(--lay-color-primary);
+}
+
+.dark .layui-laydate-content {
+	color: var(--lay-color-text-2);
+}
+
+.dark .layui-laydate-content th {
+	color: var(--lay-color-text-3);
+}
+
+.dark .layui-laydate-content td {
+	color: var(--lay-color-text-2);
+	border-color: var(--lay-color-border-2);
+}
+
+.dark .layui-laydate-content td > div:hover,
+.dark .layui-laydate-list li:hover,
+.dark .layui-laydate-shortcut > li:hover {
+	background-color: var(--lay-color-fill-3);
+	color: var(--lay-color-text-1);
+}
+
+.dark .laydate-day-prev,
+.dark .laydate-day-next {
+	color: var(--lay-color-text-4) !important;
+}
+
+.dark .layui-laydate .laydate-disabled,
+.dark .layui-laydate .laydate-disabled:hover {
+	color: var(--lay-color-text-4) !important;
+}
+
+.dark .layui-laydate-content td.laydate-day-now {
+	color: var(--lay-color-primary);
+}
+
+.dark .layui-laydate-content td.laydate-day-now:after {
+	border-color: var(--lay-color-primary);
+}
+
+.dark .layui-laydate .layui-this,
+.dark .layui-laydate .layui-this > div {
+	background-color: var(--lay-color-primary) !important;
+	color: var(--lay-color-text-1) !important;
+}
+
+.dark .layui-laydate-footer {
+	color: var(--lay-color-text-2);
+}
+
+.dark .layui-laydate-footer span {
+	background-color: var(--lay-color-bg-4);
+	border-color: var(--lay-color-border-2);
+	color: var(--lay-color-text-2);
+}
+
+.dark .layui-laydate-footer span:hover {
+	color: var(--lay-color-primary);
+}
+
+/* 预览文本颜色由 laydate 内联样式写入，需 !important 覆盖 */
+.dark .layui-laydate-footer span.layui-laydate-preview,
+.dark .layui-laydate-footer span.layui-laydate-preview:hover {
+	color: var(--lay-color-text-3) !important;
+}
+
+.dark .layui-laydate-footer span[lay-type='date'] {
+	color: var(--lay-color-primary);
+}
+
+.dark .layui-laydate .layui-laydate-list {
+	background-color: var(--lay-color-bg-3);
+}
+
+.dark .layui-laydate-shortcut + .layui-laydate-main {
+	border-left-color: var(--lay-color-border-2);
+}
+
+/* 面板容器（layui-panel）在暗色下的适配 */
+.dark .layui-panel,
+.dark .layui-panel-window {
+	background-color: var(--lay-color-bg-3);
+	border-color: var(--lay-color-border-2);
+	color: var(--lay-color-text-2);
+}
+
+/* 菜单组件（layui-menu）在暗色下的适配 */
+.dark .layui-menu {
+	background-color: var(--lay-color-bg-2);
+}
+
+.dark .layui-menu li,
+.dark .layui-menu .layui-menu-body-title,
+.dark .layui-menu .layui-menu-body-title a {
+	color: var(--lay-color-text-2);
+}
+
+.dark .layui-menu li:hover {
+	background-color: var(--lay-color-fill-1);
+}
+
+.dark .layui-menu .layui-menu-item-group > .layui-menu-body-title,
+.dark .layui-menu .layui-menu-item-none {
+	color: var(--lay-color-text-4);
+}
+
+.dark .layui-menu .layui-menu-item-divider {
+	border-bottom-color: var(--lay-color-border-2);
+}
+
+.dark .layui-menu .layui-menu-item-checked,
+.dark .layui-menu .layui-menu-item-checked2 {
+	background-color: var(--lay-color-fill-2) !important;
+	color: var(--lay-color-primary);
+}
+
+.dark .layui-menu .layui-menu-item-checked a,
+.dark .layui-menu .layui-menu-item-checked2 a {
+	color: var(--lay-color-primary);
+}
+
+.dark .layui-menu .layui-menu-item-checked:after {
+	border-right-color: var(--lay-color-primary);
+}
+
+.dark .layui-menu li.layui-disabled,
+.dark .layui-menu li.layui-disabled * {
+	color: var(--lay-color-text-4) !important;
+}
+
+.dark .layui-menu .layui-menu-item-up > .layui-menu-body-title {
+	color: var(--lay-color-text-2);
+}
+
+.dark .layui-menu .layui-menu-item-down:hover > .layui-menu-body-title > .layui-icon,
+.dark .layui-menu .layui-menu-item-up > .layui-menu-body-title:hover > .layui-icon {
+	color: var(--lay-color-text-1);
+}
+
+.dark .layui-menu-body-panel {
+	background-color: var(--lay-color-bg-3);
+}
+
+/* 请求模块演示页：日志输出区在暗色下的适配（对应 iframe.css 的页面级浅色规则） */
+html.dark body[data-component='request'] .request-demo-log {
+	background-color: var(--lay-color-bg-3);
+	border-color: var(--lay-color-border-2);
+	color: var(--lay-color-text-2);
+}
+
+html.dark body[data-component='request'] .request-demo-log:empty::after {
+	color: var(--lay-color-text-4);
+}
+
+/* 请求控制台暗色适配（与 iframe.css 的 body[data-component] 浅色规则保持同优先级覆盖） */
+html.dark body[data-component='request'] .request-pg-tuning,
+html.dark body[data-component='request'] .request-pg-check {
+	color: var(--lay-color-text-3);
+}
+
+html.dark body[data-component='request'] .request-pg-params,
+html.dark body[data-component='request'] .request-pg-url,
+html.dark body[data-component='request'] .request-pg-method,
+html.dark body[data-component='request'] .request-pg-timeout,
+html.dark body[data-component='request'] .request-pg-delay {
+	background-color: var(--lay-color-bg-4);
+	border-color: var(--lay-color-border-2);
+	color: var(--lay-color-text-1);
+}
+
+html.dark body[data-component='request'] .request-pg-progress {
+	background-color: var(--lay-color-bg-4);
+}
+
+html.dark body[data-component='request'] .request-pg-progress-inner {
+	background-color: var(--lay-color-primary);
+}
+
+html.dark body[data-component='request'] .request-pg-status.request-pg-err {
+	color: var(--lay-color-danger, #ff5722);
+}
+
+html.dark body[data-component='request'] .request-pg-history-item {
+	border-top-color: var(--lay-color-border-2);
+	color: var(--lay-color-text-3);
 }

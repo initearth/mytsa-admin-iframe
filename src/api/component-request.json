@@ -3,6 +3,81 @@
 	"description": "request 是基于 Promise 与 XHR 适配器的轻量请求模块，提供实例配置、请求/响应拦截器、取消令牌、统一错误码以及上传下载适配，可脱离后端独立演示。",
 	"docs": "https://layui.dev",
 	"modules": ["request"],
+	"groups": [
+		{
+			"id": "api",
+			"title": "API 参考",
+			"sections": [
+				"请求模块",
+				"快速上手",
+				"请求流程",
+				"上传与下载配置",
+				"API",
+				"基础属性",
+				"错误码"
+			]
+		},
+		{
+			"id": "basic",
+			"title": "基础请求",
+			"sections": ["请求模块", "快速上手"],
+			"code": "var http = request.createHttp({ baseURL: '', timeout: 8000 });\n\n// GET：params 自动拼接为查询串，响应统一为 { data, statusCode, header, config }\nhttp.get('/api/user', { params: { id: 1 } }).then(function (res) {\n  console.log(res.statusCode, res.data);\n});\n\n// 方法别名：post / put / patch / delete（对象请求体默认序列化为 JSON）\nhttp.post('/api/users', { name: 'layui' }).then(function (res) {\n  console.log(res.data);\n});"
+		},
+		{
+			"id": "config",
+			"title": "请求配置",
+			"sections": ["基础属性"],
+			"code": "var http = request.createHttp({\n  baseURL: '/api',\n  // params 经自定义函数拼接，单次配置优先于实例 defaults\n  paramsSerializer: function (params) {\n    return Object.keys(params)\n      .map(function (key) { return key + '=' + encodeURIComponent(params[key]); })\n      .join('&');\n  },\n  // 状态码校验：不通过时抛出 ERR_BAD_STATUS\n  validateStatus: function (status) { return status >= 200 && status < 300; },\n  // 响应转换：决定 res.data 的形态\n  transformResponse: function (data) { return data.data || data; }\n});\n\nhttp.get('/users/1', { params: { lang: 'zh-CN' } }).then(function (res) {\n  console.log(res.data);\n});"
+		},
+		{
+			"id": "interceptor",
+			"title": "拦截器",
+			"sections": ["API"],
+			"code": "var http = request.createHttp();\n\n// 请求拦截器：FIFO，支持同步与异步 handler\nhttp.interceptors.request.use(function (config) {\n  config.headers = config.headers || {};\n  config.headers['X-Token'] = 'layui-token';\n  return config;\n});\n\n// 响应拦截器：解包业务数据\nhttp.interceptors.response.use(function (res) {\n  return res.data.code === 0 ? res.data.list : Promise.reject(res.data);\n});\n\n// 管理：use 返回 id，可用 eject(id) 移除或 clear() 清空"
+		},
+		{
+			"id": "cancel",
+			"title": "取消请求",
+			"sections": [],
+			"code": "var source = request.createCancelSource();\n\n// signal 写入单次配置，随时可中断\nhttp.get('/api/mock/slow', { signal: source.signal })\n  .then(function (res) { console.log(res.data); })\n  .catch(function (err) {\n    if (request.isCancel(err)) {\n      console.log(err.code); // ERR_CANCELED\n    }\n  });\n\nsource.cancel('用户主动取消');"
+		},
+		{
+			"id": "upload",
+			"title": "上传",
+			"sections": ["上传与下载配置"],
+			"code": "http.upload('/api/upload', {\n  file: fileInput.files[0],      // File / Blob\n  formData: { scene: 'avatar' }, // 附加表单数据\n  name: 'file',                  // 文件字段名，默认 file\n  onUploadProgress: function (event) {\n    console.log(Math.round((event.loaded / event.total) * 100) + '%');\n  }\n}).then(function (res) {\n  console.log(res.data); // 服务端回显\n});"
+		},
+		{
+			"id": "download",
+			"title": "下载",
+			"sections": ["上传与下载配置"],
+			"code": "http.download('/api/export.json', {\n  fileName: 'export.json', // 无 Content-Disposition 时的保存文件名\n  onDownloadProgress: function (event) {\n    console.log(event.loaded + '/' + event.total + ' 字节');\n  },\n  autoSave: true // Blob 响应自动触发浏览器保存，false 时只拿数据\n}).then(function (res) {\n  console.log(res.data.size); // Blob 大小\n});"
+		},
+		{
+			"id": "error",
+			"title": "错误处理",
+			"sections": ["错误码"],
+			"code": "http.get('/api/not-exist').catch(function (err) {\n  if (!request.isRequestError(err)) return;\n  switch (err.code) {\n    case 'ERR_NETWORK':      // 网络异常 / 超时（err.timeout 标识）\n    case 'ERR_BAD_STATUS':   // HTTP 状态码不符合 validateStatus\n    case 'ERR_BAD_RESPONSE': // 解析或转换失败\n    case 'ERR_CANCELED':     // 请求已被取消\n      console.log(err.code, err.message, err.response);\n      break;\n    default:                 // ERR_INVALID_CONFIG / ERR_INTERCEPTOR\n      console.log(err.code, err.message);\n  }\n});"
+		},
+		{
+			"id": "auth",
+			"title": "鉴权插件",
+			"sections": [],
+			"code": "var auth = request.createAuthInterceptor({\n  getToken: function () { return tokenState.token; },\n  refresh: function () {\n    // 401 触发单飞刷新：并发请求共享一次 refresh，成功后自动重试原请求\n    return fetchNewToken();\n  }\n});\n\nvar http = request.createHttp();\nhttp.interceptors.request.use(auth.onRequest);\nhttp.interceptors.response.use(null, auth.onResponseError);\nauth.setClient(http);"
+		},
+		{
+			"id": "auth-full",
+			"title": "auth 完整示例",
+			"sections": ["错误码"],
+			"code": "// ① 登录：签发令牌并写入存储（免鉴权请求用 meta.auth=false 跳过全局注入）\nhttp.post('/api/login', { username: 'admin' }, { meta: { auth: false } })\n  .then(function (res) {\n    localStorage.setItem('mytsa-token', res.data.token);\n\n    // ② 实例级鉴权插件：令牌过期返回 401 时单飞刷新并自动重试原请求\n    var auth = request.createAuthInterceptor({\n      getToken: function () { return localStorage.getItem('mytsa-token'); },\n      refresh: function () {\n        return request.createHttp()\n          .post('/api/token/refresh', null, { meta: { auth: false } })\n          .then(function (res) {\n            localStorage.setItem('mytsa-token', res.data.token);\n            return res.data.token;\n          });\n      }\n    });\n    var http = request.createHttp();\n    http.interceptors.request.use(auth.onRequest);\n    http.interceptors.response.use(null, auth.onResponseError);\n    auth.setClient(http);\n\n    // ③ 业务请求：全局配置自动携带 Authorization: Bearer <token>\n    return http.get('/api/secure');\n  })\n  .then(function (res) {\n    console.log(res.data);\n  });"
+		},
+		{
+			"id": "normal-request",
+			"title": "普通请求完整示例",
+			"sections": ["请求流程"],
+			"code": "var http = request.createHttp({ timeout: 8000 });\n\n// ① 真实请求：GET 本地 JSON，params 自动拼接\nhttp.get('../api/component-color.json', { params: { lang: 'zh-CN' } })\n  .then(function (res) {\n    console.log(res.statusCode, res.data.title);\n\n    // ② 头部回显：全局配置自动附加 X-Requested-With / Accept 等公共请求头\n    var echoAdapter = function (config) {\n      return Promise.resolve({ statusCode: 200, header: {}, data: config.headers });\n    };\n    return http.get('/api/echo', { adapter: echoAdapter });\n  })\n  .then(function (res) {\n    console.log(res.data);\n  })\n  .catch(function (err) {\n    // ③ 统一错误码：ERR_NETWORK / ERR_BAD_STATUS / ERR_CANCELED 等\n    console.log(err.code, err.message);\n  });"
+		}
+	],
 	"sections": [
 		{
 			"title": "请求模块",
@@ -11,6 +86,14 @@
 		{
 			"title": "快速上手",
 			"html": "<pre class='layui-code' lay-title='创建实例并发起请求'>layui.use('request', function(){\n  var request = layui.request;\n\n  var http = request.createHttp({\n    baseURL: '', // 基础地址，可与 url 拼接\n    timeout: 8000 // 超时时间（毫秒）\n  });\n\n  http.get('/api/user', { params: { id: 1 } }).then(function(res){\n    console.log(res.statusCode, res.data); // 响应对象：data / statusCode / header / config\n  }).catch(function(err){\n    if (request.isCancel(err)) {\n      // 取消请求\n    } else {\n      console.error(err.code, err.message); // 统一错误码\n    }\n  });\n});</pre>"
+		},
+		{
+			"title": "请求流程",
+			"html": "<p class='layui-text'>参考 luch-request 的设计，一次请求会依次经过以下阶段，request / upload / download 共用同一套拦截器与错误契约：</p><pre class='layui-code' lay-title='一次请求经过什么'>调用配置（实例 defaults + 单次配置 merge + normalize）\n  ↓\nrequest interceptor（FIFO）\n  ↓\nmerge baseURL + params → fullURL\n  ↓\nXHR / 上传 / 下载适配器\n  ↓\nvalidateStatus + transformResponse\n  ↓\nresponse interceptor（FIFO）\n  ↓\nresponse 或 RequestError</pre>"
+		},
+		{
+			"title": "上传与下载配置",
+			"html": "<table class='layui-table'><thead><tr><th>配置项</th><th>适用</th><th>描述</th></tr></thead><tbody><tr><td>file / formData / name</td><td>upload</td><td>待上传文件（File / Blob）、附加表单数据、文件字段名（默认 file）</td></tr><tr><td>fileName</td><td>upload / download</td><td>上传时的文件名；下载时未读取到 Content-Disposition 时的保存文件名</td></tr><tr><td>onUploadProgress</td><td>upload</td><td>上传进度回调，参数为 { loaded, total }</td></tr><tr><td>onDownloadProgress</td><td>download</td><td>下载进度回调，参数为 { loaded, total }</td></tr><tr><td>autoSave</td><td>download</td><td>响应为 Blob 时自动触发浏览器保存（默认 true），可置为 false 只拿数据</td></tr><tr><td>adapter</td><td>通用</td><td>自定义适配器函数，传入即替代内置适配，演示中的模拟进度即基于此</td></tr></tbody></table><p class='layui-text'>文件操作只继承实例的公共配置（baseURL / headers / params / timeout / signal / validateStatus 等），上传未显式设置 Content-Type 时不继承该头，由浏览器生成 multipart boundary。</p>"
 		},
 		{
 			"title": "API",
@@ -22,7 +105,7 @@
 		},
 		{
 			"title": "错误码",
-			"html": "<p class='layui-text'>所有异常都会被统一转换为 <em>RequestError</em>，通过 <em>err.code</em> 区分：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ERR_INVALID_CONFIG</td><td>请求配置非法（如 url 为空）</td></tr><tr><td>ERR_NETWORK</td><td>网络异常</td></tr><tr><td>ERR_BAD_STATUS</td><td>HTTP 状态码不符合 validateStatus</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>响应解析或转换失败</td></tr><tr><td>ERR_CANCELED</td><td>请求已被取消</td></tr><tr><td>ERR_INTERCEPTOR</td><td>拦截器或适配器执行异常</td></tr></tbody></table>"
+			"html": "<p class='layui-text'>所有异常都会被统一转换为 <em>RequestError</em>，通过 <em>err.code</em> 区分：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ERR_INVALID_CONFIG</td><td>请求配置非法（如 url 为空）</td></tr><tr><td>ERR_NETWORK</td><td>网络异常（含超时，真实 XHR 超时会标记 err.timeout 为 true）</td></tr><tr><td>ERR_BAD_STATUS</td><td>HTTP 状态码不符合 validateStatus</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>响应解析或转换失败</td></tr><tr><td>ERR_CANCELED</td><td>请求已被取消</td></tr><tr><td>ERR_INTERCEPTOR</td><td>拦截器或适配器执行异常</td></tr></tbody></table>"
 		}
 	],
 	"demos": [
@@ -30,6 +113,8 @@
 			"id": "request-basic",
 			"type": "request",
 			"title": "真实请求（GET 本地 JSON，params 自动拼接）",
+			"group": "基础请求",
+			"groupDesc": "request.createHttp(defaults) 创建实例，实例提供 request、get、post、put、patch、delete、head、options、upload、download 等方法，响应统一为 { data, statusCode, header, config }。",
 			"options": {
 				"mode": "basic"
 			}
@@ -38,32 +123,108 @@
 			"id": "request-alias",
 			"type": "request",
 			"title": "方法别名（get / post / put / delete，模拟适配器回显）",
+			"group": "基础请求",
 			"options": {
 				"mode": "alias"
+			}
+		},
+		{
+			"id": "request-advanced",
+			"type": "request",
+			"title": "配置合并（baseURL + params + 自定义序列化 / validateStatus / transformResponse，真实请求）",
+			"group": "请求配置",
+			"groupDesc": "实例 defaults 与单次配置按字段合并，单次配置优先；params 经 paramsSerializer 拼接，validateStatus 不通过抛出 ERR_BAD_STATUS，transformResponse 决定 res.data 形态。",
+			"options": {
+				"mode": "advanced"
 			}
 		},
 		{
 			"id": "request-interceptor",
 			"type": "request",
 			"title": "拦截器（请求附加令牌，响应解包数据）",
+			"group": "拦截器",
+			"groupDesc": "request / response 拦截器按 FIFO 执行，支持同步与异步 handler，提供 use / eject / clear 管理，与上传下载共用同一链路。",
 			"options": {
 				"mode": "interceptor"
-			}
-		},
-		{
-			"id": "request-error",
-			"type": "request",
-			"title": "统一错误处理（请求不存在的资源，预期 404）",
-			"options": {
-				"mode": "error"
 			}
 		},
 		{
 			"id": "request-cancel",
 			"type": "request",
 			"title": "取消请求（模拟慢请求，400ms 后取消）",
+			"group": "取消请求",
+			"groupDesc": "通过 request.createCancelSource() 创建 { signal, cancel(reason) }，把 signal 写入单次配置即可随时中断；取消错误统一为 ERR_CANCELED，可用 isCancel 判断。",
 			"options": {
 				"mode": "cancel"
+			}
+		},
+		{
+			"id": "request-upload",
+			"type": "request",
+			"title": "文件上传（选择文件，模拟上传进度）",
+			"group": "上传",
+			"groupDesc": "http.upload(url, { file, formData, name, onUploadProgress }) 走上传适配：FormData 携带文件与表单数据，进度回调实时汇报；本演示用自定义适配器模拟进度。",
+			"options": {
+				"mode": "upload"
+			}
+		},
+		{
+			"id": "request-download",
+			"type": "request",
+			"title": "文件下载（真实请求本地资源，blob + 自动保存）",
+			"group": "下载",
+			"groupDesc": "http.download(url, { fileName, onDownloadProgress }) 默认 responseType blob 并自动触发浏览器保存；文件名优先取 Content-Disposition，其次 fileName 与 URL。",
+			"options": {
+				"mode": "download"
+			}
+		},
+		{
+			"id": "request-error",
+			"type": "request",
+			"title": "统一错误处理（请求不存在的资源，预期 404）",
+			"group": "错误处理",
+			"groupDesc": "所有异常统一转换为 RequestError，通过 err.code 区分：ERR_INVALID_CONFIG / ERR_NETWORK（含超时，err.timeout 标识）/ ERR_BAD_STATUS / ERR_BAD_RESPONSE / ERR_CANCELED / ERR_INTERCEPTOR。",
+			"options": {
+				"mode": "error"
+			}
+		},
+		{
+			"id": "request-timeout",
+			"type": "request",
+			"title": "超时与网络错误（模拟 ERR_NETWORK）",
+			"group": "错误处理",
+			"options": {
+				"mode": "timeout"
+			}
+		},
+		{
+			"id": "request-auth",
+			"type": "request",
+			"title": "鉴权插件（携带过期令牌，401 自动刷新并重试）",
+			"group": "鉴权插件",
+			"groupDesc": "request.createAuthInterceptor(options) 自动在请求头注入令牌；401 时触发单飞刷新（并发请求共享一次 refresh），换新令牌后自动重试原请求。",
+			"options": {
+				"mode": "auth"
+			}
+		},
+		{
+			"id": "request-auth-full",
+			"type": "request",
+			"title": "完整流程：登录获取令牌 → 全局自动携带 → 401 刷新重试",
+			"group": "auth 完整示例",
+			"groupDesc": "登录签发令牌；此后请求由全局配置自动携带 Authorization；令牌过期返回 401 时由 createAuthInterceptor 单飞刷新并自动重试原请求。",
+			"options": {
+				"mode": "authFull"
+			}
+		},
+		{
+			"id": "request-normal-full",
+			"type": "request",
+			"title": "完整流程：普通请求（GET → 公共头回显 → 统一错误处理）",
+			"group": "普通请求完整示例",
+			"groupDesc": "不带令牌的普通请求：真实 XHR 获取本地 JSON，经 validateStatus / transformResponse 得到响应；适配器回显展示全局配置自动附加的公共请求头。",
+			"options": {
+				"mode": "normalFull"
 			}
 		}
 	]

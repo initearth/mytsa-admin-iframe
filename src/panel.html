@@ -161,6 +161,7 @@
 		<!-- 依 赖 脚 本 -->
 		<script src="component/layui/layui.js"></script>
 		<script src="component/request/request.js"></script>
+		<script src="theme/request/js/request.config.js"></script>
 		<script src="component/mytsa/mytsa.js"></script>
 
 		<script>
@@ -172,7 +173,6 @@
 				admin.setConfigurationPath(configPath);
 				admin.setConfigurationProvider(function () {
 					return http.get(configPath).then(function (response) {
-						console.log(response);
 						return response.data;
 					});
 				});
@@ -180,6 +180,11 @@
 				admin.render();
 
 				admin.logout(function () {
+					try {
+						localStorage.removeItem('mytsa-token');
+					} catch (error) {
+						// 存储异常忽略，仍完成登出跳转
+					}
 					window.location.href = 'login.html';
 				});
 			});

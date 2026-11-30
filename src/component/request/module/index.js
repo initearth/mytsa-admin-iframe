@@ -9,6 +9,7 @@ layui.define(['requestCore', 'requestError', 'requestCancel', 'requestAuth'], fu
 	exports('request', {
 		version: '2.0.0',
 		createHttp: core.createHttp,
+		setGlobalDefaults: core.setGlobalDefaults,
 		createCancelSource: cancel.createSource,
 		isRequestError: requestError.isRequestError,
 		isCancel: requestError.isCancel,

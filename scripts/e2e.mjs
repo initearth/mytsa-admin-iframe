@@ -238,8 +238,11 @@ try {
 	);
 	ok('login.html 不声明 theme-color', !/<meta\s+name="theme-color"/i.test(login.text));
 	ok(
+		// 登录页不做前端会话守卫：禁止 sessionStorage 与读取 localStorage；
+		// 登录成功后写入令牌（localStorage.setItem，供全局鉴权携带）不受限
 		'login.html 无前端会话代码',
-		!/sessionStorage|localStorage|data-guard-login/.test(login.text)
+		!/sessionStorage|data-guard-login/.test(login.text) &&
+			!/localStorage\s*\.\s*(?:get|remove|key|clear)/i.test(login.text)
 	);
 
 	const menu = await request(base, '/api/menu.json');
@@ -741,6 +744,27 @@ try {
 			/classList\.add\(['"]dark['"]\)/.test(iframeEntry.text) &&
 			/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
 		`CSS HTTP ${darkCss.status} / JS HTTP ${iframeEntry.status}`
+	);
+	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
+	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');
+	const hljsDark = await request(base, '/theme/plugin/highlight/styles/github-dark.scoped.css');
+	const componentDemo = await request(base, '/theme/iframe/js/component-demo.js');
+	ok(
+		'代码高亮资源存在且由 component-demo.js 按需引入',
+		hljsLib.status === 200 &&
+			/hljs/.test(hljsLib.text) &&
+			hljsLight.status === 200 &&
+			/\.hljs\{/.test(hljsLight.text) &&
+			hljsDark.status === 200 &&
+			/html\.dark \.hljs\{/.test(hljsDark.text) &&
+			/html\.dark \.hljs-keyword/.test(hljsDark.text) &&
+			componentDemo.status === 200 &&
+			/plugin\/highlight/.test(componentDemo.text) &&
+			/highlight\.min\.js/.test(componentDemo.text) &&
+			/codeRender/.test(componentDemo.text) &&
+			/highlighter:\s*['"]hljs['"]/.test(componentDemo.text) &&
+			/highlightAuto/.test(componentDemo.text),
+		`JS HTTP ${hljsLib.status} / CSS HTTP ${hljsLight.status}/${hljsDark.status} / demo HTTP ${componentDemo.status}`
 	);
 	ok(
 		'设置面板含主题模式预览与配色方案色板',

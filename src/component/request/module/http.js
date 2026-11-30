@@ -88,6 +88,42 @@ layui.define(
 			});
 		}
 
+		// 全局令牌鉴权：全局配置（window.REQUEST_GLOBAL_DEFAULTS.auth）提供令牌来源，
+		// 登录后所有请求自动携带；meta.auth === false 的请求跳过，
+		// 实例拦截器已写入的同名头不覆盖（实例级鉴权插件优先）。
+		function readGlobalToken(auth) {
+			if (typeof auth.getToken === 'function') {
+				try {
+					return auth.getToken();
+				} catch (error) {
+					return '';
+				}
+			}
+			if (auth.storageKey && typeof localStorage !== 'undefined') {
+				try {
+					return localStorage.getItem(auth.storageKey) || '';
+				} catch (error) {
+					return '';
+				}
+			}
+			return '';
+		}
+
+		function applyGlobalAuth(config) {
+			var auth = config.auth;
+			if (!auth || (config.meta && config.meta.auth === false)) {
+				return config;
+			}
+			var token = String(readGlobalToken(auth) || '').trim();
+			var header = auth.header || 'Authorization';
+			if (!token || hasHeader(config.headers, header)) {
+				return config;
+			}
+			var scheme = String(auth.scheme || '').trim();
+			config.headers[header] = scheme ? scheme + ' ' + token : token;
+			return config;
+		}
+
 		function defaultTransformRequest(data, headers) {
 			if (
 				data === undefined ||
@@ -247,6 +283,7 @@ layui.define(
 				var finalConfig = configUtils.resolveConfig({}, config);
 				finalConfig.method = String(finalConfig.method || 'GET').toUpperCase();
 				validateConfig(finalConfig);
+				applyGlobalAuth(finalConfig);
 				finalConfig.url = urlUtils.buildURL(
 					finalConfig.baseURL,
 					finalConfig.url,
@@ -356,6 +393,7 @@ layui.define(
 
 		exports('requestCore', {
 			createHttp: createHttp,
+			setGlobalDefaults: configUtils.setGlobalDefaults,
 		});
 	}
 );

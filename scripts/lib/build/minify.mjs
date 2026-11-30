@@ -6,7 +6,7 @@ import CleanCSS from 'clean-css';
 import { walk } from '../fs-utils.mjs';
 
 // 第三方目录：原样拷贝，不压缩
-const SKIP_PREFIXES = ['component/layui/'];
+const SKIP_PREFIXES = ['component/layui/', 'theme/plugin/'];
 
 const cleanCss = new CleanCSS({ level: 2 });
 

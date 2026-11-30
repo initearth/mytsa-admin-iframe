@@ -10,6 +10,13 @@ export default defineConfig({
 		port: 5173,
 		strictPort: true,
 		open: false,
+		// API 代理：/api/* 转发到 TP8 后端（npm run serve:api / php think run）
+		proxy: {
+			'/api': {
+				target: 'http://127.0.0.1:8000',
+				changeOrigin: true,
+			},
+		},
 	},
 	preview: {
 		port: 4173,

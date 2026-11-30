@@ -46,6 +46,7 @@ const REQUIRED_FILES = [
 	'component/request/module/adapter/upload.js',
 	'component/request/module/adapter/download.js',
 	'component/request/module/plugins/auth.js',
+	'theme/request/js/request.config.js',
 	'component/mytsa/css/mytsa.css',
 	'theme/login/css/login.css',
 
@@ -58,17 +59,24 @@ const CONFIG_PATH = 'api/mytsa.config.json';
 const SIZE_LIMIT = 500 * 1024;
 
 // 按类型设置体积预算，防止单页/单文件在后续改动中悄悄膨胀；
-// component/layui/ 是第三方原样拷贝目录，不参与预算（其体积由上游决定）
+// component/layui/ 与 theme/plugin/ 是第三方原样拷贝目录，不参与预算（其体积由上游决定）
 const BUDGETS = [
 	{ label: 'HTML', match: (path) => path.endsWith('.html'), limit: 8 * 1024 },
 	{
 		label: '项目脚本',
-		match: (path) => path.endsWith('.js') && !path.startsWith('component/layui/'),
-		limit: 20 * 1024,
+		match: (path) =>
+			path.endsWith('.js') &&
+			!path.startsWith('component/layui/') &&
+			!path.startsWith('theme/plugin/'),
+		// component-demo.js 含请求模块的演示、控制台与完整示例，放宽到 24KB
+		limit: 24 * 1024,
 	},
 	{
 		label: '项目 CSS',
-		match: (path) => path.endsWith('.css') && !path.startsWith('component/layui/'),
+		match: (path) =>
+			path.endsWith('.css') &&
+			!path.startsWith('component/layui/') &&
+			!path.startsWith('theme/plugin/'),
 		// 当前打包产物约 21KB（含皮肤透明度相关的 color-mix 规则），留出发布余量
 		limit: 24 * 1024,
 	},
@@ -77,7 +85,12 @@ const BUDGETS = [
 		match: (path) => /^theme\/admin\/images\/.*\.(webp|png|jpe?g|svg|gif)$/i.test(path),
 		limit: 40 * 1024,
 	},
-	{ label: 'JSON', match: (path) => path.endsWith('.json'), limit: 12 * 1024 },
+	{
+		label: 'JSON',
+		match: (path) => path.endsWith('.json'),
+		// component-request.json 含 10 组演示数据与配套代码示例，放宽到 20KB
+		limit: 20 * 1024,
+	},
 ];
 
 const errors = [];
@@ -210,5 +223,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤20KB、项目 CSS≤24KB、图片≤40KB、JSON≤12KB（component/layui/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤24KB、项目 CSS≤24KB、图片≤40KB、JSON≤20KB（component/layui/ 不参与）'
 );

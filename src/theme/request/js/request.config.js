@@ -1,0 +1,46 @@
+/**
+ * 全局请求基础配置（所有页面共用的 request 默认值）。
+ *
+ * request 模块（component/request）在合并配置时以最低优先级读取
+ * window.REQUEST_GLOBAL_DEFAULTS，优先级从低到高为：
+ *   模块内置默认值 < 本文件全局配置 < 实例 defaults < 单次配置
+ * headers / meta / params 为按字段合并，其余字段整体覆盖。
+ *
+ * 需要调整全局请求行为时只改本文件；需要运行时动态调整时可用
+ * layui.request.setGlobalDefaults(partial)。
+ */
+(function () {
+	'use strict';
+
+	window.REQUEST_GLOBAL_DEFAULTS = {
+		// 基础地址：与 url 拼接（url 为绝对地址时不拼接），部署到后端时改为网关地址即可
+		baseURL: '',
+		// 统一超时（毫秒）：全局收紧默认的 30000
+		timeout: 10000,
+		// 统一请求头：与实例 / 单次配置的 headers 按字段合并
+		headers: {
+			'X-Requested-With': 'XMLHttpRequest',
+			Accept: 'application/json, text/plain, */*',
+		},
+		// 全局令牌鉴权：登录成功后把令牌写入 localStorage（键见 storageKey），
+		// 此后所有请求自动携带 Authorization: Bearer <token>；
+		// 免鉴权接口（如登录本身）在单次配置传 meta: { auth: false } 跳过；
+		// 令牌失效需要刷新重试时，使用实例级 request.createAuthInterceptor 插件（优先级更高）。
+		auth: {
+			header: 'Authorization',
+			scheme: 'Bearer',
+			storageKey: 'mytsa-token',
+		},
+		// 统一响应解包：适配 TP8 后端 restful 严格模式信封
+		// { status, code, message, data, error }：
+		//   - 成功（status=success）时解包，返回 data 作为 res.data；
+		//   - 失败（status=fail）时保留完整信封，便于调用方读取 code / message；
+		//   - 非信封响应（本地 JSON、第三方接口）原样返回。
+		transformResponse: function (data) {
+			if (data && (data.status === 'success' || data.status === undefined)) {
+				return data.data !== undefined ? data.data : data;
+			}
+			return data;
+		},
+	};
+})();

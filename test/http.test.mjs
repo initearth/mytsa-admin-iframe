@@ -134,6 +134,21 @@ function loadRequest() {
 			});
 		},
 	};
+	const localStorageMock = (() => {
+		const store = new Map();
+		return {
+			getItem(key) {
+				return store.has(key) ? store.get(key) : null;
+			},
+			setItem(key, value) {
+				store.set(key, String(value));
+			},
+			removeItem(key) {
+				store.delete(key);
+			},
+		};
+	})();
+
 	const context = {
 		layui,
 		Promise,
@@ -151,6 +166,7 @@ function loadRequest() {
 		clearTimeout,
 		encodeURIComponent,
 		decodeURIComponent,
+		localStorage: localStorageMock,
 		XMLHttpRequest: MockXHR,
 		FormData,
 		Blob,
@@ -444,6 +460,101 @@ test('refresh 同步抛错或异步失败都不会挂起请求', async () => {
 		await rejectsWithoutHang(http.get('/x'), (error) => error.code === 'ERR_BAD_STATUS');
 		assert.equal(env.MockXHR.instances.length, 1);
 	}
+});
+
+test('全局基础配置按最低优先级合并且可被实例与单次配置覆盖', async () => {
+	const env = await loadApi();
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+
+	// 模拟 theme/request/js/request.config.js 的 window 注入
+	env.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			baseURL: '/gateway',
+			timeout: 10000,
+			headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+		},
+	};
+
+	const http = env.api.createHttp({ timeout: 5000, headers: { 'X-App': 'admin' } });
+	const response = await http.get('/users', { headers: { 'X-Trace': 'trace' } });
+
+	const xhr = env.MockXHR.instances[0];
+	assert.equal(xhr.url, '/gateway/users');
+	assert.equal(response.config.timeout, 5000, '实例 defaults 覆盖全局 timeout');
+	assert.equal(xhr.requestHeaders['X-Requested-With'], 'XMLHttpRequest');
+	assert.equal(xhr.requestHeaders.Accept, 'application/json');
+	assert.equal(xhr.requestHeaders['X-App'], 'admin');
+	assert.equal(xhr.requestHeaders['X-Trace'], 'trace');
+
+	// 单次配置覆盖全局 headers 的同名字段
+	await http.get('/once', { headers: { Accept: 'text/plain' } });
+	assert.equal(env.MockXHR.instances[1].requestHeaders.Accept, 'text/plain');
+	assert.equal(
+		env.MockXHR.instances[1].requestHeaders['X-Requested-With'],
+		'XMLHttpRequest',
+		'全局 headers 其余字段保持合并'
+	);
+
+	// setGlobalDefaults 运行时合并；不传 headers 时仅补齐全局值
+	env.api.setGlobalDefaults({ headers: { 'X-Global-Late': '1' } });
+	await http.get('/late');
+	assert.equal(env.MockXHR.instances[2].requestHeaders['X-Global-Late'], '1');
+
+	// 未注入 window 时（如模块化环境）不报错，行为与内置默认一致
+	const bare = await loadApi();
+	bare.MockXHR.handler = () => ({ status: 200, text: '{}' });
+	const plain = bare.api.createHttp();
+	const plainResponse = await plain.get('/plain');
+	assert.equal(plainResponse.config.timeout, 30000, '无全局注入时使用内置默认超时');
+});
+
+test('全局令牌鉴权自动携带、可跳过且不覆盖实例级头', async () => {
+	const env = await loadApi();
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+
+	// 模拟 request.config.js 注入的全局鉴权配置
+	env.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
+		},
+	};
+	env.context.localStorage.setItem('mytsa-token', 'abc123');
+
+	const http = env.api.createHttp();
+	await http.get('/secure');
+	assert.equal(
+		env.MockXHR.instances[0].requestHeaders.Authorization,
+		'Bearer abc123',
+		'localStorage 中的令牌自动携带'
+	);
+
+	// meta.auth === false 的请求（如登录本身）跳过注入
+	await http.post('/login', {}, { meta: { auth: false } });
+	assert.equal(env.MockXHR.instances[1].requestHeaders.Authorization, undefined);
+
+	// 实例拦截器已写入的头不被全局覆盖
+	const authed = env.api.createHttp();
+	authed.interceptors.request.use(function (config) {
+		config.headers = config.headers || {};
+		config.headers.Authorization = 'Bearer instance-token';
+		return config;
+	});
+	await authed.get('/instance');
+	assert.equal(env.MockXHR.instances[2].requestHeaders.Authorization, 'Bearer instance-token');
+
+	// 未配置 auth 时行为不变
+	const bare = await loadApi();
+	bare.MockXHR.handler = () => ({ status: 200, text: '{}' });
+	await bare.api.createHttp().get('/plain');
+	assert.equal(bare.MockXHR.instances[0].requestHeaders.Authorization, undefined);
 });
 
 test('请求模块不依赖浏览器全局 require', async () => {
