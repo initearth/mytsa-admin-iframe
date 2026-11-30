@@ -1051,10 +1051,10 @@ layui.use(['jquery'], function () {
 						});
 					};
 					var httpLogin = request.createHttp({ timeout: 8000 });
-					log('① 登录 /api/login（meta.auth=false，免鉴权签发令牌）');
+					log('① 登录 /admin/login（meta.auth=false，免鉴权签发令牌）');
 					httpLogin
 						.post(
-							'/api/login',
+							'/admin/login',
 							{ username: 'admin' },
 							{
 								adapter: loginAdapter,
@@ -1081,8 +1081,8 @@ layui.use(['jquery'], function () {
 							httpAuth.interceptors.response.use(null, auth.onResponseError);
 							auth.setClient(httpAuth);
 
-							log('② GET /api/secure（全局配置自动携带 Authorization）');
-							return httpAuth.get('/api/secure', { adapter: secureAdapter });
+							log('② GET /admin/secure（全局配置自动携带 Authorization）');
+							return httpAuth.get('/admin/secure', { adapter: secureAdapter });
 						})
 						.then(function (res) {
 							log('✔ 业务数据: ' + JSON.stringify(res.data));

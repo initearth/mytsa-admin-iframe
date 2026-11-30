@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
+// 初始化应用上下文：Response::html() 依赖 Route::buildUrl() 与 think-view 引擎
+(new \think\App(dirname(__DIR__, 3)))->initialize();
+
 use Initearth\ThinkResponse\Auth\Jwt;
 use Initearth\ThinkResponse\enums\HttpStatusCodeEnum;
 use Initearth\ThinkResponse\enums\ResponseCodeEnum;
@@ -154,12 +157,60 @@ check(Jwt::parse($other['token'])['sub'] === 'user-abc', '字符串 sub 支持')
 
 echo "== 白名单匹配 ==\n";
 
-$wl = ['api/login', 'api/refresh', 'api/debug/*'];
-check(AuthCheck::inWhitelist('api/login', $wl), '精确匹配');
-check(AuthCheck::inWhitelist('/api/login/', $wl), '斜杠归一化');
-check(AuthCheck::inWhitelist('api/debug/sleep', $wl), '尾部 * 前缀匹配');
-check(!AuthCheck::inWhitelist('api/secure', $wl), '非白名单不匹配');
+$wl = ['login', 'refresh', 'debug/*'];
+check(AuthCheck::inWhitelist('login', $wl), '精确匹配');
+check(AuthCheck::inWhitelist('/login/', $wl), '斜杠归一化');
+check(AuthCheck::inWhitelist('debug/sleep', $wl), '尾部 * 前缀匹配');
+check(!AuthCheck::inWhitelist('secure', $wl), '非白名单不匹配');
 check(!AuthCheck::inWhitelist('', $wl), '空路径不匹配');
+
+echo "== 静态跳转页 ==\n";
+
+$resp = Response::html('admin/login', '登录成功，正在跳转', 2);
+$html = (string) $resp->getContent();
+check(statusCodeOf($resp) === 200, 'html HTTP 200');
+check(!str_contains($html, '://') && str_contains($html, 'admin/login'), 'html 经 buildUrl 生成的站内地址');
+check(str_contains($html, 'http-equiv="refresh"') && str_contains($html, '2;url='), 'html meta refresh 注入等待秒数');
+check(str_contains($html, '登录成功，正在跳转'), 'html 自定义文案');
+check(str_contains($html, '#16b777') && str_contains($html, '&#10004;'), '成功模板（绿色主题）');
+
+$resp = Response::html('admin/login', '登录已过期', 3, false);
+$html = (string) $resp->getContent();
+check(str_contains($html, '#cf222e') && str_contains($html, '&#10006;'), '失败模板（红色主题）');
+check(str_contains($html, '登录已过期'), '失败模板自定义文案');
+check(!str_contains($html, '<script'), 'html 无内联脚本依赖');
+
+$resp = Response::html('index/index');
+check(str_contains((string) $resp->getContent(), '操作成功'), 'html 默认文案');
+
+// 仅支持 Route::buildUrl() 可生成的地址：拒绝空地址、查询参数、外部与协议相对地址
+foreach (['', '   ', 'admin/login?id=1&tab=2', 'admin/login?back=https://evil.com', 'https://evil.example.com/x', '//evil.example.com', 'javascript:alert(1)'] as $bad) {
+    try {
+        Response::html($bad);
+        check(false, '拒绝非法跳转地址 ' . var_export($bad, true));
+    } catch (\InvalidArgumentException) {
+        check(true, '拒绝非法跳转地址 ' . var_export($bad, true));
+    }
+}
+
+// 数组形式 ['路由标识', ['参数' => 值]]，等价 url('index/index', ['id' => 3])
+$resp = Response::html(['index/index', ['id' => 3]]);
+$html = (string) $resp->getContent();
+check(str_contains($html, '?id=3'), '数组形式支持路由标识 + 参数数组');
+check(!str_contains($html, '&amp;amp;'), '数组形式无双重转义');
+
+$resp = Response::html(['admin/login', ['back' => 'index/index']]);
+check(str_contains((string) $resp->getContent(), 'back='), '数组形式多参数');
+
+// 非法数组形状
+foreach ([[['id' => 3]], ['index/index'], ['index/index', 'id=3'], ['index/index', ['id' => 3], 'extra']] as $bad) {
+    try {
+        Response::html($bad);
+        check(false, '拒绝非法数组地址 ' . var_export($bad, true));
+    } catch (\InvalidArgumentException) {
+        check(true, '拒绝非法数组地址 ' . var_export($bad, true));
+    }
+}
 
 echo "\n结果：{$passed} 项通过，" . count($failed) . " 项失败\n";
 if ($failed) {

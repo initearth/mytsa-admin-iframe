@@ -135,7 +135,7 @@
 				var http = layui.request.createHttp();
 
 				form.on('submit(login)', function (data) {
-					http.post('/api/login', data.field, { meta: { auth: false } })
+					http.post('/admin/login', data.field, { meta: { auth: false } })
 						.then(function (response) {
 							var data = response.data || {};
 							var token = data.token || (data.data && data.data.token);

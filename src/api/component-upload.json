@@ -14,7 +14,7 @@
 		},
 		{
 			"title": "渲染",
-			"html": "<p class='layui-text'>注：除 <em>elem</em> 属性外，其他基础属性也可以直接写在元素的 <em>lay-options</em> 属性中实现批量渲染。</p><pre class='layui-code'>&lt;button type='button' class='layui-btn' id='ID-test-upload'&gt;上传&lt;/button&gt;\n\nlayui.use(function(){\n  var upload = layui.upload;\n  upload.render({\n    elem: '#ID-test-upload',\n    url: '/api/upload', // 上传接口\n    done: function(res){ // 上传成功回调\n      if(res.code == 0){ /* … */ }\n    }\n  });\n});</pre>"
+			"html": "<p class='layui-text'>注：除 <em>elem</em> 属性外，其他基础属性也可以直接写在元素的 <em>lay-options</em> 属性中实现批量渲染。</p><pre class='layui-code'>&lt;button type='button' class='layui-btn' id='ID-test-upload'&gt;上传&lt;/button&gt;\n\nlayui.use(function(){\n  var upload = layui.upload;\n  upload.render({\n    elem: '#ID-test-upload',\n    url: '/index/upload', // 上传接口\n    done: function(res){ // 上传成功回调\n      if(res.code == 0){ /* … */ }\n    }\n  });\n});</pre>"
 		},
 		{
 			"title": "属性",

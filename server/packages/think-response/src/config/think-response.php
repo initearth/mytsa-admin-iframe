@@ -17,9 +17,15 @@ return [
     'header'   => 'Authorization',
     // 令牌 scheme
     'scheme'   => 'Bearer',
-    // 鉴权中间件白名单（支持尾部 * 前缀匹配）
+    // 鉴权中间件白名单（多应用模式：pathinfo 已剥离应用名前缀；支持尾部 * 前缀匹配）
     'whitelist' => [
-        'api/login',
-        'api/refresh',
+        'login',
+        'refresh',
+    ],
+    // Response::html() 静态跳转页：success / error 各一个模板（think-template 语法，
+    // 变量：url/message/wait/success）；可指向应用自己的模板文件
+    'jump' => [
+        'success' => __DIR__ . '/../view/success.html',
+        'error'   => __DIR__ . '/../view/error.html',
     ],
 ];

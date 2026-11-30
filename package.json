@@ -36,6 +36,7 @@
 		"dev:all": "concurrently -n web,api -c cyan,magenta \"npm run dev\" \"npm run serve:api\"",
 		"build": "node scripts/build.mjs",
 		"deploy:frontend": "node scripts/deploy-frontend.mjs",
+		"deploy:debug": "node scripts/deploy-frontend.mjs --src",
 		"build:all": "npm run build && npm run deploy:frontend",
 		"preview": "vite preview",
 		"check": "node scripts/check.mjs",

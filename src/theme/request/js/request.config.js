@@ -31,8 +31,8 @@
 			scheme: 'Bearer',
 			storageKey: 'mytsa-token',
 		},
-		// 统一响应解包：适配 TP8 后端 restful 严格模式信封
-		// { status, code, message, data, error }：
+		// 统一响应解包：适配 TP8 后端（多应用模式，/admin/* 认证、/index/* 文档测试）
+		// restful 严格模式信封 { status, code, message, data, error }：
 		//   - 成功（status=success）时解包，返回 data 作为 res.data；
 		//   - 失败（status=fail）时保留完整信封，便于调用方读取 code / message；
 		//   - 非信封响应（本地 JSON、第三方接口）原样返回。

@@ -160,7 +160,7 @@ MyTSA
 
 ## 登录与权限
 
-`login.html` 通过请求实例向 `/api/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；token 存储与注入由业务层通过鉴权插件显式配置。
+`login.html` 通过请求实例向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；token 存储与注入由业务层通过鉴权插件显式配置。
 
 ## 请求模块
 
@@ -394,26 +394,32 @@ cd server && composer update
 
 # 方式一：分开启动
 npm run serve:api   # TP8 后端 http://127.0.0.1:8000
-npm run dev         # 前端 http://localhost:5173（/api 已代理到后端）
+npm run dev         # 前端 http://localhost:5173
 
 # 方式二：一键启动
 npm run dev:all
 ```
 
+推荐统一在前端端口调试：vite 已接管后端实时预览——`/admin`、`/index` 代理到 TP8，`/static/*` 由 vite 插件直接实时读取 `src/`（改文件即时生效，无需 `deploy:debug`），`/uploads` 代理后端上传目录。浏览器访问 `http://localhost:5173/admin` 即完成"登录 → 进入主界面"调试闭环。
+
+仅调试后端接口时可用 `npm run serve:api` 直连 `http://127.0.0.1:8000`（页面资源需先 `npm run deploy:debug` 拷贝，改动后需重新拷贝）。
+
 调试账号：`admin` / `123456`（硬编码演示账号，仅限调试环境，禁止生产使用）。
 
 ### 接口清单
 
-| 方法 | 路径            | 鉴权 | 说明                       |
-| ---- | --------------- | ---- | -------------------------- |
-| POST | `/api/login`    | 免   | 登录，返回 JWT             |
-| POST | `/api/refresh`  | 免   | 刷新令牌（校验签名后重签） |
-| GET  | `/api/me`       | 需   | 当前用户信息与令牌载荷     |
-| GET  | `/api/secure`   | 需   | 受保护资源示例             |
-| POST | `/api/logout`   | 需   | 登出（JWT 无状态确认）     |
-| GET  | `/api/debug/*`  | 免   | 延迟 / 状态码 / 损坏 JSON  |
-| POST | `/api/upload`   | 免   | 上传到 `public/uploads/`   |
-| GET  | `/api/download` | 免   | 下载已上传文件             |
+| 方法 | 路径              | 鉴权 | 说明                       |
+| ---- | ----------------- | ---- | -------------------------- |
+| POST | `/admin/login`    | 免   | 登录，返回 JWT             |
+| POST | `/admin/refresh`  | 免   | 刷新令牌（校验签名后重签） |
+| GET  | `/admin/me`       | 需   | 当前用户信息与令牌载荷     |
+| GET  | `/admin/secure`   | 需   | 受保护资源示例             |
+| POST | `/admin/logout`   | 需   | 登出（JWT 无状态确认）     |
+| GET  | `/index/debug/*`  | 免   | 延迟 / 状态码 / 损坏 JSON  |
+| POST | `/index/upload`   | 免   | 上传到 `public/uploads/`   |
+| GET  | `/index/download` | 免   | 下载已上传文件             |
+
+后端采用 TP8 多应用模式：`admin` 应用承载认证接口，`index` 应用（默认应用）承载文档与测试接口。
 
 ### 契约测试
 

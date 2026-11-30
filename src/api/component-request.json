@@ -45,7 +45,7 @@
 			"id": "upload",
 			"title": "上传",
 			"sections": ["上传与下载配置"],
-			"code": "http.upload('/api/upload', {\n  file: fileInput.files[0],      // File / Blob\n  formData: { scene: 'avatar' }, // 附加表单数据\n  name: 'file',                  // 文件字段名，默认 file\n  onUploadProgress: function (event) {\n    console.log(Math.round((event.loaded / event.total) * 100) + '%');\n  }\n}).then(function (res) {\n  console.log(res.data); // 服务端回显\n});"
+			"code": "http.upload('/index/upload', {\n  file: fileInput.files[0],      // File / Blob\n  formData: { scene: 'avatar' }, // 附加表单数据\n  name: 'file',                  // 文件字段名，默认 file\n  onUploadProgress: function (event) {\n    console.log(Math.round((event.loaded / event.total) * 100) + '%');\n  }\n}).then(function (res) {\n  console.log(res.data); // 服务端回显\n});"
 		},
 		{
 			"id": "download",
@@ -69,7 +69,7 @@
 			"id": "auth-full",
 			"title": "auth 完整示例",
 			"sections": ["错误码"],
-			"code": "// ① 登录：签发令牌并写入存储（免鉴权请求用 meta.auth=false 跳过全局注入）\nhttp.post('/api/login', { username: 'admin' }, { meta: { auth: false } })\n  .then(function (res) {\n    localStorage.setItem('mytsa-token', res.data.token);\n\n    // ② 实例级鉴权插件：令牌过期返回 401 时单飞刷新并自动重试原请求\n    var auth = request.createAuthInterceptor({\n      getToken: function () { return localStorage.getItem('mytsa-token'); },\n      refresh: function () {\n        return request.createHttp()\n          .post('/api/token/refresh', null, { meta: { auth: false } })\n          .then(function (res) {\n            localStorage.setItem('mytsa-token', res.data.token);\n            return res.data.token;\n          });\n      }\n    });\n    var http = request.createHttp();\n    http.interceptors.request.use(auth.onRequest);\n    http.interceptors.response.use(null, auth.onResponseError);\n    auth.setClient(http);\n\n    // ③ 业务请求：全局配置自动携带 Authorization: Bearer <token>\n    return http.get('/api/secure');\n  })\n  .then(function (res) {\n    console.log(res.data);\n  });"
+			"code": "// ① 登录：签发令牌并写入存储（免鉴权请求用 meta.auth=false 跳过全局注入）\nhttp.post('/admin/login', { username: 'admin' }, { meta: { auth: false } })\n  .then(function (res) {\n    localStorage.setItem('mytsa-token', res.data.token);\n\n    // ② 实例级鉴权插件：令牌过期返回 401 时单飞刷新并自动重试原请求\n    var auth = request.createAuthInterceptor({\n      getToken: function () { return localStorage.getItem('mytsa-token'); },\n      refresh: function () {\n        return request.createHttp()\n          .post('/admin/refresh', null, { meta: { auth: false } })\n          .then(function (res) {\n            localStorage.setItem('mytsa-token', res.data.token);\n            return res.data.token;\n          });\n      }\n    });\n    var http = request.createHttp();\n    http.interceptors.request.use(auth.onRequest);\n    http.interceptors.response.use(null, auth.onResponseError);\n    auth.setClient(http);\n\n    // ③ 业务请求：全局配置自动携带 Authorization: Bearer <token>\n    return http.get('/admin/secure');\n  })\n  .then(function (res) {\n    console.log(res.data);\n  });"
 		},
 		{
 			"id": "normal-request",

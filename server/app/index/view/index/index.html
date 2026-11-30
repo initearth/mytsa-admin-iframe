@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-cn">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>在线接口调试 · mytsa-admin-iframe</title>
+		{literal}
+		<style>
+			:root {
+				color-scheme: light;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 32px 20px 60px;
+				background: #f4f6f9;
+				color: #24292f;
+				font:
+					14px/1.7 -apple-system,
+					'Segoe UI',
+					'Microsoft YaHei',
+					sans-serif;
+			}
+			.wrap {
+				max-width: 1080px;
+				margin: 0 auto;
+			}
+			h1 {
+				font-size: 24px;
+				border-bottom: 2px solid #16b777;
+				padding-bottom: 10px;
+			}
+			h2 {
+				font-size: 18px;
+				margin-top: 32px;
+			}
+			code,
+			pre {
+				background: #fff;
+				border: 1px solid #e1e4e8;
+				border-radius: 6px;
+			}
+			code {
+				padding: 2px 6px;
+				font-size: 13px;
+			}
+			pre {
+				padding: 12px 14px;
+				overflow: auto;
+				font-size: 13px;
+				line-height: 1.6;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				background: #fff;
+				border: 1px solid #e1e4e8;
+			}
+			th,
+			td {
+				border: 1px solid #e1e4e8;
+				padding: 6px 10px;
+				text-align: left;
+				font-size: 13px;
+			}
+			th {
+				background: #f6f8fa;
+			}
+			tr.api-row {
+				cursor: pointer;
+			}
+			tr.api-row:hover {
+				background: #eef7f2;
+			}
+			.panel {
+				background: #fff;
+				border: 1px solid #e1e4e8;
+				border-radius: 8px;
+				padding: 16px;
+			}
+			.row {
+				display: flex;
+				gap: 8px;
+				margin: 8px 0;
+				flex-wrap: wrap;
+				align-items: center;
+			}
+			.row label {
+				font-size: 13px;
+				color: #57606a;
+			}
+			select,
+			input[type='text'],
+			input[type='password'],
+			textarea {
+				border: 1px solid #d0d7de;
+				border-radius: 6px;
+				padding: 6px 8px;
+				font:
+					13px/1.5 Consolas,
+					monospace;
+			}
+			select {
+				width: 90px;
+			}
+			#path {
+				flex: 1;
+				min-width: 320px;
+			}
+			#token {
+				flex: 1;
+				min-width: 320px;
+			}
+			textarea {
+				width: 100%;
+				resize: vertical;
+			}
+			button {
+				border: 0;
+				border-radius: 6px;
+				padding: 7px 16px;
+				cursor: pointer;
+				font-size: 13px;
+				background: #16b777;
+				color: #fff;
+			}
+			button.ghost {
+				background: #eef1f4;
+				color: #24292f;
+				border: 1px solid #d0d7de;
+			}
+			#send {
+				font-size: 14px;
+				font-weight: 600;
+			}
+			.meta {
+				font-size: 13px;
+				color: #57606a;
+				margin: 8px 0;
+			}
+			.badge {
+				display: inline-block;
+				padding: 1px 10px;
+				border-radius: 12px;
+				font-weight: 600;
+			}
+			.ok {
+				background: #16b777;
+				color: #fff;
+			}
+			.err {
+				background: #cf222e;
+				color: #fff;
+			}
+			.warn {
+				background: #bf8700;
+				color: #fff;
+			}
+			#resp-body {
+				min-height: 120px;
+				max-height: 460px;
+				background: #0d1117;
+				color: #e6edf3;
+				border-color: #30363d;
+			}
+			details summary {
+				cursor: pointer;
+				font-size: 15px;
+				font-weight: 600;
+				margin: 12px 0;
+			}
+			.muted {
+				color: #57606a;
+				font-size: 12px;
+			}
+		</style>
+		{/literal}
+	</head>
+	<body>
+		<div class="wrap">
+			<h1>在线接口调试</h1>
+			<p>
+				点击下方接口行填入请求表单；需要令牌的接口先用「一键登录」获取 JWT（自动注入
+				<code>Authorization: Bearer</code>）。所有请求同源直发，返回原始信封
+				<code>{literal}{ status, code, message, data, error }{/literal}</code>。
+			</p>
+
+			<div class="panel">
+				<div class="row">
+					<select id="method">
+						<option>GET</option>
+						<option>POST</option>
+					</select>
+					<input type="text" id="path" value="/admin/secure" placeholder="/admin/login" />
+					<button id="send" onclick="doSend()">发送</button>
+					<button class="ghost" onclick="quickLogin()">一键登录 admin/123456</button>
+				</div>
+				<div class="row">
+					<label>令牌</label>
+					<input
+						type="text"
+						id="token"
+						placeholder="eyJ0eXAi...（一键登录自动填充，也可手动填写）"
+						oninput="state.token = this.value.trim()"
+					/>
+					<button class="ghost" onclick="clearToken()">清除令牌</button>
+				</div>
+				<div class="row" id="query-area">
+					<label style="width: 100%">Query 参数（每行 key=value）</label>
+					<textarea id="query" rows="2" placeholder="t=1&#10;code=429"></textarea>
+				</div>
+				<div class="row" id="body-area">
+					<label style="width: 100%">JSON Body（仅 POST）</label>
+					<textarea
+						id="body"
+						rows="3"
+						placeholder='{"username":"admin","password":"123456"}'
+					></textarea>
+				</div>
+				<div class="row" id="file-area" style="display: none">
+					<label>上传文件</label>
+					<input type="file" id="file" />
+				</div>
+				<div class="meta" id="token-info">未持有令牌</div>
+			</div>
+
+			<h2>响应</h2>
+			<div class="meta" id="resp-meta">等待请求…</div>
+			<pre id="resp-body"></pre>
+
+			<h2>接口清单（点击填充）</h2>
+			<table>
+				<tr>
+					<th>方法</th>
+					<th>路径</th>
+					<th>鉴权</th>
+					<th>说明</th>
+				</tr>
+				{volist name="rows" id="row"}
+				<tr
+					class="api-row"
+					data-method="{$row.method}"
+					data-path="{$row.path}"
+					onclick="pick(this)"
+				>
+					<td>{$row.method}</td>
+					<td><code>{$row.path}</code></td>
+					<td>{$row.auth}</td>
+					<td>{$row.desc}</td>
+				</tr>
+				{/volist}
+			</table>
+
+			<details>
+				<summary>登录流程与响应信封说明</summary>
+				<ol>
+					<li>
+						访问 <a href="/admin">/admin</a>：入口页校验调试
+						Cookie，未登录跳转登录页（前端 src/ 资源）。
+					</li>
+					<li>
+						登录 <code>POST /admin/login</code>（免鉴权）：返回
+						<code>data.token</code>（JWT HS256，7200 秒）并写入调试 Cookie。
+					</li>
+					<li>
+						受保护请求自动携带
+						<code>Authorization: Bearer &lt;token&gt;</code>；过期返回 401（401001），可
+						<code>POST /admin/refresh</code> 刷新。
+					</li>
+					<li>登出 <code>POST /admin/logout</code> 清除调试 Cookie。</li>
+				</ol>
+				<pre>
+成功：{"status":"success","code":10000,"message":"...","data":...,"error":null}（HTTP 2xx）
+失败：{"status":"fail","code":401001,"message":"...","data":null,"error":{...}}（HTTP 4xx/5xx）</pre>
+			</details>
+		</div>
+
+		{literal}
+		<script>
+			'use strict';
+			var state = { token: '' };
+
+			function pick(tr) {
+				document.getElementById('method').value = tr.dataset.method;
+				document.getElementById('path').value = tr.dataset.path;
+				toggleUpload();
+			}
+
+			function toggleUpload() {
+				var isUpload = document.getElementById('path').value.indexOf('/index/upload') >= 0;
+				document.getElementById('body-area').style.display = isUpload ? 'none' : '';
+				document.getElementById('file-area').style.display = isUpload ? '' : 'none';
+			}
+
+			function clearToken() {
+				state.token = '';
+				document.getElementById('token').value = '';
+				renderTokenInfo(null);
+			}
+
+			function renderTokenInfo(payload) {
+				var el = document.getElementById('token-info');
+				if (!state.token) {
+					el.textContent = '未持有令牌';
+					return;
+				}
+				if (payload && payload.exp) {
+					var left = Math.round((payload.exp * 1000 - Date.now()) / 1000);
+					el.textContent =
+						'已持有令牌 · sub=' +
+						payload.sub +
+						' · ' +
+						(left > 0 ? '剩余 ' + left + ' 秒' : '已过期（可刷新）');
+				} else {
+					el.textContent = '已持有令牌';
+				}
+			}
+
+			function decodeToken(token) {
+				try {
+					var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+					return JSON.parse(decodeURIComponent(escape(atob(part))));
+				} catch (e) {
+					return null;
+				}
+			}
+
+			function parseKV(text) {
+				var out = [];
+				(text || '').split('\n').forEach(function (line) {
+					line = line.trim();
+					if (!line) return;
+					var i = line.indexOf('=');
+					if (i > 0)
+						out.push(
+							encodeURIComponent(line.slice(0, i)) +
+								'=' +
+								encodeURIComponent(line.slice(i + 1))
+						);
+				});
+				return out.join('&');
+			}
+
+			function render(res, ms, text) {
+				var meta = document.getElementById('resp-meta');
+				var cls = res.status < 300 ? 'ok' : res.status < 500 ? 'warn' : 'err';
+				meta.innerHTML =
+					'HTTP <span class="badge ' +
+					cls +
+					'">' +
+					res.status +
+					'</span> · 耗时 ' +
+					ms +
+					'ms · ' +
+					new Date().toLocaleTimeString();
+				var pretty = text;
+				try {
+					pretty = JSON.stringify(JSON.parse(text), null, 2);
+				} catch (e) {
+					/* 非 JSON 原样展示 */
+				}
+				document.getElementById('resp-body').textContent = pretty || '(空响应体)';
+			}
+
+			async function request(method, url, options) {
+				var t0 = performance.now();
+				var res;
+				try {
+					res = await fetch(url, options);
+				} catch (e) {
+					document.getElementById('resp-meta').textContent = '网络错误：' + e.message;
+					return null;
+				}
+				var ms = Math.round(performance.now() - t0);
+				var text = await res.text();
+				render(res, ms, text);
+				return { status: res.status, text: text };
+			}
+
+			async function doSend() {
+				var method = document.getElementById('method').value;
+				var path = document.getElementById('path').value.trim();
+				if (!path) {
+					document.getElementById('resp-meta').textContent = '请填写请求路径';
+					return;
+				}
+
+				var qs = parseKV(document.getElementById('query').value);
+				var url = qs ? path + (path.indexOf('?') >= 0 ? '&' : '?') + qs : path;
+				var isUpload = path.indexOf('/index/upload') >= 0;
+
+				var options = { method: method, headers: {} };
+				if (state.token) options.headers['Authorization'] = 'Bearer ' + state.token;
+
+				if (isUpload) {
+					var file = document.getElementById('file').files[0];
+					if (!file) {
+						document.getElementById('resp-meta').textContent = '上传需先选择文件';
+						return;
+					}
+					var fd = new FormData();
+					fd.append('file', file);
+					options.body = fd;
+				} else if (method !== 'GET') {
+					var body = document.getElementById('body').value.trim();
+					if (body) {
+						options.headers['Content-Type'] = 'application/json';
+						options.body = body;
+					}
+				}
+				await request(method, url, options);
+			}
+
+			async function quickLogin() {
+				var res = await request('POST', '/admin/login', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ username: 'admin', password: '123456' }),
+				});
+				if (!res || res.status !== 200) return;
+				try {
+					var body = JSON.parse(res.text);
+					state.token = body.data && body.data.token ? body.data.token : '';
+					document.getElementById('token').value = state.token;
+					renderTokenInfo(decodeToken(state.token));
+				} catch (e) {
+					/* 忽略解析异常 */
+				}
+			}
+
+			document.getElementById('path').addEventListener('input', toggleUpload);
+			toggleUpload();
+		</script>
+		{/literal}
+	</body>
+</html>
