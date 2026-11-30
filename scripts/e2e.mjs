@@ -698,7 +698,7 @@ try {
 		'消息中心小红点未显式定位'
 	);
 	const iframeEntry = await request(base, '/component/iframe/iframe.js');
-	const extendCss = await request(base, '/component/layui/css/extend.css');
+	const darkCss = await request(base, '/theme/iframe/css/dark.css');
 	ok(
 		'iframe.js 使用完整路径注册模块且不覆盖全局 base',
 		iframeEntry.status === 200 &&
@@ -732,15 +732,15 @@ try {
 	);
 	ok(
 		'iframe 暗黑模式由 Layui 风格 dark 类驱动',
-		extendCss.status === 200 &&
-			/:root\.dark/.test(extendCss.text) &&
-			/--lay-color-bg-1/.test(extendCss.text) &&
-			/--lay-color-text-1:\s*rgba\(255,\s*255,\s*255,\s*(?:0)?\.?8\)/.test(extendCss.text) &&
-			/--lay-color-primary/.test(extendCss.text) &&
-			/\.dark\s+\.layui-card/.test(extendCss.text) &&
+		darkCss.status === 200 &&
+			/:root\.dark/.test(darkCss.text) &&
+			/--lay-color-bg-1/.test(darkCss.text) &&
+			/--lay-color-text-1:\s*rgba\(255,\s*255,\s*255,\s*(?:0)?\.?8\)/.test(darkCss.text) &&
+			/--lay-color-primary/.test(darkCss.text) &&
+			/\.dark\s+\.layui-card/.test(darkCss.text) &&
 			/classList\.add\(['"]dark['"]\)/.test(iframeEntry.text) &&
 			/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
-		`CSS HTTP ${extendCss.status} / JS HTTP ${iframeEntry.status}`
+		`CSS HTTP ${darkCss.status} / JS HTTP ${iframeEntry.status}`
 	);
 	ok(
 		'设置面板含主题模式预览与配色方案色板',

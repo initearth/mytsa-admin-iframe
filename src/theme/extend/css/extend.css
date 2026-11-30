@@ -1,0 +1,109 @@
+/* MyTSA 对 Layui 的样式扩展：由配色方案变量（--scheme-*）驱动的浅色适配 */
+.iframe-container {
+	margin: 0px;
+	width: 100%;
+	padding: 10px;
+	box-sizing: border-box;
+	background-color: color-mix(
+		in srgb,
+		var(--scheme-body-bg, whitesmoke) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+}
+
+html.mytsa-embedded body {
+	background-color: transparent;
+}
+
+body {
+	color: var(--scheme-text, rgba(0, 0, 0, 0.85));
+}
+
+.layui-card {
+	background-color: color-mix(
+		in srgb,
+		var(--scheme-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+	transition: background-color 0.3s;
+}
+
+.layui-card-header {
+	color: var(--scheme-text, rgba(0, 0, 0, 0.85));
+	border-bottom: 1px solid var(--scheme-border-muted, #eeeeee);
+}
+
+.layui-card-body {
+	color: var(--scheme-text, rgba(0, 0, 0, 0.85));
+}
+
+.title-colorpicker {
+	height: 26px;
+	width: 38px;
+}
+
+.layui-bg-white {
+	background: color-mix(
+		in srgb,
+		var(--scheme-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+}
+
+.layui-txt-bold {
+	font-weight: bold !important;
+}
+
+.padding-left {
+	padding-left: 15px !important;
+}
+
+.padding-right {
+	padding-right: 15px !important;
+}
+
+.layui-txt-red {
+	color: #ff5722 !important;
+}
+
+.layui-txt-orange {
+	color: #ffb800 !important;
+}
+
+.layui-txt-green {
+	color: #16baaa !important;
+}
+
+.layui-txt-cyan {
+	color: #2f4056 !important;
+}
+
+.layui-txt-blue {
+	color: #1e9fff !important;
+}
+
+.layui-txt-purple {
+	color: #a233c6 !important;
+}
+
+.layui-txt-black {
+	color: #2f363c !important;
+}
+
+.layui-txt-gray {
+	color: #5f5f5f !important;
+}
+
+.layui-table,
+.layui-table-view,
+.layui-table-header,
+.layui-table-page,
+.layui-table-tool,
+.layui-layer,
+.layui-layer-page .layui-layer-content {
+	background-color: color-mix(
+		in srgb,
+		var(--scheme-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+}
