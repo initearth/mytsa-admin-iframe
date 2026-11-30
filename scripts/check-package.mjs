@@ -65,7 +65,6 @@ const forbidden = files.filter(
 	(path) =>
 		path.startsWith('src/') ||
 		path.startsWith('test/') ||
-		path.startsWith('server/') ||
 		path.startsWith('node_modules/') ||
 		path.endsWith('.tgz')
 );

@@ -43,11 +43,7 @@ npm run preview
 | 命令                      | 说明                                       |
 | ------------------------- | ------------------------------------------ |
 | `npm run dev`             | 启动 Vite 开发服务器                       |
-| `npm run serve:api`       | 启动 TP8 后端开发服务器（php think run）   |
-| `npm run dev:all`         | 同时启动前端与 TP8 后端                    |
 | `npm run build`           | 构建压缩产物到 `dist/`                     |
-| `npm run deploy:frontend` | 部署 `dist/` 到 `server/public/static/`    |
-| `npm run build:all`       | 构建并部署到后端静态目录                   |
 | `npm run preview`         | 本地预览 `dist/`                           |
 | `npm run check`           | 校验产物文件、资源引用、主题配置与体积预算 |
 | `npm run check:package`   | 校验 npm 包名、版本、文件清单与包体上限    |
@@ -371,69 +367,9 @@ location = /404.html {
 }
 ```
 
-## TP8 后端（think-response）
+## 响应信封
 
-`server/` 目录内嵌 ThinkPHP 8 后端，配套自研 composer 包 `initearth/think-response`（`server/packages/think-response/`），提供：
-
-- **统一响应信封（restful 严格模式）**：成功为 2xx 状态码 + `{ status: success, code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: fail, ... }`，不存在"全部 200 + code"模式
-- **枚举增强**：`HttpStatusCodeEnum` / `ResponseCodeEnum` / `TokenErrorEnum`，支持 `names/values/hasValue/toArray/toSelectArray/is/in` 与语言包描述
-- **JWT 鉴权**：基于 firebase/php-jwt（HS256），`Jwt::issue/parse/refresh`（refresh 仅校验签名、忽略过期后重签）；密钥来自 `.env` 的 `TOKEN_KEY`，调试期有效期 7200 秒
-- **统一异常渲染**：未授权异常自动输出 401 信封
-
-### 环境要求
-
-PHP >= 8.4（需启用 openssl / mbstring / json / PDO）与 Composer。
-
-### 启动
-
-```bash
-# 安装后端依赖（含本仓库路径包 initearth/think-response）
-cd server && composer update
-
-# 复制 .env.example 为 .env 并设置 TOKEN_KEY
-
-# 方式一：分开启动
-npm run serve:api   # TP8 后端 http://127.0.0.1:8000
-npm run dev         # 前端 http://localhost:5173
-
-# 方式二：一键启动
-npm run dev:all
-```
-
-推荐统一在前端端口调试：vite 已接管后端实时预览——`/admin`、`/index` 代理到 TP8，`/static/*` 由 vite 插件直接实时读取 `src/`（改文件即时生效，无需 `deploy:debug`），`/uploads` 代理后端上传目录。浏览器访问 `http://localhost:5173/admin` 即完成"登录 → 进入主界面"调试闭环。
-
-仅调试后端接口时可用 `npm run serve:api` 直连 `http://127.0.0.1:8000`（页面资源需先 `npm run deploy:debug` 拷贝，改动后需重新拷贝）。
-
-调试账号：`admin` / `123456`（硬编码演示账号，仅限调试环境，禁止生产使用）。
-
-### 接口清单
-
-| 方法 | 路径              | 鉴权 | 说明                       |
-| ---- | ----------------- | ---- | -------------------------- |
-| POST | `/admin/login`    | 免   | 登录，返回 JWT             |
-| POST | `/admin/refresh`  | 免   | 刷新令牌（校验签名后重签） |
-| GET  | `/admin/me`       | 需   | 当前用户信息与令牌载荷     |
-| GET  | `/admin/secure`   | 需   | 受保护资源示例             |
-| POST | `/admin/logout`   | 需   | 登出（JWT 无状态确认）     |
-| GET  | `/index/debug/*`  | 免   | 延迟 / 状态码 / 损坏 JSON  |
-| POST | `/index/upload`   | 免   | 上传到 `public/uploads/`   |
-| GET  | `/index/download` | 免   | 下载已上传文件             |
-
-后端采用 TP8 多应用模式：`admin` 应用承载认证接口，`index` 应用（默认应用）承载文档与测试接口。
-
-### 契约测试
-
-```bash
-php server/packages/think-response/tests/run.php
-```
-
-### 部署到后端
-
-```bash
-npm run build:all   # 构建 dist/ 并部署到 server/public/static/
-```
-
-前端通过全局 `transformResponse`（`src/theme/request/js/request.config.js`）自动解包响应信封：成功取 `data`，失败保留完整信封供业务读取 `code / message`。
+前端通过全局 `transformResponse`（`src/theme/request/js/request.config.js`）自动解包后端响应信封：成功取 `data`，失败保留完整信封供业务读取 `code / message`。信封格式约定：成功为 2xx 状态码 + `{ status: success, code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: fail, ... }`，不存在"全部 200 + code"模式。
 
 ## 质量检查
 
