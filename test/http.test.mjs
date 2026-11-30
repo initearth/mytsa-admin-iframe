@@ -563,3 +563,46 @@ test('请求模块不依赖浏览器全局 require', async () => {
 		assert.equal(/\brequire\s*\(/.test(source), false, `${file} 不应调用 require()`);
 	}
 });
+
+test('全局 transformResponse 解析 JSON 文本并解包响应信封', async () => {
+	const env = await loadApi();
+
+	// 直接执行生产配置，避免测试副本与真实实现脱节
+	const configFile = 'src/theme/request/js/request.config.js';
+	const configSource = await readFile(resolve(root, configFile), 'utf8');
+	env.context.window = {};
+	vm.runInContext(configSource, env.context, { filename: configFile });
+
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{"status":"success","data":{"site":{"scope":"default"}}}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+
+	const http = env.api.createHttp();
+	const res = await http.get('/config');
+	assert.equal(typeof res.data, 'object', '原始 JSON 文本应被解析为对象');
+	assert.equal(res.data.site.scope, 'default', '成功信封应解包 data 字段');
+
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{"code":0,"data":[{"id":1}]}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+	const local = await http.get('/local.json');
+	assert.ok(Array.isArray(local.data), '无 status 的本地 JSON 应解包 data 字段');
+	assert.equal(local.data[0].id, 1);
+
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{"status":"fail","code":"ERR","message":"bad"}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+	const failed = await http.get('/fail');
+	assert.equal(failed.data.status, 'fail', '失败信封应保留完整对象');
+	assert.equal(failed.data.message, 'bad');
+
+	env.MockXHR.handler = () => ({ status: 200, text: 'plain text' });
+	const text = await http.get('/plain', { responseType: 'text' });
+	assert.equal(text.data, 'plain text', 'responseType=text 时不应解析 JSON');
+});

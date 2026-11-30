@@ -36,11 +36,21 @@
 		//   - 成功（status=success）时解包，返回 data 作为 res.data；
 		//   - 失败（status=fail）时保留完整信封，便于调用方读取 code / message；
 		//   - 非信封响应（本地 JSON、第三方接口）原样返回。
-		transformResponse: function (data) {
-			if (data && (data.status === 'success' || data.status === undefined)) {
-				return data.data !== undefined ? data.data : data;
+		transformResponse: function (data, raw, config) {
+			var payload = data;
+			if (!config || config.responseType === 'json') {
+				if (payload === undefined || payload === null || payload === '') {
+					return null;
+				}
+				// 自定义转换器会绕过模块内置的 JSON 解析，这里显式解析 XHR 原始文本
+				if (typeof payload === 'string') {
+					payload = JSON.parse(payload);
+				}
 			}
-			return data;
+			if (payload && (payload.status === 'success' || payload.status === undefined)) {
+				return payload.data !== undefined ? payload.data : payload;
+			}
+			return payload;
 		},
 	};
 })();
