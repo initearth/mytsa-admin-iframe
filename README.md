@@ -40,19 +40,19 @@ npm run preview
 
 ## 脚本
 
-| 命令                      | 说明                                       |
-| ------------------------- | ------------------------------------------ |
-| `npm run dev`             | 启动 Vite 开发服务器                       |
-| `npm run build`           | 构建压缩产物到 `dist/`                     |
-| `npm run preview`         | 本地预览 `dist/`                           |
-| `npm run check`           | 校验产物文件、资源引用、主题配置与体积预算 |
-| `npm run check:package`   | 校验 npm 包名、版本、文件清单与包体上限    |
-| `npm run e2e`             | 在临时静态服务上执行页面与资源链路检查     |
-| `npm run test`            | 运行配置、构建、请求模块与工具函数单测     |
-| `npm run lint`            | ESLint 检查                                |
-| `npm run lint:fix`        | ESLint 检查并自动修复                      |
-| `npm run format`          | 格式化源码、脚本、测试、配置与文档         |
-| `npm run format:check`    | 检查格式但不写入文件                       |
+| 命令                    | 说明                                       |
+| ----------------------- | ------------------------------------------ |
+| `npm run dev`           | 启动 Vite 开发服务器                       |
+| `npm run build`         | 构建压缩产物到 `dist/`                     |
+| `npm run preview`       | 本地预览 `dist/`                           |
+| `npm run check`         | 校验产物文件、资源引用、主题配置与体积预算 |
+| `npm run check:package` | 校验 npm 包名、版本、文件清单与包体上限    |
+| `npm run e2e`           | 在临时静态服务上执行页面与资源链路检查     |
+| `npm run test`          | 运行配置、构建、请求模块与工具函数单测     |
+| `npm run lint`          | ESLint 检查                                |
+| `npm run lint:fix`      | ESLint 检查并自动修复                      |
+| `npm run format`        | 格式化源码、脚本、测试、配置与文档         |
+| `npm run format:check`  | 检查格式但不写入文件                       |
 
 ## 目录结构
 
