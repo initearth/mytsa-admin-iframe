@@ -18,12 +18,13 @@
 
 ## 自检清单
 
-- [ ] `npx eslint .` 通过
+- [ ] `npm run lint` 通过
+- [ ] `npm run format:check` 通过
 - [ ] `npm run test` 通过
 - [ ] `npm run build` 成功
 - [ ] `npm run check` 通过
+- [ ] `npm run check:package` 通过
 - [ ] `npm run e2e` 通过
-- [ ] `npx prettier --check "src/**/*" "scripts/**/*.mjs" "test/**/*.mjs" "*.config.js" ".github/workflows/*.yml" README.md` 通过
 - [ ] 已在浏览器（`npm run dev` 或 `npm run preview`）手工验证改动路径
 - [ ] **未修改 `src/component/layui/`**（第三方目录，构建时原样拷贝）
 

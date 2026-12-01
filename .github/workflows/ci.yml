@@ -15,6 +15,7 @@ jobs:
     quality:
         name: Lint, test, build and verify (Node ${{ matrix.node-version }})
         runs-on: ubuntu-latest
+        timeout-minutes: 30
         strategy:
             fail-fast: false
             matrix:

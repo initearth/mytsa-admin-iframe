@@ -19,11 +19,14 @@ jobs:
     quality:
         name: Lint, build and verify
         uses: ./.github/workflows/ci.yml
+        with:
+            upload-artifact: true
 
     deploy:
         name: Deploy
         needs: quality
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         environment:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}

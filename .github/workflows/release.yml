@@ -17,6 +17,8 @@ jobs:
     quality:
         name: Lint, build and verify
         uses: ./.github/workflows/ci.yml
+        with:
+            upload-artifact: true
 
     release:
         name: Publish dist
@@ -67,7 +69,7 @@ jobs:
                   retention-days: 30
                   if-no-files-found: error
 
-            # 只在发布步骤注入令牌，避免令牌暴露给打包、上传等无关步骤
+            # 只在版本检查和发布步骤注入令牌，避免令牌暴露给打包、上传等无关步骤
             - name: Detect npm token
               id: npm-token
               env:
@@ -77,10 +79,30 @@ jobs:
                     echo "available=true" >> "$GITHUB_OUTPUT"
                   fi
 
+            # 重跑同一标签时 registry 已有该版本，跳过发布避免重复发布失败；Release 上传本身已幂等
+            - name: Check published versions
+              id: published
+              env:
+                  GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+                  PACKAGE="@initearth/mytsa-admin-iframe@${VERSION}"
+                  if npm view "${PACKAGE}" version --registry=https://registry.npmjs.org/ >/dev/null 2>&1; then
+                    echo "npm=true" >> "$GITHUB_OUTPUT"
+                  fi
+                  if [ "${GITHUB_REPOSITORY_OWNER}" = "initearth" ]; then
+                    printf '@initearth:registry=https://npm.pkg.github.com/\n' > .npmrc
+                    printf '//npm.pkg.github.com/:_authToken=%s\n' "${GITHUB_PACKAGES_TOKEN}" >> .npmrc
+                    if npm view "${PACKAGE}" version --registry=https://npm.pkg.github.com/ >/dev/null 2>&1; then
+                      echo "github=true" >> "$GITHUB_OUTPUT"
+                    fi
+                    rm -f .npmrc
+                  fi
+
             # GitHub Packages 要求包 scope 与仓库 owner 一致；
             # 仓库归属 initearth 时才发布，否则跳过（只发 npm 公共源）
             - name: Publish to GitHub Packages
-              if: github.repository_owner == 'initearth'
+              if: github.repository_owner == 'initearth' && steps.published.outputs.github != 'true'
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
@@ -90,7 +112,7 @@ jobs:
 
             # 未配置 NPM_TOKEN 时跳过公共源发布；每次重写 .npmrc，避免两个源的 scope 配置互相覆盖
             - name: Publish to npm registry
-              if: steps.npm-token.outputs.available == 'true'
+              if: steps.npm-token.outputs.available == 'true' && steps.published.outputs.npm != 'true'
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
               run: |
