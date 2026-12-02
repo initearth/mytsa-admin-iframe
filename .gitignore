@@ -9,3 +9,4 @@ dist*.tmp/
 !.vscode/tasks.json
 .arts/
 .security/
+.trae-html-share-packages/
