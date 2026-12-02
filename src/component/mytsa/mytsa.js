@@ -22,6 +22,7 @@
 
 			tabPage: '{/}' + rootPath + 'module/tabPage',
 			menu: '{/}' + rootPath + 'module/menu',
+			scope: '{/}' + rootPath + 'module/scope',
 
 			theme: '{/}' + rootPath + 'module/theme',
 		});

@@ -1,11 +1,12 @@
-layui.define(['jquery', 'element', 'dropdown', 'layer'], function (exports) {
+layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (exports) {
 	'use strict';
 
 	var MOD_NAME = 'tabPage',
 		$ = layui.jquery,
 		dropdown = layui.dropdown,
 		layer = layui.layer,
-		element = layui.element;
+		element = layui.element,
+		scopeUtil = layui.scope;
 
 	var tabPage = function (opt) {
 		this.option = opt;
@@ -102,28 +103,8 @@ layui.define(['jquery', 'element', 'dropdown', 'layer'], function (exports) {
 
 	var frameScope = '';
 
-	// 给 iframe 地址追加站点标识，子页据此读取同站点的主题缓存
-	function withScope(url, scope) {
-		var value = String(url || '');
-		if (
-			!scope ||
-			/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value) ||
-			/[?&]mytsa_scope=/.test(value)
-		) {
-			return value;
-		}
-		var hash = '';
-		var hashIndex = value.indexOf('#');
-		if (hashIndex >= 0) {
-			hash = value.slice(hashIndex);
-			value = value.slice(0, hashIndex);
-		}
-		var sep = value.indexOf('?') >= 0 ? '&' : '?';
-		return value + sep + 'mytsa_scope=' + encodeURIComponent(scope) + hash;
-	}
-
 	function frameHtml(item) {
-		return `<iframe id="${item.id}" type="_iframe" data-frameid="${item.id}" title="${item.title || item.id}" scrolling="auto" frameborder="0" src="${withScope(item.url, frameScope)}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`;
+		return `<iframe id="${item.id}" type="_iframe" data-frameid="${item.id}" title="${item.title || item.id}" scrolling="auto" frameborder="0" src="${scopeUtil.appendScope(item.url, frameScope)}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`;
 	}
 
 	function findTabTitle(elem, id) {

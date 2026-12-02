@@ -11,7 +11,11 @@ import {
 	hashTree,
 	withStamp,
 } from '../scripts/lib/build/stamp.mjs';
-import { bundleMytsaCss, bundleAdminCss } from '../scripts/lib/build/bundle-css.mjs';
+import {
+	bundleMytsaCss,
+	bundleAdminCss,
+	bundleIframeCss,
+} from '../scripts/lib/build/bundle-css.mjs';
 import { replaceDirectory } from '../scripts/lib/build/replace.mjs';
 
 async function createFixture() {
@@ -264,6 +268,56 @@ describe('构建子步骤', () => {
 		);
 		await assert.rejects(() =>
 			readFile(join(fixtureDir, 'theme', 'admin', 'css', 'reset.css'), 'utf8')
+		);
+	});
+
+	it('bundleIframeCss 合并 iframe 页面样式并改写引用', async () => {
+		fixtureDir = await mkdtemp(join(tmpdir(), 'layuiadmin-iframe-css-'));
+		await mkdir(join(fixtureDir, 'iframe'), { recursive: true });
+		await mkdir(join(fixtureDir, 'theme', 'iframe', 'css'), { recursive: true });
+		await mkdir(join(fixtureDir, 'theme', 'extend', 'css'), { recursive: true });
+		await writeFile(
+			join(fixtureDir, 'theme', 'iframe', 'css', 'iframe.css'),
+			'.frame{}\n',
+			'utf8'
+		);
+		await writeFile(
+			join(fixtureDir, 'theme', 'extend', 'css', 'extend.css'),
+			'.extend{}\n',
+			'utf8'
+		);
+		await writeFile(
+			join(fixtureDir, 'iframe', 'anim.html'),
+			[
+				'<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />',
+				'<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />',
+				'<script src="../theme/iframe/js/demo.js"></script>',
+				'',
+			].join('\n'),
+			'utf8'
+		);
+
+		await bundleIframeCss(fixtureDir);
+
+		const bundle = await readFile(
+			join(fixtureDir, 'theme', 'iframe', 'css', 'iframe.bundle.css'),
+			'utf8'
+		);
+		assert.match(bundle, /\.frame\{\}/);
+		assert.match(bundle, /\.extend\{\}/);
+
+		const html = await readFile(join(fixtureDir, 'iframe', 'anim.html'), 'utf8');
+		assert.match(html, /\.\.\/theme\/iframe\/css\/iframe\.bundle\.css/);
+		assert.doesNotMatch(html, /iframe\.css"/);
+		assert.doesNotMatch(html, /extend\.css/);
+
+		await assert.rejects(
+			() => readFile(join(fixtureDir, 'theme', 'iframe', 'css', 'iframe.css'), 'utf8'),
+			/ENOENT/
+		);
+		await assert.rejects(
+			() => readFile(join(fixtureDir, 'theme', 'extend', 'css', 'extend.css'), 'utf8'),
+			/ENOENT/
 		);
 	});
 

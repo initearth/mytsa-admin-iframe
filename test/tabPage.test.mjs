@@ -8,6 +8,24 @@ import vm from 'node:vm';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const modulePath = resolve(__dirname, '..', 'src', 'component', 'mytsa', 'module', 'tabPage.js');
 const source = await readFile(modulePath, 'utf8');
+const scopePath = resolve(__dirname, '..', 'src', 'component', 'mytsa', 'module', 'scope.js');
+const scopeSource = await readFile(scopePath, 'utf8');
+
+// 直接加载真实的 scope 模块，避免测试桩与实现各写一份
+function loadScopeModule() {
+	let exported = null;
+	const sandbox = {
+		layui: {
+			define(factory) {
+				factory((name, value) => {
+					exported = value;
+				});
+			},
+		},
+	};
+	vm.runInNewContext(scopeSource, sandbox, { filename: scopePath });
+	return exported;
+}
 
 function makeNode(tag, className = '') {
 	return {
@@ -220,6 +238,7 @@ function loadModule() {
 			element,
 			dropdown: { render() {} },
 			layer: { msg() {}, open() {} },
+			scope: loadScopeModule(),
 		},
 		window: windowStub,
 	};
