@@ -1,5 +1,5 @@
 layui.define(
-	['jquery', 'element', 'layer', 'tabPage', 'menu', 'theme', 'scope'],
+	['jquery', 'element', 'layer', 'tabPage', 'menu', 'theme', 'scope', 'frame'],
 	function (exports) {
 		'use strict';
 
@@ -8,7 +8,8 @@ layui.define(
 			menu = layui.menu,
 			tabPage = layui.tabPage,
 			theme = layui.theme,
-			scopeUtil = layui.scope;
+			scopeUtil = layui.scope,
+			frameUtil = layui.frame;
 
 		var logout = function () {};
 
@@ -30,24 +31,6 @@ layui.define(
 			if (window.console && window.console.error) {
 				window.console.error('[admin] ' + message);
 			}
-		}
-
-		function isFrameLoaded(frame) {
-			try {
-				return frame.contentDocument && frame.contentDocument.readyState === 'complete';
-			} catch (error) {
-				return false;
-			}
-		}
-
-		function waitFrameLoad(frame) {
-			return new Promise(function (resolve) {
-				if (!frame || isFrameLoaded(frame)) {
-					resolve();
-					return;
-				}
-				frame.addEventListener('load', resolve, { once: true });
-			});
 		}
 
 		var mytsaAdmin = new (function () {
@@ -429,7 +412,7 @@ layui.define(
 				if (!$active.length) {
 					frame = $('#content iframe').get(0);
 				}
-				mytsaAdmin.frameReady = waitFrameLoad(frame);
+				mytsaAdmin.frameReady = frameUtil.waitFrameLoad(frame);
 			};
 
 			this.keepLoad = function (param) {
@@ -554,6 +537,11 @@ layui.define(
 				admin.addClass('mytsa-mini');
 				mytsaAdmin.instances.menu.isCollapse = true;
 			}
+			// 同步无障碍状态，读屏用户可感知侧栏当前是否展开
+			$('.collapse > a[aria-expanded]').attr(
+				'aria-expanded',
+				String(!mytsaAdmin.instances.menu.isCollapse)
+			);
 		}
 
 		/**

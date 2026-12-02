@@ -141,13 +141,11 @@
 
 	syncSkinFromParent();
 
-	try {
-		var stored = window.localStorage.getItem(themeStoragePrefix + 'theme-iframe-vars');
-		if (stored) {
-			applyThemeVars(JSON.parse(stored));
-		}
-	} catch (error) {
-		// 存储不可用时保留页面默认配色
+	// 首屏必须同步读取，避免等待 layui 模块加载造成明暗切换闪烁
+	var themeStore = window.MytsaStorage.local(themeStoragePrefix);
+	var cachedTheme = themeStore.getJSON('theme-iframe-vars');
+	if (cachedTheme) {
+		applyThemeVars(cachedTheme);
 	}
 
 	window.addEventListener('message', function (event) {

@@ -9,6 +9,7 @@ import {
 	stampMenuData,
 	getMenuDataUrl,
 	hashTree,
+	hashHtmlPages,
 	hashFile,
 } from './lib/build/stamp.mjs';
 import { bundleMytsaCss, bundleAdminCss, bundleIframeCss } from './lib/build/bundle-css.mjs';
@@ -40,8 +41,8 @@ try {
 	const assetHashes = await hashTree(staging);
 	await stampHtmlAssets(staging, assetHashes);
 
-	// HTML 加戳后内容已变化，重新计算页面哈希，供菜单 href 使用
-	const pageHashes = await hashTree(staging);
+	// HTML 加戳后只有页面内容变化，复用资源哈希并只重算 HTML，供菜单 href 使用
+	const pageHashes = await hashHtmlPages(staging, assetHashes);
 	const menuDataUrl = await getMenuDataUrl(staging);
 	const isLocalMenu =
 		typeof menuDataUrl === 'string' &&

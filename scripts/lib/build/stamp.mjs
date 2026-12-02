@@ -57,6 +57,16 @@ export async function hashTree(distDir) {
 	return hashes;
 }
 
+// HTML 加戳后只有页面内容变化，复用已有资源哈希，避免再次全量扫描整个产物
+export async function hashHtmlPages(distDir, baseHashes) {
+	const hashes = new Map(baseHashes);
+	const files = (await walk(distDir)).filter((file) => extname(file).toLowerCase() === '.html');
+	for (const file of files) {
+		hashes.set(normalizeRelative(relative(distDir, file)), await hashFile(file));
+	}
+	return hashes;
+}
+
 // 注入 MyTSA 模块指纹，作为 layui 模块缓存的刷新参数。
 // 指纹覆盖 mytsa.js 与全部模块脚本，任一模块变化都会让缓存失效；同一份源码重复构建结果稳定。
 export async function stampMytsaBuild(distDir) {

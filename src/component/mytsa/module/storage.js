@@ -1,0 +1,109 @@
+// 统一存储工具：localStorage / sessionStorage 的安全读写。
+// 同时作为 layui 模块（storage）与 iframe 子页可直接引入的同步全局（window.MytsaStorage）提供。
+(function (global) {
+	'use strict';
+
+	// 隐私模式、禁用 Cookie 或配额不足时，访问存储本身就可能抛异常
+	function resolveStorage(type) {
+		try {
+			return type === 'session' ? global.sessionStorage : global.localStorage;
+		} catch (error) {
+			return null;
+		}
+	}
+
+	// prefix 用于同源多站点隔离，key 存在时拼在业务键之前
+	function createStore(type, prefix) {
+		var keyPrefix = prefix || '';
+
+		function fullKey(key) {
+			return keyPrefix + key;
+		}
+
+		return {
+			get: function (key) {
+				var storage = resolveStorage(type);
+				if (!storage) {
+					return null;
+				}
+				try {
+					return storage.getItem(fullKey(key));
+				} catch (error) {
+					return null;
+				}
+			},
+			set: function (key, value) {
+				var storage = resolveStorage(type);
+				if (!storage) {
+					return false;
+				}
+				try {
+					storage.setItem(fullKey(key), value);
+					return true;
+				} catch (error) {
+					// 存储不可用时忽略，配置仅在本次会话生效
+					return false;
+				}
+			},
+			setMany: function (values) {
+				var storage = resolveStorage(type);
+				if (!storage) {
+					return false;
+				}
+				var success = true;
+				Object.keys(values || {}).forEach(function (key) {
+					try {
+						storage.setItem(fullKey(key), values[key]);
+					} catch (error) {
+						success = false;
+					}
+				});
+				return success;
+			},
+			remove: function (key) {
+				var storage = resolveStorage(type);
+				if (!storage) {
+					return;
+				}
+				try {
+					storage.removeItem(fullKey(key));
+				} catch (error) {
+					// 忽略
+				}
+			},
+			getJSON: function (key) {
+				var raw = this.get(key);
+				if (raw === null || raw === '') {
+					return null;
+				}
+				try {
+					return JSON.parse(raw);
+				} catch (error) {
+					return null;
+				}
+			},
+			setJSON: function (key, value) {
+				return this.set(key, JSON.stringify(value));
+			},
+		};
+	}
+
+	var api = {
+		createStore: createStore,
+		local: function (prefix) {
+			return createStore('local', prefix);
+		},
+		session: function (prefix) {
+			return createStore('session', prefix);
+		},
+	};
+
+	// iframe 子页以普通 script 引入，需要保证 iframe.js 首屏能同步读取主题缓存
+	global.MytsaStorage = api;
+
+	if (global.layui && typeof global.layui.define === 'function') {
+		global.layui.define(function (exports) {
+			exports('storage', api);
+		});
+	}
+})(window);

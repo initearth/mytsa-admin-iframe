@@ -37,7 +37,7 @@
 		"check": "node scripts/check.mjs",
 		"check:package": "node scripts/check-package.mjs",
 		"e2e": "node scripts/e2e.mjs",
-		"test": "node --test test/smoke.test.mjs test/build.test.mjs test/scope.test.mjs test/tabPage.test.mjs test/http.test.mjs",
+		"test": "node --test test/smoke.test.mjs test/build.test.mjs test/scope.test.mjs test/storage.test.mjs test/frame.test.mjs test/themeColor.test.mjs test/menu.test.mjs test/tabPage.test.mjs test/http.test.mjs",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"format": "prettier --write \"src/**/*\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"*.config.js\" \".github/workflows/*.yml\" README.md .github/PULL_REQUEST_TEMPLATE.md",

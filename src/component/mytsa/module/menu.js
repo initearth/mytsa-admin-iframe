@@ -38,8 +38,7 @@ layui.define(['jquery', 'element'], function (exports) {
 		};
 
 		if (option.async) {
-			var request = option.method === 'GET' ? getData(option.url) : postData(option.url);
-			request.then(
+			requestData(option.url, option.method).then(
 				function (data) {
 					option.data = data;
 					renderMenu(option);
@@ -49,9 +48,7 @@ layui.define(['jquery', 'element'], function (exports) {
 				}
 			);
 		} else {
-			window.setTimeout(function () {
-				renderMenu(option);
-			}, 500);
+			renderMenu(option);
 		}
 
 		$('#' + opt.elem).height(option.height);
@@ -233,38 +230,21 @@ layui.define(['jquery', 'element'], function (exports) {
 		return '菜单加载失败（HTTP ' + code + '）';
 	}
 
-	function getData(url) {
-		var defer = $.Deferred();
-		$.ajax({
-			url: url,
-			type: 'GET',
-			dataType: 'json',
-			timeout: 8000,
-		})
-			.done(function (result) {
-				defer.resolve(result);
+	function requestData(url, method) {
+		return new Promise(function (resolve, reject) {
+			$.ajax({
+				url: url,
+				type: method || 'GET',
+				dataType: 'json',
+				timeout: 8000,
 			})
-			.fail(function (xhr, status) {
-				defer.reject(new Error(requestErrorMessage(xhr, status)));
-			});
-		return defer.promise();
-	}
-
-	function postData(url) {
-		var defer = $.Deferred();
-		$.ajax({
-			url: url,
-			type: 'POST',
-			dataType: 'json',
-			timeout: 8000,
-		})
-			.done(function (result) {
-				defer.resolve(result);
-			})
-			.fail(function (xhr, status) {
-				defer.reject(new Error(requestErrorMessage(xhr, status)));
-			});
-		return defer.promise();
+				.done(function (result) {
+					resolve(result);
+				})
+				.fail(function (xhr, status) {
+					reject(new Error(requestErrorMessage(xhr, status)));
+				});
+		});
 	}
 
 	function renderMenu(option) {

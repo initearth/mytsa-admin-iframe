@@ -10,6 +10,8 @@ const modulePath = resolve(__dirname, '..', 'src', 'component', 'mytsa', 'module
 const source = await readFile(modulePath, 'utf8');
 const scopePath = resolve(__dirname, '..', 'src', 'component', 'mytsa', 'module', 'scope.js');
 const scopeSource = await readFile(scopePath, 'utf8');
+const framePath = resolve(__dirname, '..', 'src', 'component', 'mytsa', 'module', 'frame.js');
+const frameSource = await readFile(framePath, 'utf8');
 
 // 直接加载真实的 scope 模块，避免测试桩与实现各写一份
 function loadScopeModule() {
@@ -24,6 +26,22 @@ function loadScopeModule() {
 		},
 	};
 	vm.runInNewContext(scopeSource, sandbox, { filename: scopePath });
+	return exported;
+}
+
+// 直接加载真实的 frame 模块，保证守卫与主题同步共用同一判定
+function loadFrameModule() {
+	let exported = null;
+	const sandbox = {
+		layui: {
+			define(factory) {
+				factory((name, value) => {
+					exported = value;
+				});
+			},
+		},
+	};
+	vm.runInNewContext(frameSource, sandbox, { filename: framePath });
 	return exported;
 }
 
@@ -47,6 +65,9 @@ function parseNode(html) {
 	const className = (html.match(/class=["']([^"']*)["']/i) || [])[1] || '';
 	const text = (html.match(/>([^<]*)</) || [])[1] || '';
 	const node = makeNode(tag, className);
+	for (const match of html.matchAll(/([a-zA-Z_:][-\w:.]*)="([^"]*)"/g)) {
+		node.attrs[match[1]] = match[2];
+	}
 	node.textContent = text.trim();
 	return node;
 }
@@ -64,6 +85,7 @@ function loadModule() {
 	const state = {
 		frames: [],
 		titles: [],
+		panes: [],
 		timers: new Map(),
 		nextTimer: 1,
 		api: null,
@@ -159,8 +181,39 @@ function loadModule() {
 			css() {
 				return api;
 			},
-			find() {
-				return wrapper([]);
+			click() {
+				return api;
+			},
+			width() {
+				return api;
+			},
+			height() {
+				return api;
+			},
+			// 惰性标签在首次激活时通过 pane.html(iframeHtml) 注入页面
+			html(value) {
+				if (value === undefined) {
+					return list[0] ? list[0].innerHTML || '' : '';
+				}
+				list.forEach((node) => {
+					const child = parseNode(String(value));
+					child.parent = node;
+					node.children.push(child);
+					if (child.attrs['data-frameid'] !== undefined) {
+						state.frames.push(child);
+					}
+				});
+				return api;
+			},
+			addClass(className) {
+				const names = String(className).split(/\s+/).filter(Boolean);
+				list.forEach((node) => {
+					names.forEach((name) => node.classes.add(name));
+				});
+				return api;
+			},
+			find(selector) {
+				return wrapper(query(selector));
 			},
 			remove() {
 				list.forEach((node) => {
@@ -177,6 +230,7 @@ function loadModule() {
 	}
 
 	function query(selector) {
+		if (selector.includes('.layui-tab-item')) return state.panes;
 		if (selector.includes('[data-frameid]')) return state.frames;
 		if (selector.includes('li[lay-id]')) return state.titles;
 		if (selector.startsWith('#')) return [makeNode('div')];
@@ -190,21 +244,23 @@ function loadModule() {
 		return wrapper(input && input.__nodes ? input.__nodes : input);
 	}
 
+	$.each = function (list, callback) {
+		(list || []).forEach((item, index) => callback(index, item));
+	};
+
 	const element = {
 		init() {},
+		on() {},
 		tabChange() {},
 		tabAdd(elem, options) {
-			const frame = makeNode('iframe');
-			frame.attrs['data-frameid'] = String(options.id);
-			frame.attrs.id = String(options.id);
-			frame.attrs.src = (options.content.match(/src="([^"]*)"/) || [])[1] || '';
-			const pane = makeNode('div');
-			pane.children.push(frame);
-			frame.parent = pane;
-			state.frames.push(frame);
+			// 新增标签只创建空内容容器，iframe 在首次激活时注入
+			const pane = makeNode('div', 'layui-tab-item');
+			pane.attrs['lay-id'] = String(options.id);
+			state.panes.push(pane);
 
 			const title = makeNode('li');
 			title.attrs['lay-id'] = String(options.id);
+			title.html = options.title;
 			state.titles.push(title);
 		},
 	};
@@ -233,6 +289,12 @@ function loadModule() {
 	const sandbox = {
 		layui: {
 			define(deps, factory) {
+				// 依赖必须在测试桩里全部提供，避免漏注册导致真实环境加载失败
+				deps.forEach((name) => {
+					if (!(name in sandbox.layui)) {
+						throw new Error('测试桩缺少依赖：' + name);
+					}
+				});
 				factory((name, value) => {
 					state.api = value;
 				});
@@ -242,6 +304,22 @@ function loadModule() {
 			dropdown: { render() {} },
 			layer: { msg() {}, open() {} },
 			scope: loadScopeModule(),
+			frame: loadFrameModule(),
+			storage: {
+				session() {
+					return {
+						get(key) {
+							return windowStub.sessionStorage.getItem(key);
+						},
+						set(key, value) {
+							windowStub.sessionStorage.setItem(key, value);
+						},
+						remove(key) {
+							windowStub.sessionStorage.removeItem(key);
+						},
+					};
+				},
+			},
 		},
 		window: windowStub,
 	};
@@ -273,6 +351,34 @@ function errorNodes(frame) {
 	return frame.parent.children.filter((node) => node.classes.has('mytsa-frame-error'));
 }
 
+describe('tabPage 惰性加载', () => {
+	it('初始/会话恢复时只加载当前标签，其余标签保持空容器', () => {
+		const env = loadModule();
+		env.api.render({
+			elem: 'content',
+			data: [
+				{ id: '10', title: '首页', url: 'iframe/home.html', close: false },
+				{ id: '20', title: '表格', url: 'iframe/table.html', close: true },
+				{ id: '30', title: '表单', url: 'iframe/form.html', close: true },
+			],
+			index: 0,
+			session: false,
+		});
+
+		assert.equal(env.titles.length, 3, '应渲染全部标签标题');
+		assert.equal(env.frames.length, 1, '只应为当前标签创建 iframe');
+		assert.equal(env.frames[0].attrs['data-frameid'], '10');
+		assert.equal(
+			env.panes.filter((pane) => pane.children.length === 0).length,
+			2,
+			'未激活标签的内容容器应为空'
+		);
+		assert.equal(env.timers.size, 1, '未激活标签不应启动加载守卫定时器');
+		assert.match(env.titles[0].html, /role="button"/);
+		assert.match(env.titles[0].html, /aria-label="关闭标签"/);
+	});
+});
+
 describe('tabPage 加载守卫', () => {
 	it('load 时正文仍为空不误报，脚本注入内容后不再显示失败', () => {
 		const env = loadModule();
@@ -301,6 +407,8 @@ describe('tabPage 加载守卫', () => {
 	it('refresh 保留加载守卫并清除旧遮罩', () => {
 		const env = loadModule();
 		const frame = addPage(env);
+		// 模拟切回已加载完成的标签，此时自动刷新才应重新请求
+		finishLoad(frame);
 
 		const hint = makeNode('div', 'mytsa-frame-error');
 		hint.parent = frame.parent;
@@ -310,6 +418,17 @@ describe('tabPage 加载守卫', () => {
 		assert.equal((frame.events['load.mytsaGuard'] || []).length, 1, '刷新不应解绑加载守卫');
 		assert.equal((frame.events['load.mytsaRefresh'] || []).length, 1);
 		assert.equal(errorNodes(frame).length, 0, '刷新应清除旧的错误遮罩');
+	});
+
+	it('自动刷新不会重复请求刚创建、仍在加载的 iframe', () => {
+		const env = loadModule();
+		const frame = addPage(env);
+		const src = frame.attrs.src;
+
+		env.api.refresh(false);
+
+		assert.equal(frame.attrs.src, src, '加载中的 iframe 不应被再次设置 src');
+		assert.equal((frame.events['load.mytsaRefresh'] || []).length, 0, '不应绑定刷新回调');
 	});
 
 	it('不再以正文是否为空判定加载失败，且刷新事件使用独立命名空间', () => {

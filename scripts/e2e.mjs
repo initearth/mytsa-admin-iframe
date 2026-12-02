@@ -519,6 +519,7 @@ try {
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	const themeModule = await request(base, '/component/mytsa/module/theme.js');
+	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
 	ok(
 		'侧栏底部链接容器与侧栏同宽',
 		/\.mytsa-admin \.layui-side-scroll\{[^}]*width:230px/.test(adminBundle.text) &&
@@ -554,7 +555,7 @@ try {
 		/--scheme-body-bg/.test(adminBundle.text) &&
 			/--scheme-card-bg/.test(adminBundle.text) &&
 			/--scheme-selected-text/.test(adminBundle.text) &&
-			/\.2126/.test(themeModule.text) &&
+			/\.2126/.test(themeColorModule.text) &&
 			/--scheme-selected-text/.test(themeModule.text)
 	);
 	ok(
@@ -563,9 +564,9 @@ try {
 			/--scheme-dropdown-text/.test(adminBundle.text) &&
 			/--scheme-subtle-fill/.test(adminBundle.text) &&
 			/--scheme-hover-fill/.test(adminBundle.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.8\)/.test(themeModule.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.7\)/.test(themeModule.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.65\)/.test(themeModule.text) &&
+			/rgba\(255,\s*255,\s*255,\s*0\.8\)/.test(themeColorModule.text) &&
+			/rgba\(255,\s*255,\s*255,\s*0\.7\)/.test(themeColorModule.text) &&
+			/rgba\(255,\s*255,\s*255,\s*0\.65\)/.test(themeColorModule.text) &&
 			/rgba\(255,\s*255,\s*255,\s*0\.12\)/.test(themeModule.text) &&
 			/rgba\(255,\s*255,\s*255,\s*0\.08\)/.test(themeModule.text),
 		'暗黑语义文字或填充 token 缺失'
@@ -781,8 +782,8 @@ try {
 		'配色方案支持随机生成',
 		/data-random-color/.test(themeModule.text) &&
 			/palette-random/.test(themeModule.text) &&
-			/Math\.random/.test(themeModule.text) &&
-			/random-/.test(themeModule.text) &&
+			/Math\.random/.test(themeColorModule.text) &&
+			/random-/.test(themeColorModule.text) &&
 			/data-select-color/.test(themeModule.text),
 		'主题色随机功能缺失'
 	);
@@ -791,6 +792,17 @@ try {
 		/grid-template-columns:repeat\(2/.test(adminBundle.text) &&
 			/data-select-mode/.test(themeModule.text) &&
 			!/scheme-group-title/.test(themeModule.text)
+	);
+
+	const adminModule = await request(base, '/component/mytsa/module/admin.js');
+	ok(
+		'标签关闭与侧边伸缩具备无障碍属性',
+		/aria-label="侧边伸缩"/.test(index.text) &&
+			/aria-expanded="true"/.test(index.text) &&
+			/role="button"/.test(tabPageModule.text) &&
+			/aria-label="关闭标签"/.test(tabPageModule.text) &&
+			/aria-expanded/.test(adminModule.text),
+		'缺少 aria-label/aria-expanded'
 	);
 
 	const assets = [...new Set(pageSources.flatMap(({ page, html }) => collectAssets(html, page)))];

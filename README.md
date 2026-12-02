@@ -7,7 +7,7 @@ MyTSA 是基于 [Layui](https://layui.dev/) 的 iframe 后台管理系统前端�
 ## 特性
 
 - 左侧菜单 + 顶部导航 + 多标签页的后台布局，支持侧栏折叠与移动端适配
-- 标签页按需创建，支持会话恢复、状态保留与数量上限
+- 标签页按需创建，支持会话恢复、状态保留与数量上限；恢复会话时只加载当前标签，其余标签首次切换时才创建 iframe
 - 主题模式（light / dark）与 8 组配色方案，支持自定义取色与随机生成
 - 背景皮肤：独立于主题与配色，可选图片、整体透明度与整页蒙层，默认不加载
 - iframe 子页主题同步（`postMessage`），按 `site.scope` 隔离本地存储
@@ -82,8 +82,8 @@ MyTSA
 │       ├── login/                  # 登录页样式与图片
 │       └── skins/                  # 背景皮肤（每个皮肤一个目录）
 │           ├── 01/
-│           │   ├── full.jpg        # 原图，用于页面背景
-│           │   └── thumb.jpg       # 缩略图，用于设置面板
+│           │   ├── full.webp       # 原图，用于页面背景
+│           │   └── thumb.webp      # 缩略图，用于设置面板
 │           └── 02/ 03/ 04/         # 结构相同
 ├── scripts/
 │   ├── build.mjs                   # 构建入口
@@ -132,15 +132,16 @@ MyTSA
 - 选中皮肤后主框架按 `--skin-alpha`、iframe 按 `--iframe-skin-alpha` 半透明，背景图透出；未选皮肤保持不透明
 - 默认 15%，设置面板提供「主框架透明度」与「iframe 透明度」两个滑块，分别独立调整与保存
 - 整页蒙层由 `body::after` 实现，取色器开启 `alpha`，颜色与透明度合并配置
-- `src` 指向全尺寸原图（`full.jpg`），作为页面背景使用；`thumb` 指向缩略图（`thumb.jpg`），仅用于设置面板列表，缺省时回退到 `src`
+- `src` 指向全尺寸原图（`full.webp`），作为页面背景使用；`thumb` 指向缩略图（`thumb.webp`），仅用于设置面板列表，缺省时回退到 `src`
+- 图片地址使用相对路径（相对 `panel.html`），部署到子路径（如 GitHub Pages 项目站点）时无需修改
 - 每个皮肤可在配置中携带默认方案，点击时自动套用：
 
 ```json
 {
 	"id": "01",
 	"label": "皮肤 1",
-	"src": "/theme/skins/01/full.jpg",
-	"thumb": "/theme/skins/01/thumb.jpg",
+	"src": "theme/skins/01/full.webp",
+	"thumb": "theme/skins/01/thumb.webp",
 	"opacity": 15,
 	"mask": "rgba(0, 0, 0, 0.15)"
 }

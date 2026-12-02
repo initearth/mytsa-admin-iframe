@@ -31,6 +31,9 @@ const REQUIRED_FILES = [
 	'component/mytsa/module/admin.js',
 	'component/mytsa/module/menu.js',
 	'component/mytsa/module/scope.js',
+	'component/mytsa/module/storage.js',
+	'component/mytsa/module/frame.js',
+	'component/mytsa/module/themeColor.js',
 	'component/mytsa/module/tabPage.js',
 	'component/iframe/iframe.js',
 	'component/iframe/module/watermark.js',
@@ -80,6 +83,12 @@ const BUDGETS = [
 			!path.startsWith('theme/plugin/'),
 		// 当前打包产物约 21KB（含皮肤透明度相关的 color-mix 规则），留出发布余量
 		limit: 24 * 1024,
+	},
+	{
+		label: '皮肤图片',
+		match: (path) => /^theme\/skins\/.*\.(webp|png|jpe?g)$/i.test(path),
+		// 背景图仅在 15%~25% 透明度下展示，1600px 宽已足够，单张控制在 80KB 内
+		limit: 80 * 1024,
 	},
 	{
 		label: '图片',
@@ -224,5 +233,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤24KB、项目 CSS≤24KB、图片≤40KB、JSON≤20KB（component/layui/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤24KB、项目 CSS≤24KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（component/layui/ 不参与）'
 );
