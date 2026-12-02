@@ -1,4 +1,11 @@
 (function () {
+	var rootPath = (function (src) {
+		src = document.currentScript
+			? document.currentScript.src
+			: document.scripts[document.scripts.length - 1].src;
+		return src.substring(0, src.lastIndexOf('/') + 1);
+	})();
+
 	var themeMeta = document.querySelector('meta[name="theme-color"]');
 	var schemeMeta = document.querySelector('meta[name="color-scheme"]');
 	var defaultThemeColor = themeMeta ? themeMeta.getAttribute('content') : '';
@@ -9,6 +16,54 @@
 		document.documentElement.classList.add('mytsa-embedded');
 	}
 
+	// 暗色皮肤按需注入：浅色模式不下载 dark.css，进入暗色后再加载，
+	// 样式就绪后再统一挂 .dark，避免先暗后亮的闪烁。
+	var darkStyleState = 'idle';
+	var darkStyleWaiters = [];
+	var darkIntent = false;
+
+	function flushDarkStyleWaiters() {
+		var waiters = darkStyleWaiters;
+		darkStyleWaiters = [];
+		waiters.forEach(function (callback) {
+			callback();
+		});
+	}
+
+	function whenDarkStylesReady(callback) {
+		if (darkStyleState === 'loaded') {
+			callback();
+			return;
+		}
+		darkStyleWaiters.push(callback);
+	}
+
+	function loadDarkStyles() {
+		if (darkStyleState !== 'idle') {
+			return;
+		}
+		darkStyleState = 'loading';
+		var link = document.createElement('link');
+		link.rel = 'stylesheet';
+		// __MYTSA_DARK_CSS_STAMP__ 由构建脚本替换为 dark.css 的内容哈希
+		link.href = rootPath + '../../theme/iframe/css/dark.css?t=__MYTSA_DARK_CSS_STAMP__';
+		link.onload = link.onerror = function () {
+			darkStyleState = 'loaded';
+			flushDarkStyleWaiters();
+		};
+		document.head.appendChild(link);
+	}
+
+	function applyDarkMode(root) {
+		darkIntent = true;
+		loadDarkStyles();
+		whenDarkStylesReady(function () {
+			if (darkIntent) {
+				root.classList.add('dark');
+			}
+		});
+	}
+
 	function applyThemeVars(data) {
 		if (!data || typeof data !== 'object') {
 			return;
@@ -16,6 +71,7 @@
 		var root = document.documentElement;
 		var style = root.style;
 		if (data.reset) {
+			darkIntent = false;
 			root.classList.remove('dark');
 			(data.names || []).forEach(function (name) {
 				style.removeProperty(name);
@@ -31,7 +87,7 @@
 			return;
 		}
 		if (data.mode === 'dark') {
-			root.classList.add('dark');
+			applyDarkMode(root);
 		}
 		if (!data.vars || typeof data.vars !== 'object') {
 			return;
@@ -103,13 +159,6 @@
 			applyThemeVars(event.data);
 		}
 	});
-
-	var rootPath = (function (src) {
-		src = document.currentScript
-			? document.currentScript.src
-			: document.scripts[document.scripts.length - 1].src;
-		return src.substring(0, src.lastIndexOf('/') + 1);
-	})();
 
 	layui
 		.config({

@@ -202,7 +202,7 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 		return Math.min(100, Math.max(0, value));
 	}
 
-	function applySkin() {
+	function applySkin(syncMode) {
 		var skinId = readStorage('skin-background');
 		var skin = skinId ? getItemById(getSkins(), skinId) : null;
 		var fallbackOpacity = skin
@@ -221,7 +221,7 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 		style.setProperty('--skin-alpha', String(1 - opacity / 100));
 		style.setProperty('--iframe-skin-alpha', String(1 - iframeOpacity / 100));
 		style.setProperty('--skin-mask-color', maskColor || getDefaultMaskColor());
-		syncToIframe('accent');
+		syncToIframe('accent', syncMode);
 	}
 
 	function getDefaultMaskColor() {
@@ -449,12 +449,25 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 		return vars;
 	}
 
+	// 只向当前可见的 iframe 推送，拖拽滑块时避免遍历所有标签页
+	function getVisibleIframes() {
+		var frames = [];
+		$.each(document.querySelectorAll('iframe'), function (i, frame) {
+			if (frame.offsetParent !== null) {
+				frames.push(frame);
+			}
+		});
+		return frames;
+	}
+
 	// full: 激活 iframe 暗黑模式并推送强调色；accent: 仅强调色；reset: 基础配色不入侵 iframe
-	function syncToIframe(scope) {
+	// syncMode=visible 时不写缓存且只推可见 iframe，供滑块拖拽这类高频更新使用
+	function syncToIframe(scope, syncMode) {
 		var origin = window.location.origin;
 		if (!origin || origin === 'null') {
 			origin = '*';
 		}
+		var visibleOnly = syncMode === 'visible';
 		var payload;
 		if (scope === 'reset') {
 			removeStorage('theme-iframe-vars');
@@ -465,7 +478,7 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 			if (scope === 'full') {
 				payload.mode = 'dark';
 				writeStorage('theme-iframe-vars', JSON.stringify(payload));
-			} else {
+			} else if (!visibleOnly) {
 				var stored = readStorage('theme-iframe-vars');
 				if (stored) {
 					try {
@@ -480,8 +493,9 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 				}
 			}
 		}
+		var frames = visibleOnly ? getVisibleIframes() : document.querySelectorAll('iframe');
 		try {
-			$.each(document.querySelectorAll('iframe'), function (i, frame) {
+			$.each(frames, function (i, frame) {
 				if (frame.contentWindow) {
 					frame.contentWindow.postMessage(payload, origin);
 				}
@@ -1014,19 +1028,78 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 		}
 	});
 
-	body.on('input change', '.skin-opacity-range', function () {
-		var key = $(this).attr('data-opacity-key') || SKIN_OPACITY_KEY;
-		var value = Number($(this).val());
+	var opacityFrame = null;
+	var pendingOpacity = null;
+
+	var requestFrame = window.requestAnimationFrame
+		? function (callback) {
+				return window.requestAnimationFrame(callback);
+			}
+		: function (callback) {
+				return window.setTimeout(callback, 16);
+			};
+	var cancelFrame = window.cancelAnimationFrame
+		? function (id) {
+				window.cancelAnimationFrame(id);
+			}
+		: function (id) {
+				window.clearTimeout(id);
+			};
+
+	function readOpacityValue(input) {
+		var value = Number($(input).val());
 		if (isNaN(value)) {
 			value = DEFAULT_SKIN_OPACITY;
 		}
-		value = Math.min(100, Math.max(0, value));
-		writeStorage(key, String(value));
-		$(this)
+		return Math.min(100, Math.max(0, value));
+	}
+
+	function showOpacityValue(input, value) {
+		$(input)
 			.closest('.skin-opacity')
 			.find('.skin-opacity-value')
 			.text(value + '%');
-		applySkin();
+	}
+
+	// 拖拽期间按帧合并更新：只写当前值并同步可见 iframe，松手后再全量同步
+	function scheduleOpacityApply(key, value) {
+		pendingOpacity = { key: key, value: value };
+		if (opacityFrame !== null) {
+			return;
+		}
+		opacityFrame = requestFrame(function () {
+			opacityFrame = null;
+			if (!pendingOpacity) {
+				return;
+			}
+			writeStorage(pendingOpacity.key, String(pendingOpacity.value));
+			pendingOpacity = null;
+			applySkin('visible');
+		});
+	}
+
+	function flushOpacityApply(key, value) {
+		if (opacityFrame !== null) {
+			cancelFrame(opacityFrame);
+			opacityFrame = null;
+		}
+		pendingOpacity = null;
+		writeStorage(key, String(value));
+		applySkin('all');
+	}
+
+	body.on('input', '.skin-opacity-range', function () {
+		var key = $(this).attr('data-opacity-key') || SKIN_OPACITY_KEY;
+		var value = readOpacityValue(this);
+		showOpacityValue(this, value);
+		scheduleOpacityApply(key, value);
+	});
+
+	body.on('change', '.skin-opacity-range', function () {
+		var key = $(this).attr('data-opacity-key') || SKIN_OPACITY_KEY;
+		var value = readOpacityValue(this);
+		showOpacityValue(this, value);
+		flushOpacityApply(key, value);
 	});
 
 	function applyPresetColor(color, active) {

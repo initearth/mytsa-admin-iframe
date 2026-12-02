@@ -22,7 +22,6 @@
 
 			tabPage: '{/}' + rootPath + 'module/tabPage',
 			menu: '{/}' + rootPath + 'module/menu',
-			sanitize: '{/}' + rootPath + 'module/sanitize',
 
 			theme: '{/}' + rootPath + 'module/theme',
 		});

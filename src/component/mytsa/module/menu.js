@@ -1,13 +1,9 @@
-layui.define(['jquery', 'element', 'sanitize'], function (exports) {
+layui.define(['jquery', 'element'], function (exports) {
 	'use strict';
 
 	var MOD_NAME = 'menu',
 		$ = layui.jquery,
-		element = layui.element,
-		sanitize = layui.sanitize,
-		escapeHtml = sanitize.escapeHtml,
-		safeHref = sanitize.safeHref,
-		requestErrorMessage = sanitize.requestErrorMessage;
+		element = layui.element;
 
 	var menu = function (opt) {
 		this.option = opt;
@@ -222,6 +218,21 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 		}
 	};
 
+	// 请求失败时面向用户的提示文案
+	function requestErrorMessage(xhr, status) {
+		if (status === 'timeout') {
+			return '菜单加载失败（请求超时）';
+		}
+		if (status === 'parsererror') {
+			return '菜单加载失败（返回内容不是有效的 JSON）';
+		}
+		var code = xhr && xhr.status;
+		if (!code) {
+			return '菜单加载失败（网络不可达）';
+		}
+		return '菜单加载失败（HTTP ' + code + '）';
+	}
+
 	function getData(url) {
 		var defer = $.Deferred();
 		$.ajax({
@@ -292,9 +303,9 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 	function createMenu(option) {
 		var menuHtml =
 			'<div style="height:100%!important;" class="mytsa-side-scroll layui-side-scroll ' +
-			escapeHtml(option.theme) +
+			option.theme +
 			'"><ul lay-filter="' +
-			escapeHtml(option.elem) +
+			option.elem +
 			'" class="layui-nav arrow   mytsa-menu layui-nav-tree mytsa-nav-tree" ' +
 			(option.accordion ? 'lay-accordion' : '') +
 			'>';
@@ -308,7 +319,7 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 			var className = 'site-demo-active';
 			var openType = safeOpenType(item.openType);
 			if (openType === '_blank' && item.type == 1) {
-				href = safeHref(item.href);
+				href = item.href || 'javascript:;';
 				target = "target='_blank' rel='noopener noreferrer'";
 				className = '';
 			}
@@ -317,38 +328,38 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 					'<a href="' +
 					href +
 					'" menu-type="' +
-					escapeHtml(item.type) +
+					item.type +
 					'" menu-id="' +
-					escapeHtml(item.id) +
+					item.id +
 					'" ' +
 					target +
 					'><i class="' +
-					escapeHtml(item.icon) +
+					item.icon +
 					'"></i><span>' +
-					escapeHtml(item.title) +
+					item.title +
 					'</span></a>';
 			} else if (item.type == 1) {
 				content +=
 					'<a class="' +
 					className +
 					'" menu-type="' +
-					escapeHtml(item.type) +
+					item.type +
 					'" menu-open-type="' +
 					openType +
 					'" menu-url="' +
-					safeHref(item.href) +
+					(item.href || 'javascript:;') +
 					'" menu-id="' +
-					escapeHtml(item.id) +
+					item.id +
 					'" menu-title="' +
-					escapeHtml(item.title) +
+					item.title +
 					'" href="' +
 					href +
 					'" ' +
 					target +
 					'><i class="' +
-					escapeHtml(item.icon) +
+					item.icon +
 					'"></i><span>' +
-					escapeHtml(item.title) +
+					item.title +
 					'</span></a>';
 			}
 			// 调 用 递 归 方 法 加 载 无 限 层 级 的 子 菜 单
@@ -382,7 +393,7 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 				var className = 'site-demo-active';
 				var openType = safeOpenType(note.openType);
 				if (openType === '_blank' && note.type == 1) {
-					href = safeHref(note.href);
+					href = note.href || 'javascript:;';
 					target = "target='_blank' rel='noopener noreferrer'";
 					className = '';
 				}
@@ -395,13 +406,13 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 						' href="' +
 						href +
 						'" menu-type="' +
-						escapeHtml(note.type) +
+						note.type +
 						'" menu-id="' +
-						escapeHtml(note.id) +
+						note.id +
 						'"><i class="' +
-						escapeHtml(note.icon) +
+						note.icon +
 						'"></i><span>' +
-						escapeHtml(note.title) +
+						note.title +
 						'</span></a>';
 				} else if (note.type == 1) {
 					// 创 建 菜 单 结 构
@@ -413,21 +424,21 @@ layui.define(['jquery', 'element', 'sanitize'], function (exports) {
 						'" menu-open-type="' +
 						openType +
 						'" menu-type="' +
-						escapeHtml(note.type) +
+						note.type +
 						'" menu-url="' +
-						safeHref(note.href) +
+						(note.href || 'javascript:;') +
 						'" menu-id="' +
-						escapeHtml(note.id) +
+						note.id +
 						'" menu-title="' +
-						escapeHtml(note.title) +
+						note.title +
 						'" menu-icon="' +
-						escapeHtml(note.icon) +
+						note.icon +
 						'" href="' +
 						href +
 						'" ><i class="' +
-						escapeHtml(note.icon) +
+						note.icon +
 						'"></i><span>' +
-						escapeHtml(note.title) +
+						note.title +
 						'</span></a>';
 				}
 				// 加 载 子 项 目 录

@@ -11,15 +11,6 @@ layui.define(['jquery', 'element', 'layer', 'tabPage', 'menu', 'theme'], functio
 
 	var body = $('body');
 
-	function escapeHtml(value) {
-		return String(value === undefined || value === null ? '' : value)
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#39;');
-	}
-
 	// 给 iframe 地址追加站点标识，子页据此读取同站点的主题缓存
 	function appendScope(url, scope) {
 		var value = String(url || '');
@@ -129,13 +120,13 @@ layui.define(['jquery', 'element', 'layer', 'tabPage', 'menu', 'theme'], functio
 			mytsaAdmin.errorVisible = true;
 			layer.open({
 				type: 1,
-				title: escapeHtml(title),
+				title: title,
 				area: [Math.min(420, Math.max(280, window.innerWidth - 40)) + 'px', 'auto'],
 				shade: 0.3,
 				content:
 					'<div style="padding:18px 20px;line-height:1.8;">' +
 					'<p style="color:#666;">' +
-					escapeHtml(detail) +
+					detail +
 					'</p>' +
 					'<p style="color:#999;font-size:12px;">请检查配置文件与接口是否可访问，或点击下方按钮重试。</p>' +
 					'</div>',
@@ -162,7 +153,7 @@ layui.define(['jquery', 'element', 'layer', 'tabPage', 'menu', 'theme'], functio
 				'<div class="mytsa-menu-error" style="padding:18px 16px;line-height:1.9;font-size:13px;">' +
 					'<p style="color:#e6a23c;">菜单加载失败</p>' +
 					'<p style="color:#9a9a9a;font-size:12px;">' +
-					escapeHtml(detail) +
+					detail +
 					'</p>' +
 					'<a href="javascript:;" class="mytsa-menu-retry" style="color:var(--global-selected-color);font-size:12px;">重新加载</a>' +
 					'</div>'
@@ -430,7 +421,7 @@ layui.define(['jquery', 'element', 'layer', 'tabPage', 'menu', 'theme'], functio
 				if (data.menuOpenType === '_layer') {
 					layer.open({
 						type: 2,
-						title: escapeHtml(data.menuTitle),
+						title: data.menuTitle,
 						content: appendScope(data.menuUrl, param.site && param.site.scope),
 						area: ['80%', '80%'],
 						maxmin: true,

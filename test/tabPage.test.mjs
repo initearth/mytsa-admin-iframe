@@ -220,14 +220,6 @@ function loadModule() {
 			element,
 			dropdown: { render() {} },
 			layer: { msg() {}, open() {} },
-			sanitize: {
-				escapeHtml: (value) => String(value === undefined || value === null ? '' : value),
-				safeUrl: (value) => String(value === undefined || value === null ? '' : value),
-				isFrameBlank: (frame) =>
-					!frame.contentDocument ||
-					!frame.contentDocument.body ||
-					frame.contentDocument.body.textContent.trim() === '',
-			},
 		},
 		window: windowStub,
 	};

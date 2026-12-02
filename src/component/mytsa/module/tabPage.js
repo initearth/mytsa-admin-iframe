@@ -1,14 +1,11 @@
-layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (exports) {
+layui.define(['jquery', 'element', 'dropdown', 'layer'], function (exports) {
 	'use strict';
 
 	var MOD_NAME = 'tabPage',
 		$ = layui.jquery,
 		dropdown = layui.dropdown,
 		layer = layui.layer,
-		element = layui.element,
-		sanitize = layui.sanitize,
-		escapeHtml = sanitize.escapeHtml,
-		safeUrl = sanitize.safeUrl;
+		element = layui.element;
 
 	var tabPage = function (opt) {
 		this.option = opt;
@@ -99,7 +96,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 
 	function titleHtml(item) {
 		return `<span class="mytsa-tab-page-active"></span>
-					 <span class="${item.close ? 'able-close' : 'disable-close'} title">${escapeHtml(item.title)}</span>
+					 <span class="${item.close ? 'able-close' : 'disable-close'} title">${item.title}</span>
 					 <i class="layui-icon layui-unselect layui-tab-close">ဆ</i>`;
 	}
 
@@ -126,7 +123,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'sanitize'], function (e
 	}
 
 	function frameHtml(item) {
-		return `<iframe id="${escapeHtml(item.id)}" type="_iframe" data-frameid="${escapeHtml(item.id)}" title="${escapeHtml(item.title || item.id)}" scrolling="auto" frameborder="0" src="${escapeHtml(safeUrl(withScope(item.url, frameScope)))}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`;
+		return `<iframe id="${item.id}" type="_iframe" data-frameid="${item.id}" title="${item.title || item.id}" scrolling="auto" frameborder="0" src="${withScope(item.url, frameScope)}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`;
 	}
 
 	function findTabTitle(elem, id) {
