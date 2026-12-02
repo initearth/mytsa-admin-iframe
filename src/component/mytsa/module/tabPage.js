@@ -8,15 +8,16 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		element = layui.element,
 		scopeUtil = layui.scope;
 
-	var tabPage = function (opt) {
+	var tabPage = function (opt, state) {
 		this.option = opt;
+		// 标签、当前选中与加载状态都挂在实例上，多个 tabPage 实例互不影响
+		this.state = state || {
+			tabs: [],
+			current: 0,
+			pending: {},
+			scope: '',
+		};
 	};
-
-	var tabData = [];
-	var tabDataCurrent = 0;
-
-	// 记录尚未加载完成的 iframe（elem:id -> true），用于切换标签时同步加载遮罩
-	var pendingFrames = {};
 
 	function frameKey(elem, id) {
 		return elem + ':' + id;
@@ -53,9 +54,9 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 	}
 
 	// 根据当前标签对应 iframe 的加载状态同步遮罩显示
-	function syncTabLoading(option) {
+	function syncTabLoading(option, state) {
 		var id = currentFrameId(option.elem);
-		if (id !== undefined && pendingFrames[frameKey(option.elem, id)]) {
+		if (id !== undefined && state.pending[frameKey(option.elem, id)]) {
 			showTabLoading(option.elem);
 		} else {
 			hideTabLoading(option.elem);
@@ -101,10 +102,8 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 					 <i class="layui-icon layui-unselect layui-tab-close">ဆ</i>`;
 	}
 
-	var frameScope = '';
-
-	function frameHtml(item) {
-		return `<iframe id="${item.id}" type="_iframe" data-frameid="${item.id}" title="${item.title || item.id}" scrolling="auto" frameborder="0" src="${scopeUtil.appendScope(item.url, frameScope)}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`;
+	function frameHtml(item, scope) {
+		return `<iframe id="${item.id}" type="_iframe" data-frameid="${item.id}" title="${item.title || item.id}" scrolling="auto" frameborder="0" src="${scopeUtil.appendScope(item.url, scope)}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`;
 	}
 
 	function findTabTitle(elem, id) {
@@ -181,7 +180,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		$(frame).siblings('.mytsa-frame-error').remove();
 	}
 
-	function guardFrame(elem, id, url) {
+	function guardFrame(state, elem, id, url) {
 		var frame = findFrame(elem, id).get(0);
 		if (!frame) {
 			return;
@@ -197,7 +196,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 			settled = true;
 			window.clearTimeout(timer);
 			// 加载结束（成功或失败）都清除加载状态；失败时由错误遮罩接管
-			pendingFrames[frameKey(elem, id)] = false;
+			state.pending[frameKey(elem, id)] = false;
 			if (String(currentFrameId(elem)) === String(id)) {
 				hideTabLoading(elem);
 			}
@@ -235,10 +234,13 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		}
 	}
 
-	function saveTabSession(elem, id) {
-		writeTabStorage(elem + '-mytsa-tab-page-data', JSON.stringify(tabData));
-		if (id !== undefined) {
-			writeTabStorage(elem + '-mytsa-tab-page-data-current', id);
+	function saveTabSession(option, state, currentId) {
+		if (!option.session) {
+			return;
+		}
+		writeTabStorage(option.elem + '-mytsa-tab-page-data', JSON.stringify(state.tabs));
+		if (currentId !== undefined) {
+			writeTabStorage(option.elem + '-mytsa-tab-page-data-current', currentId);
 		}
 	}
 
@@ -270,34 +272,41 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		option.roll = opt.roll !== false;
 
 		// iframe 打开时统一带上站点标识，确保子页读取同一站点的主题缓存
-		frameScope = option.scope || '';
+		var state = {
+			tabs: [],
+			current: 0,
+			pending: {},
+			scope: option.scope || '',
+		};
 
 		if (option.session) {
 			var storedTabs = readTabSession(option.elem);
 			if (storedTabs.length > 0) {
 				// 会话里的标签可能来自旧版本（此前上限更宽），恢复时同样要受 tabMax 约束
 				var restoredTabs = limitTabsByMax(storedTabs, option.tabMax);
-				tabData = restoredTabs;
+				state.tabs = restoredTabs;
 				option.data = restoredTabs;
-				tabDataCurrent = readTabStorage(option.elem + '-mytsa-tab-page-data-current');
+				state.current = readTabStorage(option.elem + '-mytsa-tab-page-data-current');
 				var matched = false;
-				tabData.forEach(function (item, index) {
-					if (item.id == tabDataCurrent) {
+				state.tabs.forEach(function (item, index) {
+					if (item.id == state.current) {
 						matched = true;
 						option.index = index;
 					}
 				});
-				if (!matched && tabData.length > 0) {
-					tabDataCurrent = tabData[0].id;
+				if (!matched && state.tabs.length > 0) {
+					state.current = state.tabs[0].id;
 					option.index = 0;
-					writeTabStorage(option.elem + '-mytsa-tab-page-data-current', tabDataCurrent);
+					writeTabStorage(option.elem + '-mytsa-tab-page-data-current', state.current);
 				}
 				if (restoredTabs.length !== storedTabs.length) {
-					saveTabSession(option.elem);
+					saveTabSession(option, state);
 				}
 			} else {
-				tabData = opt.data;
+				state.tabs = opt.data || [];
 			}
+		} else {
+			state.tabs = opt.data || [];
 		}
 
 		var tab = createTab(option);
@@ -314,22 +323,22 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 			element.tabAdd(option.elem, {
 				id: item.id,
 				title: titleHtml(item),
-				content: frameHtml(item),
+				content: frameHtml(item, state.scope),
 			});
 		});
 
 		// 初始标签页同样走加载遮罩：打开即显示动画，iframe 加载完成后由守卫关闭
 		$.each(option.data || [], function (i, item) {
 			if (findFrame(option.elem, item.id).length) {
-				pendingFrames[frameKey(option.elem, item.id)] = true;
-				guardFrame(option.elem, item.id, item.url);
+				state.pending[frameKey(option.elem, item.id)] = true;
+				guardFrame(state, option.elem, item.id, item.url);
 			}
 		});
 
 		var defaultTab = option.data && option.data[option.index];
 		if (defaultTab) {
 			element.tabChange(option.elem, defaultTab.id);
-			syncTabLoading(option);
+			syncTabLoading(option, state);
 		}
 
 		$('#' + option.elem).width(opt.width);
@@ -338,11 +347,11 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 			position: 'relative',
 		});
 
-		closeEvent(option);
+		closeEvent(option, state);
 
 		// 切换标签时按目标 iframe 的加载状态同步加载遮罩
 		element.on('tab(' + option.elem + ')', function () {
-			syncTabLoading(option);
+			syncTabLoading(option, state);
 		});
 
 		option.success(readTabStorage(option.elem + '-mytsa-tab-page-data-current'));
@@ -375,7 +384,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 					);
 					if (currentTab.find('span').is('.able-close')) {
 						currentId = currentTab.attr('lay-id');
-						tabDelete(option.elem, currentId, option.closeEvent, option);
+						tabDelete(state, option, currentId, option.closeEvent);
 					} else {
 						layer.msg('当前页面不允许关闭', {
 							icon: 3,
@@ -392,12 +401,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 					$.each(tabtitle, function () {
 						if ($(this).attr('lay-id') != currentId) {
 							if ($(this).find('span').is('.able-close')) {
-								tabDelete(
-									option.elem,
-									$(this).attr('lay-id'),
-									option.closeEvent,
-									option
-								);
+								tabDelete(state, option, $(this).attr('lay-id'), option.closeEvent);
 							}
 						}
 					});
@@ -410,12 +414,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 					);
 					$.each(tabtitle, function () {
 						if ($(this).find('span').is('.able-close')) {
-							tabDelete(
-								option.elem,
-								$(this).attr('lay-id'),
-								option.closeEvent,
-								option
-							);
+							tabDelete(state, option, $(this).attr('lay-id'), option.closeEvent);
 						}
 					});
 				}
@@ -423,7 +422,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		});
 
 		mousewheelAndTouchmoveHandler(option);
-		return new tabPage(option);
+		return new tabPage(option, state);
 	};
 
 	var clickCallbacks = {};
@@ -431,6 +430,8 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 
 	tabPage.prototype.click = function (callback) {
 		var elem = this.option.elem;
+		var option = this.option;
+		var state = this.state;
 		clickCallbacks[elem] = callback;
 
 		if (boundClickElems[elem]) {
@@ -440,7 +441,10 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 
 		element.on('tab(' + elem + ')', function () {
 			var id = $('#' + elem + ' .layui-tab-title .layui-this').attr('lay-id');
-			writeTabStorage(elem + '-mytsa-tab-page-data-current', id);
+			state.current = id;
+			if (option.session) {
+				writeTabStorage(elem + '-mytsa-tab-page-data-current', id);
+			}
 			var handler = clickCallbacks[elem];
 			if (typeof handler === 'function') {
 				handler(id);
@@ -469,6 +473,8 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 	tabPage.prototype.clear = function () {
 		removeTabStorage(this.option.elem + '-mytsa-tab-page-data');
 		removeTabStorage(this.option.elem + '-mytsa-tab-page-data-current');
+		this.state.tabs = [];
+		this.state.current = 0;
 	};
 
 	tabPage.prototype.changeTabTitleById = function (id, title) {
@@ -485,16 +491,18 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 	 */
 	tabPage.prototype.removeTab = function (id) {
 		var elem = this.option.elem;
+		var option = this.option;
+		var state = this.state;
 		if (id != undefined) {
 			var currentTab = findTabTitle(elem, id);
 			if (currentTab.find('span').is('.able-close')) {
-				tabDelete(elem, id, () => {});
+				tabDelete(state, option, id, () => {});
 			}
 		} else {
 			var tabtitle = $(".layui-tab[lay-filter='" + elem + "'] .layui-tab-title li");
 			$.each(tabtitle, function () {
 				if ($(this).find('span').is('.able-close')) {
-					tabDelete(elem, $(this).attr('lay-id'), () => {});
+					tabDelete(state, option, $(this).attr('lay-id'), () => {});
 				}
 			});
 		}
@@ -507,6 +515,8 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 	 */
 	tabPage.prototype.removeOtherTab = function () {
 		var elem = this.option.elem;
+		var option = this.option;
+		var state = this.state;
 		var currentId = $(
 			".layui-tab[lay-filter='" + elem + "'] .layui-tab-title .layui-this"
 		).attr('lay-id');
@@ -514,7 +524,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		$.each(tabtitle, function () {
 			if ($(this).attr('lay-id') != currentId) {
 				if ($(this).find('span').is('.able-close')) {
-					tabDelete(elem, $(this).attr('lay-id'), () => {});
+					tabDelete(state, option, $(this).attr('lay-id'), () => {});
 				}
 			}
 		});
@@ -531,7 +541,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		);
 		if (currentTab.find('span').is('.able-close')) {
 			var currentId = currentTab.attr('lay-id');
-			tabDelete(this.option.elem, currentId, () => {});
+			tabDelete(this.state, this.option, currentId, () => {});
 		}
 	};
 
@@ -544,6 +554,7 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 	 */
 	tabPage.prototype.changePage = function (opt) {
 		var that = this;
+		var state = this.state;
 
 		if (opt.type === '_blank') {
 			return;
@@ -556,17 +567,16 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 			$(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title li[lay-id]")
 				.length <= 0
 		) {
-			pendingFrames[frameKey(this.option.elem, opt.id)] = true;
+			state.pending[frameKey(this.option.elem, opt.id)] = true;
 			element.tabAdd(this.option.elem, {
 				id: opt.id,
 				title: title,
-				content: frameHtml(opt),
+				content: frameHtml(opt, state.scope),
 			});
-			guardFrame(that.option.elem, opt.id, opt.url);
+			guardFrame(state, that.option.elem, opt.id, opt.url);
 
-			tabData.push(opt);
-			writeTabStorage(that.option.elem + '-mytsa-tab-page-data', JSON.stringify(tabData));
-			writeTabStorage(that.option.elem + '-mytsa-tab-page-data-current', opt.id);
+			state.tabs.push(opt);
+			saveTabSession(this.option, state, opt.id);
 		} else {
 			var isData = false;
 			$.each(
@@ -596,21 +606,23 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 					}
 				}
 
-				pendingFrames[frameKey(this.option.elem, opt.id)] = true;
+				state.pending[frameKey(this.option.elem, opt.id)] = true;
 				element.tabAdd(this.option.elem, {
 					id: opt.id,
 					title: title,
-					content: frameHtml(opt),
+					content: frameHtml(opt, state.scope),
 				});
-				guardFrame(that.option.elem, opt.id, opt.url);
-				tabData.push(opt);
-				writeTabStorage(that.option.elem + '-mytsa-tab-page-data', JSON.stringify(tabData));
-				writeTabStorage(that.option.elem + '-mytsa-tab-page-data-current', opt.id);
+				guardFrame(state, that.option.elem, opt.id, opt.url);
+				state.tabs.push(opt);
+				saveTabSession(this.option, state, opt.id);
 			}
 		}
+		state.current = opt.id;
 		element.tabChange(this.option.elem, opt.id);
-		writeTabStorage(this.option.elem + '-mytsa-tab-page-data-current', opt.id);
-		syncTabLoading(this.option);
+		if (this.option.session) {
+			writeTabStorage(this.option.elem + '-mytsa-tab-page-data-current', opt.id);
+		}
+		syncTabLoading(this.option, state);
 	};
 
 	/**
@@ -653,18 +665,19 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		});
 	};
 
-	function tabDelete(elem, id, callback) {
+	function tabDelete(state, option, id, callback) {
+		var elem = option.elem;
 		var removeTab = findTabTitle(elem, id);
 		var nextNode = removeTab.next('li');
-		delete pendingFrames[frameKey(elem, id)];
+		delete state.pending[frameKey(elem, id)];
 		if (!removeTab.hasClass('layui-this')) {
 			removeTab.remove();
 			findFrame(elem, id).parent().remove();
 
-			tabData = readTabSession(elem).filter(function (item) {
+			state.tabs = state.tabs.filter(function (item) {
 				return item.id != id;
 			});
-			saveTabSession(elem);
+			saveTabSession(option, state);
 			return false;
 		}
 
@@ -679,11 +692,12 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 			currId = prevNode.attr('lay-id');
 			findFrame(elem, currId).parent().addClass('layui-show');
 		}
+		state.current = currId;
 		callback(currId);
-		tabData = readTabSession(elem).filter(function (item) {
+		state.tabs = state.tabs.filter(function (item) {
 			return item.id != id;
 		});
-		saveTabSession(elem, currId);
+		saveTabSession(option, state, currId);
 		removeTab.remove();
 		findFrame(elem, id).parent().remove();
 	}
@@ -745,15 +759,15 @@ layui.define(['jquery', 'element', 'dropdown', 'layer', 'scope'], function (expo
 		}
 	}
 
-	function closeEvent(option) {
+	function closeEvent(option, state) {
 		$(".layui-tab[lay-filter='" + option.elem + "']")
 			.on('click', '.layui-tab-close', function () {
 				var layid = $(this).parent().attr('lay-id');
-				tabDelete(option.elem, layid, option.closeEvent, option);
+				tabDelete(state, option, layid, option.closeEvent);
 			})
 			.on('mousedown', '.layui-tab-title li', function (e) {
 				if (e.buttons === 4 && $(this).find('span').is('.able-close')) {
-					tabDelete(option.elem, $(this).attr('lay-id'), option.closeEvent, option);
+					tabDelete(state, option, $(this).attr('lay-id'), option.closeEvent);
 				}
 			});
 	}

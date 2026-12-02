@@ -300,6 +300,48 @@ layui.define(['jquery', 'element'], function (exports) {
 		return type === '_blank' || type === '_layer' || type === '_iframe' ? type : '_iframe';
 	}
 
+	// 链接属性只在这里生成，根项与子项共用；menu-icon 仅子项输出
+	function renderLink(item, isChild) {
+		var type = Number(item.type);
+		var openType = safeOpenType(item.openType);
+		var blank = type === 1 && openType === '_blank';
+		var href = blank ? item.href || 'javascript:;' : 'javascript:;';
+		var html = '<a';
+		if (blank) {
+			html += " target='_blank' rel='noopener noreferrer'";
+		}
+		if (type === 1) {
+			html +=
+				' class="' +
+				(blank ? '' : 'site-demo-active') +
+				'" menu-type="' +
+				type +
+				'" menu-open-type="' +
+				openType +
+				'" menu-url="' +
+				(item.href || 'javascript:;') +
+				'" menu-id="' +
+				item.id +
+				'" menu-title="' +
+				item.title +
+				'"';
+			if (isChild) {
+				html += ' menu-icon="' + item.icon + '"';
+			}
+		} else {
+			html += ' menu-type="' + type + '" menu-id="' + item.id + '"';
+		}
+		html +=
+			' href="' +
+			href +
+			'"><i class="' +
+			item.icon +
+			'"></i><span>' +
+			item.title +
+			'</span></a>';
+		return html;
+	}
+
 	function createMenu(option) {
 		var menuHtml =
 			'<div style="height:100%!important;" class="mytsa-side-scroll layui-side-scroll ' +
@@ -314,54 +356,7 @@ layui.define(['jquery', 'element'], function (exports) {
 			if (i == option.defaultOpen) {
 				content = '<li class="layui-nav-item layui-nav-itemed">';
 			}
-			var href = 'javascript:;';
-			var target = '';
-			var className = 'site-demo-active';
-			var openType = safeOpenType(item.openType);
-			if (openType === '_blank' && item.type == 1) {
-				href = item.href || 'javascript:;';
-				target = "target='_blank' rel='noopener noreferrer'";
-				className = '';
-			}
-			if (item.type == 0) {
-				content +=
-					'<a href="' +
-					href +
-					'" menu-type="' +
-					item.type +
-					'" menu-id="' +
-					item.id +
-					'" ' +
-					target +
-					'><i class="' +
-					item.icon +
-					'"></i><span>' +
-					item.title +
-					'</span></a>';
-			} else if (item.type == 1) {
-				content +=
-					'<a class="' +
-					className +
-					'" menu-type="' +
-					item.type +
-					'" menu-open-type="' +
-					openType +
-					'" menu-url="' +
-					(item.href || 'javascript:;') +
-					'" menu-id="' +
-					item.id +
-					'" menu-title="' +
-					item.title +
-					'" href="' +
-					href +
-					'" ' +
-					target +
-					'><i class="' +
-					item.icon +
-					'"></i><span>' +
-					item.title +
-					'</span></a>';
-			}
+			content += renderLink(item, false);
 			// 调 用 递 归 方 法 加 载 无 限 层 级 的 子 菜 单
 			content += loadchild(item);
 			// 结 束 一 个 根 菜 单 项
@@ -388,59 +383,7 @@ layui.define(['jquery', 'element'], function (exports) {
 			$.each(obj.children, function (i, note) {
 				// 创 建 子 项 结 构
 				content += '<dd>';
-				var href = 'javascript:;';
-				var target = '';
-				var className = 'site-demo-active';
-				var openType = safeOpenType(note.openType);
-				if (openType === '_blank' && note.type == 1) {
-					href = note.href || 'javascript:;';
-					target = "target='_blank' rel='noopener noreferrer'";
-					className = '';
-				}
-				// 判 断 子 项 类 型
-				if (note.type == 0) {
-					// 创 建 目 录 结 构
-					content +=
-						'<a ' +
-						target +
-						' href="' +
-						href +
-						'" menu-type="' +
-						note.type +
-						'" menu-id="' +
-						note.id +
-						'"><i class="' +
-						note.icon +
-						'"></i><span>' +
-						note.title +
-						'</span></a>';
-				} else if (note.type == 1) {
-					// 创 建 菜 单 结 构
-					content +=
-						'<a ' +
-						target +
-						' class="' +
-						className +
-						'" menu-open-type="' +
-						openType +
-						'" menu-type="' +
-						note.type +
-						'" menu-url="' +
-						(note.href || 'javascript:;') +
-						'" menu-id="' +
-						note.id +
-						'" menu-title="' +
-						note.title +
-						'" menu-icon="' +
-						note.icon +
-						'" href="' +
-						href +
-						'" ><i class="' +
-						note.icon +
-						'"></i><span>' +
-						note.title +
-						'</span></a>';
-				}
+				content += renderLink(note, true);
 				// 加 载 子 项 目 录
 				content += loadchild(note);
 				// 结 束 当 前 子 菜 单

@@ -67,6 +67,7 @@ function loadModule() {
 		timers: new Map(),
 		nextTimer: 1,
 		api: null,
+		storageWrites: [],
 	};
 
 	function wrapper(nodes) {
@@ -213,7 +214,9 @@ function loadModule() {
 			getItem() {
 				return null;
 			},
-			setItem() {},
+			setItem(key, value) {
+				state.storageWrites.push([key, value]);
+			},
 			removeItem() {},
 		},
 		setTimeout(callback, ms) {
@@ -314,5 +317,22 @@ describe('tabPage 加载守卫', () => {
 		assert.match(source, /load\.mytsaGuard/);
 		assert.match(source, /load\.mytsaRefresh/);
 		assert.doesNotMatch(source, /\.off\('load'\)/);
+	});
+
+	it('session 为 false 时切换标签不写 sessionStorage', () => {
+		const env = loadModule();
+		env.api.option = { elem: 'content', tabMax: 10, session: false };
+		addPage(env);
+		assert.deepEqual(env.storageWrites, [], '关闭会话时不应写入标签缓存');
+	});
+
+	it('session 为 true 时切换标签写入标签缓存', () => {
+		const env = loadModule();
+		env.api.option = { elem: 'content', tabMax: 10, session: true };
+		addPage(env);
+		assert.ok(
+			env.storageWrites.some(([key]) => key.includes('-mytsa-tab-page-data')),
+			'开启会话时应写入标签缓存'
+		);
 	});
 });

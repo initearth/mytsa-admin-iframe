@@ -767,6 +767,29 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 		);
 	}
 
+	// 透明度滑块的 DOM 结构一致，仅标签、存储键与初始值不同
+	function buildOpacityRow(label, key, value, disabled) {
+		return (
+			'<div class="skin-opacity' +
+			(disabled ? ' is-disabled' : '') +
+			'">\n' +
+			'<span class="skin-opacity-label">' +
+			label +
+			'</span>\n' +
+			'<input type="range" class="skin-opacity-range" data-opacity-key="' +
+			key +
+			'" min="0" max="100" step="1" value="' +
+			value +
+			'"' +
+			(disabled ? ' disabled' : '') +
+			'>\n' +
+			'<span class="skin-opacity-value">' +
+			value +
+			'%</span>\n' +
+			'</div>\n'
+		);
+	}
+
 	function buildSkinHtml() {
 		var skins = getSkins();
 		var current = readStorage('skin-background') || '';
@@ -794,36 +817,8 @@ layui.define(['jquery', 'form', 'layer', 'colorpicker'], function (exports) {
 			'<ul class="skin-list">' +
 			items +
 			'</ul>\n' +
-			'<div class="skin-opacity' +
-			(current ? '' : ' is-disabled') +
-			'">\n' +
-			'<span class="skin-opacity-label">主框架透明度</span>\n' +
-			'<input type="range" class="skin-opacity-range" data-opacity-key="' +
-			SKIN_OPACITY_KEY +
-			'" min="0" max="100" step="1" value="' +
-			opacity +
-			'"' +
-			(current ? '' : ' disabled') +
-			'>\n' +
-			'<span class="skin-opacity-value">' +
-			opacity +
-			'%</span>\n' +
-			'</div>\n' +
-			'<div class="skin-opacity' +
-			(current ? '' : ' is-disabled') +
-			'">\n' +
-			'<span class="skin-opacity-label">iframe 透明度</span>\n' +
-			'<input type="range" class="skin-opacity-range" data-opacity-key="' +
-			IFRAME_SKIN_OPACITY_KEY +
-			'" min="0" max="100" step="1" value="' +
-			iframeOpacity +
-			'"' +
-			(current ? '' : ' disabled') +
-			'>\n' +
-			'<span class="skin-opacity-value">' +
-			iframeOpacity +
-			'%</span>\n' +
-			'</div>\n' +
+			buildOpacityRow('主框架透明度', SKIN_OPACITY_KEY, opacity, !current) +
+			buildOpacityRow('iframe 透明度', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !current) +
 			'<div class="skin-mask-row">\n' +
 			'<span class="skin-mask-label">背景蒙层</span>\n' +
 			'<div class="set-custom-theme skin-mask-color" data-name="mask"></div>\n' +
