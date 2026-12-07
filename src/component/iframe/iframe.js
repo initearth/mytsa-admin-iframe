@@ -153,6 +153,11 @@
 		if (event.origin && event.origin !== window.location.origin) {
 			return;
 		}
+		// 只接受父窗口（后台面板）下发的消息：同源的其他窗口也能发消息，
+		// 缺少来源校验时任意页面都能伪造主题指令
+		if (event.source !== window.parent) {
+			return;
+		}
 		if (event.data && event.data.type === 'mytsa-theme') {
 			applyThemeVars(event.data);
 		}

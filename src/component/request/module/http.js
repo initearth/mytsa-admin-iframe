@@ -88,9 +88,218 @@ layui.define(
 			});
 		}
 
+		// 实例默认配置视图（对外暴露为 api.defaults）：
+		//   读取——返回当前生效值（内置默认 < 全局配置 < 实例级 defaults）；
+		//   写入——落到实例级 defaults，后续请求立即生效（不再是一次性快照）。
+		// 嵌套对象（headers / meta 等）返回写穿代理，修改嵌套字段同样写入实例级 defaults。
+		function createDefaultsView(instanceDefaults) {
+			var dirty = Object.create(null);
+
+			function localAt(path) {
+				var current = instanceDefaults;
+				for (var i = 0; i < path.length; i++) {
+					if (!current || typeof current !== 'object') {
+						return undefined;
+					}
+					current = current[path[i]];
+				}
+				return current;
+			}
+
+			function effectiveAt(path) {
+				var current = configUtils.resolveConfig(instanceDefaults, {});
+				for (var i = 0; i < path.length; i++) {
+					if (!current || typeof current !== 'object') {
+						return undefined;
+					}
+					current = current[path[i]];
+				}
+				return current;
+			}
+
+			// 写入 path 末级时应落在的容器（必要时按生效值创建中间层）
+			function ensureObjectAt(path) {
+				var current = instanceDefaults;
+				for (var i = 0; i < path.length; i++) {
+					var key = path[i];
+					if (!configUtils.isPlainObject(current[key])) {
+						var fallback = effectiveAt(path.slice(0, i + 1));
+						current[key] = configUtils.isPlainObject(fallback)
+							? configUtils.clone(fallback)
+							: {};
+					}
+					current = current[key];
+				}
+				return current;
+			}
+
+			// 标记该分支已被显式改写，之后读取直接返回实例级值
+			function markDirty(path) {
+				if (path.length) {
+					dirty[path[0]] = true;
+				}
+			}
+
+			function objectView(path, fallback) {
+				var local = localAt(path);
+				return new Proxy(configUtils.isPlainObject(local) ? local : {}, {
+					get: function (obj, prop) {
+						if (obj[prop] !== undefined) {
+							return obj[prop];
+						}
+						if (
+							fallback &&
+							typeof fallback === 'object' &&
+							fallback[prop] !== undefined
+						) {
+							return viewAt(path.concat(prop));
+						}
+						return undefined;
+					},
+					set: function (obj, prop, value) {
+						ensureObjectAt(path)[prop] = value;
+						markDirty(path);
+						return true;
+					},
+					deleteProperty: function (obj, prop) {
+						delete ensureObjectAt(path)[prop];
+						markDirty(path);
+						return true;
+					},
+					has: function (obj, prop) {
+						return (
+							prop in obj ||
+							Boolean(fallback && typeof fallback === 'object' && prop in fallback)
+						);
+					},
+					ownKeys: function (obj) {
+						var keys = Object.keys(obj);
+						if (fallback && typeof fallback === 'object') {
+							Object.keys(fallback).forEach(function (key) {
+								if (keys.indexOf(key) === -1) {
+									keys.push(key);
+								}
+							});
+						}
+						return keys;
+					},
+					getOwnPropertyDescriptor: function (obj, prop) {
+						var value = obj[prop];
+						if (value === undefined && fallback && typeof fallback === 'object') {
+							value = fallback[prop];
+						}
+						if (value === undefined) {
+							return undefined;
+						}
+						return {
+							value: value,
+							enumerable: true,
+							writable: true,
+							configurable: true,
+						};
+					},
+				});
+			}
+
+			function viewAt(path) {
+				var local = localAt(path);
+				if (path.length && dirty[path[0]] && local !== undefined) {
+					return local;
+				}
+				var fallback = effectiveAt(path);
+				if (configUtils.isPlainObject(fallback) && !configUtils.isPlainObject(local)) {
+					return objectView(path, fallback);
+				}
+				return local !== undefined ? local : fallback;
+			}
+
+			return new Proxy(instanceDefaults, {
+				get: function (target, prop) {
+					return viewAt([prop]);
+				},
+				set: function (target, prop, value) {
+					target[prop] = value;
+					dirty[prop] = true;
+					return true;
+				},
+				deleteProperty: function (target, prop) {
+					delete target[prop];
+					dirty[prop] = true;
+					return true;
+				},
+				has: function (target, prop) {
+					return (
+						prop in target ||
+						Object.prototype.hasOwnProperty.call(
+							configUtils.resolveConfig(target, {}),
+							prop
+						)
+					);
+				},
+				ownKeys: function (target) {
+					return Object.keys(configUtils.resolveConfig(target, {}));
+				},
+				getOwnPropertyDescriptor: function (target, prop) {
+					var effective = configUtils.resolveConfig(target, {});
+					if (!Object.prototype.hasOwnProperty.call(effective, prop)) {
+						return undefined;
+					}
+					return {
+						value: effective[prop],
+						enumerable: true,
+						writable: true,
+						configurable: true,
+					};
+				},
+			});
+		}
+
+		// 业务失败信封：HTTP 状态码成功，但响应显式声明失败状态（如 status: 'fail'）时抛错，
+		// 避免调用方把业务失败当成成功。字段名与开关由 envelope 配置提供：
+		//   statusKey——判定失败状态的字段名，默认 'status'；
+		//   failValue——表示失败的状态值，默认 'fail'；
+		//   throwOnFail——为 false 时不抛错，失败信封原样返回给调用方。
+		function checkEnvelope(config, response) {
+			var envelope = config.envelope;
+			if (!envelope || envelope.throwOnFail === false) {
+				return response;
+			}
+			var statusKey = envelope.statusKey || 'status';
+			var failValue = envelope.failValue || 'fail';
+			var data = response.data;
+			if (!isPlainObject(data) || data[statusKey] !== failValue) {
+				return response;
+			}
+			var message = data.message;
+			throw new RequestError(
+				message === undefined || message === null || message === ''
+					? '业务请求失败'
+					: String(message),
+				{
+					code: CODES.BUSINESS,
+					config: config,
+					response: response,
+					task: response.task,
+				}
+			);
+		}
+
 		// 全局令牌鉴权：全局配置（window.REQUEST_GLOBAL_DEFAULTS.auth）提供令牌来源，
 		// 登录后所有请求自动携带；meta.auth === false 的请求跳过，
 		// 实例拦截器已写入的同名头不覆盖（实例级鉴权插件优先）。
+		//
+		// 令牌按站点隔离：auth.scope 存在时，存储键与 storage.js 的站点前缀保持一致
+		// （mytsa:<scope>:<storageKey>），避免同源多站点共用一份令牌。
+		function resolveAuthStorageKey(auth) {
+			if (!auth || !auth.storageKey) {
+				return '';
+			}
+			var scope =
+				auth.scope === undefined || auth.scope === null ? '' : String(auth.scope).trim();
+			var prefix = scope ? 'mytsa:' + scope + ':' : '';
+			return prefix + auth.storageKey;
+		}
+
 		function readGlobalToken(auth) {
 			if (typeof auth.getToken === 'function') {
 				try {
@@ -99,9 +308,10 @@ layui.define(
 					return '';
 				}
 			}
-			if (auth.storageKey && typeof localStorage !== 'undefined') {
+			var key = resolveAuthStorageKey(auth);
+			if (key && typeof localStorage !== 'undefined') {
 				try {
-					return localStorage.getItem(auth.storageKey) || '';
+					return localStorage.getItem(key) || '';
 				} catch (error) {
 					return '';
 				}
@@ -121,6 +331,22 @@ layui.define(
 			}
 			var scheme = String(auth.scheme || '').trim();
 			config.headers[header] = scheme ? scheme + ' ' + token : token;
+			return config;
+		}
+
+		// 拦截器可能在执行期间声明免鉴权（config.meta.auth = false），
+		// 此时移除此前注入的凭证，避免请求仍携带令牌。
+		function applyAuthOptOut(config) {
+			var auth = config.auth;
+			if (!auth || !config.meta || config.meta.auth !== false) {
+				return config;
+			}
+			var header = String(auth.header || 'Authorization').toLowerCase();
+			Object.keys(config.headers || {}).forEach(function (name) {
+				if (name.toLowerCase() === header) {
+					delete config.headers[name];
+				}
+			});
 			return config;
 		}
 
@@ -152,6 +378,19 @@ layui.define(
 				return;
 			}
 			config.data = defaultTransformRequest(config.data, config.headers);
+		}
+
+		// 记录未经 transformRequest 处理的原始 body。
+		// transformRequest 会把 config.data 原地改写成字符串，401 重试时若沿用改写后的值，
+		// 同一份数据会被二次转换（如自定义转换器把对象包成 { wrapped: ... }）导致请求体损坏。
+		// 该字段不可枚举，避免混入响应结构与日志输出。
+		function rememberRawData(config) {
+			Object.defineProperty(config, '__rawData', {
+				value: config.data,
+				enumerable: false,
+				writable: true,
+				configurable: true,
+			});
 		}
 
 		function defaultTransformResponse(response) {
@@ -257,6 +496,8 @@ layui.define(
 				});
 			}
 			response.data = transformData(response);
+			// 业务失败信封判定：仅在 envelope.throwOnFail 开启时生效
+			checkEnvelope(config, response);
 			return response;
 		}
 
@@ -283,7 +524,8 @@ layui.define(
 				var finalConfig = configUtils.resolveConfig({}, config);
 				finalConfig.method = String(finalConfig.method || 'GET').toUpperCase();
 				validateConfig(finalConfig);
-				applyGlobalAuth(finalConfig);
+				applyAuthOptOut(finalConfig);
+				rememberRawData(finalConfig);
 				finalConfig.url = urlUtils.buildURL(
 					finalConfig.baseURL,
 					finalConfig.url,
@@ -311,6 +553,9 @@ layui.define(
 					initial = configUtils.resolveConfig(defaults, normalizeInput(input));
 					initial.method = String(initial.method || 'GET').toUpperCase();
 					validateConfig(initial);
+					// 全局鉴权在拦截器之前注入：拦截器能看到真实请求头，
+					// 也可通过删除该头或声明 meta.auth = false 关闭携带。
+					applyGlobalAuth(initial);
 				} catch (error) {
 					return runResponseChain(Promise.reject(toError(error)));
 				}
@@ -322,6 +567,11 @@ layui.define(
 						return runResponseChain(
 							Promise.reject(toError(error, { code: CODES.INTERCEPTOR }))
 						);
+					})
+					.catch(function (error) {
+						// 响应拦截器中抛出的异常不会进入上面的 onRejected 分支，
+						// 这里补齐统一错误结构，保证调用方拿到的始终是 RequestError。
+						throw toError(error, { code: CODES.INTERCEPTOR });
 					});
 			}
 
@@ -369,6 +619,20 @@ layui.define(
 				);
 			}
 
+			// 实例默认配置视图：写入落到实例级 defaults，对后续请求立即生效
+			var defaultsView = createDefaultsView(defaults);
+
+			// 整体赋值（http.defaults = {...}）：整体替换实例级默认配置
+			function replaceDefaults(value) {
+				Object.keys(defaults).forEach(function (key) {
+					delete defaults[key];
+				});
+				var next = configUtils.clone(value || {});
+				Object.keys(next).forEach(function (key) {
+					defaults[key] = next[key];
+				});
+			}
+
 			api = {
 				request: request,
 				get: createParamMethod('GET'),
@@ -384,9 +648,20 @@ layui.define(
 					request: requestInterceptors,
 					response: responseInterceptors,
 				},
-				defaults: configUtils.resolveConfig(defaults, {}),
+				// 实例默认配置视图：读取返回当前生效值，写入对后续请求立即生效
+				get defaults() {
+					return defaultsView;
+				},
+				set defaults(value) {
+					replaceDefaults(value);
+				},
 				createCancelSource: cancel.createSource,
 				isCancel: requestError.isCancel,
+				// 令牌在 localStorage 中的完整键名（含站点前缀），
+				// 供登录、注销等场景与请求模块保持同一套存取约定。
+				getAuthStorageKey: function () {
+					return resolveAuthStorageKey(configUtils.resolveConfig(defaults, {}).auth);
+				},
 			};
 			return api;
 		}
@@ -394,6 +669,9 @@ layui.define(
 		exports('requestCore', {
 			createHttp: createHttp,
 			setGlobalDefaults: configUtils.setGlobalDefaults,
+			getAuthStorageKey: function () {
+				return resolveAuthStorageKey(configUtils.resolveConfig({}, {}).auth);
+			},
 		});
 	}
 );

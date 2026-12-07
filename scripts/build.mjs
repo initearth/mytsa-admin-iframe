@@ -13,6 +13,7 @@ import {
 	hashFile,
 } from './lib/build/stamp.mjs';
 import { bundleMytsaCss, bundleAdminCss, bundleIframeCss } from './lib/build/bundle-css.mjs';
+import { trimIconFont } from './lib/build/icon-font.mjs';
 import { minify } from './lib/build/minify.mjs';
 import { removePathWithRetry, replaceDirectory } from './lib/build/replace.mjs';
 
@@ -32,6 +33,7 @@ try {
 	await bundleMytsaCss(staging);
 	await bundleAdminCss(staging);
 	await bundleIframeCss(staging);
+	await trimIconFont(staging);
 	await minify(staging);
 
 	// 动态加载的暗色样式需要先写入内容哈希，再计算 HTML 引用的资源戳

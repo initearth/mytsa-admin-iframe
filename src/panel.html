@@ -190,7 +190,8 @@
 
 				admin.logout(function () {
 					try {
-						localStorage.removeItem('mytsa-token');
+						// 令牌按站点隔离存储，键名与请求模块保持一致
+						localStorage.removeItem(http.getAuthStorageKey());
 					} catch (error) {
 						// 存储异常忽略，仍完成登出跳转
 					}

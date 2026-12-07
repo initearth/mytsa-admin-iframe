@@ -4,7 +4,7 @@
  * request 模块（component/request）在合并配置时以最低优先级读取
  * window.REQUEST_GLOBAL_DEFAULTS，优先级从低到高为：
  *   模块内置默认值 < 本文件全局配置 < 实例 defaults < 单次配置
- * headers / meta / params 为按字段合并，其余字段整体覆盖。
+ * headers / meta / params / envelope 为按字段合并，其余字段整体覆盖。
  *
  * 需要调整全局请求行为时只改本文件；需要运行时动态调整时可用
  * layui.request.setGlobalDefaults(partial)。
@@ -26,10 +26,22 @@
 		// 此后所有请求自动携带 Authorization: Bearer <token>；
 		// 免鉴权接口（如登录本身）在单次配置传 meta: { auth: false } 跳过；
 		// 令牌失效需要刷新重试时，使用实例级 request.createAuthInterceptor 插件（优先级更高）。
+		// scope 用于按站点隔离令牌，存储键为 mytsa:<scope>:<storageKey>，
+		// 与 storage.js 的站点前缀保持一致；需与 mytsa.config.json 的 site.scope 保持一致。
 		auth: {
 			header: 'Authorization',
 			scheme: 'Bearer',
 			storageKey: 'mytsa-token',
+			scope: 'default',
+		},
+		// 业务失败信封：HTTP 2xx 但响应显式声明失败状态（status=fail）时，
+		// 抛出 ERR_BUSINESS，避免调用方把业务失败当成成功；
+		// 完整信封保留在 error.response.data，与 4xx/5xx 路径的读法一致。
+		// 置为 false 可关闭该判定，失败信封将原样返回给调用方。
+		envelope: {
+			statusKey: 'status',
+			failValue: 'fail',
+			throwOnFail: true,
 		},
 		// 统一响应解包：适配 restful 信封（成功 2xx + success，失败 4xx/5xx + fail）
 		// restful 严格模式信封 { status, code, message, data, error }：
@@ -47,7 +59,11 @@
 					payload = JSON.parse(payload);
 				}
 			}
-			if (payload && (payload.status === 'success' || payload.status === undefined)) {
+			// 仅当响应显式声明 status 时才按信封解包：
+			//   - status === 'success'：解包，返回 data 作为 res.data；
+			//   - status === 'fail'：保留完整信封，便于调用方读取 code / message；
+			//   - 未声明 status：视为普通响应原样返回，避免误吞 count 等同级字段。
+			if (payload && payload.status === 'success') {
 				return payload.data !== undefined ? payload.data : payload;
 			}
 			return payload;

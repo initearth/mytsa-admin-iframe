@@ -91,6 +91,10 @@ layui.define(['jquery', 'element'], function (exports) {
 				}
 			}
 			clickEvent(dom, data);
+			// 菜单项变化回调：此前从未触发，传入方拿不到任何通知
+			if (typeof _this.option.change === 'function') {
+				_this.option.change(dom, data);
+			}
 		});
 	};
 
@@ -230,7 +234,45 @@ layui.define(['jquery', 'element'], function (exports) {
 		return '菜单加载失败（HTTP ' + code + '）';
 	}
 
-	function requestData(url, method) {
+	// request 模块的错误统一转换为可读文案
+	function requestModuleErrorMessage(error) {
+		if (!error) {
+			return '菜单加载失败（网络不可达）';
+		}
+		if (error.timeout) {
+			return '菜单加载失败（请求超时）';
+		}
+		var code = error.code;
+		if (code === 'ERR_BAD_STATUS') {
+			var status = error.response && error.response.statusCode;
+			return status ? '菜单加载失败（HTTP ' + status + '）' : '菜单加载失败（HTTP 错误）';
+		}
+		if (code === 'ERR_BAD_RESPONSE') {
+			return '菜单加载失败（返回内容不是有效的 JSON）';
+		}
+		return '菜单加载失败（网络不可达）';
+	}
+
+	// 通过 request 模块拉取菜单：自动携带全局鉴权头（Authorization 等），
+	// 并复用统一的超时与错误码语义
+	function requestDataByModule(url, method) {
+		var http = layui.request.createHttp();
+		return http
+			.request({
+				url: url,
+				method: method || 'GET',
+				timeout: 8000,
+			})
+			.then(function (response) {
+				return response.data;
+			})
+			.catch(function (error) {
+				throw new Error(requestModuleErrorMessage(error));
+			});
+	}
+
+	// request 组件缺席时回退到 jQuery.ajax，保证本组件可独立使用
+	function requestDataByAjax(url, method) {
 		return new Promise(function (resolve, reject) {
 			$.ajax({
 				url: url,
@@ -245,6 +287,14 @@ layui.define(['jquery', 'element'], function (exports) {
 					reject(new Error(requestErrorMessage(xhr, status)));
 				});
 		});
+	}
+
+	function requestData(url, method) {
+		var request = layui.request;
+		if (request && typeof request.createHttp === 'function') {
+			return requestDataByModule(url, method);
+		}
+		return requestDataByAjax(url, method);
 	}
 
 	function renderMenu(option) {

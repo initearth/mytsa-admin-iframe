@@ -482,7 +482,8 @@ layui.define(
 		};
 
 		tabPage.prototype.positionTab = function () {
-			var $tabTitle = $('.layui-tab[lay-filter=' + this.option.elem + ']  .layui-tab-title');
+			// 属性值必须加引号：elem 不是合法 CSS 标识符时（如以数字开头）未加引号的选择器会直接报错
+			var $tabTitle = $(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title");
 			var autoLeft = 0;
 			$tabTitle.children('li').each(function () {
 				if ($(this).hasClass('layui-this')) {

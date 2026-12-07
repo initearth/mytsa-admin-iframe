@@ -57,7 +57,7 @@
 			"id": "error",
 			"title": "错误处理",
 			"sections": ["错误码"],
-			"code": "http.get('/api/not-exist').catch(function (err) {\n  if (!request.isRequestError(err)) return;\n  switch (err.code) {\n    case 'ERR_NETWORK':      // 网络异常 / 超时（err.timeout 标识）\n    case 'ERR_BAD_STATUS':   // HTTP 状态码不符合 validateStatus\n    case 'ERR_BAD_RESPONSE': // 解析或转换失败\n    case 'ERR_CANCELED':     // 请求已被取消\n      console.log(err.code, err.message, err.response);\n      break;\n    default:                 // ERR_INVALID_CONFIG / ERR_INTERCEPTOR\n      console.log(err.code, err.message);\n  }\n});"
+			"code": "http.get('/api/not-exist').catch(function (err) {\n  if (!request.isRequestError(err)) return;\n  switch (err.code) {\n    case 'ERR_NETWORK':      // 网络异常 / 超时（err.timeout 标识）\n    case 'ERR_BAD_STATUS':   // HTTP 状态码不符合 validateStatus\n    case 'ERR_BAD_RESPONSE': // 解析或转换失败\n    case 'ERR_CANCELED':     // 请求已被取消\n    case 'ERR_BUSINESS':    // 业务失败（HTTP 成功但信封声明失败）\n      console.log(err.code, err.message, err.response);\n      break;\n    default:                 // ERR_INVALID_CONFIG / ERR_INTERCEPTOR\n      console.log(err.code, err.message);\n  }\n});"
 		},
 		{
 			"id": "auth",
@@ -97,7 +97,7 @@
 		},
 		{
 			"title": "API",
-			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>request.createHttp(defaults)</td><td>创建请求实例，defaults 为实例级默认配置</td></tr><tr><td>http.request(config)</td><td>通用请求方法，config 支持 url、method、params、data、headers、timeout、signal、adapter 等</td></tr><tr><td>http.get / delete / head / options(url, options)</td><td>快捷方法（无请求体）</td></tr><tr><td>http.post / put / patch(url, data, options)</td><td>快捷方法（携带请求体，对象默认序列化为 JSON）</td></tr><tr><td>http.upload(url, options)</td><td>上传适配，支持 FormData 与进度回调</td></tr><tr><td>http.download(url, options)</td><td>下载适配，默认 responseType blob 并自动保存</td></tr><tr><td>http.interceptors.request / response</td><td>拦截器管理器：use(onFulfilled, onRejected)、eject(id)、clear()</td></tr><tr><td>http.defaults</td><td>实例合并后的默认配置</td></tr><tr><td>request.createCancelSource()</td><td>创建取消令牌：{ signal, cancel(reason) }，配合 config.signal 使用</td></tr><tr><td>request.isRequestError(value) / isCancel(value)</td><td>判断请求错误 / 是否为取消错误</td></tr><tr><td>request.createAuthInterceptor(options)</td><td>鉴权插件：自动附加令牌并在失效时触发刷新</td></tr></tbody></table>"
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>request.createHttp(defaults)</td><td>创建请求实例，defaults 为实例级默认配置</td></tr><tr><td>http.request(config)</td><td>通用请求方法，config 支持 url、method、params、data、headers、timeout、signal、adapter 等</td></tr><tr><td>http.get / delete / head / options(url, options)</td><td>快捷方法（无请求体）</td></tr><tr><td>http.post / put / patch(url, data, options)</td><td>快捷方法（携带请求体，对象默认序列化为 JSON）</td></tr><tr><td>http.upload(url, options)</td><td>上传适配，支持 FormData 与进度回调</td></tr><tr><td>http.download(url, options)</td><td>下载适配，默认 responseType blob 并自动保存</td></tr><tr><td>http.interceptors.request / response</td><td>拦截器管理器：use(onFulfilled, onRejected)、eject(id)、clear()</td></tr><tr><td>http.defaults</td><td>实例默认配置视图：读取返回当前生效值，写入对后续请求立即生效</td></tr><tr><td>request.createCancelSource()</td><td>创建取消令牌：{ signal, cancel(reason) }，配合 config.signal 使用</td></tr><tr><td>request.isRequestError(value) / isCancel(value)</td><td>判断请求错误 / 是否为取消错误</td></tr><tr><td>request.createAuthInterceptor(options)</td><td>鉴权插件：自动附加令牌并在失效时触发刷新</td></tr></tbody></table>"
 		},
 		{
 			"title": "基础属性",
@@ -105,7 +105,7 @@
 		},
 		{
 			"title": "错误码",
-			"html": "<p class='layui-text'>所有异常都会被统一转换为 <em>RequestError</em>，通过 <em>err.code</em> 区分：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ERR_INVALID_CONFIG</td><td>请求配置非法（如 url 为空）</td></tr><tr><td>ERR_NETWORK</td><td>网络异常（含超时，真实 XHR 超时会标记 err.timeout 为 true）</td></tr><tr><td>ERR_BAD_STATUS</td><td>HTTP 状态码不符合 validateStatus</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>响应解析或转换失败</td></tr><tr><td>ERR_CANCELED</td><td>请求已被取消</td></tr><tr><td>ERR_INTERCEPTOR</td><td>拦截器或适配器执行异常</td></tr></tbody></table>"
+			"html": "<p class='layui-text'>所有异常都会被统一转换为 <em>RequestError</em>，通过 <em>err.code</em> 区分：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ERR_INVALID_CONFIG</td><td>请求配置非法（如 url 为空）</td></tr><tr><td>ERR_NETWORK</td><td>网络异常（含超时，真实 XHR 超时会标记 err.timeout 为 true）</td></tr><tr><td>ERR_BAD_STATUS</td><td>HTTP 状态码不符合 validateStatus</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>响应解析或转换失败</td></tr><tr><td>ERR_CANCELED</td><td>请求已被取消</td></tr><tr><td>ERR_BUSINESS</td><td>业务失败（HTTP 状态码成功，但响应信封声明失败）</td></tr><tr><td>ERR_INTERCEPTOR</td><td>拦截器或适配器执行异常</td></tr></tbody></table>"
 		}
 	],
 	"demos": [
@@ -183,7 +183,7 @@
 			"type": "request",
 			"title": "统一错误处理（请求不存在的资源，预期 404）",
 			"group": "错误处理",
-			"groupDesc": "所有异常统一转换为 RequestError，通过 err.code 区分：ERR_INVALID_CONFIG / ERR_NETWORK（含超时，err.timeout 标识）/ ERR_BAD_STATUS / ERR_BAD_RESPONSE / ERR_CANCELED / ERR_INTERCEPTOR。",
+			"groupDesc": "所有异常统一转换为 RequestError，通过 err.code 区分：ERR_INVALID_CONFIG / ERR_NETWORK（含超时，err.timeout 标识）/ ERR_BAD_STATUS / ERR_BAD_RESPONSE / ERR_CANCELED / ERR_BUSINESS / ERR_INTERCEPTOR。",
 			"options": {
 				"mode": "error"
 			}

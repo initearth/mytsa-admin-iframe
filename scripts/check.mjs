@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -60,6 +60,15 @@ const REQUIRED_FILES = [
 
 const CONFIG_PATH = 'api/mytsa.config.json';
 
+// 图标字体只应保留 woff2 / woff；这里独立声明校验口径，不依赖构建脚本的实现
+const KEPT_FONT_FORMATS = ['woff2', 'woff'];
+const DROPPED_FONT_FORMATS = ['eot', 'svg', 'ttf'];
+const FONT_DIR = 'component/layui/font';
+const LAYUI_CSS = 'component/layui/css/layui.css';
+
+// 已删除的死代码文件不得再出现在产物中
+const REMOVED_FILES = ['theme/admin/js/about.js', 'theme/extend/js/extend.js'];
+
 const SIZE_LIMIT = 500 * 1024;
 
 // 按类型设置体积预算，防止单页/单文件在后续改动中悄悄膨胀；
@@ -113,6 +122,41 @@ if (!(await exists(dist))) {
 for (const file of REQUIRED_FILES) {
 	if (!(await exists(join(dist, file)))) {
 		errors.push(`缺少必要文件：${file}`);
+	}
+}
+
+// 已删除的死代码文件不应再出现在产物中
+for (const file of REMOVED_FILES) {
+	if (await exists(join(dist, file))) {
+		errors.push(`产物包含已删除的死代码文件：${file}`);
+	}
+}
+
+// 图标字体只保留 woff2 / woff，避免产物携带已无浏览器会命中的格式
+const fontDir = join(dist, ...FONT_DIR.split('/'));
+if (await exists(fontDir)) {
+	const fontFiles = await readdir(fontDir);
+	for (const file of fontFiles) {
+		if (DROPPED_FONT_FORMATS.includes(extname(file).slice(1).toLowerCase())) {
+			errors.push(`产物包含已裁剪的图标字体格式：${FONT_DIR}/${file}`);
+		}
+	}
+	for (const format of KEPT_FONT_FORMATS) {
+		if (!fontFiles.some((file) => extname(file).slice(1).toLowerCase() === format)) {
+			errors.push(`产物缺少图标字体 ${format} 格式：${FONT_DIR}`);
+		}
+	}
+}
+
+// 样式不得再引用已裁剪的字体格式，否则页面会发起 404 字体请求
+const layuiCssPath = join(dist, ...LAYUI_CSS.split('/'));
+if (await exists(layuiCssPath)) {
+	const css = await readFile(layuiCssPath, 'utf8');
+	for (const match of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+		const url = match[1].split('?')[0].split('#')[0];
+		if (DROPPED_FONT_FORMATS.includes(extname(url).slice(1).toLowerCase())) {
+			errors.push(`${LAYUI_CSS} 仍引用已裁剪的字体格式：${match[1]}`);
+		}
 	}
 }
 

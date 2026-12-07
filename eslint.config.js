@@ -9,8 +9,6 @@ export default [
 			'dist/**',
 			'src/component/layui/**',
 			'src/theme/plugin/**',
-			// extend.js 为自定义扩展入口脚手架，暂不参与 lint
-			'src/theme/extend/js/**',
 			'.codeartsdoer/**',
 		],
 	},

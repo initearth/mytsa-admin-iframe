@@ -90,6 +90,7 @@ function loadModule() {
 		nextTimer: 1,
 		api: null,
 		storageWrites: [],
+		selectors: [],
 	};
 
 	function wrapper(nodes) {
@@ -225,11 +226,42 @@ function loadModule() {
 				});
 				return api;
 			},
+			children(selector) {
+				const children = [];
+				list.forEach((node) => {
+					node.children.forEach((child) => {
+						if (!selector) {
+							children.push(child);
+							return;
+						}
+						const className = selector.replace(/^\./, '');
+						if (child.classes.has(className)) {
+							children.push(child);
+						}
+					});
+				});
+				return wrapper(children);
+			},
+			hasClass(className) {
+				return list.length > 0 && list[0].classes.has(className);
+			},
+			outerWidth() {
+				return 100;
+			},
+			animate() {
+				return api;
+			},
 		};
 		return api;
 	}
 
 	function query(selector) {
+		state.selectors.push(selector);
+		// 模拟浏览器的选择器解析：属性值未加引号且不是合法 CSS 标识符时直接报错
+		const attrMatch = /\[([a-zA-Z-]+)=([^\]'"]+)\]/.exec(selector);
+		if (attrMatch && !/^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(attrMatch[2])) {
+			throw new Error('Syntax error, unrecognized expression: ' + selector);
+		}
 		if (selector.includes('.layui-tab-item')) return state.panes;
 		if (selector.includes('[data-frameid]')) return state.frames;
 		if (selector.includes('li[lay-id]')) return state.titles;
@@ -453,5 +485,38 @@ describe('tabPage 加载守卫', () => {
 			env.storageWrites.some(([key]) => key.includes('-mytsa-tab-page-data')),
 			'开启会话时应写入标签缓存'
 		);
+	});
+});
+
+describe('tabPage 选择器', () => {
+	it('元素标识不是合法 CSS 标识符时 positionTab 仍能工作', () => {
+		const env = loadModule();
+		// render 返回携带 option 的新实例，elem 以数字开头时不是合法的 CSS 标识符
+		const tab = env.api.render({
+			elem: '1tab',
+			data: [{ id: '10', title: '首页', url: 'iframe/home.html', close: false }],
+			index: 0,
+			session: false,
+		});
+
+		// 属性值未加引号时浏览器会直接抛 unrecognized expression
+		assert.doesNotThrow(() => tab.positionTab());
+	});
+
+	it('positionTab 使用带引号的属性值选择器', () => {
+		const env = loadModule();
+		const tab = env.api.render({
+			elem: 'content',
+			data: [{ id: '10', title: '首页', url: 'iframe/home.html', close: false }],
+			index: 0,
+			session: false,
+		});
+		tab.positionTab();
+
+		const selector = env.selectors.find(
+			(item) => item.includes('lay-filter') && item.includes('layui-tab-title')
+		);
+		assert.ok(selector, '应通过 lay-filter 定位标签标题');
+		assert.match(selector, /\[lay-filter='[^']+'\]/, '属性值必须加引号');
 	});
 });

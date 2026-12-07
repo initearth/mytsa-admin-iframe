@@ -123,4 +123,19 @@ describe('storage 模块', () => {
 		store.set('theme-iframe-vars', '{}');
 		assert.equal(sandbox.localStorage.getItem('mytsa:default:theme-iframe-vars'), '{}');
 	});
+
+	it('getJSON/setJSON 解绑后仍可独立调用', () => {
+		const sandbox = loadStorage();
+		const store = sandbox.exported.local('mytsa:default:');
+
+		// 方法被解绑（this 指向 undefined）时不应抛错
+		const { getJSON, setJSON } = store;
+		assert.equal(setJSON('theme-mode', 'dark'), true);
+		assert.equal(
+			JSON.stringify(getJSON('theme-mode')),
+			JSON.stringify('dark'),
+			'解绑后 getJSON 仍应读到写入的值'
+		);
+		assert.equal(sandbox.localStorage.getItem('mytsa:default:theme-mode'), '"dark"');
+	});
 });

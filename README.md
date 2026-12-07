@@ -54,6 +54,8 @@ npm run preview
 | `npm run format`        | 格式化源码、脚本、测试、配置与文档         |
 | `npm run format:check`  | 检查格式但不写入文件                       |
 
+`npm test` 使用 `node --test` 自动发现 `test/` 下的测试文件，新增测试无需改动脚本。提交前的 pre-commit 钩子（lint-staged）覆盖与 CI `format:check`、`lint` 相同的文件范围，避免钩子放行但 CI 失败；该范围由 `test/tooling.test.mjs` 的守卫用例校验。
+
 ## 目录结构
 
 ```text
@@ -154,10 +156,13 @@ MyTSA
 - 主框架以 `postMessage`（`mytsa-theme`）向 iframe 推送主题模式、强调色与 iframe 专用透明度，作用域通过 `mytsa_scope` 参数传递
 - 暗黑模式使用 `.dark` 类驱动 layui 组件样式；iframe 背景透明，透出主框架的背景皮肤
 - 水印组件仅在 iframe 子页存在 `.watermark` 容器时绘制，未放置容器的页面不会执行水印逻辑
+- 子页只接受**父窗口**下发的同源消息（同时校验 `event.origin` 与 `event.source`），同源的其他窗口无法伪造主题指令
 
 ## 登录与权限
 
 `login.html` 通过请求实例向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；token 存储与注入由业务层通过鉴权插件显式配置。
+
+后台侧栏菜单同样通过请求模块加载（`component/request`），因此会自动携带全局配置的鉴权头；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
 
 ## 请求模块
 
@@ -206,7 +211,7 @@ http.request({ url: '/users', method: 'POST', data: { name: 'new' } });
 }
 ```
 
-失败时 reject `RequestError`，错误码为 `ERR_INVALID_CONFIG`、`ERR_NETWORK`、`ERR_BAD_STATUS`、`ERR_BAD_RESPONSE`、`ERR_CANCELED` 或 `ERR_INTERCEPTOR`。可用 `layui.request.isRequestError(error)` 和 `layui.request.isCancel(error)` 判断。
+失败时 reject `RequestError`，错误码为 `ERR_INVALID_CONFIG`、`ERR_NETWORK`、`ERR_BAD_STATUS`、`ERR_BAD_RESPONSE`、`ERR_CANCELED`、`ERR_INTERCEPTOR` 或 `ERR_BUSINESS`。可用 `layui.request.isRequestError(error)` 和 `layui.request.isCancel(error)` 判断。
 
 ### 配置优先级
 
@@ -218,25 +223,40 @@ http.request({ url: '/users', method: 'POST', data: { name: 'new' } });
 
 常用配置：
 
-| 配置                 | 说明                                                 |
-| -------------------- | ---------------------------------------------------- |
-| `url`                | 请求地址；绝对地址不拼接 `baseURL`                   |
-| `method`             | HTTP 方法，默认 `GET`                                |
-| `params`             | URL 查询参数，使用 `paramsSerializer` 可自定义序列化 |
-| `data`               | 请求体；普通对象会转换为 JSON 并设置 `Content-Type`  |
-| `headers`            | 请求头，与实例默认 `headers` 合并                    |
-| `timeout`            | 超时时间，默认 `30000` 毫秒                          |
-| `withCredentials`    | 是否携带跨域 Cookie，默认 `false`                    |
-| `responseType`       | `json`、`text`、`blob`、`arraybuffer` 或 `document`  |
-| `validateStatus`     | 状态判定函数，默认接受 `200 <= status < 300`         |
-| `transformRequest`   | 请求数据转换函数 `(data, headers, config)`           |
-| `transformResponse`  | 响应数据转换函数 `(data, raw, config)`               |
-| `signal`             | 取消信号，来自 `createCancelSource()`                |
-| `adapter`            | 单次请求适配器覆盖，便于测试或特殊传输               |
-| `meta`               | 业务元数据；鉴权插件默认读取 `meta.auth`             |
-| `onTask`             | 拿到原生任务对象时调用                               |
-| `onUploadProgress`   | 上传进度回调                                         |
-| `onDownloadProgress` | 下载进度回调                                         |
+| 配置                 | 说明                                                     |
+| -------------------- | -------------------------------------------------------- |
+| `url`                | 请求地址；绝对地址不拼接 `baseURL`                       |
+| `method`             | HTTP 方法，默认 `GET`                                    |
+| `params`             | URL 查询参数，使用 `paramsSerializer` 可自定义序列化     |
+| `data`               | 请求体；普通对象会转换为 JSON 并设置 `Content-Type`      |
+| `headers`            | 请求头，与实例默认 `headers` 合并                        |
+| `timeout`            | 超时时间，默认 `30000` 毫秒                              |
+| `withCredentials`    | 是否携带跨域 Cookie，默认 `false`                        |
+| `responseType`       | `json`、`text`、`blob`、`arraybuffer` 或 `document`      |
+| `validateStatus`     | 状态判定函数，默认接受 `200 <= status < 300`             |
+| `transformRequest`   | 请求数据转换函数 `(data, headers, config)`               |
+| `transformResponse`  | 响应数据转换函数 `(data, raw, config)`                   |
+| `signal`             | 取消信号，来自 `createCancelSource()`                    |
+| `adapter`            | 单次请求适配器覆盖，便于测试或特殊传输                   |
+| `meta`               | 业务元数据；鉴权插件默认读取 `meta.auth`                 |
+| `envelope`           | 业务失败信封配置 `{ statusKey, failValue, throwOnFail }` |
+| `onTask`             | 拿到原生任务对象时调用                                   |
+| `onUploadProgress`   | 上传进度回调                                             |
+| `onDownloadProgress` | 下载进度回调                                             |
+
+`headers`、`meta`、`params`、`envelope` 按字段合并，其余字段整体覆盖。
+
+`params` 的合并细节：实例级 `params` 会进入该实例的**每一个**请求，同名键以单次配置为准；单次配置传 `params: null` 可整体清空实例级参数，传 `params: {}` 则仍按字段合并、不会清空。
+
+`http.defaults` 是实例的默认配置视图：读取返回当前生效值（含全局配置），写入落到实例级默认配置并对后续请求立即生效。
+
+```js
+http.defaults.timeout = 5000; // 后续请求超时改为 5000
+http.defaults.headers['X-Env'] = 'dev'; // 嵌套字段同样生效
+http.defaults = { baseURL: '/api' }; // 整体赋值等价于整体替换实例级默认配置
+```
+
+注意：`headers`、`meta`、`params` 是按字段合并的，删除实例级对象里的某个键不会移除全局层的同名键——需要覆盖时请直接赋新值。
 
 ### 拦截器
 
@@ -335,9 +355,12 @@ Layui 的模块加载依赖 `document.currentScript` 与动态模块路径，因
 
 1. 拷贝 `src/` 到临时目录
 2. 合并项目 CSS，减少页面样式请求
-3. 压缩 HTML、CSS 与项目脚本
-4. 按文件内容计算哈希并追加缓存标记
-5. 原子替换 `dist/`，失败时自动回滚
+3. 裁剪图标字体格式，只保留 woff2 / woff
+4. 压缩 HTML、CSS 与项目脚本
+5. 按文件内容计算哈希并追加缓存标记
+6. 原子替换 `dist/`，失败时自动回滚
+
+图标字体（`layui-icon`）的 eot、svg、ttf 三种格式分别服务于 IE9、iOS 4~6 与老 Android，现代浏览器都不会命中，构建期会删除它们并改写 `@font-face`，产物因此减少约 430KB；`src/component/layui/` 保持与 layui 上游一致，便于后续整目录升级。
 
 ## 部署
 
@@ -371,6 +394,16 @@ location = /404.html {
 ## 响应信封
 
 前端通过全局 `transformResponse`（`src/theme/request/js/request.config.js`）自动解包后端响应信封：成功取 `data`，失败保留完整信封供业务读取 `code / message`。信封格式约定：成功为 2xx 状态码 + `{ status: success, code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: fail, ... }`，不存在"全部 200 + code"模式。
+
+若后端以 2xx 返回 `{ status: fail, ... }`，模块按业务失败处理：抛出 `ERR_BUSINESS`，`error.message` 取信封的 `message`，完整信封保留在 `error.response.data`（与 4xx/5xx 的 `ERR_BAD_STATUS` 读法一致）。该行为由 `envelope` 配置控制：
+
+```js
+envelope: {
+	statusKey: 'status', // 判定失败状态的字段名
+	failValue: 'fail', // 表示失败的状态值
+	throwOnFail: true, // 置为 false 时失败信封原样返回，不抛错
+};
+```
 
 ## 质量检查
 

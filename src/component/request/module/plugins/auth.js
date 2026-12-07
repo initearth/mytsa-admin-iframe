@@ -155,7 +155,14 @@ layui.define(['requestError'], function (exports) {
 			}
 
 			var retryConfig = cloneConfig(config);
+			// config.url 在 dispatch 阶段已用 baseURL 与 params 拼接过，
+			// 重试时若保留 baseURL/params 会被二次拼接（如 ?page=1 变成 ?page=1&page=1），
+			// 因此这里清空两者，直接复用已拼好的 url。
 			retryConfig.baseURL = '';
+			retryConfig.params = null;
+			// config.data 在 dispatch 阶段已被 transformRequest 改写，
+			// 重试需回填原始 body，避免同一份数据被二次转换。
+			retryConfig.data = config.__rawData !== undefined ? config.__rawData : config.data;
 			retryConfig.meta[state.retryMetaKey] = true;
 
 			return runRefresh(error, config).then(

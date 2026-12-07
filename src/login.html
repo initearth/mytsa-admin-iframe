@@ -141,7 +141,8 @@
 							var token = data.token || (data.data && data.data.token);
 							if (token) {
 								try {
-									localStorage.setItem('mytsa-token', token);
+									// 令牌按站点隔离存储，键名与请求模块保持一致
+									localStorage.setItem(http.getAuthStorageKey(), token);
 								} catch (error) {
 									// 存储异常（隐私模式等）不中断登录流程
 								}

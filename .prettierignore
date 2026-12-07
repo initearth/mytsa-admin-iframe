@@ -2,7 +2,6 @@ node_modules/
 dist/
 src/component/layui/
 src/theme/plugin/
-src/theme/extend/js/
 src/theme/admin/images/
 src/theme/login/images/
 src/theme/skins/

@@ -564,6 +564,234 @@ test('请求模块不依赖浏览器全局 require', async () => {
 	}
 });
 
+test('401 重试不会重复拼接 URL 参数', async () => {
+	const env = await loadApi();
+	let requestCount = 0;
+	env.MockXHR.handler = () => {
+		requestCount += 1;
+		return requestCount === 1
+			? { status: 401, text: '{"message":"unauthorized"}' }
+			: { status: 200, text: '{"ok":true}' };
+	};
+	const http = env.api.createHttp({ baseURL: '/api' });
+	const auth = env.api.createAuthInterceptor({
+		client: http,
+		getToken() {
+			return 'old';
+		},
+		refresh() {
+			return Promise.resolve('fresh');
+		},
+	});
+	http.interceptors.request.use(auth.onRequest);
+	http.interceptors.response.use(undefined, auth.onResponseError);
+
+	await http.get('/users', { params: { page: 1 } });
+
+	assert.equal(env.MockXHR.instances[0].url, '/api/users?page=1', '首次请求 URL 正确');
+	assert.equal(
+		env.MockXHR.instances[1].url,
+		'/api/users?page=1',
+		'重试请求应复用已拼好的 URL，params 不可被二次拼接'
+	);
+});
+
+test('401 重试不会二次转换请求体', async () => {
+	const env = await loadApi();
+	let requestCount = 0;
+	env.MockXHR.handler = () => {
+		requestCount += 1;
+		return requestCount === 1
+			? { status: 401, text: '{"message":"unauthorized"}' }
+			: { status: 200, text: '{"ok":true}' };
+	};
+	const received = [];
+	const http = env.api.createHttp({
+		baseURL: '/api',
+		transformRequest(data) {
+			received.push(typeof data);
+			return JSON.stringify({ wrapped: data });
+		},
+	});
+	const auth = env.api.createAuthInterceptor({
+		client: http,
+		getToken() {
+			return 'old';
+		},
+		refresh() {
+			return Promise.resolve('fresh');
+		},
+	});
+	http.interceptors.request.use(auth.onRequest);
+	http.interceptors.response.use(undefined, auth.onResponseError);
+
+	await http.post('/users', { name: 'x' });
+
+	assert.deepEqual(
+		received,
+		['object', 'object'],
+		'重试时 transformRequest 应再次收到原始对象，而不是已序列化的字符串'
+	);
+	assert.equal(
+		env.MockXHR.instances[1].body,
+		'{"wrapped":{"name":"x"}}',
+		'重试请求体不应被二次包装'
+	);
+});
+
+test('错误对象序列化时对令牌脱敏', async () => {
+	const env = await loadApi();
+	env.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
+		},
+	};
+	env.MockXHR.handler = () => ({ status: 500, text: '{"message":"boom"}' });
+	env.context.localStorage.setItem('mytsa-token', 'SECRET-TOKEN');
+
+	const http = env.api.createHttp();
+	const error = await capture(http.get('/secure'));
+
+	assert.ok(error, '应返回错误对象');
+	const dumped = JSON.stringify(error);
+	assert.equal(dumped.includes('SECRET-TOKEN'), false, '错误序列化不应包含明文令牌');
+	assert.equal(dumped.includes('"Authorization":"***"'), true, '鉴权头应被替换为掩码占位');
+	assert.equal(
+		error.config.headers.Authorization,
+		'Bearer SECRET-TOKEN',
+		'错误对象上仍应保留原始请求头，便于排查'
+	);
+});
+
+test('响应拦截器抛出的异常被包装为 RequestError', async () => {
+	const env = await loadApi();
+	env.MockXHR.handler = () => ({ status: 200, text: '{"ok":true}' });
+	const http = env.api.createHttp();
+	http.interceptors.response.use(() => {
+		throw new Error('响应拦截器内部异常');
+	});
+
+	const error = await capture(http.get('/x'));
+
+	assert.ok(error, '应返回错误对象');
+	assert.equal(error.isRequestError, true, '响应拦截器异常应包装为 RequestError');
+	assert.equal(error.code, 'ERR_INTERCEPTOR', '应归类为拦截器错误');
+	assert.equal(error.message, '响应拦截器内部异常', '应保留原始错误信息');
+});
+
+test('拦截器可删除全局注入的鉴权头以跳过携带', async () => {
+	const env = await loadApi();
+	env.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
+		},
+	};
+	env.MockXHR.handler = () => ({ status: 200, text: '{}' });
+	env.context.localStorage.setItem('mytsa-token', 'tok');
+
+	const http = env.api.createHttp();
+	http.interceptors.request.use((config) => {
+		delete config.headers.Authorization;
+		return config;
+	});
+	await http.get('/x');
+	assert.equal(
+		env.MockXHR.instances[0].requestHeaders.Authorization,
+		undefined,
+		'拦截器删除鉴权头后不应被重新注入'
+	);
+
+	// 拦截器声明 meta.auth = false 同样可以关闭携带
+	const opted = await loadApi();
+	opted.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
+		},
+	};
+	opted.MockXHR.handler = () => ({ status: 200, text: '{}' });
+	opted.context.localStorage.setItem('mytsa-token', 'tok');
+	const optedHttp = opted.api.createHttp();
+	optedHttp.interceptors.request.use((config) => {
+		config.meta.auth = false;
+		return config;
+	});
+	await optedHttp.get('/x');
+	assert.equal(
+		opted.MockXHR.instances[0].requestHeaders.Authorization,
+		undefined,
+		'拦截器声明 meta.auth = false 后不应携带令牌'
+	);
+});
+
+test('全局令牌按站点 scope 隔离存储', async () => {
+	const env = await loadApi();
+	env.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			auth: {
+				header: 'Authorization',
+				scheme: 'Bearer',
+				storageKey: 'mytsa-token',
+				scope: 'default',
+			},
+		},
+	};
+	env.MockXHR.handler = () => ({ status: 200, text: '{}' });
+	env.context.localStorage.setItem('mytsa-token', 'unscoped-token');
+	env.context.localStorage.setItem('mytsa:default:mytsa-token', 'scoped-token');
+
+	const http = env.api.createHttp();
+	await http.get('/x');
+
+	assert.equal(
+		env.MockXHR.instances[0].requestHeaders.Authorization,
+		'Bearer scoped-token',
+		'应读取站点隔离后的令牌'
+	);
+	assert.equal(
+		http.getAuthStorageKey(),
+		'mytsa:default:mytsa-token',
+		'令牌键名应与 storage.js 的站点前缀一致'
+	);
+
+	// 未声明 scope 时保持原有行为，直接读 storageKey
+	const bare = await loadApi();
+	bare.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
+		},
+	};
+	bare.MockXHR.handler = () => ({ status: 200, text: '{}' });
+	bare.context.localStorage.setItem('mytsa-token', 'plain-token');
+	const bareHttp = bare.api.createHttp();
+	await bareHttp.get('/x');
+	assert.equal(
+		bare.MockXHR.instances[0].requestHeaders.Authorization,
+		'Bearer plain-token',
+		'未配置 scope 时沿用原键名'
+	);
+	assert.equal(bareHttp.getAuthStorageKey(), 'mytsa-token');
+});
+
+test('请求模块的令牌 scope 与站点配置保持一致', async () => {
+	const configFile = 'src/theme/request/js/request.config.js';
+	const configSource = await readFile(resolve(root, configFile), 'utf8');
+	const env = await loadApi();
+	env.context.window = {};
+	vm.runInContext(configSource, env.context, { filename: configFile });
+
+	const siteConfig = JSON.parse(
+		await readFile(resolve(root, 'src/api/mytsa.config.json'), 'utf8')
+	);
+	const requestDefaults = env.context.window.REQUEST_GLOBAL_DEFAULTS;
+
+	assert.equal(
+		requestDefaults.auth.scope,
+		siteConfig.site && siteConfig.site.scope,
+		'request.config.js 的 auth.scope 必须与 mytsa.config.json 的 site.scope 一致，' +
+			'否则令牌与主题会落在不同的站点前缀下'
+	);
+});
+
 test('全局 transformResponse 解析 JSON 文本并解包响应信封', async () => {
 	const env = await loadApi();
 
@@ -586,23 +814,140 @@ test('全局 transformResponse 解析 JSON 文本并解包响应信封', async (
 
 	env.MockXHR.handler = () => ({
 		status: 200,
-		text: '{"code":0,"data":[{"id":1}]}',
+		text: '{"code":0,"count":1000,"data":[{"id":1}]}',
 		headers: { 'Content-Type': 'application/json' },
 	});
 	const local = await http.get('/local.json');
-	assert.ok(Array.isArray(local.data), '无 status 的本地 JSON 应解包 data 字段');
-	assert.equal(local.data[0].id, 1);
+	// 未声明 status 的响应不是信封，应原样返回，避免吞掉 count 等同级字段
+	assert.equal(local.data.code, 0, '无 status 的响应应保留原始字段');
+	assert.equal(local.data.count, 1000, '无 status 的响应不应丢失 count');
+	assert.ok(Array.isArray(local.data.data), '无 status 的响应不应被解包成 data 字段');
+	assert.equal(local.data.data[0].id, 1);
 
 	env.MockXHR.handler = () => ({
 		status: 200,
 		text: '{"status":"fail","code":"ERR","message":"bad"}',
 		headers: { 'Content-Type': 'application/json' },
 	});
-	const failed = await http.get('/fail');
+	// 失败信封默认按业务失败处理：抛 ERR_BUSINESS，完整信封保留在 error.response.data
+	const failError = await capture(http.get('/fail'));
+	assert.equal(failError.code, 'ERR_BUSINESS');
+	assert.equal(failError.message, 'bad');
+	assert.equal(failError.response.data.status, 'fail');
+	assert.equal(failError.response.data.code, 'ERR');
+
+	// 关闭业务失败判定后，失败信封原样返回给调用方
+	const tolerant = env.api.createHttp({ envelope: { throwOnFail: false } });
+	const failed = await tolerant.get('/fail');
 	assert.equal(failed.data.status, 'fail', '失败信封应保留完整对象');
 	assert.equal(failed.data.message, 'bad');
 
 	env.MockXHR.handler = () => ({ status: 200, text: 'plain text' });
 	const text = await http.get('/plain', { responseType: 'text' });
 	assert.equal(text.data, 'plain text', 'responseType=text 时不应解析 JSON');
+});
+
+test('实例级 params 按字段合并并可显式清空', async () => {
+	const env = await loadApi();
+	env.MockXHR.handler = () => ({ status: 200, text: '{"ok":true}' });
+	const http = env.api.createHttp({ baseURL: '/api', params: { tenant: 'acme', page: 1 } });
+
+	await http.get('/a', { params: { page: 9 } });
+	await http.get('/b');
+	await http.get('/c', { params: null });
+	await http.get('/d', { params: {} });
+
+	// 同名键以单次配置为准
+	assert.equal(env.MockXHR.instances[0].url, '/api/a?tenant=acme&page=9');
+	// 实例级 params 会进入该实例的每个请求
+	assert.equal(env.MockXHR.instances[1].url, '/api/b?tenant=acme&page=1');
+	// params: null 整体清空实例级参数
+	assert.equal(env.MockXHR.instances[2].url, '/api/c');
+	// params: {} 不清空，仍按字段合并
+	assert.equal(env.MockXHR.instances[3].url, '/api/d?tenant=acme&page=1');
+});
+
+test('http.defaults 写入后对后续请求实时生效', async () => {
+	const env = await loadApi();
+	env.context.window = {
+		REQUEST_GLOBAL_DEFAULTS: {
+			timeout: 10000,
+			headers: { 'X-Requested-With': 'XMLHttpRequest' },
+		},
+	};
+	env.MockXHR.handler = () => ({ status: 200, text: '{"ok":true}' });
+	const http = env.api.createHttp({ baseURL: '/api', timeout: 1000 });
+
+	// 读取返回当前生效值：实例级优先于全局层
+	assert.equal(http.defaults.timeout, 1000);
+	assert.equal(http.defaults.baseURL, '/api');
+	// 全局层独有的字段也能读到
+	assert.equal(http.defaults.headers['X-Requested-With'], 'XMLHttpRequest');
+
+	// 写入落到实例级 defaults，对后续请求立即生效
+	http.defaults.timeout = 9999;
+	http.defaults.baseURL = '/changed';
+	const res = await http.get('/x');
+	assert.equal(res.config.timeout, 9999);
+	assert.equal(env.MockXHR.instances[0].url, '/changed/x');
+
+	// 嵌套对象（headers）同样实时生效
+	http.defaults.headers['X-Runtime'] = 'yes';
+	await http.get('/y');
+	assert.equal(env.MockXHR.instances[1].requestHeaders['X-Runtime'], 'yes');
+
+	// 未配置实例级超时时读到的是全局层值，改写后同样生效
+	const plain = env.api.createHttp();
+	assert.equal(plain.defaults.timeout, 10000);
+	plain.defaults.timeout = 3000;
+	const plainRes = await plain.get('/z');
+	assert.equal(plainRes.config.timeout, 3000);
+
+	// 整体赋值同样生效：整体替换实例级默认配置
+	http.defaults = { baseURL: '/replaced', timeout: 2000 };
+	const replaced = await http.get('/w');
+	assert.equal(replaced.config.timeout, 2000);
+	assert.equal(env.MockXHR.instances[3].url, '/replaced/w');
+});
+
+test('HTTP 2xx 的业务失败信封抛出 ERR_BUSINESS', async () => {
+	const env = await loadApi();
+	// 直接执行生产配置，避免测试副本与真实实现脱节
+	const configFile = 'src/theme/request/js/request.config.js';
+	const configSource = await readFile(resolve(root, configFile), 'utf8');
+	env.context.window = {};
+	vm.runInContext(configSource, env.context, { filename: configFile });
+
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{"status":"fail","code":"E1001","message":"余额不足"}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+
+	const http = env.api.createHttp();
+	const error = await capture(http.get('/biz'));
+	assert.ok(error, '业务失败信封应 reject');
+	assert.equal(error.isRequestError, true);
+	assert.equal(error.code, 'ERR_BUSINESS');
+	assert.equal(error.message, '余额不足');
+	assert.deepEqual(error.response.data, {
+		status: 'fail',
+		code: 'E1001',
+		message: '余额不足',
+	});
+
+	// 关闭业务失败判定后，失败信封原样返回，不抛错
+	const tolerant = env.api.createHttp({ envelope: { throwOnFail: false } });
+	const res = await tolerant.get('/biz');
+	assert.equal(res.data.status, 'fail');
+	assert.equal(res.data.message, '余额不足');
+
+	// 成功信封与非信封响应不受影响
+	env.MockXHR.handler = () => ({
+		status: 200,
+		text: '{"status":"success","data":{"id":1}}',
+		headers: { 'Content-Type': 'application/json' },
+	});
+	const ok = await http.get('/ok');
+	assert.deepEqual(ok.data, { id: 1 });
 });

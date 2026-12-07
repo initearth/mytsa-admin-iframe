@@ -20,71 +20,85 @@
 			return keyPrefix + key;
 		}
 
+		function get(key) {
+			var storage = resolveStorage(type);
+			if (!storage) {
+				return null;
+			}
+			try {
+				return storage.getItem(fullKey(key));
+			} catch (error) {
+				return null;
+			}
+		}
+
+		function set(key, value) {
+			var storage = resolveStorage(type);
+			if (!storage) {
+				return false;
+			}
+			try {
+				storage.setItem(fullKey(key), value);
+				return true;
+			} catch (error) {
+				// 存储不可用时忽略，配置仅在本次会话生效
+				return false;
+			}
+		}
+
+		function setMany(values) {
+			var storage = resolveStorage(type);
+			if (!storage) {
+				return false;
+			}
+			var success = true;
+			Object.keys(values || {}).forEach(function (key) {
+				try {
+					storage.setItem(fullKey(key), values[key]);
+				} catch (error) {
+					success = false;
+				}
+			});
+			return success;
+		}
+
+		function remove(key) {
+			var storage = resolveStorage(type);
+			if (!storage) {
+				return;
+			}
+			try {
+				storage.removeItem(fullKey(key));
+			} catch (error) {
+				// 忽略
+			}
+		}
+
+		// 读写均通过闭包引用实现，不依赖调用时的 this：
+		// 方法被解绑（const { getJSON } = store）后依然可用
+		function getJSON(key) {
+			var raw = get(key);
+			if (raw === null || raw === '') {
+				return null;
+			}
+			try {
+				return JSON.parse(raw);
+			} catch (error) {
+				return null;
+			}
+		}
+
+		function setJSON(key, value) {
+			return set(key, JSON.stringify(value));
+		}
+
 		return {
-			get: function (key) {
-				var storage = resolveStorage(type);
-				if (!storage) {
-					return null;
-				}
-				try {
-					return storage.getItem(fullKey(key));
-				} catch (error) {
-					return null;
-				}
-			},
-			set: function (key, value) {
-				var storage = resolveStorage(type);
-				if (!storage) {
-					return false;
-				}
-				try {
-					storage.setItem(fullKey(key), value);
-					return true;
-				} catch (error) {
-					// 存储不可用时忽略，配置仅在本次会话生效
-					return false;
-				}
-			},
-			setMany: function (values) {
-				var storage = resolveStorage(type);
-				if (!storage) {
-					return false;
-				}
-				var success = true;
-				Object.keys(values || {}).forEach(function (key) {
-					try {
-						storage.setItem(fullKey(key), values[key]);
-					} catch (error) {
-						success = false;
-					}
-				});
-				return success;
-			},
-			remove: function (key) {
-				var storage = resolveStorage(type);
-				if (!storage) {
-					return;
-				}
-				try {
-					storage.removeItem(fullKey(key));
-				} catch (error) {
-					// 忽略
-				}
-			},
-			getJSON: function (key) {
-				var raw = this.get(key);
-				if (raw === null || raw === '') {
-					return null;
-				}
-				try {
-					return JSON.parse(raw);
-				} catch (error) {
-					return null;
-				}
-			},
-			setJSON: function (key, value) {
-				return this.set(key, JSON.stringify(value));
-			},
+			get: get,
+			set: set,
+			setMany: setMany,
+			remove: remove,
+			getJSON: getJSON,
+			setJSON: setJSON,
 		};
 	}
 

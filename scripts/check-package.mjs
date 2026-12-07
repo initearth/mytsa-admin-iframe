@@ -72,9 +72,9 @@ if (forbidden.length) {
 	fail(`包含不应发布的文件：${forbidden.join('、')}`);
 }
 
-// 防止依赖回归导致包体悄悄膨胀；当前约 1.15 MB（含 4 张皮肤原图及缩略图），留出合理余量
-if (manifest.size > 1536 * 1024) {
-	fail(`包体 ${manifest.size} 字节超过 1536 KB 上限`);
+// 防止依赖回归导致包体悄悄膨胀；图标字体裁剪后当前约 514KB，留出合理余量
+if (manifest.size > 640 * 1024) {
+	fail(`包体 ${manifest.size} 字节超过 640 KB 上限`);
 }
 
 console.log(

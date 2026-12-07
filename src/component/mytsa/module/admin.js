@@ -55,9 +55,23 @@ layui.define(
 			this.errorVisible = false;
 
 			/**
+			 * 首屏 loading 是否已结束，避免重复隐藏
+			 */
+			this.loaderHidden = false;
+
+			/**
+			 * 首屏收尾是否已启动，避免重复定时与重复竞速
+			 */
+			this.loadFinished = false;
+
+			/**
 			 * 隐藏首屏 loading
 			 */
 			this.hideLoader = function () {
+				if (mytsaAdmin.loaderHidden) {
+					return;
+				}
+				mytsaAdmin.loaderHidden = true;
 				var loader = $('.loader-wrapper');
 				if (loader.length) {
 					loader.fadeOut(200);
@@ -74,6 +88,11 @@ layui.define(
 				var detail = error && error.message ? error.message : String(error || '未知错误');
 				detail = String(detail).replace(/\s+/g, ' ').slice(0, 200);
 				mytsaAdmin.hideLoader();
+				// 错误已提示，不再等待首屏兜底定时器
+				if (mytsaAdmin.loaderGuard) {
+					clearTimeout(mytsaAdmin.loaderGuard);
+					mytsaAdmin.loaderGuard = null;
+				}
 				logError(title, error);
 
 				if (mytsaAdmin.errorVisible) {
@@ -236,46 +255,45 @@ layui.define(
 			 * 启动构建
 			 */
 			this.apply = function (configuration) {
-				if (!configuration || typeof configuration !== 'object') {
-					mytsaAdmin.reportError('配置加载失败', '配置文件内容为空或格式错误');
-					mytsaAdmin.keepLoad(null);
-					return;
-				}
-
-				var missing = [];
-				$.each(['logo', 'menu', 'tab', 'theme'], function (i, key) {
-					if (!configuration[key]) {
-						missing.push(key);
-					}
-				});
-				if (missing.length) {
-					mytsaAdmin.reportError(
-						'配置加载失败',
-						'mytsa.config.json 缺少字段：' + missing.join('、')
-					);
-					mytsaAdmin.keepLoad(configuration);
-					return;
-				}
-
-				var kept = false;
 				try {
-					mytsaAdmin.logoRender(configuration);
-					mytsaAdmin.menuRender(configuration);
-					mytsaAdmin.bodyRender(configuration);
+					if (!configuration || typeof configuration !== 'object') {
+						mytsaAdmin.reportError('配置加载失败', '配置文件内容为空或格式错误');
+						return;
+					}
+
+					// 配置已加载，写回实例，供 getConfiguration() 读取
+					mytsaAdmin.configuration = configuration;
+
+					var missing = [];
+					$.each(['logo', 'menu', 'tab', 'theme'], function (i, key) {
+						if (!configuration[key]) {
+							missing.push(key);
+						}
+					});
+					if (missing.length) {
+						mytsaAdmin.reportError(
+							'配置加载失败',
+							'mytsa.config.json 缺少字段：' + missing.join('、')
+						);
+						return;
+					}
+
 					try {
-						mytsaAdmin.themeRender(configuration);
-					} catch (themeError) {
-						logError('主题初始化失败', themeError);
+						mytsaAdmin.logoRender(configuration);
+						mytsaAdmin.menuRender(configuration);
+						mytsaAdmin.bodyRender(configuration);
+						try {
+							mytsaAdmin.themeRender(configuration);
+						} catch (themeError) {
+							logError('主题初始化失败', themeError);
+						}
+						window.MytsaAdmin = mytsaAdmin;
+					} catch (error) {
+						mytsaAdmin.reportError('初始化失败', error);
 					}
-					mytsaAdmin.keepLoad(configuration);
-					kept = true;
-					window.MytsaAdmin = mytsaAdmin;
-				} catch (error) {
-					mytsaAdmin.reportError('初始化失败', error);
 				} finally {
-					if (!kept) {
-						mytsaAdmin.keepLoad(configuration);
-					}
+					// 统一收尾出口：无论成功或失败，首屏只结束一次
+					mytsaAdmin.keepLoad(configuration);
 				}
 			};
 
@@ -404,7 +422,7 @@ layui.define(
 							close: true,
 						});
 					}
-					compatible();
+					// 窄屏收起侧栏由菜单的 change 回调统一处理，避免重复切换
 				});
 
 				var $active = $('#content .layui-tab-content .layui-show');
@@ -416,6 +434,12 @@ layui.define(
 			};
 
 			this.keepLoad = function (param) {
+				// 收尾只启动一次：重复调用不再叠加定时器与竞速
+				if (mytsaAdmin.loadFinished) {
+					return;
+				}
+				mytsaAdmin.loadFinished = true;
+
 				compatible();
 
 				var other = (param && param.other) || {};

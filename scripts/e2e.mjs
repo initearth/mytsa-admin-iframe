@@ -90,7 +90,11 @@ function startServer() {
 async function request(base, path) {
 	const response = await fetch(`${base}${path}`, { headers: { accept: '*/*' } });
 	const text = await response.text();
-	return { status: response.status, text };
+	return {
+		status: response.status,
+		text,
+		contentType: response.headers.get('content-type') || '',
+	};
 }
 
 function collectAssets(html, page = '/panel.html') {
@@ -210,6 +214,36 @@ try {
 		printCss.status === 200 && /@media print/.test(printCss.text),
 		`HTTP ${printCss.status}`
 	);
+
+	// 图标字体：产物只保留 woff2 / woff，且能被静态服务正确返回
+	const layuiCss = await request(base, '/component/layui/css/layui.css');
+	ok('layui.css 可访问', layuiCss.status === 200, `HTTP ${layuiCss.status}`);
+	ok(
+		'layui.css 的 @font-face 只引用 woff2 / woff',
+		/@font-face\{[^}]*iconfont\.woff2[^}]*iconfont\.woff[^}]*\}/.test(layuiCss.text) &&
+			!/iconfont\.(?:eot|svg|ttf)/.test(layuiCss.text),
+		'@font-face 仍引用已裁剪的字体格式'
+	);
+	const iconWoff2 = await request(base, '/component/layui/font/iconfont.woff2');
+	ok(
+		'iconfont.woff2 可访问且 MIME 正确',
+		iconWoff2.status === 200 && iconWoff2.contentType === 'font/woff2',
+		`HTTP ${iconWoff2.status} ${iconWoff2.contentType}`
+	);
+	const iconWoff = await request(base, '/component/layui/font/iconfont.woff');
+	ok(
+		'iconfont.woff 可访问且 MIME 正确',
+		iconWoff.status === 200 && iconWoff.contentType === 'font/woff',
+		`HTTP ${iconWoff.status} ${iconWoff.contentType}`
+	);
+	for (const format of ['eot', 'svg', 'ttf']) {
+		const legacyFont = await request(base, `/component/layui/font/iconfont.${format}`);
+		ok(
+			`产物不再提供 iconfont.${format}`,
+			legacyFont.status === 404,
+			`HTTP ${legacyFont.status}`
+		);
+	}
 
 	const login = await request(base, '/login.html');
 	ok('login.html 可访问', login.status === 200, `HTTP ${login.status}`);

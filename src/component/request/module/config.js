@@ -20,6 +20,9 @@ layui.define([], function (exports) {
 		signal: null,
 		adapter: null,
 		meta: {},
+		// 业务失败信封配置：{ statusKey, failValue, throwOnFail }
+		// 为 null 时不启用业务失败判定（由应用层按需开启）
+		envelope: null,
 		onTask: null,
 		onUploadProgress: null,
 		onDownloadProgress: null,
@@ -51,7 +54,7 @@ layui.define([], function (exports) {
 				return;
 			}
 			var shouldMerge =
-				(key === 'headers' || key === 'meta' || key === 'params') &&
+				(key === 'headers' || key === 'meta' || key === 'params' || key === 'envelope') &&
 				isPlainObject(result[key]) &&
 				isPlainObject(value);
 			result[key] = shouldMerge ? Object.assign({}, result[key], clone(value)) : clone(value);
