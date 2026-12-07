@@ -1,0 +1,136 @@
+# 主题与皮肤
+
+主题系统由三个独立维度组成：**主题模式**（明暗）、**配色方案**（六处颜色）与**背景皮肤**（图片 + 透明度 + 蒙层）。三者互不干扰，可独立切换。
+
+## 主题模式
+
+主题模式只决定页面明暗，不改变任何颜色。当前支持：
+
+| id      | 名称     | 说明                         |
+| ------- | -------- | ---------------------------- |
+| `light` | 浅色模式 | 默认                         |
+| `dark`  | 深色模式 | 顶栏与标签栏使用固定深灰基色 |
+
+暗黑模式下：
+
+- 顶栏背景固定为 `#141414`
+- 标签栏背景固定为 `#1e1e1e`
+- 顶栏文字固定为白色
+- iframe 子页按需加载 `dark.css`，样式就绪后再挂 `.dark` 类，避免闪烁
+
+## 配色方案
+
+配色方案决定侧栏、主色、LOGO、顶栏、顶栏文字、标签栏六处颜色，以及一组色阶。当前提供 8 组：默认、红、橙、黄、绿、蓝、靛、紫。
+
+配色方案六处颜色：
+
+| 字段         | CSS 变量                  | 说明                               |
+| ------------ | ------------------------- | ---------------------------------- |
+| `side`       | `--scheme-side`           | 侧栏背景色                         |
+| `selected`   | `--global-selected-color` | 主色（选中色）                     |
+| `logo`       | `--scheme-logo`           | LOGO 背景色                        |
+| `header`     | `--scheme-header`         | 顶栏背景色                         |
+| `headerText` | `--scheme-header-text`    | 顶栏文字色（缺省按背景色自动计算） |
+| `tab`        | `--scheme-tab`            | 标签栏背景色                       |
+| `shades`     | `--global-color-1` ~ `5`  | 色阶（由浅到深）                   |
+
+顶栏文字色优先级：`colors[].headerText` > 配置中的 `headerText` > 按背景色自动计算（WCAG 相对亮度）。
+
+### 自定义配色
+
+设置面板「自定义配色」区域可单独修改六处颜色，每项存于 localStorage：
+`theme-custom-side`、`theme-custom-selected`、`theme-custom-logo`、`theme-custom-header`、`theme-custom-headerText`、`theme-custom-tab`。
+
+### 随机配色
+
+点击配色方案末尾的「随机」按钮，由 `themeColor.buildRandomPalette()` 生成。同一色相派生六位置颜色，保证协调且可读，与上次主色重复时按较大步长换色相。
+
+## 背景皮肤
+
+背景皮肤独立于主题模式与配色方案，**默认不加载**（`--skin-image: none`）。
+
+### 皮肤配置
+
+```json
+{
+	"id": "01",
+	"label": "皮肤 1",
+	"src": "/theme/skins/01/full.webp",
+	"thumb": "/theme/skins/01/thumb.webp",
+	"opacity": 15,
+	"mask": "rgba(0, 0, 0, 0.15)"
+}
+```
+
+| 字段      | 说明                                         |
+| --------- | -------------------------------------------- |
+| `src`     | 全尺寸原图，作为页面背景                     |
+| `thumb`   | 缩略图，仅用于设置面板列表，缺省回退到 `src` |
+| `opacity` | 默认主框架 / iframe 透明度（0-100）          |
+| `mask`    | 默认整页蒙层颜色                             |
+
+### 透明度
+
+设置面板提供两个独立滑块：
+
+- **主框架透明度**（`skin-opacity`）— 控制主框架内容区背景的不透明度
+- **iframe 透明度**（`skin-iframe-opacity`）— 控制 iframe 背景的不透明度
+
+透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后主框架按 `--skin-alpha`、iframe 按 `--iframe-skin-alpha` 半透明，背景图透出。
+
+滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
+
+### 整页蒙层
+
+由 `body::after` 实现，取色器开启 `alpha` 通道。存于 `skin-mask-color`。未设置时取当前内容区背景色派生默认蒙层。
+
+## iframe 主题同步
+
+主框架通过 `postMessage` 向 iframe 推送主题变化，消息类型 `mytsa-theme`。
+
+### 同步范围
+
+主框架维护三组 CSS 变量：
+
+**背景变量**（`full` / `reset` 同步）：
+
+- `--scheme-body-bg`、`--scheme-card-bg`、`--scheme-text`、`--scheme-border-muted`
+
+**强调变量**（每次都同步）：
+
+- `--skin-alpha`（取 iframe 专用的 `--iframe-skin-alpha`）、`--scheme-side-border`、`--scheme-selected-text`
+- `--global-selected-color`、`--global-tab-color`、`--global-header-color`
+- `--global-color-1` ~ `--global-color-5`
+
+### 同步模式
+
+| 模式      | 触发场景          | 行为                                        |
+| --------- | ----------------- | ------------------------------------------- |
+| `full`    | 切换到暗黑模式    | 推送背景变量 + 强调变量，挂 `.dark`，写缓存 |
+| `accent`  | 配色 / 透明度变化 | 只推强调变量，合并缓存                      |
+| `reset`   | 切换到浅色模式    | 清除 iframe 暗黑模式与变量，写缓存          |
+| `visible` | 滑块拖拽          | 只推可见 iframe，不写缓存                   |
+
+### 子页首屏
+
+iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars` 缓存，避免等待 `postMessage` 造成的明暗闪烁。皮肤透明度则直接读取父页面的 `--iframe-skin-alpha`。
+
+## 存储键
+
+所有主题与皮肤偏好按 `site.scope` 前缀隔离（`mytsa:<scope>:`）：
+
+| 键                    | 说明               |
+| --------------------- | ------------------ |
+| `theme-mode`          | 当前主题模式 id    |
+| `theme-color`         | 当前配色方案 id    |
+| `theme-color-value`   | 当前配色方案 JSON  |
+| `theme-color-color`   | 当前主色           |
+| `theme-color-second`  | 当前标签栏色       |
+| `theme-custom-*`      | 自定义配色六处颜色 |
+| `theme-iframe-vars`   | iframe 主题缓存    |
+| `skin-background`     | 当前皮肤 id        |
+| `skin-opacity`        | 主框架透明度       |
+| `skin-iframe-opacity` | iframe 透明度      |
+| `skin-mask-color`     | 整页蒙层颜色       |
+
+恢复默认会清除以上所有键并刷新页面。
