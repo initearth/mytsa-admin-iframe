@@ -428,50 +428,163 @@ layui.define(['jquery', 'element'], function (exports) {
 		return content;
 	}
 
+	// 折叠态悬浮菜单使用 fixed 定位，必须按视口坐标放置。
+	// 此前用 jQuery offset() 混用文档坐标，滚动或容器宽度变化时会错位。
+	function resetHoverMenu($menu) {
+		$menu
+			.removeClass('layui-nav-hover')
+			.css({ left: '', top: '' })
+			.children('.mytsa-hover-nav-bar')
+			.remove();
+	}
+
+	function resetHoverBar(option) {
+		$('#' + option.elem)
+			.find('.mytsa-nav-tree')
+			.first()
+			.children('.layui-nav-bar')
+			.first()
+			.css('opacity', '');
+	}
+
+	function hideHoverBar(option) {
+		$('#' + option.elem)
+			.find('.mytsa-nav-tree')
+			.first()
+			.children('.layui-nav-bar')
+			.first()
+			.css('opacity', 0);
+	}
+
+	// 原生色条在折叠容器里会被 overflow 裁掉，悬浮态改用菜单内部的独立色条。
+	function positionHoverBar($trigger, $menu, option) {
+		if (!$menu.length || !$menu[0].getBoundingClientRect) {
+			return;
+		}
+
+		var $bar = $menu.children('.mytsa-hover-nav-bar').first();
+		if (!$bar.length) {
+			$bar = $('<span class="mytsa-hover-nav-bar"></span>').prependTo($menu);
+		}
+
+		var $item = $trigger.closest('dd');
+		if (!$item.length || !$.contains($menu[0], $item[0])) {
+			$item = $menu.children('dd').first();
+		}
+		if (!$item.length || !$item[0].getBoundingClientRect) {
+			return;
+		}
+
+		var menuRect = $menu[0].getBoundingClientRect();
+		var itemRect = $item[0].getBoundingClientRect();
+
+		$bar.css({
+			top: Math.round(itemRect.top - menuRect.top) + 'px',
+			height: Math.round(itemRect.height) + 'px',
+			opacity: 1,
+		});
+		hideHoverBar(option);
+	}
+
+	function positionHoverMenu($trigger, option) {
+		var $nav = $('#' + option.elem);
+		var $menu = $trigger.children('.layui-nav-child').first();
+		if (!$nav.length || !$menu.length || !$menu[0].getBoundingClientRect) {
+			return;
+		}
+
+		// 只关闭非当前链路上的菜单，保留父级悬浮层，避免三级菜单被一起关掉。
+		$nav.find('.layui-nav-hover')
+			.not($menu)
+			.not($menu.parents('.layui-nav-hover'))
+			.each(function () {
+				resetHoverMenu($(this));
+			});
+
+		$menu.addClass('layui-nav-hover');
+
+		var triggerRect = $trigger[0].getBoundingClientRect();
+		var navRect = $nav[0].getBoundingClientRect();
+		var menuRect = $menu[0].getBoundingClientRect();
+		var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+		var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+		var edge = 8;
+		var left = $trigger.hasClass('layui-nav-item') ? navRect.right : triggerRect.right;
+		var top = triggerRect.top;
+
+		if (top + menuRect.height > viewportHeight - edge) {
+			top = viewportHeight - menuRect.height - edge;
+		}
+		if (top < edge) {
+			top = edge;
+		}
+		if (left + menuRect.width > viewportWidth - edge) {
+			left = viewportWidth - menuRect.width - edge;
+		}
+		if (left < edge) {
+			left = edge;
+		}
+
+		$menu.css({
+			left: Math.round(left) + 'px',
+			top: Math.round(top) + 'px',
+		});
+		positionHoverBar($trigger, $menu, option);
+	}
+
 	/** 二 级 悬 浮 菜 单*/
 	function isHoverMenu(b, option) {
 		if (b) {
+			resetHoverBar(option);
 			var navItem = '#' + option.elem + '.mytsa-nav-mini .layui-nav-item';
 			var navChildDl = navItem + ' .layui-nav-child>dl';
 			var navChildDd = navItem + ' .layui-nav-child>dd';
 
-			$(navItem + ',' + navChildDd).on('mouseenter.mytsaNavHover', function () {
-				var _this = $(this);
-				_this.siblings().find('.layui-nav-child').removeClass('layui-nav-hover').css({
-					left: 0,
-					top: 0,
+			$(navItem + ',' + navChildDd)
+				.off('mouseenter.mytsaNavHover')
+				.on('mouseenter.mytsaNavHover', function () {
+					var $trigger = $(this);
+					if ($trigger.is('dd')) {
+						var $hoverMenu = $trigger.closest('.layui-nav-hover');
+						if ($hoverMenu.length) {
+							positionHoverBar($trigger, $hoverMenu, option);
+						}
+					}
+					positionHoverMenu($trigger, option);
 				});
-				_this.children('.layui-nav-child').addClass('layui-nav-hover');
-				var height = $(window).height();
-				var topLength = _this.offset().top;
-				var thisHeight = _this.children('.layui-nav-child').height();
-				if (thisHeight + topLength > height) {
-					topLength = height - thisHeight - 10;
-				}
-				var left = _this.offset().left + 60;
-				if (!_this.hasClass('layui-nav-item')) {
-					left = _this.offset().left + _this.width();
-				}
-				_this.children('.layui-nav-child').offset({
-					top: topLength,
-					left: left,
-				});
-			});
 
-			$(navItem + ',' + navChildDl).on('mouseleave.mytsaNavHover', function () {
-				var _this = $(this);
-				_this
-					.closest('.layui-nav-item')
-					.find('.layui-nav-child')
-					.removeClass('layui-nav-hover')
-					.css({
-						left: 0,
-						top: 0,
+			$(navItem + ',' + navChildDl)
+				.off('mouseleave.mytsaNavHover')
+				.on('mouseleave.mytsaNavHover', function () {
+					$(this)
+						.closest('.layui-nav-item')
+						.find('.layui-nav-child.layui-nav-hover')
+						.each(function () {
+							resetHoverMenu($(this));
+						});
+					if (!$('#' + option.elem + ' .layui-nav-child.layui-nav-hover').length) {
+						resetHoverBar(option);
+					}
+				});
+
+			$(window)
+				.off('resize.mytsaNavHover')
+				.on('resize.mytsaNavHover', function () {
+					$('#' + option.elem + ' .layui-nav-child.layui-nav-hover').each(function () {
+						resetHoverMenu($(this));
 					});
-			});
+					if (!$('#' + option.elem + ' .layui-nav-child.layui-nav-hover').length) {
+						resetHoverBar(option);
+					}
+				});
 		} else {
 			$('#' + option.elem + ' .layui-nav-item').off('.mytsaNavHover');
 			$('#' + option.elem + ' dd').off('.mytsaNavHover');
+			$(window).off('resize.mytsaNavHover');
+			$('#' + option.elem + ' .layui-nav-child.layui-nav-hover').each(function () {
+				resetHoverMenu($(this));
+			});
+			resetHoverBar(option);
 		}
 	}
 
