@@ -226,8 +226,8 @@ layui.use(['jquery'], function () {
 		var $log = $pg.find('.request-pg-log');
 		var $bar = $pg.find('.request-pg-progress-inner');
 		var $history = $pg.find('.request-pg-history');
-		var http = request.createHttp({ timeout: preset.timeout || 8000 });
-		var source = null;
+		var http = request.create({ timeout: preset.timeout || 8000 });
+		var controller = null;
 		var pending = false;
 		var startedAt = 0;
 		var lastLabel = '';
@@ -280,17 +280,19 @@ layui.use(['jquery'], function () {
 
 		function finish(res) {
 			var ms = Date.now() - startedAt;
-			setStatus('✔ ' + (res.statusCode || 200) + ' · ' + ms + 'ms', 'ok');
+			var status = res.status || 200;
+			setStatus('✔ ' + status + ' · ' + ms + 'ms', 'ok');
 			log('✔ 请求成功，耗时 ' + ms + 'ms');
-			pushHistory(lastLabel + ' · ✔ ' + (res.statusCode || 200) + ' · ' + ms + 'ms');
+			pushHistory(lastLabel + ' · ✔ ' + status + ' · ' + ms + 'ms');
 			reset();
 		}
 
 		function fail(err) {
-			var text = '✘ ' + (err.code || 'ERROR') + ': ' + (err.message || '');
+			var code = err.code || 'ERROR';
+			var text = '✘ ' + code + ': ' + (err.message || '');
 			setStatus(text, 'err');
 			log(text);
-			pushHistory(lastLabel + ' · ✘ ' + (err.code || 'ERROR'));
+			pushHistory(lastLabel + ' · ✘ ' + code);
 			reset();
 		}
 
@@ -339,16 +341,28 @@ layui.use(['jquery'], function () {
 				};
 				var label = config.method + ' ' + url;
 				if (preset.allowCancel) {
-					source = request.createCancelSource();
-					config.signal = source.signal;
+					controller = new AbortController();
+					config.signal = controller.signal;
 					label += '（可取消）';
 				}
 				if (delayMs > 0) {
+					var xhrAdapter = request.getAdapter(['xhr']);
 					config.adapter = function (delayed) {
 						return new Promise(function (resolve, reject) {
-							setTimeout(function () {
-								layui.requestAjax.xhr(delayed).then(resolve, reject);
+							var timer = setTimeout(function () {
+								xhrAdapter(delayed).then(resolve, reject);
 							}, delayMs);
+							var onAbort = function () {
+								clearTimeout(timer);
+								reject(new request.CanceledError('请求已被取消', delayed));
+							};
+							if (delayed.signal) {
+								if (delayed.signal.aborted) {
+									onAbort();
+									return;
+								}
+								delayed.signal.addEventListener('abort', onAbort);
+							}
 						});
 					};
 					label += '，模拟延迟 ' + delayMs + 'ms';
@@ -357,9 +371,9 @@ layui.use(['jquery'], function () {
 				http.request(config).then(finish, fail);
 			});
 			$cancel.on('click', function () {
-				if (source && pending) {
-					log('已调用 source.cancel()');
-					source.cancel('控制台手动取消');
+				if (controller && pending) {
+					log('已调用 controller.abort()');
+					controller.abort();
 				}
 			});
 			return;
@@ -376,10 +390,11 @@ layui.use(['jquery'], function () {
 					return;
 				}
 				var total = file.size || 1;
+				var formData = request.toFormData({ scene: 'playground' });
+				formData.append('file', file);
 				begin('开始上传 ' + file.name + '（' + file.size + ' 字节，模拟进度）');
 				setProgress(0);
-				http.upload('/api/mock/upload', {
-					file: file,
+				http.post('/api/mock/upload', formData, {
 					adapter: function (config) {
 						return new Promise(function (resolve) {
 							var sent = 0;
@@ -393,9 +408,11 @@ layui.use(['jquery'], function () {
 									clearInterval(timer);
 									setTimeout(function () {
 										resolve({
-											statusCode: 200,
-											header: {},
 											data: { ok: true, name: file.name, size: file.size },
+											status: 200,
+											statusText: 'OK',
+											headers: {},
+											config: config,
 										});
 									}, 150);
 								}
@@ -423,9 +440,8 @@ layui.use(['jquery'], function () {
 				var autoSave = $pg.find('.request-pg-autosave').prop('checked');
 				begin('GET ' + url + (autoSave ? '（blob + 自动保存）' : '（仅读取 blob）'));
 				setProgress(0);
-				http.download(url, {
-					fileName: 'playground-download.json',
-					autoSave: autoSave,
+				http.get(url, {
+					responseType: 'blob',
 					onDownloadProgress: function (event) {
 						if (event.total) {
 							setProgress(Math.round((event.loaded / event.total) * 100));
@@ -438,9 +454,22 @@ layui.use(['jquery'], function () {
 						);
 					},
 				}).then(function (res) {
+					var blob = res.data;
+					var objectUrl = URL.createObjectURL(blob);
+					if (autoSave) {
+						var link = document.createElement('a');
+						link.href = objectUrl;
+						link.download = 'playground-download.json';
+						document.body.appendChild(link);
+						link.click();
+						document.body.removeChild(link);
+					}
+					setTimeout(function () {
+						URL.revokeObjectURL(objectUrl);
+					}, 1000);
 					log(
 						'✔ 下载完成，大小 ' +
-							(res.data && res.data.size) +
+							(blob && blob.size) +
 							' 字节' +
 							(autoSave ? '，已触发浏览器保存' : '')
 					);
@@ -629,7 +658,6 @@ layui.use(['jquery'], function () {
 		request: function (demo) {
 			run(demo, function (options) {
 				var request = layui.request;
-				var requestError = layui.requestError;
 				var out = $('#demo-' + demo.id);
 				if (!out.find('.request-demo-log').length) {
 					out.append('<div class="request-demo-log layui-text"></div>');
@@ -641,17 +669,17 @@ layui.use(['jquery'], function () {
 				var mode = options.mode || 'basic';
 
 				if (mode === 'basic') {
-					var httpBasic = request.createHttp({ timeout: 8000 });
+					var httpBasic = request.create({ timeout: 8000 });
 					log('GET ../api/component-color.json?lang=zh-CN');
 					httpBasic
 						.get('../api/component-color.json', { params: { lang: 'zh-CN' } })
 						.then(function (res) {
-							log('✔ statusCode: ' + res.statusCode);
+							log('✔ status: ' + res.status);
 							log('✔ 数据 title: ' + ((res.data && res.data.title) || ''));
 							log('✔ 顶层字段: ' + Object.keys(res.data || {}).join(', '));
 						})
 						.catch(function (err) {
-							log('✘ ' + err.code + ' ' + err.message);
+							log('✘ ' + (err.code || 'ERROR') + ' ' + err.message);
 						});
 					return;
 				}
@@ -659,16 +687,18 @@ layui.use(['jquery'], function () {
 				if (mode === 'alias') {
 					var echoAdapter = function (config) {
 						return Promise.resolve({
-							statusCode: 200,
-							header: {},
 							data: {
 								method: config.method,
 								url: config.url,
 								hasBody: config.data !== null && config.data !== undefined,
 							},
+							status: 200,
+							statusText: 'OK',
+							headers: {},
+							config: config,
 						});
 					};
-					var httpEcho = request.createHttp({ adapter: echoAdapter });
+					var httpEcho = request.create({ adapter: echoAdapter });
 					Promise.all([
 						httpEcho.get('/api/users', { params: { id: 1 } }),
 						httpEcho.post('/api/users', { name: 'layui' }),
@@ -691,18 +721,20 @@ layui.use(['jquery'], function () {
 				}
 
 				if (mode === 'interceptor') {
-					var mockAdapter = function () {
+					var mockAdapter = function (config) {
 						return new Promise(function (resolve) {
 							setTimeout(function () {
 								resolve({
-									statusCode: 200,
-									header: {},
 									data: { code: 0, msg: 'ok', list: ['a', 'b', 'c'] },
+									status: 200,
+									statusText: 'OK',
+									headers: {},
+									config: config,
 								});
 							}, 300);
 						});
 					};
-					var httpMock = request.createHttp({ adapter: mockAdapter });
+					var httpMock = request.create({ adapter: mockAdapter });
 					httpMock.interceptors.request.use(function (config) {
 						config.headers['X-Token'] = 'demo-token';
 						log('请求拦截器：附加 X-Token，URL：' + config.url);
@@ -720,63 +752,62 @@ layui.use(['jquery'], function () {
 				}
 
 				if (mode === 'error') {
-					var httpFail = request.createHttp({});
 					log('GET ../api/__not_found__.json（预期 404）');
-					httpFail.get('../api/__not_found__.json').catch(function (err) {
-						log('✘ isRequestError: ' + request.isRequestError(err));
-						log('✘ code: ' + err.code);
+					request.get('../api/__not_found__.json').catch(function (err) {
+						log('✘ isAxiosError: ' + request.isAxiosError(err));
+						log('✘ code: ' + (err.code || '-'));
 						log('✘ message: ' + err.message);
-						log('✘ statusCode: ' + (err.response ? err.response.statusCode : '-'));
+						log('✘ status: ' + (err.response ? err.response.status : '-'));
 					});
 					return;
 				}
 
 				if (mode === 'cancel') {
-					var RequestError = requestError.RequestError;
-					var CODES = requestError.CODES;
+					var xhrAdapter = request.getAdapter(['xhr']);
 					var slowAdapter = function (config) {
 						return new Promise(function (resolve, reject) {
 							var timer = setTimeout(function () {
-								resolve({ statusCode: 200, header: {}, data: 'ok' });
+								xhrAdapter(config).then(resolve, reject);
 							}, 2000);
 							var onAbort = function () {
 								clearTimeout(timer);
-								reject(
-									new RequestError('请求已被取消', {
-										code: CODES.CANCELED,
-										config: config,
-									})
-								);
+								reject(new request.CanceledError('请求已被取消', config));
 							};
 							if (!config.signal) {
 								return;
 							}
 							if (config.signal.aborted) {
-								return onAbort();
+								onAbort();
+								return;
 							}
 							config.signal.addEventListener('abort', onAbort);
 						});
 					};
-					var httpSlow = request.createHttp({ adapter: slowAdapter });
-					var source = request.createCancelSource();
-					log('发出慢请求（约 2s 完成），400ms 后调用 source.cancel()');
+					var httpSlow = request.create();
+					var controller = new AbortController();
+					log('发出慢请求（约 2s 完成），400ms 后调用 controller.abort()');
 					httpSlow
-						.get('/api/mock/slow', { signal: source.signal })
+						.get('/api/mock/slow', { signal: controller.signal, adapter: slowAdapter })
 						.then(function (res) {
 							log('✔ 完成: ' + res.data);
 						})
 						.catch(function (err) {
-							log('✘ isCancel: ' + request.isCancel(err) + '，code: ' + err.code);
+							log(
+								'✘ isCancel: ' +
+									request.isCancel(err) +
+									'，code: ' +
+									(err.code || '-')
+							);
 						});
 					setTimeout(function () {
-						source.cancel('用户主动取消');
-						log('已调用 source.cancel("用户主动取消")');
+						controller.abort();
+						log('已调用 controller.abort()');
 					}, 400);
 					return;
 				}
 
 				if (mode === 'advanced') {
-					var httpAdvanced = request.createHttp({
+					var httpAdvanced = request.create({
 						baseURL: '../api',
 						timeout: 8000,
 						paramsSerializer: function (params) {
@@ -799,7 +830,7 @@ layui.use(['jquery'], function () {
 								return status >= 200 && status < 400;
 							},
 							transformResponse: function (data) {
-								var parsed = JSON.parse(data);
+								var parsed = typeof data === 'string' ? JSON.parse(data) : data;
 								return {
 									title: parsed.title,
 									sections: (parsed.sections || []).length,
@@ -808,43 +839,39 @@ layui.use(['jquery'], function () {
 							},
 						})
 						.then(function (res) {
-							log('✔ statusCode: ' + res.statusCode);
+							log('✔ status: ' + res.status);
 							log('✔ 转换后数据: ' + JSON.stringify(res.data));
 						})
 						.catch(function (err) {
-							log('✘ ' + err.code + ' ' + err.message);
+							log('✘ ' + (err.code || 'ERROR') + ' ' + err.message);
 						});
 					return;
 				}
 
 				if (mode === 'timeout') {
-					var TimeoutRequestError = requestError.RequestError;
-					var TimeoutCODES = requestError.CODES;
 					var timeoutAdapter = function (config) {
 						return new Promise(function (resolve, reject) {
 							setTimeout(function () {
 								reject(
-									new TimeoutRequestError(
+									new request.AxiosError(
 										'模拟请求超时（真实场景由 XHR timeout 触发）',
-										{
-											code: TimeoutCODES.NETWORK,
-											config: config,
-										}
+										request.AxiosError.ECONNABORTED,
+										config
 									)
 								);
 							}, 600);
 						});
 					};
-					var httpTimeout = request.createHttp({ timeout: 8000 });
-					log('GET /api/mock/slow（600ms 后适配器抛出网络错误）');
+					var httpTimeout = request.create({ timeout: 8000 });
+					log('GET /api/mock/slow（600ms 后适配器抛出 ECONNABORTED）');
 					httpTimeout
 						.get('/api/mock/slow', { adapter: timeoutAdapter })
 						.then(function (res) {
 							log('✔ 完成: ' + res.data);
 						})
 						.catch(function (err) {
-							log('✘ isRequestError: ' + request.isRequestError(err));
-							log('✘ code: ' + err.code);
+							log('✘ isAxiosError: ' + request.isAxiosError(err));
+							log('✘ code: ' + (err.code || '-'));
 							log('✘ message: ' + err.message);
 						});
 					return;
@@ -876,24 +903,27 @@ layui.use(['jquery'], function () {
 										clearInterval(timer);
 										setTimeout(function () {
 											resolve({
-												statusCode: 200,
-												header: {},
 												data: {
 													ok: true,
 													name: file.name,
 													size: file.size,
 												},
+												status: 200,
+												statusText: 'OK',
+												headers: {},
+												config: config,
 											});
 										}, 150);
 									}
 								}, 120);
 							});
 						};
-						var httpUpload = request.createHttp({ timeout: 8000 });
+						var formData = request.toFormData({ scene: 'demo' });
+						formData.append('file', file);
 						log('开始上传 ' + esc(file.name) + '（' + file.size + ' 字节，模拟进度）');
-						httpUpload
-							.upload('/api/mock/upload', {
-								file: file,
+						request
+							.post('/api/mock/upload', formData, {
+								timeout: 8000,
 								adapter: progressAdapter,
 								onUploadProgress: function (event) {
 									var percent = event.total
@@ -906,7 +936,7 @@ layui.use(['jquery'], function () {
 								log('✔ 上传成功: ' + JSON.stringify(res.data));
 							})
 							.catch(function (err) {
-								log('✘ ' + err.code + ' ' + err.message);
+								log('✘ ' + (err.code || 'ERROR') + ' ' + err.message);
 							});
 					});
 					return;
@@ -917,11 +947,11 @@ layui.use(['jquery'], function () {
 						'<div class="request-demo-controls"><button type="button" class="layui-btn layui-btn-sm request-demo-download-btn">下载本地 JSON（自动保存）</button></div>'
 					);
 					out.find('.request-demo-download-btn').on('click', function () {
-						var httpDownload = request.createHttp({ timeout: 8000 });
-						log('GET ../api/mytsa.config.json（真实 XHR 下载，blob + 自动保存）');
-						httpDownload
-							.download('../api/mytsa.config.json', {
-								fileName: 'mytsa-config.json',
+						log('GET ../api/mytsa.config.json（blob + URL.createObjectURL 自动保存）');
+						request
+							.get('../api/mytsa.config.json', {
+								timeout: 8000,
+								responseType: 'blob',
 								onDownloadProgress: function (event) {
 									log(
 										'下载进度：' +
@@ -932,66 +962,94 @@ layui.use(['jquery'], function () {
 								},
 							})
 							.then(function (res) {
+								var blob = res.data;
+								var objectUrl = URL.createObjectURL(blob);
+								var link = document.createElement('a');
+								link.href = objectUrl;
+								link.download = 'mytsa-config.json';
+								document.body.appendChild(link);
+								link.click();
+								document.body.removeChild(link);
+								setTimeout(function () {
+									URL.revokeObjectURL(objectUrl);
+								}, 1000);
 								log(
 									'✔ 下载完成，大小 ' +
-										(res.data && res.data.size) +
+										(blob && blob.size) +
 										' 字节，已触发浏览器保存'
 								);
 							})
 							.catch(function (err) {
-								log('✘ ' + err.code + ' ' + err.message);
+								log('✘ ' + (err.code || 'ERROR') + ' ' + err.message);
 							});
 					});
 					return;
 				}
 
 				if (mode === 'auth') {
-					var AuthRequestError = requestError.RequestError;
-					var AuthCODES = requestError.CODES;
 					var tokenState = { token: 'old-token' };
-					var authHttp = request.createHttp({ timeout: 8000 });
+					var authHttp = request.create({ timeout: 8000 });
 					var authAdapter = function (config) {
-						return new Promise(function (resolve, reject) {
+						return new Promise(function (resolve) {
 							setTimeout(function () {
 								var authorization = String(
-									(config.headers && config.headers['Authorization']) || ''
+									(config.headers && config.headers.Authorization) || ''
 								);
 								if (authorization.indexOf('new-token') >= 0) {
 									resolve({
-										statusCode: 200,
-										header: {},
 										data: { ok: true, user: 'layui' },
-									});
-									return;
-								}
-								reject(
-									new AuthRequestError('请求失败（HTTP 401）', {
-										code: AuthCODES.BAD_STATUS,
+										status: 200,
+										statusText: 'OK',
+										headers: {},
 										config: config,
-										response: {
-											statusCode: 401,
-											statusText: 'Unauthorized',
-											header: {},
-											data: { message: 'token expired' },
-										},
-									})
-								);
+									});
+								} else {
+									resolve({
+										data: { message: 'token expired' },
+										status: 401,
+										statusText: 'Unauthorized',
+										headers: {},
+										config: config,
+									});
+								}
 							}, 200);
 						});
 					};
-					var auth = request.createAuthInterceptor({
-						getToken: function () {
-							return tokenState.token;
-						},
-						refresh: function () {
-							log('401 触发刷新令牌…');
-							tokenState.token = 'new-token';
-							return tokenState.token;
-						},
+					authHttp.interceptors.request.use(function (config) {
+						config.headers.Authorization = 'Bearer ' + tokenState.token;
+						log('请求拦截器：附加 Authorization: Bearer ' + tokenState.token);
+						return config;
 					});
-					authHttp.interceptors.request.use(auth.onRequest);
-					authHttp.interceptors.response.use(null, auth.onResponseError);
-					auth.setClient(authHttp);
+					var refreshing = null;
+					authHttp.interceptors.response.use(undefined, function (err) {
+						var config = err.config;
+						if (
+							!request.isAxiosError(err) ||
+							!err.response ||
+							err.response.status !== 401 ||
+							!config ||
+							config._retry
+						) {
+							return Promise.reject(err);
+						}
+						config._retry = true;
+						log('② 响应拦截器：收到 401，准备刷新令牌');
+						if (!refreshing) {
+							refreshing = new Promise(function (resolve) {
+								setTimeout(function () {
+									tokenState.token = 'new-token';
+									log('③ 令牌已刷新：' + tokenState.token);
+									resolve(tokenState.token);
+								}, 200);
+							}).finally(function () {
+								refreshing = null;
+							});
+						}
+						return refreshing.then(function (token) {
+							config.headers.Authorization = 'Bearer ' + token;
+							return authHttp(config);
+						});
+					});
 					log('GET /api/mock/profile（携带过期令牌，预期 401 后自动重试）');
 					authHttp
 						.get('/api/mock/profile', { adapter: authAdapter })
@@ -999,89 +1057,122 @@ layui.use(['jquery'], function () {
 							log('✔ 重试成功: ' + JSON.stringify(res.data));
 						})
 						.catch(function (err) {
-							log('✘ ' + err.code + ' ' + err.message);
+							var status = err.response ? err.response.status : '-';
+							log('✘ ' + (err.code || 'ERROR') + '，status: ' + status);
 						});
 					return;
 				}
 
 				if (mode === 'authFull') {
-					var FullRequestError = requestError.RequestError;
-					var FullCODES = requestError.CODES;
-					// 演示内令牌状态：只存变量，不污染真实登录态（localStorage）
-					var fullTokenState = { value: '' };
+					var authKey = window.MYTSA_AUTH_STORAGE_KEY;
+					var previousToken = localStorage.getItem(authKey);
 					// 受保护接口：Authorization 含 new-token 才放行，否则返回 401
 					var secureAdapter = function (config) {
-						return new Promise(function (resolve, reject) {
+						return new Promise(function (resolve) {
 							setTimeout(function () {
 								var authorization = String(
 									(config.headers && config.headers.Authorization) || ''
 								);
-								if (authorization.indexOf('new-token') >= 0) {
-									resolve({
-										statusCode: 200,
-										header: {},
-										data: { ok: true, user: 'layui' },
-									});
-									return;
-								}
-								reject(
-									new FullRequestError('请求失败（HTTP 401）', {
-										code: FullCODES.BAD_STATUS,
-										config: config,
-										response: {
-											statusCode: 401,
-											statusText: 'Unauthorized',
-											header: {},
-											data: { message: 'token expired' },
-										},
-									})
-								);
-							}, 200);
-						});
-					};
-					var loginAdapter = function () {
-						return new Promise(function (resolve) {
-							setTimeout(function () {
 								resolve({
-									statusCode: 200,
-									header: {},
-									data: { code: 0, token: 'old-token' },
+									data:
+										authorization.indexOf('new-token') >= 0
+											? { ok: true, user: 'layui' }
+											: { message: 'token expired' },
+									status: authorization.indexOf('new-token') >= 0 ? 200 : 401,
+									statusText:
+										authorization.indexOf('new-token') >= 0
+											? 'OK'
+											: 'Unauthorized',
+									headers: {},
+									config: config,
 								});
 							}, 200);
 						});
 					};
-					var httpLogin = request.createHttp({ timeout: 8000 });
-					log('① 登录 /admin/login（meta.auth=false，免鉴权签发令牌）');
+					var loginAdapter = function (config) {
+						return new Promise(function (resolve) {
+							setTimeout(function () {
+								resolve({
+									data: { token: 'old-token' },
+									status: 200,
+									statusText: 'OK',
+									headers: {},
+									config: config,
+								});
+							}, 200);
+						});
+					};
+					var refreshAdapter = function (config) {
+						return new Promise(function (resolve) {
+							setTimeout(function () {
+								resolve({
+									data: { token: 'new-token' },
+									status: 200,
+									statusText: 'OK',
+									headers: {},
+									config: config,
+								});
+							}, 200);
+						});
+					};
+					var httpLogin = request.create({ timeout: 8000 });
+					log('① 登录 /admin/login（签发令牌并写入 window.MYTSA_AUTH_STORAGE_KEY）');
 					httpLogin
-						.post(
-							'/admin/login',
-							{ username: 'admin' },
-							{
-								adapter: loginAdapter,
-								meta: { auth: false },
-							}
-						)
+						.post('/admin/login', { username: 'admin' }, { adapter: loginAdapter })
 						.then(function (res) {
-							fullTokenState.value = res.data.token;
-							log('✔ 登录成功，令牌写入存储（演示内变量）: ' + fullTokenState.value);
+							localStorage.setItem(authKey, res.data.token);
+							log(
+								'✔ 登录成功，令牌已写入 localStorage[' +
+									authKey +
+									']: ' +
+									res.data.token
+							);
 
-							// 实例级鉴权插件：401 时单飞刷新并自动重试
-							var auth = request.createAuthInterceptor({
-								getToken: function () {
-									return fullTokenState.value;
-								},
-								refresh: function () {
-									log('③ 401 触发单飞刷新令牌…');
-									fullTokenState.value = 'new-token';
-									return fullTokenState.value;
-								},
+							// axios 原生拦截器：注入令牌 + 401 刷新重试
+							var httpAuth = request.create({ timeout: 8000 });
+							httpAuth.interceptors.request.use(function (config) {
+								var token = localStorage.getItem(authKey);
+								if (token) {
+									config.headers.Authorization = 'Bearer ' + token;
+								}
+								return config;
 							});
-							var httpAuth = request.createHttp({ timeout: 8000 });
-							httpAuth.interceptors.request.use(auth.onRequest);
-							httpAuth.interceptors.response.use(null, auth.onResponseError);
-							auth.setClient(httpAuth);
+							var refreshing = null;
+							httpAuth.interceptors.response.use(undefined, function (err) {
+								var config = err.config;
+								if (
+									!request.isAxiosError(err) ||
+									!err.response ||
+									err.response.status !== 401 ||
+									!config ||
+									config._retry
+								) {
+									return Promise.reject(err);
+								}
+								config._retry = true;
+								log('③ 401 触发刷新令牌…');
+								if (!refreshing) {
+									refreshing = request
+										.post('/admin/refresh', null, {
+											adapter: refreshAdapter,
+											timeout: 8000,
+										})
+										.then(function (res) {
+											localStorage.setItem(authKey, res.data.token);
+											log('✔ 新令牌已写入 localStorage[' + authKey + ']');
+											return res.data.token;
+										})
+										.finally(function () {
+											refreshing = null;
+										});
+								}
+								return refreshing.then(function (token) {
+									config.headers.Authorization = 'Bearer ' + token;
+									return httpAuth(config);
+								});
+							});
 
-							log('② GET /admin/secure（全局配置自动携带 Authorization）');
+							log('② GET /admin/secure（请求拦截器自动携带 Authorization）');
 							return httpAuth.get('/admin/secure', { adapter: secureAdapter });
 						})
 						.then(function (res) {
@@ -1089,29 +1180,40 @@ layui.use(['jquery'], function () {
 							log('✔ 完整流程结束（401 后已用新令牌重试成功）');
 						})
 						.catch(function (err) {
-							log('✘ ' + err.code + ' ' + err.message);
+							var status = err.response ? err.response.status : '-';
+							log('✘ ' + (err.code || 'ERROR') + '，status: ' + status);
+						})
+						.finally(function () {
+							// 恢复原令牌，避免演示污染真实登录态
+							if (previousToken === null) {
+								localStorage.removeItem(authKey);
+							} else {
+								localStorage.setItem(authKey, previousToken);
+							}
 						});
 					return;
 				}
 
 				if (mode === 'normalFull') {
-					var httpNormal = request.createHttp({ timeout: 8000 });
-					log('① GET ../api/component-color.json（真实 XHR，params 自动拼接）');
+					var httpNormal = request.create({ timeout: 8000 });
+					log('① GET ../api/component-color.json（真实请求，params 自动拼接）');
 					httpNormal
 						.get('../api/component-color.json', { params: { lang: 'zh-CN' } })
 						.then(function (res) {
 							log(
-								'✔ statusCode: ' +
-									res.statusCode +
+								'✔ status: ' +
+									res.status +
 									'，title: ' +
 									((res.data && res.data.title) || '')
 							);
-							// 头部回显：展示全局配置自动附加的公共请求头
+							// 头部回显：用原生 adapter 查看实际发出的请求头
 							var echoAdapter = function (config) {
 								return Promise.resolve({
-									statusCode: 200,
-									header: {},
 									data: { url: config.url, headers: config.headers },
+									status: 200,
+									statusText: 'OK',
+									headers: {},
+									config: config,
 								});
 							};
 							log('② GET /api/echo（适配器回显实际请求头）');
@@ -1132,7 +1234,7 @@ layui.use(['jquery'], function () {
 							log('✔ 完整流程结束');
 						})
 						.catch(function (err) {
-							log('✘ ' + err.code + ' ' + err.message);
+							log('✘ ' + (err.code || 'ERROR') + ' ' + err.message);
 						});
 					return;
 				}

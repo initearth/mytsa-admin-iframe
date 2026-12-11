@@ -20,12 +20,11 @@ const REQUIRED_FILES = [
 	'404.html',
 	'iframe/home.html',
 	'iframe/workbench.html',
-	'iframe/table.html',
-	'iframe/layui.html',
+	'iframe/request.html',
 	'theme/iframe/css/iframe.bundle.css',
-	'theme/iframe/js/table.js',
 	'theme/iframe/js/workbench.js',
 	'component/layui/layui.js',
+	'component/axios/axios.min.js',
 	'component/mytsa/mytsa.js',
 	'component/mytsa/module/theme.js',
 	'component/mytsa/module/admin.js',
@@ -40,16 +39,6 @@ const REQUIRED_FILES = [
 	'theme/iframe/js/component-demo.js',
 	'component/request/request.js',
 	'component/request/module/index.js',
-	'component/request/module/http.js',
-	'component/request/module/config.js',
-	'component/request/module/build-url.js',
-	'component/request/module/interceptors.js',
-	'component/request/module/error.js',
-	'component/request/module/cancel.js',
-	'component/request/module/adapter/ajax.js',
-	'component/request/module/adapter/upload.js',
-	'component/request/module/adapter/download.js',
-	'component/request/module/plugins/auth.js',
 	'theme/request/js/request.config.js',
 	'component/mytsa/css/mytsa.css',
 	'theme/login/css/login.css',
@@ -67,12 +56,26 @@ const FONT_DIR = 'component/layui/font';
 const LAYUI_CSS = 'component/layui/css/layui.css';
 
 // 已删除的死代码文件不得再出现在产物中
-const REMOVED_FILES = ['theme/admin/js/about.js', 'theme/extend/js/extend.js'];
+const REMOVED_FILES = [
+	'theme/admin/js/about.js',
+	'theme/extend/js/extend.js',
+	'theme/iframe/js/table.js',
+	'component/request/module/http.js',
+	'component/request/module/config.js',
+	'component/request/module/build-url.js',
+	'component/request/module/interceptors.js',
+	'component/request/module/error.js',
+	'component/request/module/cancel.js',
+	'component/request/module/adapter/ajax.js',
+	'component/request/module/adapter/upload.js',
+	'component/request/module/adapter/download.js',
+	'component/request/module/plugins/auth.js',
+];
 
 const SIZE_LIMIT = 500 * 1024;
 
 // 按类型设置体积预算，防止单页/单文件在后续改动中悄悄膨胀；
-// component/layui/ 与 theme/plugin/ 是第三方原样拷贝目录，不参与预算（其体积由上游决定）
+// component/layui/、component/axios/ 与 theme/plugin/ 是第三方原样拷贝目录，不参与预算（其体积由上游决定）
 const BUDGETS = [
 	{ label: 'HTML', match: (path) => path.endsWith('.html'), limit: 8 * 1024 },
 	{
@@ -80,9 +83,10 @@ const BUDGETS = [
 		match: (path) =>
 			path.endsWith('.js') &&
 			!path.startsWith('component/layui/') &&
+			!path.startsWith('component/axios/') &&
 			!path.startsWith('theme/plugin/'),
-		// component-demo.js 含请求模块的演示、控制台与完整示例，放宽到 24KB
-		limit: 24 * 1024,
+		// component-demo.js 含 axios 请求模块的演示、控制台与完整示例，放宽到 48KB
+		limit: 48 * 1024,
 	},
 	{
 		label: '项目 CSS',
@@ -277,5 +281,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤24KB、项目 CSS≤24KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（component/layui/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤24KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

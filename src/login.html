@@ -127,12 +127,13 @@
 		</div>
 		<!-- 资 源 引 入 -->
 		<script src="component/layui/layui.js"></script>
+		<script src="component/axios/axios.min.js"></script>
 		<script src="component/request/request.js"></script>
 		<script src="theme/request/js/request.config.js"></script>
 		<script>
 			layui.use(['form', 'request'], function () {
 				var form = layui.form;
-				var http = layui.request.createHttp();
+				var http = layui.request;
 
 				form.on('submit(login)', function (data) {
 					http.post('/admin/login', data.field, { meta: { auth: false } })
@@ -141,8 +142,8 @@
 							var token = data.token || (data.data && data.data.token);
 							if (token) {
 								try {
-									// 令牌按站点隔离存储，键名与请求模块保持一致
-									localStorage.setItem(http.getAuthStorageKey(), token);
+									// 令牌按站点隔离存储，键名与请求配置保持一致
+									localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token);
 								} catch (error) {
 									// 存储异常（隐私模式等）不中断登录流程
 								}

@@ -234,30 +234,28 @@ layui.define(['jquery', 'element'], function (exports) {
 		return '菜单加载失败（HTTP ' + code + '）';
 	}
 
-	// request 模块的错误统一转换为可读文案
-	function requestModuleErrorMessage(error) {
+	// axios 错误转换为可读文案
+	function axiosErrorMessage(error) {
 		if (!error) {
 			return '菜单加载失败（网络不可达）';
 		}
-		if (error.timeout) {
+		if (error.code === 'ECONNABORTED' || /timeout/i.test(error.message || '')) {
 			return '菜单加载失败（请求超时）';
 		}
-		var code = error.code;
-		if (code === 'ERR_BAD_STATUS') {
-			var status = error.response && error.response.statusCode;
-			return status ? '菜单加载失败（HTTP ' + status + '）' : '菜单加载失败（HTTP 错误）';
+		var response = error.response;
+		if (response && response.status) {
+			return '菜单加载失败（HTTP ' + response.status + '）';
 		}
-		if (code === 'ERR_BAD_RESPONSE') {
+		if (response && typeof response.data === 'string') {
 			return '菜单加载失败（返回内容不是有效的 JSON）';
 		}
 		return '菜单加载失败（网络不可达）';
 	}
 
-	// 通过 request 模块拉取菜单：自动携带全局鉴权头（Authorization 等），
-	// 并复用统一的超时与错误码语义
-	function requestDataByModule(url, method) {
-		var http = layui.request.createHttp();
-		return http
+	// 通过 axios 拉取菜单：全局拦截器自动携带鉴权头
+	function requestDataByAxios(url, method) {
+		var axios = layui.request;
+		return axios
 			.request({
 				url: url,
 				method: method || 'GET',
@@ -267,11 +265,11 @@ layui.define(['jquery', 'element'], function (exports) {
 				return response.data;
 			})
 			.catch(function (error) {
-				throw new Error(requestModuleErrorMessage(error));
+				throw new Error(axiosErrorMessage(error));
 			});
 	}
 
-	// request 组件缺席时回退到 jQuery.ajax，保证本组件可独立使用
+	// axios 组件缺席时回退到 jQuery.ajax，保证本组件可独立使用
 	function requestDataByAjax(url, method) {
 		return new Promise(function (resolve, reject) {
 			$.ajax({
@@ -291,8 +289,8 @@ layui.define(['jquery', 'element'], function (exports) {
 
 	function requestData(url, method) {
 		var request = layui.request;
-		if (request && typeof request.createHttp === 'function') {
-			return requestDataByModule(url, method);
+		if (request && typeof request.request === 'function') {
+			return requestDataByAxios(url, method);
 		}
 		return requestDataByAjax(url, method);
 	}

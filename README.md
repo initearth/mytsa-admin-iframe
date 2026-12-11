@@ -12,7 +12,7 @@ MyTSA 是基于 [Layui](https://layui.dev/) 的 iframe 后台管理系统前端�
 - 背景皮肤：独立于主题与配色，可选图片、整体透明度与整页蒙层，默认不加载
 - iframe 子页主题同步（`postMessage`），按 `site.scope` 隔离本地存储
 - iframe 水印组件，仅在存在 `.watermark` 容器时绘制
-- 请求模块：实例隔离、拦截器、统一响应与错误、上传下载、取消和可选鉴权插件
+- 请求模块：基于 axios 原生 API，支持实例创建、拦截器、AbortController 取消、FormData/Blob 文件操作
 - 登录页、404 页面、打印样式与构建产物内容哈希
 
 ## 环境要求
@@ -72,7 +72,8 @@ MyTSA
 │   │   ├── layui/                  # Layui 框架资源与扩展样式
 │   │   ├── mytsa/                  # 后台模块：菜单、标签页、主题
 │   │   ├── iframe/                 # iframe 入口与水印组件
-│   │   └── request/                # 请求封装
+│   │   ├── axios/                  # 浏览器端 axios 依赖
+│   │   └── request/                # Layui request 模块（导出 axios）
 │   ├── iframe/
 │   │   ├── home.html               # 首页示例
 │   │   ├── workbench.html          # 工作台示例
@@ -160,36 +161,39 @@ MyTSA
 
 ## 登录与权限
 
-`login.html` 通过请求实例向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；token 存储与注入由业务层通过鉴权插件显式配置。
+`login.html` 通过 axios 原生方法向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；令牌存储在 `window.MYTSA_AUTH_STORAGE_KEY` 指定的键中，注入与刷新通过 axios 原生拦截器配置。
 
-后台侧栏菜单同样通过请求模块加载（`component/request`），因此会自动携带全局配置的鉴权头；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
+后台侧栏菜单同样通过请求模块加载（`component/axios` + `component/request`），因此会自动携带全局配置的鉴权头；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
 
 ## 请求模块
 
-请求模块以 `createHttp(defaults)` 创建独立实例，不提供全局可变默认实例。页面中先引入请求入口，再通过 `layui.use` 获取：
+请求模块基于 axios 原生 API：浏览器全局 `window.axios` 由 `component/axios/axios.min.js` 提供，Layui 模块 `layui.request` 直接导出这个 axios 对象。页面中先引入 axios 与请求入口，再通过 `layui.use` 获取；全局默认配置在 `theme/request/js/request.config.js`：
 
 ```html
 <script src="component/layui/layui.js"></script>
+<script src="component/axios/axios.min.js"></script>
 <script src="component/request/request.js"></script>
+<script src="theme/request/js/request.config.js"></script>
 <script>
 	layui.use(['request'], function () {
-		var http = layui.request.createHttp({
-			baseURL: '/api',
-			timeout: 30000,
-			headers: { Accept: 'application/json' },
-		});
+		var http = layui.request; // 即 window.axios
+		var api = axios.create({ baseURL: '/api', timeout: 8000 });
 	});
 </script>
 ```
 
 ### 基本用法
 
+`layui.request` 就是 axios 实例，直接调用 axios 原生方法：
+
 ```js
+var http = layui.request;
+
 http.get('/users', { params: { page: 1 } }).then(function (response) {
-	console.log(response.data, response.statusCode, response.header);
+	console.log(response.data, response.status, response.headers);
 });
 
-http.post('/users', { name: 'new' });
+http.post('/users', { name: 'new' }, { timeout: 5000 });
 http.put('/users/1', { name: 'updated' });
 http.patch('/users/1', { name: 'patched' });
 http.delete('/users/1');
@@ -197,78 +201,73 @@ http.delete('/users/1');
 http.request({ url: '/users', method: 'POST', data: { name: 'new' } });
 ```
 
-成功时 Promise 解析为统一结构：
+成功时 Promise 解析为 axios 原生响应结构：
 
 ```js
 {
-	data,        // 经过 transformResponse 后的数据
-	statusCode,  // HTTP 状态码
+	data,        // 响应体（经 transformResponse 处理）
+	status,      // HTTP 状态码
 	statusText,  // 状态文本
-	header,      // 归一化响应头
+	headers,     // 响应头
 	config,      // 最终生效配置
-	raw,         // 原始响应内容
-	task,        // 原生 XHR 或其他任务对象
+	request,     // 底层请求对象（浏览器为 XMLHttpRequest）
 }
 ```
 
-失败时 reject `RequestError`，错误码为 `ERR_INVALID_CONFIG`、`ERR_NETWORK`、`ERR_BAD_STATUS`、`ERR_BAD_RESPONSE`、`ERR_CANCELED`、`ERR_INTERCEPTOR` 或 `ERR_BUSINESS`。可用 `layui.request.isRequestError(error)` 和 `layui.request.isCancel(error)` 判断。
+失败时 reject axios 原生 `AxiosError`，用 `axios.isAxiosError(error)` 判断，`error.response && error.response.status` 读取 HTTP 状态，`error.code === 'ECONNABORTED'` 判断超时；取消请求用 `axios.isCancel(error)`。
 
 ### 配置优先级
 
 配置按以下顺序合并，后者优先：
 
 ```text
-内置默认配置 < createHttp(defaults) < 单次请求配置
+axios 内置默认配置 < theme/request/js/request.config.js 全局默认配置 < axios.create(config) < 单次请求配置
 ```
 
 常用配置：
 
-| 配置                 | 说明                                                     |
-| -------------------- | -------------------------------------------------------- |
-| `url`                | 请求地址；绝对地址不拼接 `baseURL`                       |
-| `method`             | HTTP 方法，默认 `GET`                                    |
-| `params`             | URL 查询参数，使用 `paramsSerializer` 可自定义序列化     |
-| `data`               | 请求体；普通对象会转换为 JSON 并设置 `Content-Type`      |
-| `headers`            | 请求头，与实例默认 `headers` 合并                        |
-| `timeout`            | 超时时间，默认 `30000` 毫秒                              |
-| `withCredentials`    | 是否携带跨域 Cookie，默认 `false`                        |
-| `responseType`       | `json`、`text`、`blob`、`arraybuffer` 或 `document`      |
-| `validateStatus`     | 状态判定函数，默认接受 `200 <= status < 300`             |
-| `transformRequest`   | 请求数据转换函数 `(data, headers, config)`               |
-| `transformResponse`  | 响应数据转换函数 `(data, raw, config)`                   |
-| `signal`             | 取消信号，来自 `createCancelSource()`                    |
-| `adapter`            | 单次请求适配器覆盖，便于测试或特殊传输                   |
-| `meta`               | 业务元数据；鉴权插件默认读取 `meta.auth`                 |
-| `envelope`           | 业务失败信封配置 `{ statusKey, failValue, throwOnFail }` |
-| `onTask`             | 拿到原生任务对象时调用                                   |
-| `onUploadProgress`   | 上传进度回调                                             |
-| `onDownloadProgress` | 下载进度回调                                             |
+| 配置                 | 说明                                                    |
+| -------------------- | ------------------------------------------------------- |
+| `url`                | 请求地址；绝对地址不拼接 `baseURL`                      |
+| `method`             | HTTP 方法，默认 `GET`                                   |
+| `baseURL`            | 基础 URL 前缀                                           |
+| `params`             | URL 查询参数，使用 `paramsSerializer` 可自定义序列化    |
+| `data`               | 请求体；普通对象默认序列化为 JSON                       |
+| `headers`            | 请求头                                                  |
+| `timeout`            | 超时时间，由全局配置统一设置；超时错误码 `ECONNABORTED` |
+| `withCredentials`    | 是否携带跨域 Cookie，默认 `false`                       |
+| `responseType`       | `json`、`text`、`blob`、`arraybuffer` 或 `document`     |
+| `validateStatus`     | 状态判定函数，默认接受 `200 <= status < 300`            |
+| `transformRequest`   | 请求数据转换函数                                        |
+| `transformResponse`  | 响应数据转换函数                                        |
+| `signal`             | 取消信号，来自 `AbortController`                        |
+| `adapter`            | 自定义适配器 `config => Promise<response>`              |
+| `onUploadProgress`   | 上传进度回调                                            |
+| `onDownloadProgress` | 下载进度回调                                            |
 
-`headers`、`meta`、`params`、`envelope` 按字段合并，其余字段整体覆盖。
+自定义 `adapter` 返回的响应至少包含 `{ data, status, statusText, headers, config }`，便于用本地数据模拟后端。
 
-`params` 的合并细节：实例级 `params` 会进入该实例的**每一个**请求，同名键以单次配置为准；单次配置传 `params: null` 可整体清空实例级参数，传 `params: {}` 则仍按字段合并、不会清空。
-
-`http.defaults` 是实例的默认配置视图：读取返回当前生效值（含全局配置），写入落到实例级默认配置并对后续请求立即生效。
+`axios.create(config)` 返回的实例通过 `defaults` 读写实例级配置，写入对后续请求立即生效：
 
 ```js
-http.defaults.timeout = 5000; // 后续请求超时改为 5000
-http.defaults.headers['X-Env'] = 'dev'; // 嵌套字段同样生效
-http.defaults = { baseURL: '/api' }; // 整体赋值等价于整体替换实例级默认配置
+var api = axios.create({ baseURL: '/api' });
+api.defaults.timeout = 5000;
+api.defaults.headers.common['X-Env'] = 'dev';
 ```
-
-注意：`headers`、`meta`、`params` 是按字段合并的，删除实例级对象里的某个键不会移除全局层的同名键——需要覆盖时请直接赋新值。
 
 ### 拦截器
 
-请求和响应拦截器都属于实例，按注册顺序 FIFO 执行：
+拦截器是 axios 原生能力，属于实例；请求拦截器后注册先执行，响应拦截器先注册先执行：
 
 ```js
-var id = http.interceptors.request.use(function (config) {
+var api = axios.create();
+
+var id = api.interceptors.request.use(function (config) {
 	config.headers['X-Trace'] = 'trace-id';
 	return config;
 });
 
-http.interceptors.response.use(
+api.interceptors.response.use(
 	function (response) {
 		return response;
 	},
@@ -277,7 +276,7 @@ http.interceptors.response.use(
 	}
 );
 
-http.interceptors.request.eject(id);
+api.interceptors.request.eject(id);
 ```
 
 请求链失败会进入响应错误链；`onRejected` 可以恢复为正常的 `response` 或 `config`。
@@ -285,67 +284,87 @@ http.interceptors.request.eject(id);
 ### 取消请求
 
 ```js
-var source = layui.request.createCancelSource();
+var controller = new AbortController();
 
-http.get('/slow', { signal: source.signal }).catch(function (error) {
-	console.log(layui.request.isCancel(error)); // true
+axios.get('/slow', { signal: controller.signal }).catch(function (error) {
+	if (axios.isCancel(error)) {
+		console.log('请求已取消：' + error.message);
+	}
 });
 
-source.cancel('用户取消');
+controller.abort();
 ```
 
 ### 上传与下载
 
 ```js
-http.upload('/upload', {
-	file: fileInput.files[0],
-	name: 'file',
-	formData: { category: 'avatar' },
-	onUploadProgress: function (progress) {
-		console.log(progress.percent);
+// 上传：FormData（或 axios.toFormData）+ post
+var formData = axios.toFormData({ category: 'avatar' });
+formData.append('file', fileInput.files[0]);
+axios.post('/upload', formData, {
+	onUploadProgress: function (event) {
+		console.log(event.loaded + '/' + event.total);
 	},
 });
 
-http.download('/export', {
-	params: { id: 1 },
-	fileName: 'users.xlsx',
-	onDownloadProgress: function (progress) {
-		console.log(progress.percent);
-	},
-});
+// 下载：responseType blob + URL.createObjectURL
+axios
+	.get('/export', {
+		params: { id: 1 },
+		responseType: 'blob',
+		onDownloadProgress: function (event) {
+			console.log(event.loaded + '/' + event.total);
+		},
+	})
+	.then(function (response) {
+		var url = URL.createObjectURL(response.data);
+		var link = document.createElement('a');
+		link.href = url;
+		link.download = 'users.xlsx';
+		link.click();
+		URL.revokeObjectURL(url);
+	});
 ```
 
-上传使用 `FormData + XMLHttpRequest`；下载默认 `blob` 并自动保存，设置 `autoSave: false` 可只获取 `Blob`。文件名优先读取 `Content-Disposition`，其次使用 `fileName`，最后从 URL 路径推断。
+上传不要手动设置 `Content-Type`，由浏览器生成 multipart boundary；下载保存文件名由业务自行指定。
 
-### 鉴权插件
+### 鉴权
 
-核心不感知 token 存储与刷新流程，可按需注册鉴权插件：
+令牌键统一使用 `window.MYTSA_AUTH_STORAGE_KEY`（字符串），通过 axios 原生拦截器注入与刷新，不需要鉴权插件：
 
 ```js
-var auth = layui.request.createAuthInterceptor({
-	client: http,
-	getToken: function () {
-		return layui.data('mytsa').mytsa_token;
-	},
-	applyToken: function (token, config) {
+var tokenKey = window.MYTSA_AUTH_STORAGE_KEY;
+var api = axios.create();
+
+api.interceptors.request.use(function (config) {
+	var token = localStorage.getItem(tokenKey);
+	if (token) {
 		config.headers.Authorization = 'Bearer ' + token;
-		return config;
-	},
-	refresh: function () {
-		return http.post('/auth/refresh').then(function (response) {
-			return response.data.token;
-		});
-	},
-	onUnauthorized: function () {
-		window.location.href = 'login.html';
-	},
+	}
+	return config;
 });
 
-http.interceptors.request.use(auth.onRequest);
-http.interceptors.response.use(undefined, auth.onResponseError);
+api.interceptors.response.use(undefined, function (error) {
+	var config = error.config;
+	if (
+		!axios.isAxiosError(error) ||
+		!error.response ||
+		error.response.status !== 401 ||
+		!config ||
+		config._retry
+	) {
+		return Promise.reject(error);
+	}
+	config._retry = true;
+	return axios.post('/auth/refresh').then(function (response) {
+		localStorage.setItem(tokenKey, response.data.token);
+		config.headers.Authorization = 'Bearer ' + response.data.token;
+		return api(config);
+	});
+});
 ```
 
-插件只处理 `meta.auth !== false` 的请求；收到 401 后共享同一次刷新任务，并重试原请求一次。`getToken` 可以返回 Promise，失败时回退到 `fallbackToken`。
+登录成功后把令牌写入 `localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token)`；401 时在响应拦截器里刷新并重试原请求。
 
 ## 构建说明
 
@@ -393,17 +412,9 @@ location = /404.html {
 
 ## 响应信封
 
-前端通过全局 `transformResponse`（`src/theme/request/js/request.config.js`）自动解包后端响应信封：成功取 `data`，失败保留完整信封供业务读取 `code / message`。信封格式约定：成功为 2xx 状态码 + `{ status: success, code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: fail, ... }`，不存在"全部 200 + code"模式。
+全局 `transformResponse`（`src/theme/request/js/request.config.js`）统一处理后端响应信封：成功响应取 `data`，失败信封保留完整内容供业务读取 `code / message`，非信封响应（本地 JSON、第三方接口）原样返回。信封格式约定：成功为 2xx 状态码 + `{ status: 'success', code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: 'fail', ... }`，不存在"全部 200 + code"模式。
 
-若后端以 2xx 返回 `{ status: fail, ... }`，模块按业务失败处理：抛出 `ERR_BUSINESS`，`error.message` 取信封的 `message`，完整信封保留在 `error.response.data`（与 4xx/5xx 的 `ERR_BAD_STATUS` 读法一致）。该行为由 `envelope` 配置控制：
-
-```js
-envelope: {
-	statusKey: 'status', // 判定失败状态的字段名
-	failValue: 'fail', // 表示失败的状态值
-	throwOnFail: true, // 置为 false 时失败信封原样返回，不抛错
-};
-```
+业务是否失败由调用方读取 `response.data.status === 'fail'` 判断；HTTP 与网络异常仍按 axios 原生错误方式处理（`axios.isAxiosError(error)`、`error.response && error.response.status`）。
 
 ## 质量检查
 

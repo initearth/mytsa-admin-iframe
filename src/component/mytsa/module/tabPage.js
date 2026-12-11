@@ -349,6 +349,7 @@ layui.define(
 					content: '',
 				});
 			});
+			bindTabContextMenu(option, state);
 
 			// 标签首次激活时才创建 iframe，避免会话恢复时并发加载全部页面
 			element.on('tab(' + option.elem + ')', function () {
@@ -393,60 +394,7 @@ layui.define(
 					},
 				],
 				click: function (obj) {
-					const id = obj.id;
-					var currentId, tabtitle;
-
-					if (id === 1) {
-						var currentTab = $(
-							".layui-tab[lay-filter='" +
-								option.elem +
-								"'] .layui-tab-title .layui-this"
-						);
-						if (currentTab.find('span').is('.able-close')) {
-							currentId = currentTab.attr('lay-id');
-							tabDelete(state, option, currentId, option.closeEvent);
-						} else {
-							layer.msg('当前页面不允许关闭', {
-								icon: 3,
-								time: 1000,
-							});
-						}
-					} else if (id === 2) {
-						currentId = $(
-							".layui-tab[lay-filter='" +
-								option.elem +
-								"'] .layui-tab-title .layui-this"
-						).attr('lay-id');
-						tabtitle = $(
-							".layui-tab[lay-filter='" + option.elem + "'] .layui-tab-title li"
-						);
-						$.each(tabtitle, function () {
-							if ($(this).attr('lay-id') != currentId) {
-								if ($(this).find('span').is('.able-close')) {
-									tabDelete(
-										state,
-										option,
-										$(this).attr('lay-id'),
-										option.closeEvent
-									);
-								}
-							}
-						});
-					} else {
-						currentId = $(
-							".layui-tab[lay-filter='" +
-								option.elem +
-								"'] .layui-tab-title .layui-this"
-						).attr('lay-id');
-						tabtitle = $(
-							".layui-tab[lay-filter='" + option.elem + "'] .layui-tab-title li"
-						);
-						$.each(tabtitle, function () {
-							if ($(this).find('span').is('.able-close')) {
-								tabDelete(state, option, $(this).attr('lay-id'), option.closeEvent);
-							}
-						});
-					}
+					handleTabMenuAction(obj.id, currentFrameId(option.elem), option, state);
 				},
 			});
 
@@ -624,6 +572,7 @@ layui.define(
 					saveTabSession(this.option, state, opt.id);
 				}
 			}
+			bindTabContextMenu(this.option, this.state);
 			state.current = opt.id;
 			element.tabChange(this.option.elem, opt.id);
 			activateFrame(this.option, state, opt.id);
@@ -691,6 +640,7 @@ layui.define(
 			var elem = option.elem;
 			var removeTab = findTabTitle(elem, id);
 			var nextNode = removeTab.next('li');
+			closeTabContextMenu(removeTab);
 			delete state.pending[frameKey(elem, id)];
 			if (!removeTab.hasClass('layui-this')) {
 				removeTab.remove();
@@ -723,6 +673,87 @@ layui.define(
 			saveTabSession(option, state, currId);
 			removeTab.remove();
 			findPane(elem, id).remove();
+		}
+
+		function closeTabContextMenu($tab) {
+			if (!$tab || !$tab.length) {
+				return;
+			}
+			var api = $tab.data('mytsaContextMenu');
+			var id = api && api.config ? api.config.id : $tab.attr('lay-dropdown-id');
+			if (id) {
+				dropdown.close(id);
+			}
+			$tab.removeData('mytsaContextMenu');
+		}
+
+		function handleTabMenuAction(action, id, option, state) {
+			if (id === undefined || id === null || id === '') {
+				return;
+			}
+
+			if (action === 1) {
+				if (!findTabTitle(option.elem, id).find('span').is('.able-close')) {
+					layer.msg('当前页面不允许关闭', {
+						icon: 3,
+						time: 1000,
+					});
+					return;
+				}
+				tabDelete(state, option, id, option.closeEvent);
+				return;
+			}
+
+			$.each(tabRoot(option.elem).find('.layui-tab-title li'), function () {
+				var $tab = $(this);
+				var targetId = $tab.attr('lay-id');
+				if (!targetId || !$tab.find('span').is('.able-close')) {
+					return;
+				}
+				if (action === 2 && String(targetId) === String(id)) {
+					return;
+				}
+				tabDelete(state, option, targetId, option.closeEvent);
+			});
+
+			if (action === 2 && findTabTitle(option.elem, id).length) {
+				element.tabChange(option.elem, id);
+			}
+		}
+
+		function bindTabContextMenu(option, state) {
+			tabRoot(option.elem)
+				.find('.layui-tab-title li[lay-id]')
+				.each(function () {
+					var $tab = $(this);
+					if ($tab.data('mytsaContextMenu')) {
+						return;
+					}
+					var id = $tab.attr('lay-id');
+					var api = dropdown.render({
+						elem: $tab,
+						trigger: 'contextmenu',
+						className: 'mytsa-tab-tool-dropdown',
+						data: [
+							{
+								title: '关闭当前',
+								id: 1,
+							},
+							{
+								title: '关闭其他',
+								id: 2,
+							},
+							{
+								title: '关闭全部',
+								id: 3,
+							},
+						],
+						click: function (obj) {
+							handleTabMenuAction(obj.id, id, option, state);
+						},
+					});
+					$tab.data('mytsaContextMenu', api);
+				});
 		}
 
 		/**

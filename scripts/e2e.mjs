@@ -175,10 +175,11 @@ try {
 		!/component\/iframe\/iframe\.js/.test(index.text)
 	);
 	ok(
-		'panel.html 通过 request 实例加载后台配置',
-		/component\/request\/request\.js/.test(index.text) &&
+		'panel.html 通过 axios 加载后台配置',
+		/component\/axios\/axios\.min\.js/.test(index.text) &&
+			/component\/request\/request\.js/.test(index.text) &&
 			/layui\.use\(\[['"]admin['"],\s*['"]request['"]\]/.test(index.text) &&
-			/request\.createHttp\(/.test(index.text) &&
+			/var http = layui\.request;/.test(index.text) &&
 			/http\.get\(/.test(index.text)
 	);
 	ok('panel.html 与登录资源隔离', !/(?:theme\/login|component\/login)\//.test(index.text));
@@ -257,8 +258,9 @@ try {
 			/layui\.use\(\[['"]form['"],\s*['"]request['"]\]/.test(login.text)
 	);
 	ok(
-		'login.html 通过 request 实例提交登录请求',
-		/request\.createHttp\(/.test(login.text) &&
+		'login.html 通过 axios 提交登录请求',
+		/component\/axios\/axios\.min\.js/.test(login.text) &&
+			/var http = layui\.request;/.test(login.text) &&
 			/http\s*\.\s*post\(/.test(login.text) &&
 			/meta:\s*\{\s*auth:\s*false\s*\}/.test(login.text)
 	);
@@ -434,88 +436,55 @@ try {
 			/module\/theme/.test(mytsaEntry.text),
 		'mytsa.js 仍在设置全局 base 或模块路径不完整'
 	);
+	const axiosAsset = await request(base, '/component/axios/axios.min.js');
+	ok(
+		'axios 浏览器构建可访问且为 v1',
+		axiosAsset.status === 200 &&
+			/Axios v1\./.test(axiosAsset.text) &&
+			/isAxiosError/.test(axiosAsset.text),
+		`HTTP ${axiosAsset.status}`
+	);
 	const requestEntry = await request(base, '/component/request/request.js');
 	ok(
-		'request.js 按 mytsa 组件方式注册 request 模块及子模块',
+		'request.js 仅注册 axios 模块入口',
 		requestEntry.status === 200 &&
 			/layui\.extend\(/.test(requestEntry.text) &&
 			/\{\/\}/.test(requestEntry.text) &&
 			/module\/index/.test(requestEntry.text) &&
-			/module\/adapter\/upload/.test(requestEntry.text) &&
-			/module\/plugins\/auth/.test(requestEntry.text),
+			!/module\/adapter/.test(requestEntry.text) &&
+			!/module\/plugins/.test(requestEntry.text),
 		`HTTP ${requestEntry.status}`
 	);
 	const requestIndex = await request(base, '/component/request/module/index.js');
 	ok(
-		'request 模块导出实例、取消与鉴权插件入口',
+		'request 模块直接导出 window.axios',
 		requestIndex.status === 200 &&
-			/createHttp/.test(requestIndex.text) &&
-			/createCancelSource/.test(requestIndex.text) &&
-			/createAuthInterceptor/.test(requestIndex.text) &&
-			/\(["']request['"],/.test(requestIndex.text),
+			/window\.axios/.test(requestIndex.text) &&
+			/\(['"]request['"],\s*[a-zA-Z$_]+\)/.test(requestIndex.text) &&
+			!/createHttp/.test(requestIndex.text),
 		`HTTP ${requestIndex.status}`
 	);
-	const httpModule = await request(base, '/component/request/module/http.js');
+	const requestConfig = await request(base, '/theme/request/js/request.config.js');
 	ok(
-		'请求核心提供实例隔离、拦截器与上传下载',
-		httpModule.status === 200 &&
-			/createHttp/.test(httpModule.text) &&
-			/interceptors/.test(httpModule.text) &&
-			/upload/.test(httpModule.text) &&
-			/download/.test(httpModule.text),
-		`HTTP ${httpModule.status}`
-	);
-	const errorModule = await request(base, '/component/request/module/error.js');
-	ok(
-		'统一错误模块保留稳定错误码',
-		errorModule.status === 200 &&
-			/ERR_INVALID_CONFIG/.test(errorModule.text) &&
-			/ERR_NETWORK/.test(errorModule.text) &&
-			/ERR_BAD_STATUS/.test(errorModule.text) &&
-			/ERR_BAD_RESPONSE/.test(errorModule.text) &&
-			/ERR_CANCELED/.test(errorModule.text) &&
-			/ERR_INTERCEPTOR/.test(errorModule.text),
-		`HTTP ${errorModule.status}`
-	);
-	const uploadModule = await request(base, '/component/request/module/adapter/upload.js');
-	ok(
-		'上传适配器使用 FormData 并支持进度',
-		uploadModule.status === 200 &&
-			/FormData/.test(uploadModule.text) &&
-			/onUploadProgress/.test(uploadModule.text),
-		`HTTP ${uploadModule.status}`
-	);
-	const downloadModule = await request(base, '/component/request/module/adapter/download.js');
-	ok(
-		'下载适配器支持文件名解析与自动保存',
-		downloadModule.status === 200 &&
-			/Content-Disposition/.test(downloadModule.text) &&
-			/autoSave/.test(downloadModule.text) &&
-			/createObjectURL/.test(downloadModule.text),
-		`HTTP ${downloadModule.status}`
-	);
-	const authModule = await request(base, '/component/request/module/plugins/auth.js');
-	ok(
-		'鉴权插件提供 401 单飞刷新且核心不依赖 layui.data',
-		authModule.status === 200 &&
-			/createAuthInterceptor/.test(authModule.text) &&
-			/onResponseError/.test(authModule.text) &&
-			/_authRetried/.test(authModule.text) &&
-			/BAD_STATUS/.test(authModule.text) &&
-			/\.request\(/.test(authModule.text) &&
-			!/layui\.data\(/.test(authModule.text),
-		`HTTP ${authModule.status}`
+		'request.config.js 使用 axios 原生拦截器配置默认值与鉴权',
+		requestConfig.status === 200 &&
+			/window\.axios/.test(requestConfig.text) &&
+			/interceptors\.request\.use/.test(requestConfig.text) &&
+			/MYTSA_AUTH_STORAGE_KEY/.test(requestConfig.text) &&
+			!/REQUEST_GLOBAL_DEFAULTS/.test(requestConfig.text),
+		`HTTP ${requestConfig.status}`
 	);
 	const mytsaBundle = await request(base, '/component/mytsa/css/mytsa.bundle.css');
 	ok('mytsa 合并样式可访问', mytsaBundle.status === 200, `HTTP ${mytsaBundle.status}`);
 	const tabPageModule = await request(base, '/component/mytsa/module/tabPage.js');
 	ok(
-		'标签页右键菜单已删除',
+		'标签页右键菜单包含关闭当前/其他/全部',
 		tabPageModule.status === 200 &&
-			!/contextmenu/.test(tabPageModule.text) &&
-			!/mytsa-tab-page-menu/.test(tabPageModule.text) &&
-			!/mytsa-tab-page-menu/.test(mytsaBundle.text),
-		'标签页右键菜单仍存在'
+			/trigger:\s*['"]contextmenu['"]/.test(tabPageModule.text) &&
+			/关闭当前/.test(tabPageModule.text) &&
+			/关闭其他/.test(tabPageModule.text) &&
+			/关闭全部/.test(tabPageModule.text),
+		'标签页右键菜单缺失'
 	);
 	ok(
 		'标签栏样式与配色方案独立联动',

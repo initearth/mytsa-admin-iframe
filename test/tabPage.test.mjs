@@ -129,6 +129,22 @@ function loadModule() {
 				});
 				return api;
 			},
+			data(name, value) {
+				if (value === undefined) {
+					return list[0] && list[0].data ? list[0].data[name] : undefined;
+				}
+				list.forEach((node) => {
+					node.data = node.data || {};
+					node.data[name] = value;
+				});
+				return api;
+			},
+			removeData(name) {
+				list.forEach((node) => {
+					if (node.data) delete node.data[name];
+				});
+				return api;
+			},
 			parent() {
 				return wrapper(list.map((node) => node.parent).filter(Boolean));
 			},
@@ -333,7 +349,12 @@ function loadModule() {
 			},
 			jquery: $,
 			element,
-			dropdown: { render() {} },
+			dropdown: {
+				render() {
+					return { config: { id: 1 } };
+				},
+				close() {},
+			},
 			layer: { msg() {}, open() {} },
 			scope: loadScopeModule(),
 			frame: loadFrameModule(),

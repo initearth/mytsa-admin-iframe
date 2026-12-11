@@ -1,19 +1,11 @@
-layui.define(['requestCore', 'requestError', 'requestCancel', 'requestAuth'], function (exports) {
+layui.define([], function (exports) {
 	'use strict';
 
-	var core = layui.requestCore;
-	var requestError = layui.requestError;
-	var cancel = layui.requestCancel;
-	var auth = layui.requestAuth;
+	var axios = window.axios;
 
-	exports('request', {
-		version: '2.0.0',
-		createHttp: core.createHttp,
-		setGlobalDefaults: core.setGlobalDefaults,
-		getAuthStorageKey: core.getAuthStorageKey,
-		createCancelSource: cancel.createSource,
-		isRequestError: requestError.isRequestError,
-		isCancel: requestError.isCancel,
-		createAuthInterceptor: auth.createAuthInterceptor,
-	});
+	if (!axios) {
+		throw new Error('axios 未加载：请先引入 component/axios/axios.min.js');
+	}
+
+	exports('request', axios);
 });

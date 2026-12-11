@@ -1,7 +1,7 @@
 {
 	"title": "request 请求模块",
-	"description": "request 是基于 Promise 与 XHR 适配器的轻量请求模块，提供实例配置、请求/响应拦截器、取消令牌、统一错误码以及上传下载适配，可脱离后端独立演示。",
-	"docs": "https://layui.dev",
+	"description": "request 模块基于 axios 原生 API（window.axios / layui.request）：使用 get/post/request、axios.create、拦截器、AbortController 取消与 FormData/Blob 文件操作，可脱离后端独立演示。",
+	"docs": "https://axios-http.com/docs/intro",
 	"modules": ["request"],
 	"groups": [
 		{
@@ -21,91 +21,91 @@
 			"id": "basic",
 			"title": "基础请求",
 			"sections": ["请求模块", "快速上手"],
-			"code": "var http = request.createHttp({ baseURL: '', timeout: 8000 });\n\n// GET：params 自动拼接为查询串，响应统一为 { data, statusCode, header, config }\nhttp.get('/api/user', { params: { id: 1 } }).then(function (res) {\n  console.log(res.statusCode, res.data);\n});\n\n// 方法别名：post / put / patch / delete（对象请求体默认序列化为 JSON）\nhttp.post('/api/users', { name: 'layui' }).then(function (res) {\n  console.log(res.data);\n});"
+			"code": "var http = layui.request; // 即 window.axios\n\n// GET：params 自动拼接为查询串，响应为 axios 原生结构 { data, status, statusText, headers, config, request }\nhttp.get('../api/component-color.json', { params: { lang: 'zh-CN' } }).then(function (res) {\n  console.log(res.status, res.data);\n});\n\n// post / put / patch：第二个参数为请求体，第三个参数为配置\nhttp.post('/api/users', { name: 'layui' }, { timeout: 5000 }).then(function (res) {\n  console.log(res.data);\n});"
 		},
 		{
 			"id": "config",
 			"title": "请求配置",
 			"sections": ["基础属性"],
-			"code": "var http = request.createHttp({\n  baseURL: '/api',\n  // params 经自定义函数拼接，单次配置优先于实例 defaults\n  paramsSerializer: function (params) {\n    return Object.keys(params)\n      .map(function (key) { return key + '=' + encodeURIComponent(params[key]); })\n      .join('&');\n  },\n  // 状态码校验：不通过时抛出 ERR_BAD_STATUS\n  validateStatus: function (status) { return status >= 200 && status < 300; },\n  // 响应转换：决定 res.data 的形态\n  transformResponse: function (data) { return data.data || data; }\n});\n\nhttp.get('/users/1', { params: { lang: 'zh-CN' } }).then(function (res) {\n  console.log(res.data);\n});"
+			"code": "var http = axios.create({\n  baseURL: '../api',\n  timeout: 8000,\n  // params 经自定义函数拼接，单次配置优先于实例配置\n  paramsSerializer: function (params) {\n    return Object.keys(params)\n      .map(function (key) { return key + '=' + encodeURIComponent(params[key]); })\n      .join('&');\n  },\n  // 状态码校验：不通过时由 axios 抛出原生 AxiosError\n  validateStatus: function (status) { return status >= 200 && status < 300; },\n  // 响应转换：决定 res.data 的形态\n  transformResponse: function (data, headers) { return data; }\n});\n\nhttp.get('/component-color.json', { params: { lang: 'zh-CN' } }).then(function (res) {\n  console.log(res.data);\n});"
 		},
 		{
 			"id": "interceptor",
 			"title": "拦截器",
 			"sections": ["API"],
-			"code": "var http = request.createHttp();\n\n// 请求拦截器：FIFO，支持同步与异步 handler\nhttp.interceptors.request.use(function (config) {\n  config.headers = config.headers || {};\n  config.headers['X-Token'] = 'layui-token';\n  return config;\n});\n\n// 响应拦截器：解包业务数据\nhttp.interceptors.response.use(function (res) {\n  return res.data.code === 0 ? res.data.list : Promise.reject(res.data);\n});\n\n// 管理：use 返回 id，可用 eject(id) 移除或 clear() 清空"
+			"code": "var http = axios.create();\n\n// 请求拦截器：后注册先执行（LIFO），可同步或返回 Promise\nhttp.interceptors.request.use(function (config) {\n  config.headers['X-Token'] = 'demo-token';\n  return config;\n});\n\n// 响应拦截器：先注册先执行（FIFO），解包业务数据\nhttp.interceptors.response.use(function (res) {\n  return res.data.code === 0 ? res.data.list : res;\n});\n\n// use 返回 id，可用 eject(id) 移除"
 		},
 		{
 			"id": "cancel",
 			"title": "取消请求",
 			"sections": [],
-			"code": "var source = request.createCancelSource();\n\n// signal 写入单次配置，随时可中断\nhttp.get('/api/mock/slow', { signal: source.signal })\n  .then(function (res) { console.log(res.data); })\n  .catch(function (err) {\n    if (request.isCancel(err)) {\n      console.log(err.code); // ERR_CANCELED\n    }\n  });\n\nsource.cancel('用户主动取消');"
+			"code": "var controller = new AbortController();\n\naxios.get('/api/mock/slow', { signal: controller.signal })\n  .then(function (res) { console.log(res.data); })\n  .catch(function (err) {\n    if (axios.isCancel(err)) {\n      console.log('请求已取消：' + err.message);\n    }\n  });\n\ncontroller.abort();"
 		},
 		{
 			"id": "upload",
 			"title": "上传",
 			"sections": ["上传与下载配置"],
-			"code": "http.upload('/index/upload', {\n  file: fileInput.files[0],      // File / Blob\n  formData: { scene: 'avatar' }, // 附加表单数据\n  name: 'file',                  // 文件字段名，默认 file\n  onUploadProgress: function (event) {\n    console.log(Math.round((event.loaded / event.total) * 100) + '%');\n  }\n}).then(function (res) {\n  console.log(res.data); // 服务端回显\n});"
+			"code": "var formData = new FormData();\nformData.append('file', fileInput.files[0]);\nformData.append('scene', 'avatar');\n// 也可用 axios.toFormData({ scene: 'avatar' }, formData)\n\naxios.post('/index/upload', formData, {\n  onUploadProgress: function (event) {\n    console.log(Math.round((event.loaded / event.total) * 100) + '%');\n  }\n}).then(function (res) {\n  console.log(res.data);\n});"
 		},
 		{
 			"id": "download",
 			"title": "下载",
 			"sections": ["上传与下载配置"],
-			"code": "http.download('/api/export.json', {\n  fileName: 'export.json', // 无 Content-Disposition 时的保存文件名\n  onDownloadProgress: function (event) {\n    console.log(event.loaded + '/' + event.total + ' 字节');\n  },\n  autoSave: true // Blob 响应自动触发浏览器保存，false 时只拿数据\n}).then(function (res) {\n  console.log(res.data.size); // Blob 大小\n});"
+			"code": "axios.get('/api/export.json', {\n  responseType: 'blob',\n  onDownloadProgress: function (event) {\n    console.log(event.loaded + '/' + event.total + ' 字节');\n  }\n}).then(function (res) {\n  var blob = res.data;\n  var url = URL.createObjectURL(blob);\n  var link = document.createElement('a');\n  link.href = url;\n  link.download = 'export.json';\n  link.click();\n  URL.revokeObjectURL(url);\n});"
 		},
 		{
 			"id": "error",
 			"title": "错误处理",
 			"sections": ["错误码"],
-			"code": "http.get('/api/not-exist').catch(function (err) {\n  if (!request.isRequestError(err)) return;\n  switch (err.code) {\n    case 'ERR_NETWORK':      // 网络异常 / 超时（err.timeout 标识）\n    case 'ERR_BAD_STATUS':   // HTTP 状态码不符合 validateStatus\n    case 'ERR_BAD_RESPONSE': // 解析或转换失败\n    case 'ERR_CANCELED':     // 请求已被取消\n    case 'ERR_BUSINESS':    // 业务失败（HTTP 成功但信封声明失败）\n      console.log(err.code, err.message, err.response);\n      break;\n    default:                 // ERR_INVALID_CONFIG / ERR_INTERCEPTOR\n      console.log(err.code, err.message);\n  }\n});"
+			"code": "axios.get('/api/not-exist').catch(function (err) {\n  if (!axios.isAxiosError(err)) {\n    console.log('非 axios 错误：' + err.message);\n    return;\n  }\n  console.log('code: ' + err.code);\n  console.log('message: ' + err.message);\n  console.log('status: ' + (err.response && err.response.status));\n  if (err.code === 'ECONNABORTED') {\n    console.log('请求超时');\n  }\n});"
 		},
 		{
 			"id": "auth",
-			"title": "鉴权插件",
+			"title": "鉴权拦截器",
 			"sections": [],
-			"code": "var auth = request.createAuthInterceptor({\n  getToken: function () { return tokenState.token; },\n  refresh: function () {\n    // 401 触发单飞刷新：并发请求共享一次 refresh，成功后自动重试原请求\n    return fetchNewToken();\n  }\n});\n\nvar http = request.createHttp();\nhttp.interceptors.request.use(auth.onRequest);\nhttp.interceptors.response.use(null, auth.onResponseError);\nauth.setClient(http);"
+			"code": "// 令牌键统一读取 window.MYTSA_AUTH_STORAGE_KEY\nvar tokenKey = window.MYTSA_AUTH_STORAGE_KEY;\nvar http = axios.create();\n\nhttp.interceptors.request.use(function (config) {\n  var token = localStorage.getItem(tokenKey);\n  if (token) config.headers.Authorization = 'Bearer ' + token;\n  return config;\n});\n\n// 401 刷新并重试\nhttp.interceptors.response.use(undefined, function (err) {\n  var config = err.config;\n  if (!axios.isAxiosError(err) || !err.response || err.response.status !== 401 || !config || config._retry) {\n    return Promise.reject(err);\n  }\n  config._retry = true;\n  return axios.post('/auth/refresh').then(function (res) {\n    localStorage.setItem(tokenKey, res.data.token);\n    config.headers.Authorization = 'Bearer ' + res.data.token;\n    return http(config);\n  });\n});"
 		},
 		{
 			"id": "auth-full",
 			"title": "auth 完整示例",
 			"sections": ["错误码"],
-			"code": "// ① 登录：签发令牌并写入存储（免鉴权请求用 meta.auth=false 跳过全局注入）\nhttp.post('/admin/login', { username: 'admin' }, { meta: { auth: false } })\n  .then(function (res) {\n    localStorage.setItem('mytsa-token', res.data.token);\n\n    // ② 实例级鉴权插件：令牌过期返回 401 时单飞刷新并自动重试原请求\n    var auth = request.createAuthInterceptor({\n      getToken: function () { return localStorage.getItem('mytsa-token'); },\n      refresh: function () {\n        return request.createHttp()\n          .post('/admin/refresh', null, { meta: { auth: false } })\n          .then(function (res) {\n            localStorage.setItem('mytsa-token', res.data.token);\n            return res.data.token;\n          });\n      }\n    });\n    var http = request.createHttp();\n    http.interceptors.request.use(auth.onRequest);\n    http.interceptors.response.use(null, auth.onResponseError);\n    auth.setClient(http);\n\n    // ③ 业务请求：全局配置自动携带 Authorization: Bearer <token>\n    return http.get('/admin/secure');\n  })\n  .then(function (res) {\n    console.log(res.data);\n  });"
+			"code": "// ① 登录：签发令牌并写入统一存储键\naxios.post('/admin/login', { username: 'admin' }, { timeout: 8000 })\n  .then(function (res) {\n    localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, res.data.token);\n\n    // ② 创建带原生拦截器的实例，请求自动携带 Authorization\n    var http = axios.create({ timeout: 8000 });\n    http.interceptors.request.use(function (config) {\n      var token = localStorage.getItem(window.MYTSA_AUTH_STORAGE_KEY);\n      if (token) config.headers.Authorization = 'Bearer ' + token;\n      return config;\n    });\n    http.interceptors.response.use(undefined, function (err) {\n      var config = err.config;\n      if (!axios.isAxiosError(err) || !err.response || err.response.status !== 401 || !config || config._retry) {\n        return Promise.reject(err);\n      }\n      config._retry = true;\n      return axios.post('/admin/refresh').then(function (res) {\n        localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, res.data.token);\n        config.headers.Authorization = 'Bearer ' + res.data.token;\n        return http(config);\n      });\n    });\n\n    // ③ 业务请求：401 后用新令牌自动重试\n    return http.get('/admin/secure');\n  })\n  .then(function (res) {\n    console.log(res.data);\n  });"
 		},
 		{
 			"id": "normal-request",
 			"title": "普通请求完整示例",
 			"sections": ["请求流程"],
-			"code": "var http = request.createHttp({ timeout: 8000 });\n\n// ① 真实请求：GET 本地 JSON，params 自动拼接\nhttp.get('../api/component-color.json', { params: { lang: 'zh-CN' } })\n  .then(function (res) {\n    console.log(res.statusCode, res.data.title);\n\n    // ② 头部回显：全局配置自动附加 X-Requested-With / Accept 等公共请求头\n    var echoAdapter = function (config) {\n      return Promise.resolve({ statusCode: 200, header: {}, data: config.headers });\n    };\n    return http.get('/api/echo', { adapter: echoAdapter });\n  })\n  .then(function (res) {\n    console.log(res.data);\n  })\n  .catch(function (err) {\n    // ③ 统一错误码：ERR_NETWORK / ERR_BAD_STATUS / ERR_CANCELED 等\n    console.log(err.code, err.message);\n  });"
+			"code": "var http = axios.create({ timeout: 8000 });\n\n// ① 真实请求：GET 本地 JSON，params 自动拼接\nhttp.get('../api/component-color.json', { params: { lang: 'zh-CN' } })\n  .then(function (res) {\n    console.log(res.status, res.data.title);\n\n    // ② 头部回显：用原生 adapter 查看实际请求头\n    var echoAdapter = function (config) {\n      return Promise.resolve({\n        data: config.headers,\n        status: 200,\n        statusText: 'OK',\n        headers: {},\n        config: config\n      });\n    };\n    return http.get('/api/echo', { adapter: echoAdapter });\n  })\n  .then(function (res) {\n    console.log('公共头：', res.data['X-Requested-With'], res.data.Accept);\n    console.log('Authorization：', localStorage.getItem(window.MYTSA_AUTH_STORAGE_KEY) ? '已携带' : '未携带');\n  })\n  .catch(function (err) {\n    // ③ axios 原生错误判断\n    console.log(axios.isAxiosError(err), err.code, err.message);\n  });"
 		}
 	],
 	"sections": [
 		{
 			"title": "请求模块",
-			"html": "<blockquote class='layui-elem-quote'>request 模块位于 <em>component/request/</em>，通过 <em>layui.use('request')</em> 获取。核心用法：<em>request.createHttp(defaults)</em> 创建实例，实例提供 request、get、post、put、patch、delete、upload、download 等方法，并支持拦截器、取消与统一错误处理。以下演示均基于本地资源与模拟适配器，无需真实后端。</blockquote>"
+			"html": "<blockquote class='layui-elem-quote'>request 模块由 <em>component/axios/axios.min.js</em> 提供浏览器全局 <em>window.axios</em>，Layui 模块 <em>layui.request</em> 直接导出该 axios 对象。对外使用 axios 原生 API：<em>axios.create(config)</em>、<em>get / post / request</em> 等；响应为 <em>{ data, status, statusText, headers, config, request }</em>。全局默认配置写在 <em>src/theme/request/js/request.config.js</em>。以下演示基于本地资源与原生 adapter，无需真实后端。</blockquote>"
 		},
 		{
 			"title": "快速上手",
-			"html": "<pre class='layui-code' lay-title='创建实例并发起请求'>layui.use('request', function(){\n  var request = layui.request;\n\n  var http = request.createHttp({\n    baseURL: '', // 基础地址，可与 url 拼接\n    timeout: 8000 // 超时时间（毫秒）\n  });\n\n  http.get('/api/user', { params: { id: 1 } }).then(function(res){\n    console.log(res.statusCode, res.data); // 响应对象：data / statusCode / header / config\n  }).catch(function(err){\n    if (request.isCancel(err)) {\n      // 取消请求\n    } else {\n      console.error(err.code, err.message); // 统一错误码\n    }\n  });\n});</pre>"
+			"html": "<pre class='layui-code' lay-title='直接使用 axios 原生 API'>layui.use('request', function(){\n  var http = layui.request; // 即 window.axios\n\n  http.get('../api/component-color.json', { params: { lang: 'zh-CN' } })\n    .then(function(res){\n      console.log(res.status, res.data); // data / status / statusText / headers / config / request\n    })\n    .catch(function(err){\n      if (axios.isAxiosError(err)) {\n        console.log(err.code, err.response && err.response.status);\n      }\n    });\n});</pre>"
 		},
 		{
 			"title": "请求流程",
-			"html": "<p class='layui-text'>参考 luch-request 的设计，一次请求会依次经过以下阶段，request / upload / download 共用同一套拦截器与错误契约：</p><pre class='layui-code' lay-title='一次请求经过什么'>调用配置（实例 defaults + 单次配置 merge + normalize）\n  ↓\nrequest interceptor（FIFO）\n  ↓\nmerge baseURL + params → fullURL\n  ↓\nXHR / 上传 / 下载适配器\n  ↓\nvalidateStatus + transformResponse\n  ↓\nresponse interceptor（FIFO）\n  ↓\nresponse 或 RequestError</pre>"
+			"html": "<p class='layui-text'>一次 axios 请求经过以下原生阶段：</p><pre class='layui-code' lay-title='axios 请求链路'>axios.create(config) → 实例 defaults 与单次 config 合并\n  ↓\n请求拦截器（后注册先执行，LIFO）\n  ↓\ntransformRequest（序列化请求体）\n  ↓\nadapter（默认 xhr，可自定义 config =&gt; Promise&lt;response&gt;）\n  ↓\ntransformResponse（解析响应数据）\n  ↓\nvalidateStatus 校验，不通过则抛出 AxiosError\n  ↓\n响应拦截器（先注册先执行，FIFO）\n  ↓\naxios 原生 response 或 AxiosError</pre>"
 		},
 		{
 			"title": "上传与下载配置",
-			"html": "<table class='layui-table'><thead><tr><th>配置项</th><th>适用</th><th>描述</th></tr></thead><tbody><tr><td>file / formData / name</td><td>upload</td><td>待上传文件（File / Blob）、附加表单数据、文件字段名（默认 file）</td></tr><tr><td>fileName</td><td>upload / download</td><td>上传时的文件名；下载时未读取到 Content-Disposition 时的保存文件名</td></tr><tr><td>onUploadProgress</td><td>upload</td><td>上传进度回调，参数为 { loaded, total }</td></tr><tr><td>onDownloadProgress</td><td>download</td><td>下载进度回调，参数为 { loaded, total }</td></tr><tr><td>autoSave</td><td>download</td><td>响应为 Blob 时自动触发浏览器保存（默认 true），可置为 false 只拿数据</td></tr><tr><td>adapter</td><td>通用</td><td>自定义适配器函数，传入即替代内置适配，演示中的模拟进度即基于此</td></tr></tbody></table><p class='layui-text'>文件操作只继承实例的公共配置（baseURL / headers / params / timeout / signal / validateStatus 等），上传未显式设置 Content-Type 时不继承该头，由浏览器生成 multipart boundary。</p>"
+			"html": "<table class='layui-table'><thead><tr><th>能力</th><th>原生写法</th><th>说明</th></tr></thead><tbody><tr><td>上传</td><td>FormData / axios.toFormData + post(url, formData, config)</td><td>文件与附加字段放进 FormData，onUploadProgress 汇报 { loaded, total }，不要手动设置 Content-Type</td></tr><tr><td>下载</td><td>get(url, { responseType: 'blob' })</td><td>res.data 是 Blob，用 URL.createObjectURL 创建链接并触发保存</td></tr><tr><td>进度</td><td>onUploadProgress / onDownloadProgress</td><td>axios 原生进度回调，参数为 { loaded, total, ... }</td></tr><tr><td>自定义传输</td><td>adapter: config =&gt; Promise&lt;response&gt;</td><td>response 至少包含 { data, status, statusText, headers, config }，可直接 mock</td></tr></tbody></table><p class='layui-text'>上传下载使用 axios 原生配置，不再提供 upload / download 自定义别名。</p>"
 		},
 		{
 			"title": "API",
-			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>request.createHttp(defaults)</td><td>创建请求实例，defaults 为实例级默认配置</td></tr><tr><td>http.request(config)</td><td>通用请求方法，config 支持 url、method、params、data、headers、timeout、signal、adapter 等</td></tr><tr><td>http.get / delete / head / options(url, options)</td><td>快捷方法（无请求体）</td></tr><tr><td>http.post / put / patch(url, data, options)</td><td>快捷方法（携带请求体，对象默认序列化为 JSON）</td></tr><tr><td>http.upload(url, options)</td><td>上传适配，支持 FormData 与进度回调</td></tr><tr><td>http.download(url, options)</td><td>下载适配，默认 responseType blob 并自动保存</td></tr><tr><td>http.interceptors.request / response</td><td>拦截器管理器：use(onFulfilled, onRejected)、eject(id)、clear()</td></tr><tr><td>http.defaults</td><td>实例默认配置视图：读取返回当前生效值，写入对后续请求立即生效</td></tr><tr><td>request.createCancelSource()</td><td>创建取消令牌：{ signal, cancel(reason) }，配合 config.signal 使用</td></tr><tr><td>request.isRequestError(value) / isCancel(value)</td><td>判断请求错误 / 是否为取消错误</td></tr><tr><td>request.createAuthInterceptor(options)</td><td>鉴权插件：自动附加令牌并在失效时触发刷新</td></tr></tbody></table>"
+			"html": "<table class='layui-table'><thead><tr><th>API</th><th>描述</th></tr></thead><tbody><tr><td>layui.request / window.axios</td><td>axios 实例本身，直接调用全部原生方法</td></tr><tr><td>axios.create(config)</td><td>创建独立实例，config 为实例级默认配置</td></tr><tr><td>request(config) / get / delete / head / options(url, config)</td><td>axios 原生快捷方法（无请求体）</td></tr><tr><td>post / put / patch(url, data, config)</td><td>携带请求体，对象默认序列化为 JSON</td></tr><tr><td>postForm / putForm / patchForm</td><td>发送 URL 编码表单的原生快捷方法</td></tr><tr><td>axios.isAxiosError(value) / axios.isCancel(value)</td><td>判断 axios 错误 / 取消错误</td></tr><tr><td>instance.interceptors.request / response</td><td>原生拦截器管理器：use(onFulfilled, onRejected)、eject(id)、clear()</td></tr><tr><td>instance.defaults</td><td>实例默认配置，读取与写入均作用于后续请求</td></tr><tr><td>AbortController + signal</td><td>原生取消：controller.abort()，配合 axios.isCancel 判断</td></tr><tr><td>axios.toFormData(obj, formData?)</td><td>把对象序列化为 FormData</td></tr><tr><td>axios.getAdapter(names)</td><td>获取内置适配器（如 ['xhr']），便于组合自定义传输</td></tr></tbody></table>"
 		},
 		{
 			"title": "基础属性",
-			"html": "<table class='layui-table'><thead><tr><th>属性</th><th>描述</th><th>默认值</th></tr></thead><tbody><tr><td>url / method</td><td>请求地址 / 方法</td><td>'' / GET</td></tr><tr><td>baseURL</td><td>基础地址，与 url 拼接（url 为绝对地址时不拼接）</td><td>''</td></tr><tr><td>params / paramsSerializer</td><td>URL 查询参数 / 自定义序列化函数</td><td>null</td></tr><tr><td>data / headers</td><td>请求体 / 请求头</td><td>null / {}</td></tr><tr><td>timeout</td><td>超时时间（毫秒）</td><td>30000</td></tr><tr><td>responseType</td><td>响应类型，如 json、blob</td><td>json</td></tr><tr><td>validateStatus</td><td>状态码校验函数，不通过则抛出 ERR_BAD_STATUS</td><td>200 ~ 299</td></tr><tr><td>transformRequest / transformResponse</td><td>自定义请求 / 响应转换函数</td><td>null</td></tr><tr><td>signal</td><td>取消令牌的 signal，用于中断请求</td><td>null</td></tr><tr><td>adapter</td><td>自定义适配器函数，传入即替代内置 XHR / 上传 / 下载适配</td><td>null</td></tr><tr><td>onUploadProgress / onDownloadProgress</td><td>上传 / 下载进度回调</td><td>null</td></tr></tbody></table>"
+			"html": "<table class='layui-table'><thead><tr><th>属性</th><th>描述</th><th>默认值</th></tr></thead><tbody><tr><td>url / method</td><td>请求地址 / 方法</td><td>'' / GET</td></tr><tr><td>baseURL</td><td>基础地址，与 url 拼接（绝对地址不拼接）</td><td>''</td></tr><tr><td>params / paramsSerializer</td><td>URL 查询参数 / 自定义序列化函数</td><td>null</td></tr><tr><td>data / headers</td><td>请求体 / 请求头</td><td>null / {}</td></tr><tr><td>timeout</td><td>超时（毫秒），超时错误 code 为 ECONNABORTED</td><td>0（由 request.config.js 统一配置）</td></tr><tr><td>responseType</td><td>响应类型，如 json、blob</td><td>json</td></tr><tr><td>validateStatus</td><td>状态码校验函数，不通过时抛出 AxiosError</td><td>200 ~ 299</td></tr><tr><td>transformRequest / transformResponse</td><td>自定义请求 / 响应转换函数</td><td>axios 内置转换</td></tr><tr><td>signal</td><td>AbortController 的 signal，用于中断请求</td><td>null</td></tr><tr><td>adapter</td><td>自定义适配器 config =&gt; Promise&lt;response&gt;</td><td>xhr</td></tr><tr><td>onUploadProgress / onDownloadProgress</td><td>上传 / 下载进度回调</td><td>null</td></tr></tbody></table>"
 		},
 		{
 			"title": "错误码",
-			"html": "<p class='layui-text'>所有异常都会被统一转换为 <em>RequestError</em>，通过 <em>err.code</em> 区分：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ERR_INVALID_CONFIG</td><td>请求配置非法（如 url 为空）</td></tr><tr><td>ERR_NETWORK</td><td>网络异常（含超时，真实 XHR 超时会标记 err.timeout 为 true）</td></tr><tr><td>ERR_BAD_STATUS</td><td>HTTP 状态码不符合 validateStatus</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>响应解析或转换失败</td></tr><tr><td>ERR_CANCELED</td><td>请求已被取消</td></tr><tr><td>ERR_BUSINESS</td><td>业务失败（HTTP 状态码成功，但响应信封声明失败）</td></tr><tr><td>ERR_INTERCEPTOR</td><td>拦截器或适配器执行异常</td></tr></tbody></table>"
+			"html": "<p class='layui-text'>axios 请求失败时 reject 原生 <em>AxiosError</em>，用 <em>axios.isAxiosError(error)</em> 判断；HTTP 状态通过 <em>error.response &amp;&amp; error.response.status</em> 读取，错误码通过 <em>error.code</em> 读取：</p><table class='layui-table'><thead><tr><th>错误码</th><th>描述</th></tr></thead><tbody><tr><td>ECONNABORTED</td><td>请求超时（timeout 触发）</td></tr><tr><td>ERR_NETWORK</td><td>网络错误或 CORS 失败</td></tr><tr><td>ERR_BAD_REQUEST</td><td>HTTP 4xx，validateStatus 不通过</td></tr><tr><td>ERR_BAD_RESPONSE</td><td>HTTP 5xx 或响应解析失败</td></tr></tbody></table><p class='layui-text'>取消请求请使用 AbortController + signal，并通过 axios.isCancel(error) 判断，不依赖错误码。</p>"
 		}
 	],
 	"demos": [
@@ -114,7 +114,7 @@
 			"type": "request",
 			"title": "真实请求（GET 本地 JSON，params 自动拼接）",
 			"group": "基础请求",
-			"groupDesc": "request.createHttp(defaults) 创建实例，实例提供 request、get、post、put、patch、delete、head、options、upload、download 等方法，响应统一为 { data, statusCode, header, config }。",
+			"groupDesc": "layui.request 即 window.axios，直接用 get / post / request 等原生方法；响应为 { data, status, statusText, headers, config, request }。",
 			"options": {
 				"mode": "basic"
 			}
@@ -122,7 +122,7 @@
 		{
 			"id": "request-alias",
 			"type": "request",
-			"title": "方法别名（get / post / put / delete，模拟适配器回显）",
+			"title": "原生快捷方法（get / post / put / delete，原生 adapter 回显）",
 			"group": "基础请求",
 			"options": {
 				"mode": "alias"
@@ -133,7 +133,7 @@
 			"type": "request",
 			"title": "配置合并（baseURL + params + 自定义序列化 / validateStatus / transformResponse，真实请求）",
 			"group": "请求配置",
-			"groupDesc": "实例 defaults 与单次配置按字段合并，单次配置优先；params 经 paramsSerializer 拼接，validateStatus 不通过抛出 ERR_BAD_STATUS，transformResponse 决定 res.data 形态。",
+			"groupDesc": "axios.create(config) 创建实例；paramsSerializer / validateStatus / transformResponse 均为 axios 原生配置；示例使用本地 JSON。",
 			"options": {
 				"mode": "advanced"
 			}
@@ -143,7 +143,7 @@
 			"type": "request",
 			"title": "拦截器（请求附加令牌，响应解包数据）",
 			"group": "拦截器",
-			"groupDesc": "request / response 拦截器按 FIFO 执行，支持同步与异步 handler，提供 use / eject / clear 管理，与上传下载共用同一链路。",
+			"groupDesc": "使用 axios 原生 interceptors.request / response：请求拦截器后注册先执行，响应拦截器先注册先执行。",
 			"options": {
 				"mode": "interceptor"
 			}
@@ -153,7 +153,7 @@
 			"type": "request",
 			"title": "取消请求（模拟慢请求，400ms 后取消）",
 			"group": "取消请求",
-			"groupDesc": "通过 request.createCancelSource() 创建 { signal, cancel(reason) }，把 signal 写入单次配置即可随时中断；取消错误统一为 ERR_CANCELED，可用 isCancel 判断。",
+			"groupDesc": "使用 AbortController + signal 取消请求，通过 axios.isCancel(error) 判断；配合原生 adapter 模拟慢请求。",
 			"options": {
 				"mode": "cancel"
 			}
@@ -163,7 +163,7 @@
 			"type": "request",
 			"title": "文件上传（选择文件，模拟上传进度）",
 			"group": "上传",
-			"groupDesc": "http.upload(url, { file, formData, name, onUploadProgress }) 走上传适配：FormData 携带文件与表单数据，进度回调实时汇报；本演示用自定义适配器模拟进度。",
+			"groupDesc": "用 FormData（或 axios.toFormData）组装文件与字段，post(url, formData, { onUploadProgress })；本演示用原生 adapter 模拟进度。",
 			"options": {
 				"mode": "upload"
 			}
@@ -173,7 +173,7 @@
 			"type": "request",
 			"title": "文件下载（真实请求本地资源，blob + 自动保存）",
 			"group": "下载",
-			"groupDesc": "http.download(url, { fileName, onDownloadProgress }) 默认 responseType blob 并自动触发浏览器保存；文件名优先取 Content-Disposition，其次 fileName 与 URL。",
+			"groupDesc": "get(url, { responseType: 'blob' })，用 URL.createObjectURL + a.click() 保存；onDownloadProgress 汇报字节进度。",
 			"options": {
 				"mode": "download"
 			}
@@ -183,7 +183,7 @@
 			"type": "request",
 			"title": "统一错误处理（请求不存在的资源，预期 404）",
 			"group": "错误处理",
-			"groupDesc": "所有异常统一转换为 RequestError，通过 err.code 区分：ERR_INVALID_CONFIG / ERR_NETWORK（含超时，err.timeout 标识）/ ERR_BAD_STATUS / ERR_BAD_RESPONSE / ERR_CANCELED / ERR_BUSINESS / ERR_INTERCEPTOR。",
+			"groupDesc": "用 axios.isAxiosError(error) 判断 axios 错误，error.response && error.response.status 读取 HTTP 状态；超时码为 ECONNABORTED。",
 			"options": {
 				"mode": "error"
 			}
@@ -191,7 +191,7 @@
 		{
 			"id": "request-timeout",
 			"type": "request",
-			"title": "超时与网络错误（模拟 ERR_NETWORK）",
+			"title": "超时与网络错误（模拟 ECONNABORTED）",
 			"group": "错误处理",
 			"options": {
 				"mode": "timeout"
@@ -200,9 +200,9 @@
 		{
 			"id": "request-auth",
 			"type": "request",
-			"title": "鉴权插件（携带过期令牌，401 自动刷新并重试）",
-			"group": "鉴权插件",
-			"groupDesc": "request.createAuthInterceptor(options) 自动在请求头注入令牌；401 时触发单飞刷新（并发请求共享一次 refresh），换新令牌后自动重试原请求。",
+			"title": "鉴权拦截器（携带过期令牌，401 自动刷新并重试）",
+			"group": "鉴权拦截器",
+			"groupDesc": "用 axios 原生 request/response 拦截器实现令牌注入：令牌键统一读 window.MYTSA_AUTH_STORAGE_KEY；401 时刷新并重试。",
 			"options": {
 				"mode": "auth"
 			}
@@ -212,7 +212,7 @@
 			"type": "request",
 			"title": "完整流程：登录获取令牌 → 全局自动携带 → 401 刷新重试",
 			"group": "auth 完整示例",
-			"groupDesc": "登录签发令牌；此后请求由全局配置自动携带 Authorization；令牌过期返回 401 时由 createAuthInterceptor 单飞刷新并自动重试原请求。",
+			"groupDesc": "登录签发令牌写入 window.MYTSA_AUTH_STORAGE_KEY，请求拦截器自动携带 Authorization；401 后刷新令牌并自动重试。",
 			"options": {
 				"mode": "authFull"
 			}
@@ -222,7 +222,7 @@
 			"type": "request",
 			"title": "完整流程：普通请求（GET → 公共头回显 → 统一错误处理）",
 			"group": "普通请求完整示例",
-			"groupDesc": "不带令牌的普通请求：真实 XHR 获取本地 JSON，经 validateStatus / transformResponse 得到响应；适配器回显展示全局配置自动附加的公共请求头。",
+			"groupDesc": "普通请求：真实请求获取本地 JSON；用原生 adapter 回显公共请求头，错误用 axios 原生方式判断。",
 			"options": {
 				"mode": "normalFull"
 			}

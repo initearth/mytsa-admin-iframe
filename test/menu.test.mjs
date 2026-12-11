@@ -6,19 +6,8 @@ import vm from 'node:vm';
 const MENU_URL = new URL('../src/component/mytsa/module/menu.js', import.meta.url);
 const source = await readFile(MENU_URL, 'utf8');
 
-const REQUEST_MODULES = [
-	'src/component/request/module/error.js',
-	'src/component/request/module/config.js',
-	'src/component/request/module/build-url.js',
-	'src/component/request/module/cancel.js',
-	'src/component/request/module/interceptors.js',
-	'src/component/request/module/adapter/ajax.js',
-	'src/component/request/module/adapter/upload.js',
-	'src/component/request/module/adapter/download.js',
-	'src/component/request/module/plugins/auth.js',
-	'src/component/request/module/http.js',
-	'src/component/request/module/index.js',
-];
+const REQUEST_CONFIG = new URL('../src/theme/request/js/request.config.js', import.meta.url);
+const REQUEST_ENTRY = new URL('../src/component/request/module/index.js', import.meta.url);
 
 function createJQuery(state) {
 	function $() {
@@ -155,52 +144,7 @@ function loadMenu(options = {}) {
 	return { api: sandbox.exported, state };
 }
 
-class MockXHR {
-	static instances = [];
-	static handler = null;
-
-	constructor() {
-		this.method = '';
-		this.url = '';
-		this.requestHeaders = {};
-		this.responseHeaders = {};
-		this.responseType = '';
-		this.upload = {};
-		this.status = 0;
-		this.responseText = '';
-		MockXHR.instances.push(this);
-	}
-
-	open(method, url) {
-		this.method = method;
-		this.url = url;
-	}
-
-	setRequestHeader(name, value) {
-		this.requestHeaders[name] = value;
-	}
-
-	getAllResponseHeaders() {
-		return Object.keys(this.responseHeaders)
-			.map((key) => `${key}: ${this.responseHeaders[key]}`)
-			.join('\r\n');
-	}
-
-	abort() {}
-
-	send() {
-		const result = MockXHR.handler ? MockXHR.handler(this) : {};
-		this.status = result.status ?? 200;
-		this.responseText = result.text ?? '';
-		this.response = this.responseText;
-		this.responseHeaders = result.headers || {};
-		if (this.onload) {
-			this.onload();
-		}
-	}
-}
-
-// 载入真实 request 模块，验证菜单请求确实经过它（并携带全局鉴权头）
+// 载入真实 axios 配置与模块入口，验证菜单请求经过 axios 并携带鉴权头
 async function loadMenuWithRequest(options = {}) {
 	const state = { html: '', ajax: [], handlers: {}, currentAttrs: {} };
 
@@ -220,13 +164,60 @@ async function loadMenuWithRequest(options = {}) {
 		},
 	};
 
+	const calls = [];
+	const requestInterceptors = [];
+	const responseInterceptors = [];
+	const axios = {
+		defaults: { headers: { common: {} } },
+		interceptors: {
+			request: {
+				use(onFulfilled) {
+					requestInterceptors.push(onFulfilled);
+				},
+			},
+			response: {
+				use(onFulfilled, onRejected) {
+					responseInterceptors.push({ onFulfilled, onRejected });
+				},
+			},
+		},
+		request(config) {
+			let current = Object.assign({}, config, { headers: Object.assign({}, config.headers) });
+			requestInterceptors.forEach((handler) => {
+				current = handler(current) || current;
+			});
+			calls.push(current);
+			if (options.fail === 'timeout') {
+				return Promise.reject({ code: 'ECONNABORTED', message: 'timeout exceeded' });
+			}
+			if (options.fail === 'status') {
+				return Promise.reject({ response: { status: 500, data: 'boom' } });
+			}
+			let response = {
+				data: options.data || [],
+				status: 200,
+				statusText: 'OK',
+				headers: {},
+				config: current,
+			};
+			responseInterceptors.forEach(({ onFulfilled }) => {
+				if (onFulfilled) {
+					response = onFulfilled(response) || response;
+				}
+			});
+			return Promise.resolve(response);
+		},
+		isAxiosError() {
+			return true;
+		},
+	};
+
 	const layui = {
 		jquery: $,
 		element: { init() {} },
 		define(deps, factory) {
 			const exports = (name, value) => {
 				layui[name] = value;
-				sandbox.exported = value;
 			};
 			if (typeof deps === 'function') {
 				deps(exports);
@@ -238,9 +229,7 @@ async function loadMenuWithRequest(options = {}) {
 
 	const sandbox = {
 		layui,
-		window: {
-			REQUEST_GLOBAL_DEFAULTS: options.globalDefaults || {},
-		},
+		window: { axios },
 		Promise,
 		Error,
 		JSON,
@@ -257,31 +246,31 @@ async function loadMenuWithRequest(options = {}) {
 		encodeURIComponent,
 		decodeURIComponent,
 		localStorage: localStorageMock,
-		XMLHttpRequest: MockXHR,
 		FormData,
 		Blob,
 		AbortController,
 		URLSearchParams,
 		ArrayBuffer,
-		URL: Object.assign(function URL() {}, {
-			createObjectURL: () => 'blob:mock',
-			revokeObjectURL() {},
-		}),
-		document: {
-			createElement: () => ({ click() {} }),
-			body: { appendChild() {}, removeChild() {} },
-		},
 		console,
 	};
 	vm.createContext(sandbox);
-
-	for (const file of REQUEST_MODULES) {
-		const moduleSource = await readFile(new URL('../' + file, import.meta.url), 'utf8');
-		vm.runInContext(moduleSource, sandbox, { filename: file });
-	}
+	vm.runInContext(await readFile(REQUEST_CONFIG, 'utf8'), sandbox, {
+		filename: 'request.config.js',
+	});
+	vm.runInContext(await readFile(REQUEST_ENTRY, 'utf8'), sandbox, {
+		filename: 'request/index.js',
+	});
 	vm.runInContext(source, sandbox);
 
-	return { api: layui.menu, state, sandbox, MockXHR, localStorage: localStorageMock };
+	return {
+		api: layui.menu,
+		state,
+		sandbox,
+		axios,
+		calls,
+		localStorage: localStorageMock,
+		authKey: sandbox.window.MYTSA_AUTH_STORAGE_KEY,
+	};
 }
 
 function flush() {
@@ -363,18 +352,11 @@ describe('menu 渲染', () => {
 });
 
 describe('menu 菜单请求', () => {
-	it('经 request 模块发起请求并携带全局鉴权头', async () => {
+	it('经 axios 发起请求并携带全局鉴权头', async () => {
 		const env = await loadMenuWithRequest({
-			globalDefaults: {
-				auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
-			},
+			data: [{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }],
 		});
-		env.localStorage.setItem('mytsa-token', 'abc123');
-		env.MockXHR.handler = () => ({
-			status: 200,
-			text: JSON.stringify([{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }]),
-			headers: { 'Content-Type': 'application/json' },
-		});
+		env.localStorage.setItem(env.authKey, 'abc123');
 
 		let done = 0;
 		env.api.render({
@@ -388,10 +370,10 @@ describe('menu 菜单请求', () => {
 		await flush();
 
 		assert.equal(env.state.ajax.length, 0, '不应再使用裸 $.ajax');
-		assert.equal(env.MockXHR.instances.length, 1, '菜单请求应经 request 模块发出');
-		assert.equal(env.MockXHR.instances[0].url, 'api/menu.json');
+		assert.equal(env.calls.length, 1, '菜单请求应经 axios 发出');
+		assert.equal(env.calls[0].url, 'api/menu.json');
 		assert.equal(
-			env.MockXHR.instances[0].requestHeaders['Authorization'],
+			env.calls[0].headers.Authorization,
 			'Bearer abc123',
 			'菜单请求应携带全局鉴权头'
 		);
@@ -399,13 +381,8 @@ describe('menu 菜单请求', () => {
 		assert.equal(done, 1);
 	});
 
-	it('request 模块报错时给出可读文案', async () => {
-		const env = await loadMenuWithRequest({
-			globalDefaults: {
-				auth: { header: 'Authorization', scheme: 'Bearer', storageKey: 'mytsa-token' },
-			},
-		});
-		env.MockXHR.handler = () => ({ status: 500, text: 'boom' });
+	it('axios 报错时给出可读文案', async () => {
+		const env = await loadMenuWithRequest({ fail: 'status' });
 
 		let message = '';
 		env.api.render({

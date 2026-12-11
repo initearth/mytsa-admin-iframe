@@ -66,7 +66,7 @@
 							href="javascript:;"
 							user-menu-id="10"
 							user-menu-title="首页"
-							user-menu-url="iframe/layui.html"
+							user-menu-url="iframe/home.html"
 							title="消息中心"
 						>
 							<i class="layui-icon layui-icon-notice"></i>
@@ -91,7 +91,7 @@
 						<dl class="layui-nav-child">
 							<dd>
 								<a
-									user-menu-url="iframe/layui.html"
+									user-menu-url="iframe/home.html"
 									user-menu-id="10"
 									user-menu-title="首页"
 									>消息中心</a
@@ -117,7 +117,7 @@
 					class="layui-logo"
 					user-menu-id="10"
 					user-menu-title="首页"
-					user-menu-url="iframe/layui.html"
+					user-menu-url="iframe/home.html"
 					title="返回首页"
 					style="cursor: pointer"
 				>
@@ -169,6 +169,7 @@
 		</div>
 		<!-- 依 赖 脚 本 -->
 		<script src="component/layui/layui.js"></script>
+		<script src="component/axios/axios.min.js"></script>
 		<script src="component/request/request.js"></script>
 		<script src="theme/request/js/request.config.js"></script>
 		<script src="component/mytsa/mytsa.js"></script>
@@ -176,7 +177,7 @@
 		<script>
 			layui.use(['admin', 'request'], function () {
 				var admin = layui.admin;
-				var http = layui.request.createHttp();
+				var http = layui.request;
 				var configPath = 'api/mytsa.config.json';
 
 				admin.setConfigurationPath(configPath);
@@ -190,8 +191,8 @@
 
 				admin.logout(function () {
 					try {
-						// 令牌按站点隔离存储，键名与请求模块保持一致
-						localStorage.removeItem(http.getAuthStorageKey());
+						// 令牌按站点隔离存储，键名与请求配置保持一致
+						localStorage.removeItem(window.MYTSA_AUTH_STORAGE_KEY);
 					} catch (error) {
 						// 存储异常忽略，仍完成登出跳转
 					}
