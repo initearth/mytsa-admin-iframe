@@ -63,12 +63,15 @@ export async function bundleAdminCss(distDir) {
 	}
 }
 
-// iframe 页面样式：源码保持独立，构建期合并为单文件，减少每个子页的样式请求
+// iframe 页面样式：浅色样式并入结构 bundle，暗色样式继续按需动态加载
 const IFRAME_CSS_SOURCES = [
 	['theme', 'iframe', 'css', 'iframe.css'],
+	['theme', 'iframe', 'css', 'light.css'],
 	['theme', 'extend', 'css', 'extend.css'],
 ];
 const EXTEND_LINK = /[ \t]*<link\b[^>]*href="\.\.\/theme\/extend\/css\/extend\.css"[^>]*>\r?\n/;
+const LIGHT_LINK =
+	/[ \t]*<link\b[^>]*href="\.\.\/theme\/iframe\/css\/light\.css(?:\?[^"]*)?"[^>]*>\r?\n/;
 const IFRAME_LINK = /(<link\b[^>]*href=")\.\.\/theme\/iframe\/css\/iframe\.css(")/;
 
 export async function bundleIframeCss(distDir) {
@@ -80,6 +83,7 @@ export async function bundleIframeCss(distDir) {
 	await writeFile(join(cssDir, 'iframe.bundle.css'), content);
 
 	// 子页统一改为引用合并后的样式；extend.css 没有其他引用后从产物删除
+	// light.css 留在产物中作为浅色模式样式源，暗色 dark.css 由 iframe.js 动态加载
 	const iframeDir = join(distDir, 'iframe');
 	const files = await readdir(iframeDir);
 	for (const file of files) {
@@ -89,14 +93,18 @@ export async function bundleIframeCss(distDir) {
 		const htmlPath = join(iframeDir, file);
 		const html = await readFile(htmlPath, 'utf8');
 		const withoutExtend = html.replace(EXTEND_LINK, '');
-		const next = withoutExtend.replace(
+		const withoutModeLinks = withoutExtend.replace(LIGHT_LINK, '');
+		const next = withoutModeLinks.replace(
 			IFRAME_LINK,
 			'$1../theme/iframe/css/iframe.bundle.css$2'
 		);
 		if (EXTEND_LINK.test(html) && withoutExtend === html) {
 			throw new Error(`构建失败：${file} 未能移除 extend.css 引用`);
 		}
-		if (IFRAME_LINK.test(withoutExtend) && next === withoutExtend) {
+		if (LIGHT_LINK.test(withoutExtend) && withoutModeLinks === withoutExtend) {
+			throw new Error(`构建失败：${file} 未能移除 light.css 引用`);
+		}
+		if (IFRAME_LINK.test(withoutModeLinks) && next === withoutModeLinks) {
 			throw new Error(`构建失败：${file} 未能改写 iframe.css 引用`);
 		}
 		if (next !== html) {

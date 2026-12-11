@@ -1,0 +1,122 @@
+/* light.css：iframe 子页浅色模式的页面级配色 */
+html.light {
+	--iframe-scrollbar-thumb: #e6e6e6;
+	--iframe-scrollbar-corner: #f6f6f6;
+	--iframe-muted-text: #5f5f5f;
+	--iframe-faint-text: #8d8d8d;
+	--iframe-placeholder-text: #999999;
+	--iframe-border-muted: #eeeeee;
+	--iframe-table-border: #e2e2e2;
+	--iframe-fill: #f2f2f2;
+	--iframe-code-bg: #f6f6f6;
+	--iframe-log-bg: #f8f8f8;
+	--iframe-card-bg: #ffffff;
+	--iframe-primary: #16baaa;
+	--iframe-success: #16b777;
+	--iframe-danger: #ff5722;
+}
+
+html.light *::-webkit-scrollbar-thumb,
+html.light *::-webkit-scrollbar-thumb:hover {
+	background: var(--iframe-scrollbar-thumb);
+}
+
+html.light *::-webkit-scrollbar-corner {
+	background: var(--iframe-scrollbar-corner);
+}
+
+html.light .component-demo-group {
+	border-bottom-color: var(--iframe-border-muted);
+}
+
+html.light .component-demo-group p,
+html.light body[data-component='color'] .ws-docs-color-desc,
+html.light body[data-component='grid'] .grid-demo-note {
+	color: var(--iframe-muted-text);
+}
+
+html.light body[data-component='grid'] .grid-demo {
+	background-color: #79c48c;
+	color: #ffffff;
+}
+
+html.light body[data-component='grid'] .grid-demo-bg1 {
+	background-color: #63ba79;
+}
+
+html.light body[data-component='grid'] .grid-demo-bg2 {
+	background-color: #49a761;
+}
+
+html.light body[data-component='grid'] .grid-demo-bg3 {
+	background-color: #38814a;
+}
+
+html.light body[data-component='grid'] pre.layui-code {
+	background: var(--iframe-code-bg);
+	border-color: var(--iframe-border-muted);
+}
+
+html.light body[data-component='anim'] .anim-demo-grid > div:hover {
+	background-color: var(--iframe-fill);
+	color: #000000;
+}
+
+html.light body[data-component='anim'] .anim-demo-grid .layui-anim {
+	background-color: var(--iframe-primary);
+	color: #ffffff;
+}
+
+html.light body[data-component='flow'] .layui-card-body > div[id^='demo-flow-'] {
+	border-color: var(--iframe-table-border);
+}
+
+html.light body[data-component='flow'] .flow-item,
+html.light body[data-component='flow'] .layui-card-body > div[id^='demo-flow-'] img {
+	background-color: var(--iframe-fill);
+}
+
+html.light body[data-component='flow'] .flow-item {
+	color: var(--iframe-muted-text);
+}
+
+html.light body[data-component='request'] .request-demo-log {
+	background: var(--iframe-log-bg);
+	border-color: var(--iframe-border-muted);
+}
+
+html.light body[data-component='request'] .request-demo-log:empty::after {
+	color: var(--iframe-placeholder-text);
+}
+
+html.light body[data-component='request'] .request-pg-tuning,
+html.light body[data-component='request'] .request-pg-check {
+	color: var(--iframe-muted-text);
+}
+
+html.light body[data-component='request'] .request-pg-params {
+	background-color: var(--iframe-card-bg, #ffffff);
+	border-color: var(--iframe-border-muted);
+	color: var(--iframe-muted-text);
+}
+
+html.light body[data-component='request'] .request-pg-progress {
+	background-color: var(--iframe-border-muted);
+}
+
+html.light body[data-component='request'] .request-pg-progress-inner {
+	background-color: var(--iframe-primary);
+}
+
+html.light body[data-component='request'] .request-pg-status.request-pg-ok {
+	color: var(--iframe-success);
+}
+
+html.light body[data-component='request'] .request-pg-status.request-pg-err {
+	color: var(--iframe-danger);
+}
+
+html.light body[data-component='request'] .request-pg-history-item {
+	border-top-color: var(--iframe-border-muted);
+	color: var(--iframe-faint-text);
+}

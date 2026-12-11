@@ -16,6 +16,9 @@
 		document.documentElement.classList.add('mytsa-embedded');
 	}
 
+	// 页面默认带 light 类；HTML 已静态声明，这里兼容未声明的旧页面
+	document.documentElement.classList.add('light');
+
 	// 暗色皮肤按需注入：浅色模式不下载 dark.css，进入暗色后再加载，
 	// 样式就绪后再统一挂 .dark，避免先暗后亮的闪烁。
 	var darkStyleState = 'idle';
@@ -59,6 +62,7 @@
 		loadDarkStyles();
 		whenDarkStylesReady(function () {
 			if (darkIntent) {
+				root.classList.remove('light');
 				root.classList.add('dark');
 			}
 		});
@@ -73,6 +77,7 @@
 		if (data.reset) {
 			darkIntent = false;
 			root.classList.remove('dark');
+			root.classList.add('light');
 			(data.names || []).forEach(function (name) {
 				style.removeProperty(name);
 			});
@@ -91,6 +96,7 @@
 		} else if (data.mode === 'light') {
 			darkIntent = false;
 			root.classList.remove('dark');
+			root.classList.add('light');
 		}
 		if (!data.vars || typeof data.vars !== 'object') {
 			return;

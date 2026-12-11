@@ -28,6 +28,20 @@
 html.dark {
 	background-color: var(--lay-color-bg-1);
 	color-scheme: dark;
+	--iframe-scrollbar-thumb: #484849;
+	--iframe-scrollbar-corner: #232324;
+	--iframe-muted-text: var(--lay-color-text-3);
+	--iframe-faint-text: var(--lay-color-text-4);
+	--iframe-placeholder-text: var(--lay-color-text-4);
+	--iframe-border-muted: var(--lay-color-border-2);
+	--iframe-table-border: var(--lay-color-border-2);
+	--iframe-fill: var(--lay-color-fill-2);
+	--iframe-code-bg: var(--lay-color-bg-2);
+	--iframe-log-bg: var(--lay-color-bg-3);
+	--iframe-card-bg: var(--lay-color-bg-2);
+	--iframe-primary: var(--lay-color-primary);
+	--iframe-success: var(--lay-color-primary);
+	--iframe-danger: var(--lay-color-danger, #ff5722);
 }
 
 html.mytsa-embedded,
@@ -599,4 +613,110 @@ html.dark body[data-component='request'] .request-pg-status.request-pg-err {
 html.dark body[data-component='request'] .request-pg-history-item {
 	border-top-color: var(--lay-color-border-2);
 	color: var(--lay-color-text-3);
+}
+
+/* 与 light.css 成对维护的页面级暗色规则 */
+html.dark *::-webkit-scrollbar-thumb,
+html.dark *::-webkit-scrollbar-thumb:hover {
+	background: var(--iframe-scrollbar-thumb);
+}
+
+html.dark *::-webkit-scrollbar-corner {
+	background: var(--iframe-scrollbar-corner);
+}
+
+html.dark .component-demo-group {
+	border-bottom-color: var(--iframe-border-muted);
+}
+
+html.dark .component-demo-group p,
+html.dark body[data-component='color'] .ws-docs-color-desc,
+html.dark body[data-component='grid'] .grid-demo-note {
+	color: var(--iframe-muted-text);
+}
+
+html.dark body[data-component='grid'] .grid-demo {
+	background-color: #38814a;
+	color: #ffffff;
+}
+
+html.dark body[data-component='grid'] .grid-demo-bg1 {
+	background-color: #2e6b3c;
+}
+
+html.dark body[data-component='grid'] .grid-demo-bg2 {
+	background-color: #255733;
+}
+
+html.dark body[data-component='grid'] .grid-demo-bg3 {
+	background-color: #1d4428;
+}
+
+html.dark body[data-component='grid'] pre.layui-code {
+	background: var(--iframe-code-bg);
+	border-color: var(--iframe-border-muted);
+}
+
+html.dark body[data-component='anim'] .anim-demo-grid > div:hover {
+	background-color: var(--lay-color-fill-2);
+	color: var(--lay-color-text-1);
+}
+
+html.dark body[data-component='anim'] .anim-demo-grid .layui-anim {
+	background-color: var(--iframe-primary);
+	color: var(--lay-color-text-1);
+}
+
+html.dark body[data-component='flow'] .layui-card-body > div[id^='demo-flow-'] {
+	border-color: var(--iframe-table-border);
+}
+
+html.dark body[data-component='flow'] .flow-item,
+html.dark body[data-component='flow'] .layui-card-body > div[id^='demo-flow-'] img {
+	background-color: var(--iframe-fill);
+}
+
+html.dark body[data-component='flow'] .flow-item {
+	color: var(--iframe-muted-text);
+}
+
+html.dark body[data-component='request'] .request-demo-log {
+	background: var(--iframe-log-bg);
+	border-color: var(--iframe-border-muted);
+}
+
+html.dark body[data-component='request'] .request-demo-log:empty::after {
+	color: var(--iframe-placeholder-text);
+}
+
+html.dark body[data-component='request'] .request-pg-tuning,
+html.dark body[data-component='request'] .request-pg-check {
+	color: var(--iframe-muted-text);
+}
+
+html.dark body[data-component='request'] .request-pg-params {
+	background-color: var(--iframe-card-bg);
+	border-color: var(--iframe-border-muted);
+	color: var(--lay-color-text-1);
+}
+
+html.dark body[data-component='request'] .request-pg-progress {
+	background-color: var(--iframe-border-muted);
+}
+
+html.dark body[data-component='request'] .request-pg-progress-inner {
+	background-color: var(--iframe-primary);
+}
+
+html.dark body[data-component='request'] .request-pg-status.request-pg-ok {
+	color: var(--iframe-success);
+}
+
+html.dark body[data-component='request'] .request-pg-status.request-pg-err {
+	color: var(--iframe-danger);
+}
+
+html.dark body[data-component='request'] .request-pg-history-item {
+	border-top-color: var(--iframe-border-muted);
+	color: var(--iframe-faint-text);
 }

@@ -858,7 +858,22 @@ try {
 		'消息中心小红点未显式定位'
 	);
 	const iframeEntry = await request(base, '/component/iframe/iframe.js');
+	const iframeBundle = await request(base, '/theme/iframe/css/iframe.bundle.css');
+	const lightCss = await request(base, '/theme/iframe/css/light.css');
 	const darkCss = await request(base, '/theme/iframe/css/dark.css');
+	const iframeCssSource = await readFile(
+		resolve(root, 'src', 'theme', 'iframe', 'css', 'iframe.css'),
+		'utf8'
+	);
+	const iframeLightSource = await readFile(
+		resolve(root, 'src', 'theme', 'iframe', 'css', 'light.css'),
+		'utf8'
+	);
+	const iframePages = await Promise.all(
+		['home.html', 'color.html', 'request.html', 'workbench.html'].map((file) =>
+			readFile(resolve(root, 'src', 'iframe', file), 'utf8')
+		)
+	);
 	const themeSource = await readFile(
 		resolve(root, 'src', 'component', 'mytsa', 'module', 'theme.js'),
 		'utf8'
@@ -905,6 +920,28 @@ try {
 			/classList\.add\(['"]dark['"]\)/.test(iframeEntry.text) &&
 			/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
 		`CSS HTTP ${darkCss.status} / JS HTTP ${iframeEntry.status}`
+	);
+	ok(
+		'iframe 页面样式按 light/dark 拆分并合并浅色样式',
+		lightCss.status === 200 &&
+			iframeBundle.status === 200 &&
+			/--iframe-scrollbar-thumb/.test(lightCss.text) &&
+			/--iframe-muted-text/.test(lightCss.text) &&
+			/html\.light/.test(lightCss.text) &&
+			!/html\.dark/.test(iframeLightSource) &&
+			/--iframe-muted-text/.test(iframeBundle.text) &&
+			/html\.light/.test(iframeBundle.text) &&
+			/--iframe-muted-text/.test(darkCss.text) &&
+			/html\.dark/.test(darkCss.text) &&
+			!/html\.dark|html\.light/.test(iframeCssSource) &&
+			iframePages.every(
+				(html) =>
+					/<html[^>]*\bclass="[^"]*\blight\b[^"]*"/.test(html) &&
+					/\.\.\/theme\/iframe\/css\/light\.css/.test(html)
+			) &&
+			/classList\.add\(['"]light['"]\)/.test(iframeEntry.text) &&
+			/classList\.remove\(['"]light['"]\)/.test(iframeEntry.text),
+		`浅色 CSS HTTP ${lightCss.status} / bundle HTTP ${iframeBundle.status} / 暗色 CSS HTTP ${darkCss.status}`
 	);
 	ok(
 		'dark 固定黑色方案且 light 保留配色联动',

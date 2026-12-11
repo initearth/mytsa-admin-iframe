@@ -22,6 +22,8 @@ const REQUIRED_FILES = [
 	'iframe/workbench.html',
 	'iframe/request.html',
 	'theme/iframe/css/iframe.bundle.css',
+	'theme/iframe/css/light.css',
+	'theme/iframe/css/dark.css',
 	'theme/iframe/js/workbench.js',
 	'component/layui/layui.js',
 	'component/axios/axios.min.js',

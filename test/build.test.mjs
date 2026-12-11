@@ -285,6 +285,11 @@ describe('构建子步骤', () => {
 			'utf8'
 		);
 		await writeFile(
+			join(fixtureDir, 'theme', 'iframe', 'css', 'light.css'),
+			'html.light{}\n',
+			'utf8'
+		);
+		await writeFile(
 			join(fixtureDir, 'theme', 'extend', 'css', 'extend.css'),
 			'.extend{}\n',
 			'utf8'
@@ -293,6 +298,7 @@ describe('构建子步骤', () => {
 			join(fixtureDir, 'iframe', 'anim.html'),
 			[
 				'<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />',
+				'<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />',
 				'<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />',
 				'<script src="../theme/iframe/js/demo.js"></script>',
 				'',
@@ -307,13 +313,17 @@ describe('构建子步骤', () => {
 			'utf8'
 		);
 		assert.match(bundle, /\.frame\{\}/);
+		assert.match(bundle, /html\.light\{\}/);
 		assert.match(bundle, /\.extend\{\}/);
 
 		const html = await readFile(join(fixtureDir, 'iframe', 'anim.html'), 'utf8');
 		assert.match(html, /\.\.\/theme\/iframe\/css\/iframe\.bundle\.css/);
 		assert.doesNotMatch(html, /iframe\.css"/);
+		assert.doesNotMatch(html, /light\.css/);
 		assert.doesNotMatch(html, /extend\.css/);
 
+		// light.css 保留作为浅色模式样式源
+		assert.ok(await readFile(join(fixtureDir, 'theme', 'iframe', 'css', 'light.css'), 'utf8'));
 		await assert.rejects(
 			() => readFile(join(fixtureDir, 'theme', 'iframe', 'css', 'iframe.css'), 'utf8'),
 			/ENOENT/

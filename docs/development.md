@@ -126,6 +126,6 @@ npm run e2e
 ### 性能
 
 - iframe 首次激活时才创建，避免会话恢复时并发加载全部页面
-- 暗黑模式 `dark.css` 按需加载，浅色模式不下载
+- iframe 浅色样式 `light.css` 并入首屏 bundle，暗黑模式 `dark.css` 按需加载
 - 图标字体构建期裁剪，只保留 woff2 / woff
 - 滑块拖拽按帧合并更新，只同步可见 iframe
