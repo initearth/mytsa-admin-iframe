@@ -285,6 +285,23 @@ try {
 	ok('api/menu.json 可访问', menu.status === 200, `HTTP ${menu.status}`);
 	const menuData = parseJson('api/menu.json', menu.text);
 	ok('api/menu.json 是非空数组', Boolean(Array.isArray(menuData) && menuData.length > 0));
+	ok(
+		'菜单含配色参考 → 中国传统色',
+		Array.isArray(menuData) &&
+			menuData.some(
+				(group) =>
+					group &&
+					group.title === '配色参考' &&
+					Array.isArray(group.children) &&
+					group.children.some(
+						(child) =>
+							child &&
+							child.title === '中国传统色' &&
+							/^iframe\/color\.html(?:[?#]|$)/.test(child.href || '')
+					)
+			),
+		'配色参考分组或中国传统色菜单缺失'
+	);
 
 	const unstampedPages = [];
 	(function walkMenu(node) {
@@ -411,6 +428,27 @@ try {
 		);
 		pageSources.push({ page, html: response.text });
 	}
+
+	const colorPage = pageSources.find((item) => /iframe\/color\.html/.test(item.page));
+	const colorData = await request(base, '/api/chinese-colors.json');
+	const colorScript = await request(base, '/theme/iframe/js/color.js');
+	const colorSource = parseJson('api/chinese-colors.json', colorData.text);
+	const colorRows = typeof colorSource === 'string' ? colorSource.split(';') : [];
+	ok(
+		'中国传统色页接入色卡数据与渲染脚本',
+		Boolean(colorPage) &&
+			/data-component="chinese-color"/.test(colorPage.html) &&
+			/id="color-grid"/.test(colorPage.html) &&
+			/id="color-search"/.test(colorPage.html) &&
+			/theme\/iframe\/js\/color\.js/.test(colorPage.html) &&
+			colorData.status === 200 &&
+			colorRows.length >= 500 &&
+			colorRows.every((row) => /^[^,]+,[^,]+,[0-9A-F]{6}$/.test(row)) &&
+			colorScript.status === 200 &&
+			/chinese-colors\.json/.test(colorScript.text) &&
+			/color-grid/.test(colorScript.text),
+		`色卡数量 ${colorRows.length}，页面或脚本缺失`
+	);
 
 	const notFound = await request(base, '/404.html');
 	ok('404.html 可访问', notFound.status === 200, `HTTP ${notFound.status}`);
@@ -596,6 +634,12 @@ try {
 		'侧边栏 GitHub 链接缺少圆角 hover 背景'
 	);
 	ok(
+		'折叠菜单悬浮色条与面板背景内缩一致',
+		/\.mytsa-hover-nav-bar\{[^}]*left:4px/.test(mytsaBundle.text) &&
+			/\.layui-nav-hover:before\{[^}]*left:4px/.test(mytsaBundle.text),
+		'折叠态二三级菜单滑动色条落在面板背景之外'
+	);
+	ok(
 		'主题色阶 CSS 变量与写入逻辑均已构建',
 		adminBundle.status === 200 &&
 			themeModule.status === 200 &&
@@ -655,6 +699,12 @@ try {
 				adminBundle.text
 			),
 		'用户下拉菜单未参考左侧菜单配色或悬停高亮缺失'
+	);
+	ok(
+		'管理员下拉菜单位于页面标签栏之上不被遮挡',
+		/\.mytsa-admin \.layui-header\{[^}]*z-index:1001/.test(adminBundle.text) &&
+			/\.mytsa-admin \.mytsa-page-tabs\{[^}]*z-index:1000/.test(adminBundle.text),
+		'顶栏层级未高于页面标签栏，管理员下拉菜单会被遮挡'
 	);
 	ok(
 		'右侧主题面板参考左侧菜单配色（背景与文字同侧栏）',
@@ -731,6 +781,29 @@ try {
 		'设置图标背景未常驻、仍依赖 hover 或上下留白不正确'
 	);
 	ok(
+		'顶栏主题开关位于用户导航项之后并可切换明暗',
+		/class="layui-nav-item user"[\s\S]*?<\/li>\s*<li class="layui-nav-item layui-hide-xs theme-mode-nav"/.test(
+			index.text
+		) &&
+			/class="layui-nav-item layui-hide-xs theme-mode-nav"[\s\S]*?class="setting"/.test(
+				index.text
+			) &&
+			/id="ID-header-theme-mode-nav"/.test(index.text) &&
+			/lay-filter="header-theme-mode"/.test(index.text) &&
+			/lay-skin="switch"/.test(index.text) &&
+			/layui-icon-moon/.test(index.text) &&
+			/layui-icon-light/.test(index.text) &&
+			/ID-header-theme-mode-nav/.test(themeModule.text) &&
+			!/\.theme-mode-nav>a\.theme-mode-toggle\{[^}]*background-color:/.test(
+				adminBundle.text
+			) &&
+			/\.theme-mode-nav>a\.theme-mode-toggle:hover\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
+				adminBundle.text
+			) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{/.test(adminBundle.text),
+		'顶栏开关缺失、未紧跟用户项或背景样式不正确'
+	);
+	ok(
 		'顶栏右侧图标统一具备更深的 hover 背景',
 		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
 			adminBundle.text
@@ -762,6 +835,10 @@ try {
 	);
 	const iframeEntry = await request(base, '/component/iframe/iframe.js');
 	const darkCss = await request(base, '/theme/iframe/css/dark.css');
+	const themeSource = await readFile(
+		resolve(root, 'src', 'component', 'mytsa', 'module', 'theme.js'),
+		'utf8'
+	);
 	ok(
 		'iframe.js 使用完整路径注册模块且不覆盖全局 base',
 		iframeEntry.status === 200 &&
@@ -805,6 +882,27 @@ try {
 			/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
 		`CSS HTTP ${darkCss.status} / JS HTTP ${iframeEntry.status}`
 	);
+	ok(
+		'dark 固定黑色方案且 light 保留配色联动',
+		configData.theme.dark &&
+			['side', 'header', 'tab', 'logo'].every(
+				(key) => configData.theme.dark[key] === '#000000'
+			) &&
+			['selected', 'headerText'].every((key) => configData.theme.dark[key] === '#ffffff') &&
+			/function getDarkPalette\(\)/.test(themeSource) &&
+			/theme\.dark/.test(themeSource) &&
+			!/#141414|#1e1e1e/.test(themeSource) &&
+			/root\.classList\.toggle\(['"]dark['"]/.test(themeSource) &&
+			/if \(isDarkScheme\(\)\) \{[\s\S]{0,120}?return;/.test(themeSource) &&
+			/payload\.mode = isDarkScheme\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
+			/scope === 'full' \? IFRAME_VARS : IFRAME_ACCENT_VARS/.test(themeSource) &&
+			/function applyPresetColor\([\s\S]{0,800}?syncToIframe\('full'\)/.test(themeSource) &&
+			/['"]light['"]\s*===\s*[\w$]+\.mode|\.mode\s*===\s*['"]light['"]/.test(
+				iframeEntry.text
+			) &&
+			/html\.dark/.test(adminBundle.text),
+		'dark 未固定黑色、自定义配色仍覆盖 dark 或 light 未同步完整配色'
+	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');
 	const hljsDark = await request(base, '/theme/plugin/highlight/styles/github-dark.scoped.css');
@@ -827,30 +925,51 @@ try {
 		`JS HTTP ${hljsLib.status} / CSS HTTP ${hljsLight.status}/${hljsDark.status} / demo HTTP ${componentDemo.status}`
 	);
 	ok(
-		'设置面板含主题模式预览与配色方案色板',
-		/scheme-preview-selected/.test(adminBundle.text) &&
-			/palette-swatch/.test(adminBundle.text) &&
+		'设置面板已删除主题模式分组且保留配色方案与自定义配色',
+		/palette-swatch/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
-			/scheme-preview-selected/.test(themeModule.text) &&
-			/data-select-mode/.test(themeModule.text) &&
 			/data-select-color/.test(themeModule.text) &&
 			/theme-custom-headerText/.test(themeModule.text) &&
-			/顶栏文字色/.test(themeModule.text)
+			/顶栏文字色/.test(themeModule.text) &&
+			!/function buildModeHtml\(/.test(themeSource) &&
+			!/<div class="color-title">主题模式<\/div>/.test(themeSource) &&
+			!/id="ID-header-theme-mode"/.test(themeSource) &&
+			!/var modeHtml\s*=/.test(themeSource) &&
+			/var resetHtml = buildResetHtml\(\);/.test(themeSource) &&
+			/content:\s*paletteHtml\s*\+\s*skinHtml\s*\+\s*customHtml\s*\+\s*resetHtml/.test(
+				themeSource
+			)
 	);
 	ok(
-		'配色方案支持随机生成',
-		/data-random-color/.test(themeModule.text) &&
-			/palette-random/.test(themeModule.text) &&
-			/Math\.random/.test(themeColorModule.text) &&
-			/random-/.test(themeColorModule.text) &&
-			/data-select-color/.test(themeModule.text),
-		'主题色随机功能缺失'
+		'配色方案已移除随机入口且色块显示色名',
+		!/data-random-color/.test(themeModule.text) &&
+			!/palette-random/.test(themeModule.text) &&
+			!/buildRandomPalette/.test(themeColorModule.text) &&
+			/data-select-color/.test(themeModule.text) &&
+			/palette-swatch[^>]*style="background: [^;]+;color: /.test(themeModule.text) &&
+			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
+			Array.isArray(configData.colors) &&
+			configData.colors.length >= 15 &&
+			configData.colors.every((color) => color.label && color.selected),
+		'随机入口残留、色块文字缺失或配色方案不足 15 套'
 	);
 	ok(
-		'主题模式一行两个展示',
-		/grid-template-columns:repeat\(2/.test(adminBundle.text) &&
-			/data-select-mode/.test(themeModule.text) &&
-			!/scheme-group-title/.test(themeModule.text)
+		'主题重置入口位于面板最下方且清除全部主题偏好',
+		!/data-select-mode/.test(themeModule.text) &&
+			!/scheme-preview/.test(adminBundle.text) &&
+			!/scheme-group-title/.test(themeModule.text) &&
+			/function buildResetHtml\(\)/.test(themeSource) &&
+			/主题重置/.test(themeSource) &&
+			/清除全部主题偏好并恢复默认/.test(themeSource) &&
+			/body\.on\(['"]click['"], ['"]\.reset-theme['"]/.test(themeSource) &&
+			/'theme-mode'/.test(themeSource) &&
+			/'theme-iframe-vars'/.test(themeSource) &&
+			/'skin-mask-color'/.test(themeSource) &&
+			/window\.location\.reload\(\)/.test(themeSource) &&
+			/主题重置/.test(themeModule.text) &&
+			/reset-theme/.test(themeModule.text) &&
+			/\.theme-reset \.reset-theme/.test(adminBundle.text),
+		'主题重置入口缺失、位置不在末尾或清理键不完整'
 	);
 
 	const adminModule = await request(base, '/component/mytsa/module/admin.js');

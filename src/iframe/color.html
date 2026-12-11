@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="theme-color" content="#20222A" />
+		<meta name="color-scheme" content="light" />
+		<meta name="referrer" content="no-referrer" />
+		<title>中国传统色</title>
+		<meta name="renderer" content="webkit" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+		<style>
+			.color-page {
+				padding: 15px;
+			}
+			.color-toolbar {
+				display: flex;
+				gap: 10px;
+				align-items: center;
+				margin-bottom: 15px;
+			}
+			.color-toolbar .layui-input {
+				max-width: 320px;
+			}
+			.color-count {
+				margin-left: auto;
+				color: var(--scheme-text-muted, #999);
+				font-size: 12px;
+			}
+			.color-layout {
+				display: grid;
+				grid-template-columns: 320px minmax(0, 1fr);
+				gap: 16px;
+			}
+			.color-preview {
+				overflow: hidden;
+				border: 1px solid var(--scheme-border-muted, #eee);
+				border-radius: 6px;
+			}
+			.color-preview-swatch {
+				display: flex;
+				flex-direction: column;
+				justify-content: flex-end;
+				height: 180px;
+				padding: 16px;
+				box-sizing: border-box;
+			}
+			.color-preview-swatch strong {
+				font-size: 22px;
+				line-height: 1.2;
+			}
+			.color-preview-swatch span {
+				margin-top: 4px;
+				font-size: 12px;
+				letter-spacing: 1px;
+				opacity: 0.82;
+			}
+			.color-preview-meta {
+				padding: 14px;
+			}
+			.color-values {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 8px;
+				margin-top: 12px;
+			}
+			.color-values div {
+				padding: 8px 10px;
+				border-radius: 4px;
+				background-color: var(--scheme-card-bg, #f8f8f8);
+				font-size: 12px;
+			}
+			.color-values em {
+				display: block;
+				font-style: normal;
+				opacity: 0.65;
+			}
+			.color-values code {
+				font-size: 13px;
+			}
+			.color-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+				gap: 10px;
+				align-content: start;
+			}
+			.color-card {
+				overflow: hidden;
+				padding: 0;
+				border: 1px solid var(--scheme-border-muted, #eee);
+				border-radius: 5px;
+				background: transparent;
+				color: var(--scheme-text, #333);
+				text-align: left;
+				cursor: pointer;
+			}
+			.color-card:hover,
+			.color-card.is-active {
+				border-color: var(--global-selected-color, #16b777);
+				box-shadow: 0 0 0 1px var(--global-selected-color, #16b777);
+			}
+			.color-card-swatch {
+				height: 62px;
+			}
+			.color-card-meta {
+				padding: 7px 8px;
+				font-size: 12px;
+				line-height: 1.5;
+			}
+			.color-card-meta span,
+			.color-card-meta code {
+				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.color-card-meta code {
+				font-size: 11px;
+				opacity: 0.65;
+			}
+			.color-empty {
+				grid-column: 1 / -1;
+				padding: 40px;
+				text-align: center;
+				color: var(--scheme-text-muted, #999);
+			}
+			.color-source {
+				margin: 16px 0 0;
+				font-size: 12px;
+				color: var(--scheme-text-muted, #999);
+			}
+			@media (max-width: 900px) {
+				.color-layout {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
+	</head>
+
+	<body class="iframe-container" data-component="chinese-color">
+		<div class="layui-card watermark color-page">
+			<div class="layui-card-header">中国传统色</div>
+			<div class="layui-card-body">
+				<div class="color-toolbar">
+					<input
+						class="layui-input"
+						id="color-search"
+						type="search"
+						placeholder="搜索色名 / 拼音 / HEX"
+						aria-label="搜索中国传统色"
+					/>
+					<button class="layui-btn" id="color-copy" type="button">复制 HEX</button>
+					<span class="color-count" id="color-count">加载中…</span>
+				</div>
+				<div class="color-layout">
+					<aside class="color-preview" id="color-preview" aria-live="polite"></aside>
+					<section
+						class="color-grid"
+						id="color-grid"
+						aria-label="中国传统色色卡"
+					></section>
+				</div>
+				<p class="color-source">
+					色卡数据参考
+					<a href="https://hag.cc/" target="_blank" rel="noreferrer">hag.cc 中国色</a>
+				</p>
+			</div>
+		</div>
+
+		<script src="../component/layui/layui.js"></script>
+		<script src="../component/mytsa/module/storage.js"></script>
+		<script src="../component/iframe/iframe.js"></script>
+		<script src="../theme/iframe/js/color.js"></script>
+	</body>
+</html>

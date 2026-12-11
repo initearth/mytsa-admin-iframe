@@ -85,6 +85,8 @@ body::after {
 }
 
 .mytsa-admin .layui-header {
+	/* 高于页面标签栏，避免右侧管理员下拉菜单被标签栏遮挡 */
+	z-index: 1001;
 	left: 230px;
 	width: calc(100% - 230px);
 	background-color: color-mix(
@@ -269,6 +271,62 @@ body::after {
 	background-color: var(--scheme-subtle-fill);
 	line-height: 1;
 	vertical-align: middle;
+}
+
+.mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle {
+	height: 32px;
+	margin: 14px 8px;
+	padding: 0 10px;
+}
+
+.mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle:hover {
+	background-color: var(--scheme-hover-fill);
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme {
+	line-height: 1;
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-switch {
+	height: 22px;
+	line-height: 20px;
+	min-width: 48px;
+	margin-top: 0;
+	padding: 0 4px;
+	border-color: var(--scheme-header-text);
+	background-color: transparent;
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-switch > i {
+	top: 3px;
+	width: 14px;
+	height: 14px;
+	background-color: var(--scheme-header-text);
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-switch > div {
+	margin-left: 18px;
+	color: var(--scheme-header-text) !important;
+	line-height: 20px;
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-switch > div i {
+	font-size: 11px;
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch {
+	border-color: var(--scheme-header-text);
+	background-color: var(--scheme-header-text);
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch > i {
+	background-color: var(--scheme-header);
+}
+
+.mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch > div {
+	margin-right: 18px;
+	margin-left: 0;
+	color: var(--scheme-header) !important;
 }
 
 .mytsa-admin .layui-header .layui-nav-item.user .user-avatar {
@@ -549,12 +607,6 @@ body::after {
 	color: var(--scheme-side-text);
 }
 
-.layui-layer.layer-anim-right .scheme-custom .set-default-theme .reset-theme,
-.layui-layer.layer-anim-right .scheme-custom .set-default-theme .reset-theme:hover {
-	border-color: var(--scheme-side-border);
-	color: var(--scheme-side-text) !important;
-}
-
 .layui-layer.layer-anim-right .scheme-custom li .set-custom-theme .layui-colorpicker {
 	border-color: var(--scheme-side-border);
 }
@@ -620,110 +672,6 @@ body::after {
 	opacity: 0;
 	border-radius: 4px;
 	box-sizing: border-box;
-}
-
-.scheme-content li[data-select-mode] {
-	height: 64px;
-	padding: 0;
-	background-color: transparent;
-	border: 1px solid var(--scheme-side-border);
-	border-radius: 4px;
-}
-
-.scheme-content li[data-select-mode]:after {
-	border-radius: 4px;
-}
-
-.scheme-preview {
-	position: relative;
-	display: block;
-	width: 100%;
-	height: 100%;
-	overflow: hidden;
-	border-radius: 3px;
-}
-
-.scheme-preview-header {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: 10px;
-}
-
-.scheme-preview-logo {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 22px;
-	height: 10px;
-}
-
-.scheme-preview-side {
-	position: absolute;
-	top: 10px;
-	left: 0;
-	bottom: 0;
-	width: 22px;
-}
-
-.scheme-preview-tab {
-	position: absolute;
-	top: 10px;
-	left: 22px;
-	right: 0;
-	height: 9px;
-}
-
-.scheme-preview-selected {
-	position: absolute;
-	top: 13px;
-	left: 27px;
-	width: 26px;
-	height: 4px;
-	border-radius: 2px;
-}
-
-.scheme-preview-card {
-	position: absolute;
-	top: 19px;
-	left: 22px;
-	right: 0;
-	bottom: 0;
-	background-color: #ffffff;
-}
-
-.scheme-preview.is-dark .scheme-preview-card {
-	background-color: #14181b;
-}
-
-.scheme-preview-card:before {
-	content: '';
-	position: absolute;
-	top: 9px;
-	left: 8px;
-	right: 14px;
-	height: 4px;
-	border-radius: 2px;
-	background-color: rgba(0, 0, 0, 0.07);
-}
-
-.scheme-preview.is-dark .scheme-preview-card:before {
-	background-color: rgba(255, 255, 255, 0.1);
-}
-
-.scheme-preview-label {
-	position: absolute;
-	top: 0;
-	right: 5px;
-	font-size: 8px;
-	font-style: normal;
-	line-height: 10px;
-	color: #7a828a;
-}
-
-.scheme-preview.is-dark .scheme-preview-label {
-	color: #9aa0a6;
 }
 
 /** 背景皮肤设置（独立于主题模式与配色方案） */
@@ -840,11 +788,18 @@ body::after {
 }
 
 .palette-swatch {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	width: 100%;
 	height: 100%;
 	border-radius: 3px;
 	box-shadow: inset 0 0 0 1px var(--scheme-side-border);
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /** 自定义配色 */
@@ -876,35 +831,45 @@ body::after {
 	line-height: 0;
 }
 
-.scheme-custom .set-default-theme .reset-theme {
+.theme-reset-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 8px 20px 4px;
+	color: var(--scheme-side-text);
+	font-size: 13px;
+}
+
+.theme-reset-row > span {
+	opacity: 0.75;
+}
+
+.theme-reset .reset-theme {
 	box-sizing: border-box;
 	width: 38px;
 	height: 38px;
 	padding: 5px;
-	border: 1px solid #eee;
-	border-radius: 2px;
-	background-color: transparent;
-	color: #666 !important;
-	line-height: 24px;
-	text-align: center;
+	border: 1px solid var(--scheme-side-border);
+	border-radius: 4px;
+	background-color: var(--scheme-subtle-fill);
+	color: var(--scheme-side-text);
+	line-height: 26px;
 }
 
-.scheme-custom .set-default-theme .reset-theme:hover {
-	border-color: #eee;
-	background-color: transparent;
-	color: #666 !important;
+.theme-reset .reset-theme:hover {
+	background-color: var(--scheme-hover-fill);
 }
 
-.scheme-custom .set-default-theme .reset-theme .layui-icon-refresh-1 {
+.theme-reset .reset-theme .layui-icon-refresh-1 {
 	box-sizing: border-box;
 	display: inline-block;
 	width: 26px;
 	height: 26px;
-	line-height: 26px;
 	border-radius: 2px;
 	background-color: var(--global-selected-color);
-	color: var(--scheme-dropdown-text, #ffffff);
+	color: var(--scheme-selected-text);
 	font-size: 18px;
+	line-height: 26px;
 	text-align: center;
 }
 
@@ -1103,4 +1068,86 @@ body::after {
 	50% {
 		transform: scale(1.2, 1);
 	}
+}
+
+/** 深色模式：后台外壳与 Layui 组件固定黑底，仅文字与必要填充变化 */
+html.dark {
+	color-scheme: dark;
+}
+
+html.dark,
+html.dark body {
+	background-color: var(--scheme-body-bg);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-logo {
+	color: var(--scheme-side-text) !important;
+}
+
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-this > a,
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-this > a:hover,
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a,
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a:hover {
+	color: var(--scheme-selected-text) !important;
+}
+
+html.dark .layui-layer:not(.layer-anim-right),
+html.dark .layui-layer:not(.layer-anim-right) .layui-layer-content {
+	background-color: var(--scheme-card-bg);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-layer-title {
+	background-color: var(--scheme-header);
+	color: var(--scheme-header-text);
+	border-bottom-color: var(--scheme-border-muted);
+}
+
+html.dark .layui-layer-btn {
+	background-color: var(--scheme-card-bg);
+	border-top-color: var(--scheme-border-muted);
+}
+
+html.dark .layui-layer-btn a {
+	background-color: var(--scheme-subtle-fill);
+	border-color: var(--scheme-side-border);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-layer-btn .layui-layer-btn0 {
+	background-color: var(--global-selected-color);
+	border-color: var(--global-selected-color);
+	color: var(--scheme-selected-text);
+}
+
+html.dark .layui-input,
+html.dark .layui-select,
+html.dark .layui-textarea {
+	background-color: var(--scheme-tab);
+	border-color: var(--scheme-tab-border);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-form-select dl {
+	background-color: var(--scheme-side);
+	border-color: var(--scheme-side-border);
+	color: var(--scheme-side-text);
+}
+
+html.dark .layui-form-select dl dd,
+html.dark .layui-form-select dl dt {
+	color: var(--scheme-side-text);
+}
+
+html.dark .layui-form-select dl dd.layui-this,
+html.dark .layui-form-select dl dd:hover {
+	background-color: var(--global-selected-color);
+	color: var(--scheme-selected-text);
+}
+
+html.dark .layui-btn-primary {
+	background-color: var(--scheme-subtle-fill);
+	border-color: var(--scheme-side-border);
+	color: var(--scheme-text);
 }

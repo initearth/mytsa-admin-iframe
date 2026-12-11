@@ -88,6 +88,9 @@
 		}
 		if (data.mode === 'dark') {
 			applyDarkMode(root);
+		} else if (data.mode === 'light') {
+			darkIntent = false;
+			root.classList.remove('dark');
 		}
 		if (!data.vars || typeof data.vars !== 'object') {
 			return;
@@ -103,6 +106,13 @@
 			}
 			if (schemeMeta) {
 				schemeMeta.setAttribute('content', 'dark');
+			}
+		} else if (data.mode === 'light') {
+			if (themeMeta && defaultThemeColor) {
+				themeMeta.setAttribute('content', defaultThemeColor);
+			}
+			if (schemeMeta && defaultScheme) {
+				schemeMeta.setAttribute('content', defaultScheme);
 			}
 		}
 	}

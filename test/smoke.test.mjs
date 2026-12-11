@@ -105,6 +105,19 @@ describe('主题配置', () => {
 		}
 	});
 
+	it('dark 模式使用固定黑色方案', async () => {
+		const config = await readJson('api/mytsa.config.json');
+		const dark = config.theme.dark;
+		assert.ok(dark && typeof dark === 'object', 'theme.dark 必须是对象');
+		for (const field of ['side', 'header', 'tab', 'logo']) {
+			assert.match(dark[field], /^#000000$/i, `${field} 必须固定为黑色`);
+		}
+		for (const field of ['selected', 'headerText']) {
+			assert.match(dark[field], /^#ffffff$/i, `${field} 必须为白色`);
+		}
+		assert.ok(Array.isArray(dark.shades) && dark.shades.length >= 5, 'dark.shades 至少五色');
+	});
+
 	it('主题色提供完整色阶', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		for (const color of config.colors) {

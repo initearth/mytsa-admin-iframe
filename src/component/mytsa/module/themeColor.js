@@ -58,10 +58,6 @@ layui.define(function (exports) {
 		);
 	}
 
-	function randomInt(min, max) {
-		return Math.floor(Math.random() * (max - min + 1)) + min;
-	}
-
 	function isLightColor(color) {
 		var rgb = parseRgb(color);
 		if (!rgb) {
@@ -101,63 +97,6 @@ layui.define(function (exports) {
 		return /^#fff(?:fff)?$/i.test(text) || /^rgba\(\s*255\s*,\s*255\s*,\s*255/.test(text);
 	}
 
-	// 随机配色方案：同一色相派生六位置，保证侧栏/主色/LOGO/头部/顶栏文字/标签栏协调且可读
-	function buildRandomPalette(previousColor) {
-		var previous = String(previousColor || '').toUpperCase();
-		var hue = randomInt(0, 359);
-		var saturation = randomInt(56, 70);
-		var mainLight = randomInt(44, 52);
-		var selected = hslToHex(hue, saturation, mainLight);
-
-		// 与上一次主色重复时，按较大步长换色相，避免连点随机变化不明显
-		var guard = 0;
-		while (selected === previous && guard < 6) {
-			hue = (hue + randomInt(37, 97)) % 360;
-			selected = hslToHex(hue, saturation, mainLight);
-			guard++;
-		}
-
-		var headerLight = randomInt(28, 36);
-		var sideLight = randomInt(18, 26);
-		var logoLight = Math.max(mainLight - randomInt(10, 16), 30);
-
-		var header = hslToHex(hue, Math.max(saturation - 6, 42), headerLight);
-		var side = hslToHex(hue, randomInt(32, 48), sideLight);
-		var logo = hslToHex(hue, saturation, logoLight);
-		var tab = hslToHex(hue, randomInt(46, 56), randomInt(94, 97));
-		var headerText = getReadableTextColor(header);
-
-		// 由浅到深的完整色阶，去重后写入
-		var seen = {};
-		var shades = [
-			tab,
-			hslToHex(hue, Math.min(saturation + 6, 78), 88),
-			hslToHex(hue, saturation, Math.min(mainLight + 10, 62)),
-			selected,
-			header,
-			side,
-		].filter(function (color) {
-			var key = String(color).toUpperCase();
-			if (seen[key]) {
-				return false;
-			}
-			seen[key] = true;
-			return true;
-		});
-
-		return {
-			id: 'random-' + Date.now(),
-			label: '随机',
-			side: side,
-			selected: selected,
-			logo: logo,
-			header: header,
-			headerText: headerText,
-			tab: tab,
-			shades: shades,
-		};
-	}
-
 	exports('themeColor', {
 		DARK_TEXT: DARK_TEXT,
 		parseRgb: parseRgb,
@@ -167,6 +106,5 @@ layui.define(function (exports) {
 		getContrastText: getContrastText,
 		normalizeDarkText: normalizeDarkText,
 		isDarkHeaderText: isDarkHeaderText,
-		buildRandomPalette: buildRandomPalette,
 	});
 });

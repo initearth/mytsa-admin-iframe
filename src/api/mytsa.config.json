@@ -41,6 +41,15 @@
 				"mode": "dark"
 			}
 		],
+		"dark": {
+			"side": "#000000",
+			"header": "#000000",
+			"tab": "#000000",
+			"logo": "#000000",
+			"selected": "#ffffff",
+			"headerText": "#ffffff",
+			"shades": ["#ffffff", "#d9d9d9", "#a6a6a6", "#737373", "#404040"]
+		},
 		"skins": [
 			{
 				"id": "01",
@@ -79,91 +88,179 @@
 	"colors": [
 		{
 			"id": "0",
-			"label": "默认",
-			"side": "#23292E",
-			"selected": "#FFFFFF",
-			"logo": "#23292E",
-			"header": "#FAFAFA",
-			"headerText": "#000000",
-			"tab": "#F7F7F7",
-			"shades": ["#E8F7F5", "#A3E4DC", "#16BAAA", "#0F8F83", "#09645C"]
+			"label": "墨",
+			"side": "#4a4035",
+			"selected": "#36282b",
+			"logo": "#36282b",
+			"header": "#5b423a",
+			"headerText": "#FFFFFF",
+			"tab": "#36282b",
+			"shades": ["#f07c82", "#918072", "#624941", "#36292f", "#382129"]
 		},
 		{
 			"id": "1",
-			"label": "红",
-			"side": "#4A1C1E",
-			"selected": "#F5222D",
-			"logo": "#F5222D",
-			"header": "#B71C1C",
+			"label": "朱红",
+			"side": "#482522",
+			"selected": "#ed5126",
+			"logo": "#ed5126",
+			"header": "#862617",
 			"headerText": "#FFFFFF",
-			"tab": "#FDECEC",
-			"shades": ["#FDECEC", "#F8B4B4", "#F5222D", "#B71C1C", "#7A1010"]
+			"tab": "#f2cac9",
+			"shades": ["#f6dcce", "#f07c82", "#f04b22", "#cf4813", "#8a6913"]
 		},
 		{
 			"id": "2",
-			"label": "橙",
-			"side": "#45350C",
-			"selected": "#ffb800",
-			"logo": "#ffb800",
-			"header": "#cc9300",
-			"headerText": "#ffffff",
-			"tab": "#fff8e6",
-			"shades": ["#fff8e6", "#ffdb80", "#ffb800", "#cc9300", "#996e00"]
-		},
-		{
-			"id": "8",
-			"label": "黄",
-			"side": "#473F15",
-			"selected": "#FADB14",
-			"logo": "#FADB14",
-			"header": "#B89E00",
-			"headerText": "#ffffff",
-			"tab": "#FFFBE6",
-			"shades": ["#FFFBE6", "#FFF08A", "#FADB14", "#B89E00", "#7A6700"]
+			"label": "胭脂",
+			"side": "#4b2e2b",
+			"selected": "#f03f24",
+			"logo": "#f03f24",
+			"header": "#862617",
+			"headerText": "#FFFFFF",
+			"tab": "#f6cec1",
+			"shades": ["#f6dcce", "#f07c82", "#f23e23", "#cf4813", "#8a6913"]
 		},
 		{
 			"id": "3",
-			"label": "绿",
-			"side": "#10413C",
-			"selected": "#16baaa",
-			"logo": "#16baaa",
-			"header": "#0f8f83",
-			"headerText": "#ffffff",
-			"tab": "#e8f7f5",
-			"shades": ["#e8f7f5", "#a3e4dc", "#16baaa", "#0f8f83", "#09645c"]
+			"label": "雄黄",
+			"side": "#533c1b",
+			"selected": "#ff9900",
+			"logo": "#ff9900",
+			"header": "#826b48",
+			"headerText": "#FFFFFF",
+			"tab": "#f9e8d0",
+			"shades": ["#f6dcce", "#f7c173", "#fca104", "#d9a40e", "#8a6913"]
 		},
 		{
 			"id": "4",
-			"label": "蓝",
-			"side": "#0E2D43",
-			"selected": "#1e9fff",
-			"logo": "#1e9fff",
-			"header": "#1677cc",
-			"headerText": "#ffffff",
-			"tab": "#ecf5ff",
-			"shades": ["#ecf5ff", "#a3c9f7", "#1e9fff", "#1677cc", "#0f5496"]
-		},
-		{
-			"id": "9",
-			"label": "靛",
-			"side": "#1B2041",
-			"selected": "#3F51B5",
-			"logo": "#3F51B5",
-			"header": "#283593",
-			"headerText": "#ffffff",
-			"tab": "#E8EAF6",
-			"shades": ["#E8EAF6", "#9FA8DA", "#3F51B5", "#283593", "#151B54"]
+			"label": "藤黄",
+			"side": "#645822",
+			"selected": "#ffd111",
+			"logo": "#ffd111",
+			"header": "#887322",
+			"headerText": "#FFFFFF",
+			"tab": "#f9f4dc",
+			"shades": ["#f9e9cd", "#f9d770", "#fecc11", "#d2b116", "#867018"]
 		},
 		{
 			"id": "5",
-			"label": "紫",
-			"side": "#3B1547",
-			"selected": "#a233c6",
-			"logo": "#a233c6",
-			"header": "#7d2799",
-			"headerText": "#ffffff",
-			"tab": "#f6ecfb",
-			"shades": ["#f6ecfb", "#d3a0e6", "#a233c6", "#7d2799", "#5a1d70"]
+			"label": "翠绿",
+			"side": "#1a6840",
+			"selected": "#20a162",
+			"logo": "#20a162",
+			"header": "#20894d",
+			"headerText": "#FFFFFF",
+			"tab": "#eef7f2",
+			"shades": ["#9eccab", "#55bb8a", "#229453", "#207f4c", "#3c9566"]
+		},
+		{
+			"id": "6",
+			"label": "竹绿",
+			"side": "#314a43",
+			"selected": "#1ba784",
+			"logo": "#1ba784",
+			"header": "#248067",
+			"headerText": "#FFFFFF",
+			"tab": "#dfecd5",
+			"shades": ["#eef7f2", "#9eccab", "#55bb8a", "#12a182", "#126e82"]
+		},
+		{
+			"id": "7",
+			"label": "孔雀蓝",
+			"side": "#126e82",
+			"selected": "#0eb0c9",
+			"logo": "#0eb0c9",
+			"header": "#1a94bc",
+			"headerText": "#FFFFFF",
+			"tab": "#d8e3e7",
+			"shades": ["#eef7f2", "#93d5dc", "#51c4d3", "#10aec2", "#144a74"]
+		},
+		{
+			"id": "8",
+			"label": "靛青",
+			"side": "#144a74",
+			"selected": "#1661ab",
+			"logo": "#1661ab",
+			"header": "#0f59a4",
+			"headerText": "#FFFFFF",
+			"tab": "#d0dfe6",
+			"shades": ["#e2e1e4", "#93d5dc", "#61649f", "#126bae", "#126e82"]
+		},
+		{
+			"id": "9",
+			"label": "景泰蓝",
+			"side": "#144a74",
+			"selected": "#2775b6",
+			"logo": "#2775b6",
+			"header": "#15559a",
+			"headerText": "#FFFFFF",
+			"tab": "#d8e3e7",
+			"shades": ["#e2e1e4", "#93d5dc", "#5698c3", "#2474b5", "#126e82"]
+		},
+		{
+			"id": "10",
+			"label": "魏紫",
+			"side": "#4b1e2f",
+			"selected": "#7e1671",
+			"logo": "#7e1671",
+			"header": "#8b2671",
+			"headerText": "#FFFFFF",
+			"tab": "#e9d7df",
+			"shades": ["#e2e1e4", "#f07c82", "#a35c8f", "#7e2065", "#681752"]
+		},
+		{
+			"id": "11",
+			"label": "桔梗紫",
+			"side": "#7e1671",
+			"selected": "#813c85",
+			"logo": "#813c85",
+			"header": "#894276",
+			"headerText": "#FFFFFF",
+			"tab": "#e9d7df",
+			"shades": ["#e2e1e4", "#ef82a0", "#a35c8f", "#983680", "#7e2065"]
+		},
+		{
+			"id": "12",
+			"label": "藕荷",
+			"side": "#5d3d21",
+			"selected": "#edc3ae",
+			"logo": "#edc3ae",
+			"header": "#b7511d",
+			"headerText": "#FFFFFF",
+			"tab": "#f6dcce",
+			"shades": ["#f9e9cd", "#f2b9b2", "#ddc871", "#8e804b", "#867018"]
+		},
+		{
+			"id": "13",
+			"label": "桃红",
+			"side": "#692a1b",
+			"selected": "#f0ada0",
+			"logo": "#f0ada0",
+			"header": "#863020",
+			"headerText": "#FFFFFF",
+			"tab": "#f2cac9",
+			"shades": ["#f6dcce", "#eeaa9c", "#b7ae8f", "#8e804b", "#867018"]
+		},
+		{
+			"id": "14",
+			"label": "浅驼",
+			"side": "#5d3d21",
+			"selected": "#e2c17c",
+			"logo": "#e2c17c",
+			"header": "#826b48",
+			"headerText": "#FFFFFF",
+			"tab": "#f2e6ce",
+			"shades": ["#f6dcce", "#e3bd8d", "#ddc871", "#d2b116", "#867018"]
+		},
+		{
+			"id": "15",
+			"label": "银灰",
+			"side": "#483332",
+			"selected": "#918072",
+			"logo": "#918072",
+			"header": "#81776e",
+			"headerText": "#FFFFFF",
+			"tab": "#fbecde",
+			"shades": ["#f6dcce", "#bdaead", "#97846c", "#8e804b", "#624941"]
 		}
 	],
 	"other": {

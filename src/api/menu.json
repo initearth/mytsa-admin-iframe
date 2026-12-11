@@ -134,5 +134,21 @@
 				]
 			}
 		]
+	},
+	{
+		"id": "color",
+		"title": "配色参考",
+		"icon": "layui-icon layui-icon-light",
+		"type": 0,
+		"children": [
+			{
+				"id": "color-traditional",
+				"title": "中国传统色",
+				"icon": "layui-icon layui-icon-list",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/color.html"
+			}
+		]
 	}
 ]

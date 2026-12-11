@@ -130,6 +130,24 @@ export function validateThemeConfig(config, configPath, errors) {
 	if (theme.defaultMode !== undefined && !modeIds.has(String(theme.defaultMode))) {
 		errors.push(`${configPath} 的 theme.defaultMode=${theme.defaultMode} 未在 modes 中找到`);
 	}
+
+	const dark = theme.dark;
+	if (!dark || typeof dark !== 'object') {
+		errors.push(`${configPath} 的 theme.dark 必须是对象`);
+		return;
+	}
+	for (const field of ['side', 'header', 'tab', 'logo', 'selected', 'headerText']) {
+		if (typeof dark[field] !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(dark[field])) {
+			errors.push(`${configPath} 的 theme.dark.${field} 不是颜色值`);
+		}
+	}
+	if (
+		!Array.isArray(dark.shades) ||
+		dark.shades.length === 0 ||
+		dark.shades.some((value) => typeof value !== 'string')
+	) {
+		errors.push(`${configPath} 的 theme.dark.shades 应为非空颜色字符串数组`);
+	}
 }
 export function validateRuntimeConfig(config, configPath, errors) {
 	if (config.tab && config.tab.max !== undefined && typeof config.tab.max !== 'number') {

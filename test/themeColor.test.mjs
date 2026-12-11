@@ -67,19 +67,8 @@ describe('themeColor 配色纯函数', () => {
 		assert.equal(color.isDarkHeaderText('rgba(255, 255, 255, 0.8)'), true);
 		assert.equal(color.isDarkHeaderText('#333333'), false);
 	});
-
-	it('随机配色输出完整且格式正确', () => {
+	it('模块不再导出随机配色函数', () => {
 		const color = loadThemeColor();
-		const palette = color.buildRandomPalette('#123456');
-		const hex = /^#[0-9A-F]{6}$/;
-
-		assert.match(palette.id, /^random-\d+$/);
-		assert.equal(palette.label, '随机');
-		['side', 'selected', 'logo', 'header', 'tab'].forEach((key) => {
-			assert.match(palette[key], hex);
-		});
-		assert.match(palette.headerText, hex);
-		assert.ok(palette.shades.length >= 4);
-		palette.shades.forEach((shade) => assert.match(shade, hex));
+		assert.equal(color.buildRandomPalette, undefined);
 	});
 });

@@ -83,7 +83,8 @@
 .mytsa-nav-tree .layui-nav-hover .mytsa-hover-nav-bar {
 	display: block !important;
 	position: absolute;
-	left: 0;
+	/* 与 :before 的背景内缩保持一致，色条落在面板边缘而不是透明留白里 */
+	left: 4px;
 	top: 0;
 	width: 2px;
 	height: 0;
