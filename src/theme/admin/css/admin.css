@@ -4,6 +4,13 @@ body,
 	height: 100%;
 }
 
+.mytsa-admin {
+	--mytsa-header-height: 60px;
+	--mytsa-tab-height: 42px;
+	--mytsa-body-top: calc(var(--mytsa-header-height) + var(--mytsa-tab-height));
+	--mytsa-body-left: 230px;
+}
+
 .mytsa-admin .layui-body,
 .mytsa-admin .layui-logo,
 .mytsa-admin .layui-side,
@@ -302,9 +309,19 @@ body::after {
 		var(--scheme-body-bg) calc(var(--skin-alpha, 1) * 100%),
 		transparent
 	);
-	height: calc(100% - 60px);
+	top: var(--mytsa-body-top);
+	height: calc(100% - var(--mytsa-body-top));
 	overflow-y: auto;
-	left: 230px;
+	left: var(--mytsa-body-left);
+}
+
+.mytsa-admin .mytsa-page-tabs {
+	position: absolute;
+	top: var(--mytsa-header-height);
+	left: var(--mytsa-body-left);
+	right: 0;
+	height: var(--mytsa-tab-height);
+	z-index: 1000;
 }
 
 .mytsa-admin .layui-body > div {
@@ -316,6 +333,10 @@ body::after {
 }
 
 /** 收缩布局 */
+.mytsa-mini {
+	--mytsa-body-left: 60px;
+}
+
 .mytsa-mini .layui-side .layui-logo .title {
 	display: none;
 }
@@ -334,7 +355,7 @@ body::after {
 }
 
 .mytsa-mini .layui-body {
-	left: 60px;
+	left: var(--mytsa-body-left);
 }
 
 .mytsa-mini .layui-side .layui-logo {
@@ -393,6 +414,10 @@ body::after {
 
 /** 新增兼容 */
 @media screen and (max-width: 768px) {
+	.mytsa-admin {
+		--mytsa-body-left: 0px;
+	}
+
 	.collapse {
 		display: none !important;
 	}
@@ -421,7 +446,7 @@ body::after {
 	}
 
 	.mytsa-mini .layui-body {
-		left: 0px;
+		left: var(--mytsa-body-left);
 	}
 
 	.mytsa-mini .layui-logo {
@@ -434,7 +459,7 @@ body::after {
 	}
 
 	.mytsa-admin .layui-body {
-		left: 0px;
+		left: var(--mytsa-body-left);
 	}
 
 	.mytsa-admin .layui-header {

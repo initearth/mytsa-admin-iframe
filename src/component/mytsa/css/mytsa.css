@@ -38,10 +38,12 @@
 		left: 0 !important;
 		top: 0 !important;
 		width: 100% !important;
+		height: auto !important;
 		overflow: visible !important;
 		box-shadow: none !important;
 	}
 
+	.mytsa-admin .mytsa-page-tabs,
 	.mytsa-admin .mytsa-tab-page,
 	.mytsa-admin .mytsa-tab-page .layui-tab-content,
 	.mytsa-admin .mytsa-tab-page .layui-tab-content > div {

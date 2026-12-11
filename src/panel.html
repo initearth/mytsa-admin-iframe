@@ -19,9 +19,9 @@
 	</head>
 	<!-- 结 构 代 码 -->
 
-	<body class="layui-layout-body mytsa-admin">
+	<body id="tsa_home_iframe" class="layui-layout-body mytsa-admin">
 		<!-- 布 局 框 架 -->
-		<div class="layui-layout layui-layout-admin">
+		<div id="tsa_app" class="layui-layout layui-layout-admin">
 			<!-- 顶 部 样 式 -->
 			<div class="layui-header">
 				<!-- 菜 单 顶 部 -->
@@ -143,14 +143,15 @@
 					</ul>
 				</div>
 			</div>
-			<!-- 视 图 页 面 -->
-			<div class="layui-body">
-				<!-- 内 容 页 面 -->
+			<!-- 页 面 标 签 -->
+			<div id="tsa_app_tabs" class="layadmin-pagetabs mytsa-page-tabs">
 				<div id="content"></div>
 			</div>
+			<!-- 主 体 内 容 -->
+			<div id="tsa_app_body" class="layui-body"></div>
 
-			<!-- 遮 盖 层 -->
-			<div class="mytsa-cover"></div>
+			<!-- 辅 助 元 素：移 动 端 遮 罩 -->
+			<div class="mytsa-cover layadmin-body-shade"></div>
 			<!-- 加 载 动 画 -->
 			<div class="loader-wrapper">
 				<!-- 动 画 对 象 -->

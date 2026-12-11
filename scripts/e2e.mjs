@@ -521,6 +521,20 @@ try {
 		'标签工具栏下拉菜单未参考左侧菜单配色'
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
+	ok(
+		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
+		/class="layui-header"[\s\S]*class="layui-side[\s\S]*id="tsa_app_tabs"[^>]*class="layadmin-pagetabs[\s\S]*?id="tsa_app_body"[^>]*class="layui-body[\s\S]*?layadmin-body-shade/.test(
+			index.text
+		) &&
+			/--mytsa-body-left:230px/.test(adminBundle.text) &&
+			/\.mytsa-mini\{--mytsa-body-left:60px\}/.test(adminBundle.text) &&
+			/\.mytsa-admin \.mytsa-page-tabs\{[^}]*top:var\(--mytsa-header-height\)/.test(
+				adminBundle.text
+			) &&
+			/\.mytsa-tab-page>\.layui-tab-title\{[^}]*position:absolute/.test(mytsaBundle.text) &&
+			/\.mytsa-tab-page \.layui-tab-content\{[^}]*position:fixed/.test(mytsaBundle.text),
+		'页面标签容器未在主体内容上方或未同步侧栏偏移'
+	);
 	const themeModule = await request(base, '/component/mytsa/module/theme.js');
 	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
 	ok(
