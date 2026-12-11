@@ -80,7 +80,7 @@ function collectText(node, result = []) {
 	return result;
 }
 
-// 最小 jQuery 桩：只覆盖 tabPage 的标签新增、加载守卫与刷新路径
+// 最小 jQuery 桩：覆盖官方 tabs 生成的标签头/内容容器与 tabPage 的加载路径
 function loadModule() {
 	const state = {
 		frames: [],
@@ -91,7 +91,42 @@ function loadModule() {
 		api: null,
 		storageWrites: [],
 		selectors: [],
+		tabsEvents: {},
+		activeId: undefined,
+		refreshCalls: 0,
+		elem: 'content',
+		headerId: 'content-header',
+		bodyId: 'content-body',
 	};
+
+	function byLayId(nodes, selector) {
+		const match = /lay-id="([^"]*)"/.exec(selector);
+		return match ? nodes.filter((node) => String(node.attrs['lay-id']) === match[1]) : nodes;
+	}
+
+	function matches(node, selector) {
+		if (!selector) {
+			return true;
+		}
+		const layId = /lay-id(?:="([^"]*)")?/.exec(selector);
+		if (layId && layId.index >= 0 && selector.includes('lay-id')) {
+			if (node.attrs['lay-id'] === undefined) {
+				return false;
+			}
+			if (layId[1] !== undefined && String(node.attrs['lay-id']) !== layId[1]) {
+				return false;
+			}
+		}
+		const className = /^\.([\w-]+)/.exec(selector);
+		if (className && !node.classes.has(className[1])) {
+			return false;
+		}
+		const tag = /^([a-z]+)/i.exec(selector);
+		if (tag && node.tag !== tag[1]) {
+			return false;
+		}
+		return true;
+	}
 
 	function wrapper(nodes) {
 		const list = Array.isArray(nodes) ? nodes : nodes ? [nodes] : [];
@@ -121,6 +156,10 @@ function loadModule() {
 				return api;
 			},
 			attr(name, value) {
+				if (typeof name === 'object') {
+					list.forEach((node) => Object.assign(node.attrs, name));
+					return api;
+				}
 				if (value === undefined) {
 					return list[0] && list[0].attrs[name];
 				}
@@ -198,6 +237,13 @@ function loadModule() {
 			css() {
 				return api;
 			},
+			stop() {
+				return api;
+			},
+			fadeOut(time, callback) {
+				if (typeof callback === 'function') callback();
+				return api;
+			},
 			click() {
 				return api;
 			},
@@ -215,6 +261,7 @@ function loadModule() {
 				list.forEach((node) => {
 					const child = parseNode(String(value));
 					child.parent = node;
+					child.__pane = true;
 					node.children.push(child);
 					if (child.attrs['data-frameid'] !== undefined) {
 						state.frames.push(child);
@@ -229,7 +276,27 @@ function loadModule() {
 				});
 				return api;
 			},
+			removeClass(className) {
+				const names = String(className).split(/\s+/).filter(Boolean);
+				list.forEach((node) => {
+					names.forEach((name) => node.classes.delete(name));
+				});
+				return api;
+			},
 			find(selector) {
+				if (list[0] && list[0].__title && selector.includes('.title')) {
+					return wrapper(list[0].titleNode ? [list[0].titleNode] : []);
+				}
+				if (list[0] && list[0].__title && selector.includes('.layui-tabs-close')) {
+					return wrapper(list[0].closeNode ? [list[0].closeNode] : []);
+				}
+				if (list[0] && list[0].__pane && selector.includes('[data-frameid]')) {
+					return wrapper(
+						list[0].children.filter(
+							(child) => child.attrs['data-frameid'] !== undefined
+						)
+					);
+				}
 				return wrapper(query(selector));
 			},
 			remove() {
@@ -243,23 +310,27 @@ function loadModule() {
 				return api;
 			},
 			children(selector) {
+				state.selectors.push(selector || '');
 				const children = [];
 				list.forEach((node) => {
-					node.children.forEach((child) => {
-						if (!selector) {
-							children.push(child);
-							return;
-						}
-						const className = selector.replace(/^\./, '');
-						if (child.classes.has(className)) {
-							children.push(child);
-						}
-					});
+					if (node.__headerRoot) {
+						children.push(...state.titles);
+					} else if (node.__bodyRoot) {
+						children.push(...state.panes);
+					} else {
+						children.push(...node.children);
+					}
 				});
-				return wrapper(children);
+				const result = selector
+					? children.filter((node) => matches(node, selector))
+					: children;
+				return wrapper(result);
 			},
 			hasClass(className) {
 				return list.length > 0 && list[0].classes.has(className);
+			},
+			index() {
+				return list[0] ? state.titles.indexOf(list[0]) : -1;
 			},
 			outerWidth() {
 				return 100;
@@ -273,15 +344,24 @@ function loadModule() {
 
 	function query(selector) {
 		state.selectors.push(selector);
-		// 模拟浏览器的选择器解析：属性值未加引号且不是合法 CSS 标识符时直接报错
-		const attrMatch = /\[([a-zA-Z-]+)=([^\]'"]+)\]/.exec(selector);
-		if (attrMatch && !/^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(attrMatch[2])) {
-			throw new Error('Syntax error, unrecognized expression: ' + selector);
-		}
-		if (selector.includes('.layui-tab-item')) return state.panes;
+		if (selector.includes('.layui-tabs-item')) return byLayId(state.panes, selector);
 		if (selector.includes('[data-frameid]')) return state.frames;
-		if (selector.includes('li[lay-id]')) return state.titles;
-		if (selector.startsWith('#')) return [makeNode('div')];
+		if (selector.includes('.layui-tabs-header') && selector.includes('li')) {
+			return byLayId(state.titles, selector);
+		}
+		if (selector.includes('li[lay-id')) return byLayId(state.titles, selector);
+		if (selector.includes('.layui-tabs-close')) {
+			return state.titles.map((title) => title.closeNode).filter(Boolean);
+		}
+		if (selector.includes('.title')) {
+			return state.titles.map((title) => title.titleNode).filter(Boolean);
+		}
+		if (selector.startsWith('#')) {
+			const node = makeNode('div');
+			if (selector.includes('#' + state.headerId)) node.__headerRoot = true;
+			if (selector.includes('#' + state.bodyId)) node.__bodyRoot = true;
+			return [node];
+		}
 		return [];
 	}
 
@@ -292,24 +372,149 @@ function loadModule() {
 		return wrapper(input && input.__nodes ? input.__nodes : input);
 	}
 
-	$.each = function (list, callback) {
-		(list || []).forEach((item, index) => callback(index, item));
+	$.each = function (listData, callback) {
+		(listData || []).forEach((item, index) => callback(index, item));
 	};
 
-	const element = {
-		init() {},
-		on() {},
-		tabChange() {},
-		tabAdd(elem, options) {
-			// 新增标签只创建空内容容器，iframe 在首次激活时注入
-			const pane = makeNode('div', 'layui-tab-item');
+	function fireTabsEvent(name, data) {
+		(state.tabsEvents[name] || []).forEach((callback) => callback(data));
+	}
+
+	function findTitle(idOrIndex) {
+		return typeof idOrIndex === 'string'
+			? state.titles.find((title) => String(title.attrs['lay-id']) === idOrIndex)
+			: state.titles[idOrIndex];
+	}
+
+	function removeTitle(title) {
+		const index = state.titles.indexOf(title);
+		if (index < 0) {
+			return;
+		}
+		state.titles.splice(index, 1);
+		const id = title.attrs['lay-id'];
+		const paneIndex = state.panes.findIndex(
+			(pane) => String(pane.attrs['lay-id']) === String(id)
+		);
+		if (paneIndex >= 0) {
+			state.panes.splice(paneIndex, 1);
+		}
+		state.frames = state.frames.filter(
+			(frame) => String(frame.attrs['data-frameid']) !== String(id)
+		);
+	}
+
+	function changeTab(idOrIndex) {
+		const title = findTitle(idOrIndex);
+		if (!title) {
+			return;
+		}
+		state.activeId = title.attrs['lay-id'];
+		state.titles.forEach((item) => {
+			item.classes[item === title ? 'add' : 'delete']('layui-this');
+		});
+		state.panes.forEach((pane) => {
+			pane.classes[
+				String(pane.attrs['lay-id']) === String(state.activeId) ? 'add' : 'delete'
+			]('layui-show');
+		});
+		fireTabsEvent('afterChange(' + state.elem + ')', {
+			thisHeaderItem: wrapper(title),
+			index: state.titles.indexOf(title),
+		});
+	}
+
+	const tabs = {
+		render(options) {
+			state.elem = String(options.elem || '#content').replace(/^#/, '');
+			state.headerId = String(options.header[0]).replace(/^#/, '');
+			state.bodyId = String(options.body[0]).replace(/^#/, '');
+			return {};
+		},
+		on(event, callback) {
+			state.tabsEvents[event] = [...(state.tabsEvents[event] || []), callback];
+		},
+		add(elem, options) {
+			const closable = !/lay-closable="false"/.test(options.headerItem || '');
+			const title = makeNode('li');
+			title.__title = true;
+			title.attrs['lay-id'] = String(options.id);
+			if (!closable) {
+				title.attrs['lay-closable'] = 'false';
+			}
+			title.html = options.title;
+			const titleText = /class="title"[^>]*>([^<]*)</.exec(options.title || '');
+			const titleNode = makeNode('span', 'title');
+			titleNode.textContent = titleText ? titleText[1] : '';
+			titleNode.parent = title;
+			title.titleNode = titleNode;
+			if (closable) {
+				const close = makeNode('i', 'layui-tabs-close layui-icon layui-icon-close');
+				close.parent = title;
+				title.closeNode = close;
+			}
+			state.titles.push(title);
+
+			const pane = makeNode('div', 'layui-tabs-item');
+			pane.__pane = true;
 			pane.attrs['lay-id'] = String(options.id);
 			state.panes.push(pane);
 
-			const title = makeNode('li');
-			title.attrs['lay-id'] = String(options.id);
-			title.html = options.title;
-			state.titles.push(title);
+			if (typeof options.done === 'function') {
+				options.done({
+					headerItem: title,
+					bodyItem: pane,
+					options,
+				});
+			}
+		},
+		change(elem, idOrIndex, force) {
+			changeTab(idOrIndex, force);
+		},
+		close(elem, idOrIndex) {
+			const title = findTitle(idOrIndex);
+			if (!title || title.attrs['lay-closable'] === 'false') {
+				return;
+			}
+			const index = state.titles.indexOf(title);
+			const wasActive = title.classes.has('layui-this');
+			const next = state.titles[index + 1] || state.titles[index - 1];
+			removeTitle(title);
+			if (wasActive && next) {
+				changeTab(next.attrs['lay-id'], true);
+			}
+			fireTabsEvent('afterClose(' + state.elem + ')', {});
+		},
+		closeMult(elem, mode, index) {
+			const targetIndex =
+				index === undefined
+					? state.titles.findIndex((t) => t.attrs['lay-id'] === state.activeId)
+					: index;
+			const target = state.titles[targetIndex];
+			const targets = state.titles.filter(
+				(title, i) =>
+					title.attrs['lay-closable'] !== 'false' &&
+					(mode === 'all' ||
+						(mode === 'other' && i !== targetIndex) ||
+						(mode === 'right' && targetIndex < i) ||
+						(mode === 'left' && i < targetIndex))
+			);
+			targets.forEach(removeTitle);
+			if (target && !state.titles.includes(target) && state.titles.length) {
+				changeTab(state.titles[0].attrs['lay-id'], true);
+			}
+			fireTabsEvent('afterClose(' + state.elem + ')', {});
+		},
+		data() {
+			const title = findTitle(state.activeId);
+			return {
+				thisHeaderItem: title ? wrapper(title) : wrapper([]),
+				index: title ? state.titles.indexOf(title) : -1,
+				length: state.titles.length,
+			};
+		},
+		refresh() {
+			state.refreshCalls += 1;
 		},
 	};
 
@@ -348,7 +553,7 @@ function loadModule() {
 				});
 			},
 			jquery: $,
-			element,
+			tabs,
 			dropdown: {
 				render() {
 					return { config: { id: 1 } };
@@ -377,12 +582,29 @@ function loadModule() {
 		window: windowStub,
 	};
 	vm.runInNewContext(source, sandbox, { filename: modulePath });
-	state.api.option = { elem: 'content', tabMax: 10 };
-	return { ...state, $ };
+	return {
+		...state,
+		get refreshCalls() {
+			return state.refreshCalls;
+		},
+		$,
+	};
 }
 
-function addPage(env, id = 'grid') {
-	env.api.changePage({
+function render(env, options = {}) {
+	env.tab = env.api.render({
+		elem: 'content',
+		data: [],
+		index: 0,
+		session: false,
+		...options,
+	});
+	return env.tab;
+}
+
+function addPage(env, id = 'grid', renderOptions = {}) {
+	render(env, renderOptions);
+	env.tab.changePage({
 		id,
 		title: '栅格',
 		url: 'iframe/grid.html',
@@ -407,15 +629,13 @@ function errorNodes(frame) {
 describe('tabPage 惰性加载', () => {
 	it('初始/会话恢复时只加载当前标签，其余标签保持空容器', () => {
 		const env = loadModule();
-		env.api.render({
-			elem: 'content',
+		render(env, {
 			data: [
 				{ id: '10', title: '首页', url: 'iframe/home.html', close: false },
 				{ id: '20', title: '表格', url: 'iframe/table.html', close: true },
 				{ id: '30', title: '表单', url: 'iframe/form.html', close: true },
 			],
 			index: 0,
-			session: false,
 		});
 
 		assert.equal(env.titles.length, 3, '应渲染全部标签标题');
@@ -427,8 +647,8 @@ describe('tabPage 惰性加载', () => {
 			'未激活标签的内容容器应为空'
 		);
 		assert.equal(env.timers.size, 1, '未激活标签不应启动加载守卫定时器');
-		assert.match(env.titles[0].html, /role="button"/);
-		assert.match(env.titles[0].html, /aria-label="关闭标签"/);
+		assert.equal(env.titles[0].attrs['lay-closable'], 'false', '首页标签不可关闭');
+		assert.equal(env.titles[1].closeNode.attrs['aria-label'], '关闭标签');
 	});
 });
 
@@ -467,7 +687,7 @@ describe('tabPage 加载守卫', () => {
 		hint.parent = frame.parent;
 		frame.parent.children.push(hint);
 
-		env.api.refresh(false);
+		env.tab.refresh(false);
 		assert.equal((frame.events['load.mytsaGuard'] || []).length, 1, '刷新不应解绑加载守卫');
 		assert.equal((frame.events['load.mytsaRefresh'] || []).length, 1);
 		assert.equal(errorNodes(frame).length, 0, '刷新应清除旧的错误遮罩');
@@ -478,7 +698,7 @@ describe('tabPage 加载守卫', () => {
 		const frame = addPage(env);
 		const src = frame.attrs.src;
 
-		env.api.refresh(false);
+		env.tab.refresh(false);
 
 		assert.equal(frame.attrs.src, src, '加载中的 iframe 不应被再次设置 src');
 		assert.equal((frame.events['load.mytsaRefresh'] || []).length, 0, '不应绑定刷新回调');
@@ -493,15 +713,13 @@ describe('tabPage 加载守卫', () => {
 
 	it('session 为 false 时切换标签不写 sessionStorage', () => {
 		const env = loadModule();
-		env.api.option = { elem: 'content', tabMax: 10, session: false };
-		addPage(env);
+		addPage(env, 'grid', { session: false });
 		assert.deepEqual(env.storageWrites, [], '关闭会话时不应写入标签缓存');
 	});
 
 	it('session 为 true 时切换标签写入标签缓存', () => {
 		const env = loadModule();
-		env.api.option = { elem: 'content', tabMax: 10, session: true };
-		addPage(env);
+		addPage(env, 'grid', { session: true });
 		assert.ok(
 			env.storageWrites.some(([key]) => key.includes('-mytsa-tab-page-data')),
 			'开启会话时应写入标签缓存'
@@ -509,35 +727,61 @@ describe('tabPage 加载守卫', () => {
 	});
 });
 
-describe('tabPage 选择器', () => {
-	it('元素标识不是合法 CSS 标识符时 positionTab 仍能工作', () => {
-		const env = loadModule();
-		// render 返回携带 option 的新实例，elem 以数字开头时不是合法的 CSS 标识符
-		const tab = env.api.render({
-			elem: '1tab',
-			data: [{ id: '10', title: '首页', url: 'iframe/home.html', close: false }],
-			index: 0,
-			session: false,
-		});
-
-		// 属性值未加引号时浏览器会直接抛 unrecognized expression
-		assert.doesNotThrow(() => tab.positionTab());
+describe('tabPage 官方 tabs API', () => {
+	it('通过 tabs.render/add/change 创建与切换标签，不再使用 element.tabAdd', () => {
+		assert.doesNotMatch(source, /element\.tabAdd/);
+		assert.doesNotMatch(source, /element\.tabChange/);
+		assert.match(source, /tabs\.render\(/);
+		assert.match(source, /tabs\.add\(/);
+		assert.match(source, /tabs\.change\(/);
+		assert.match(source, /tabs\.close\(/);
+		assert.match(source, /tabs\.closeMult\(/);
 	});
 
-	it('positionTab 使用带引号的属性值选择器', () => {
-		const env = loadModule();
-		const tab = env.api.render({
-			elem: 'content',
-			data: [{ id: '10', title: '首页', url: 'iframe/home.html', close: false }],
-			index: 0,
-			session: false,
-		});
-		tab.positionTab();
+	it('监听官方 afterChange/afterClose 事件同步状态与会话', () => {
+		assert.match(source, /tabs\.on\(['"]afterChange/);
+		assert.match(source, /tabs\.on\(['"]afterClose/);
+	});
 
-		const selector = env.selectors.find(
-			(item) => item.includes('lay-filter') && item.includes('layui-tab-title')
+	it('positionTab 使用官方 tabs.refresh 滚动到当前标签', () => {
+		const env = loadModule();
+		const tab = render(env);
+		tab.positionTab();
+		assert.equal(env.refreshCalls, 1);
+	});
+
+	it('关闭当前标签后从状态与会话中移除对应项', () => {
+		const env = loadModule();
+		const tab = render(env, { session: true });
+		tab.changePage({ id: '20', title: '表格', url: 'iframe/table.html', close: true });
+		assert.equal(env.titles.length, 1);
+		tab.removeCurrentTab();
+		assert.equal(env.titles.length, 0);
+		assert.equal(tab.state.tabs.length, 0);
+		assert.ok(
+			env.storageWrites.some(
+				([key, value]) =>
+					key.endsWith('-mytsa-tab-page-data') &&
+					value === '[]' &&
+					!key.endsWith('-current')
+			),
+			'关闭后应写回空标签缓存'
 		);
-		assert.ok(selector, '应通过 lay-filter 定位标签标题');
-		assert.match(selector, /\[lay-filter='[^']+'\]/, '属性值必须加引号');
+	});
+
+	it('元素标识不是合法 CSS 标识符时仍能按 lay-id 定位标签', () => {
+		const env = loadModule();
+		const tab = render(env, {
+			elem: '1tab',
+			data: [{ id: '10', title: '首页', url: 'iframe/home.html', close: false }],
+		});
+		tab.changeTabTitleById('10', '新标题');
+		assert.equal(env.titles[0].titleNode.textContent, '新标题');
+		assert.ok(
+			env.selectors.some(
+				(selector) => selector.includes('lay-id="10"') && !selector.includes('lay-id=10')
+			),
+			'lay-id 属性值必须加引号'
+		);
 	});
 });

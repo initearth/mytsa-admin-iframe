@@ -19,10 +19,6 @@ body,
 	transition: all 0.3s;
 }
 
-.mytsa-admin .layui-header .layui-logo {
-	display: none;
-}
-
 .mytsa-admin .layui-logo .title {
 	font-size: 20px;
 }
@@ -465,22 +461,6 @@ body::after {
 	.mytsa-admin .layui-header {
 		left: 0px;
 		width: 100%;
-	}
-
-	.mytsa-admin .layui-header .layui-logo {
-		display: inline-block;
-		width: 60px;
-	}
-
-	.mytsa-admin .layui-header .layui-logo .logo {
-		display: inline-block;
-		width: 34px;
-		height: 34px;
-		vertical-align: middle;
-	}
-
-	.mytsa-admin .layui-header .layui-logo .title {
-		display: none;
 	}
 
 	.mytsa-admin .mytsa-cover {

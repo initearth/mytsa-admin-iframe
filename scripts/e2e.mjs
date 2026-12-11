@@ -486,22 +486,49 @@ try {
 			/关闭全部/.test(tabPageModule.text),
 		'标签页右键菜单缺失'
 	);
+	const tabPageSource = await readFile(
+		resolve(root, 'src', 'component', 'mytsa', 'module', 'tabPage.js'),
+		'utf8'
+	);
+	ok(
+		'标签页由 layui.tabs 官方 API 驱动',
+		/tabs\.render\(/.test(tabPageSource) &&
+			/tabs\.add\(/.test(tabPageSource) &&
+			/tabs\.change\(/.test(tabPageSource) &&
+			/tabs\.close\(/.test(tabPageSource) &&
+			/tabs\.closeMult\(/.test(tabPageSource) &&
+			/tabs\.on\(['"]afterChange/.test(tabPageSource) &&
+			/tabs\.on\(['"]afterClose/.test(tabPageSource) &&
+			!/element\.tabAdd/.test(tabPageSource) &&
+			!/layui-tab-title|layui-tab-content-staging/.test(tabPageSource),
+		'tabPage 仍在用旧 element.tab API 或残留临时容器'
+	);
 	ok(
 		'标签栏样式与配色方案独立联动',
-		/mytsa-tab-page>.layui-tab-title\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-tab\)/.test(
+		/\.mytsa-tabs>\.layui-tabs-scroll[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-tab\)/.test(
 			mytsaBundle.text
 		) &&
-			/mytsa-tab-page>.layui-tab-title li\{[^}]*color:var\(--scheme-tab-text\)/.test(
+			/\.mytsa-tabs \.layui-tabs-header li\{[^}]*color:var\(--scheme-tab-text\)/.test(
 				mytsaBundle.text
 			) &&
 			/--scheme-tab-border/.test(mytsaBundle.text)
 	);
 	ok(
-		'标签页激活圆点无右侧外边距',
-		!/\.mytsa-tab-page>\.layui-tab-title \.mytsa-tab-page-active\{[^}]*margin-right/.test(
+		'关闭标签图标 hover 使用主题背景与白色图标',
+		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)/.test(
+			mytsaBundle.text
+		) &&
+			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:#fff\b/.test(
+				mytsaBundle.text
+			),
+		'关闭标签图标 hover 背景或图标色不符合预期'
+	);
+	ok(
+		'标签页激活圆点与标题保持间距',
+		/\.mytsa-tabs \.layui-tabs-header \.mytsa-tab-page-active\{[^}]*margin-right:6px/.test(
 			mytsaBundle.text
 		),
-		'标签页激活圆点仍存在右侧外边距'
+		'标签页激活圆点与标题缺少间距'
 	);
 	ok(
 		'标签工具栏下拉菜单参考左侧菜单配色（背景与文字同侧栏）',
@@ -520,10 +547,19 @@ try {
 			),
 		'标签工具栏下拉菜单未参考左侧菜单配色'
 	);
+	ok(
+		'标签工具栏固定在标签栏最右侧',
+		/\.mytsa-tabs \.mytsa-tab-control\{[^}]*right:0/.test(mytsaBundle.text) &&
+			/\.mytsa-tabs \.layui-tabs-bar \.layui-icon-next\{[^}]*right:40px/.test(
+				mytsaBundle.text
+			) &&
+			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*padding-right:80px/.test(mytsaBundle.text),
+		'标签工具栏或滚动箭头位置不符合预期'
+	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
 		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
-		/class="layui-header"[\s\S]*class="layui-side[\s\S]*id="tsa_app_tabs"[^>]*class="layadmin-pagetabs[\s\S]*?id="tsa_app_body"[^>]*class="layui-body[\s\S]*?layadmin-body-shade/.test(
+		/class="layui-header"[\s\S]*class="layui-side[\s\S]*id="tsa_app_tabs"[^>]*class="layadmin-pagetabs[\s\S]*?id="content"[^>]*class="mytsa-tabs layui-tabs"[^>]*lay-options="\{closable: true, headerMode:'scroll'\}"[\s\S]*?id="content-header"[^>]*class="layui-tabs-header[\s\S]*?id="tsa_app_body"[^>]*class="layui-body[\s\S]*?layadmin-body-shade/.test(
 			index.text
 		) &&
 			/--mytsa-body-left:230px/.test(adminBundle.text) &&
@@ -531,9 +567,15 @@ try {
 			/\.mytsa-admin \.mytsa-page-tabs\{[^}]*top:var\(--mytsa-header-height\)/.test(
 				adminBundle.text
 			) &&
-			/\.mytsa-tab-page>\.layui-tab-title\{[^}]*position:absolute/.test(mytsaBundle.text) &&
-			/\.mytsa-tab-page \.layui-tab-content\{[^}]*position:fixed/.test(mytsaBundle.text),
-		'页面标签容器未在主体内容上方或未同步侧栏偏移'
+			/\.mytsa-tabs>\.layui-tabs-scroll[^{]*\{[^}]*position:absolute/.test(
+				mytsaBundle.text
+			) &&
+			/id="tsa_app_body"[^>]*class="layui-body"[^>]*>[\s\S]*?id="content-body"[^>]*class="layui-tabs-body mytsa-tabs-body[\s\S]*?id="content-loading"[^>]*class="mytsa-tab-page-loading/.test(
+				index.text
+			) &&
+			/\.mytsa-tabs-body\{[^}]*height:100%/.test(mytsaBundle.text) &&
+			/\.mytsa-tab-page-loading\{[^}]*position:absolute/.test(mytsaBundle.text),
+		'页面标签容器、内容区或加载遮罩结构不符合预期'
 	);
 	const themeModule = await request(base, '/component/mytsa/module/theme.js');
 	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
@@ -816,8 +858,8 @@ try {
 		'标签关闭与侧边伸缩具备无障碍属性',
 		/aria-label="侧边伸缩"/.test(index.text) &&
 			/aria-expanded="true"/.test(index.text) &&
-			/role="button"/.test(tabPageModule.text) &&
-			/aria-label="关闭标签"/.test(tabPageModule.text) &&
+			/role["']?\s*[:=]\s*["']button["']/.test(tabPageModule.text) &&
+			/aria-label["']?\s*[:=]\s*["']关闭标签["']/.test(tabPageModule.text) &&
 			/aria-expanded/.test(adminModule.text),
 		'缺少 aria-label/aria-expanded'
 	);

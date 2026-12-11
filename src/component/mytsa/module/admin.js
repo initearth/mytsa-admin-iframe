@@ -20,7 +20,7 @@ layui.define(
 
 		function updateDocumentTitle() {
 			// 关闭标签的瞬间 layui-this 可能短暂同时挂在两个 li 上，取最后一个
-			var $active = $('.layui-tab-title li.layui-this').last().find('span.title');
+			var $active = $('.layui-tabs-header li.layui-this').last().find('span.title');
 			var title = $active.length ? $active.first().text().trim() : '';
 			document.title = title ? title + ' - ' + baseTitle : baseTitle;
 		}
@@ -363,6 +363,9 @@ layui.define(
 
 				mytsaAdmin.instances.tabPage = tabPage.render({
 					elem: 'content',
+					headerElem: 'content-header',
+					bodyElem: 'content-body',
+					loadingElem: 'content-loading',
 					session: param.tab.session,
 					index: 0,
 					tabMax: param.tab.max,
@@ -425,10 +428,10 @@ layui.define(
 					// 窄屏收起侧栏由菜单的 change 回调统一处理，避免重复切换
 				});
 
-				var $active = $('#content .layui-tab-content .layui-show');
+				var $active = $('#content-body .layui-tabs-item.layui-show');
 				var frame = $active.find('iframe').get(0);
 				if (!$active.length) {
-					frame = $('#content iframe').get(0);
+					frame = $('#content-body iframe').get(0);
 				}
 				mytsaAdmin.frameReady = frameUtil.waitFrameLoad(frame);
 			};

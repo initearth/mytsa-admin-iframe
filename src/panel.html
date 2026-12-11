@@ -24,13 +24,6 @@
 		<div id="tsa_app" class="layui-layout layui-layout-admin">
 			<!-- 顶 部 样 式 -->
 			<div class="layui-header">
-				<!-- 菜 单 顶 部 -->
-				<div class="layui-logo">
-					<!-- 图 标 -->
-					<img class="logo" alt="MyTSA" width="34" height="34" decoding="async" />
-					<!-- 标 题 -->
-					<span class="title"></span>
-				</div>
 				<!-- 顶 部 左 侧 功 能 -->
 				<ul class="layui-nav layui-layout-left">
 					<li class="collapse layui-nav-item" lay-unselect>
@@ -145,10 +138,23 @@
 			</div>
 			<!-- 页 面 标 签 -->
 			<div id="tsa_app_tabs" class="layadmin-pagetabs mytsa-page-tabs">
-				<div id="content"></div>
+				<div
+					id="content"
+					class="mytsa-tabs layui-tabs"
+					lay-options="{closable: true, headerMode:'scroll'}"
+				>
+					<ul id="content-header" class="layui-tabs-header"></ul>
+				</div>
 			</div>
 			<!-- 主 体 内 容 -->
-			<div id="tsa_app_body" class="layui-body"></div>
+			<div id="tsa_app_body" class="layui-body">
+				<div id="content-body" class="layui-tabs-body mytsa-tabs-body"></div>
+				<div id="content-loading" class="mytsa-tab-page-loading">
+					<div class="ball-loader">
+						<span></span><span></span><span></span><span></span>
+					</div>
+				</div>
+			</div>
 
 			<!-- 辅 助 元 素：移 动 端 遮 罩 -->
 			<div class="mytsa-cover layadmin-body-shade"></div>

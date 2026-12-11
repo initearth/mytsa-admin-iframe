@@ -24,9 +24,12 @@
 @media print {
 	.mytsa-admin .layui-header,
 	.mytsa-admin .layui-side,
-	.mytsa-admin .mytsa-tab-page .layui-tab-title,
-	.mytsa-admin .mytsa-tab-page .layui-tab-control,
+	.mytsa-admin .mytsa-tabs .layui-tabs-scroll,
+	.mytsa-admin .mytsa-tabs .layui-tabs-header,
+	.mytsa-admin .mytsa-tabs .layui-tabs-bar,
+	.mytsa-admin .mytsa-tabs .mytsa-tab-control,
 	.mytsa-admin .mytsa-collapsed-pe,
+	.mytsa-admin .mytsa-tab-page-loading,
 	.mytsa-watermark-layer,
 	.mytsa-cover,
 	.loader-wrapper {
@@ -44,9 +47,9 @@
 	}
 
 	.mytsa-admin .mytsa-page-tabs,
-	.mytsa-admin .mytsa-tab-page,
-	.mytsa-admin .mytsa-tab-page .layui-tab-content,
-	.mytsa-admin .mytsa-tab-page .layui-tab-content > div {
+	.mytsa-admin .mytsa-tabs,
+	.mytsa-admin .mytsa-tabs-body,
+	.mytsa-admin .mytsa-tabs-body > div {
 		position: static !important;
 		display: block !important;
 		width: 100% !important;
@@ -57,7 +60,7 @@
 	}
 
 	/* iframe 无法跨文档分页，打印时让它占满一页高度，避免只截出顶部一小块 */
-	.mytsa-admin .mytsa-tab-page .layui-tab-content iframe {
+	.mytsa-admin .mytsa-tabs-body iframe {
 		display: block !important;
 		width: 100% !important;
 		height: 100vh !important;
