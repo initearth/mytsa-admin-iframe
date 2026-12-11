@@ -12,6 +12,9 @@ function loadIframe(options = {}) {
 	const state = { listeners: {}, vars: [], removed: [], classes: [] };
 
 	const documentElement = {
+		getAttribute(name) {
+			return name === 'data-theme-mode' ? options.themeMode || null : null;
+		},
 		classList: {
 			add(name) {
 				state.classes.push(name);
@@ -154,5 +157,20 @@ describe('iframe 主题消息', () => {
 			data: { type: 'other-message', vars: { '--brand': 'red' } },
 		});
 		assert.equal(env.state.vars.length, 0);
+	});
+
+	it('data-theme-mode 锁定暗黑模式时不被父窗口消息覆盖', () => {
+		const env = loadIframe({ themeMode: 'dark' });
+		const handler = env.state.listeners.message;
+
+		assert.equal(env.state.classes.indexOf('light'), -1, '锁定暗黑模式时不应添加 light 类');
+
+		handler({
+			origin: 'http://localhost',
+			source: env.parent,
+			data: { type: 'mytsa-theme', mode: 'light', vars: { '--brand': 'red' } },
+		});
+		assert.equal(env.state.classes.indexOf('light'), -1, '父窗口下发浅色模式时仍保持锁定');
+		assert.deepEqual(env.state.vars[0], ['--brand', 'red'], '强调色仍应正常同步');
 	});
 });

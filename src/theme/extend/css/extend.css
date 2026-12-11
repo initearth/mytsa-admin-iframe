@@ -1,4 +1,8 @@
-/* MyTSA 对 Layui 的样式扩展：由配色方案变量（--scheme-*）驱动的浅色适配 */
+/* MyTSA 对 Layui 的样式扩展：由 iframe 明暗模式变量驱动，底色与文字不随配色方案变化 */
+html {
+	--lay-color-primary: var(--global-selected-color, #16b777);
+}
+
 .iframe-container {
 	margin: 0px;
 	width: 100%;
@@ -6,7 +10,7 @@
 	box-sizing: border-box;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-body-bg, whitesmoke) calc(var(--skin-alpha, 1) * 100%),
+		var(--iframe-body-bg, whitesmoke) calc(var(--skin-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -16,25 +20,67 @@ html.mytsa-embedded body {
 }
 
 body {
-	color: var(--scheme-text, rgba(0, 0, 0, 0.85));
+	color: var(--iframe-text, rgba(0, 0, 0, 0.85));
 }
 
 .layui-card {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		var(--iframe-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
 		transparent
 	);
 	transition: background-color 0.3s;
 }
 
 .layui-card-header {
-	color: var(--scheme-text, rgba(0, 0, 0, 0.85));
-	border-bottom: 1px solid var(--scheme-border-muted, #eeeeee);
+	color: var(--iframe-text, rgba(0, 0, 0, 0.85));
+	border-bottom: 1px solid var(--iframe-border-muted, #eeeeee);
 }
 
 .layui-card-body {
-	color: var(--scheme-text, rgba(0, 0, 0, 0.85));
+	color: var(--iframe-text, rgba(0, 0, 0, 0.85));
+}
+
+.layui-btn {
+	background-color: var(--global-selected-color, #16b777);
+}
+
+.layui-btn.layui-btn-primary:hover {
+	border-color: var(--global-selected-color, #16b777);
+}
+
+.layui-btn.layui-btn-normal {
+	background-color: #1e9fff !important;
+}
+
+.layui-btn.layui-btn-danger {
+	background-color: #ff5722 !important;
+}
+
+.layui-btn.layui-btn-warm {
+	background-color: #ffb800 !important;
+}
+
+.layui-btn.layui-btn-primary {
+	background-color: transparent;
+}
+
+.layui-progress-bar {
+	background-color: var(--global-selected-color, #16b777);
+}
+
+.layui-input:focus,
+.layui-textarea:focus {
+	border-color: var(--global-selected-color, #16b777) !important;
+}
+
+.layui-tab-brief > .layui-tab-title .layui-this {
+	color: var(--global-selected-color, #16b777);
+}
+
+.layui-tab-brief > .layui-tab-more li.layui-this:after,
+.layui-tab-brief > .layui-tab-title .layui-this:after {
+	border-bottom: 2px solid var(--global-selected-color, #16b777);
 }
 
 .title-colorpicker {
@@ -45,7 +91,7 @@ body {
 .layui-bg-white {
 	background: color-mix(
 		in srgb,
-		var(--scheme-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		var(--iframe-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -71,7 +117,7 @@ body {
 }
 
 .layui-txt-green {
-	color: #16baaa !important;
+	color: var(--global-selected-color, #16b777) !important;
 }
 
 .layui-txt-cyan {
@@ -103,7 +149,7 @@ body {
 .layui-layer-page .layui-layer-content {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		var(--iframe-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
 		transparent
 	);
 }

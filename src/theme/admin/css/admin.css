@@ -216,6 +216,10 @@ body::after {
 	font-size: 15px;
 }
 
+.mytsa-admin .layui-header > .layui-nav.layui-layout-right {
+	padding: 0;
+}
+
 .mytsa-admin .layui-header .layui-layout-left .layui-nav-item > a,
 .mytsa-admin .layui-header .layui-layout-right .layui-nav-item > a {
 	position: relative;
@@ -277,6 +281,7 @@ body::after {
 	height: 32px;
 	margin: 14px 8px;
 	padding: 0 10px;
+	color: var(--scheme-text-muted) !important;
 }
 
 .mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle:hover {
@@ -293,7 +298,7 @@ body::after {
 	min-width: 48px;
 	margin-top: 0;
 	padding: 0 4px;
-	border-color: var(--scheme-header-text);
+	border-color: var(--scheme-text-muted);
 	background-color: transparent;
 }
 
@@ -301,12 +306,12 @@ body::after {
 	top: 3px;
 	width: 14px;
 	height: 14px;
-	background-color: var(--scheme-header-text);
+	background-color: var(--scheme-text-muted);
 }
 
 .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-switch > div {
 	margin-left: 18px;
-	color: var(--scheme-header-text) !important;
+	color: var(--scheme-text-muted) !important;
 	line-height: 20px;
 }
 

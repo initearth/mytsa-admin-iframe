@@ -81,7 +81,7 @@ body {
 .top-log-title span {
 	font-size: 32px;
 	font-weight: 700;
-	color: #16baaa;
+	color: #16b777;
 }
 
 .top-desc {
@@ -118,8 +118,8 @@ body {
 
 .tab-log-method-item > span:hover {
 	cursor: pointer;
-	color: #16baaa;
-	border-bottom: 2px solid #16baaa;
+	color: #16b777;
+	border-bottom: 2px solid #16b777;
 }
 
 .tab-log-verification {
@@ -156,7 +156,7 @@ body {
 }
 
 .greenText {
-	color: #16baaa;
+	color: #16b777;
 	cursor: pointer;
 }
 
@@ -190,7 +190,7 @@ body {
 
 .layui-btn {
 	border-radius: 4px;
-	background-color: #16baaa;
+	background-color: #16b777;
 }
 
 @media (min-width: 992px) and (max-width: 1200px) {

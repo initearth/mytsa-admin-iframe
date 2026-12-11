@@ -16,14 +16,30 @@
 		document.documentElement.classList.add('mytsa-embedded');
 	}
 
+	// 组件演示页可通过 data-theme-mode 锁定模式，避免父窗口切换主题时覆盖示例
+	var lockedMode = document.documentElement.getAttribute('data-theme-mode');
+	if (lockedMode !== 'light' && lockedMode !== 'dark') {
+		lockedMode = '';
+	}
+
 	// 页面默认带 light 类；HTML 已静态声明，这里兼容未声明的旧页面
-	document.documentElement.classList.add('light');
+	if (lockedMode !== 'dark') {
+		document.documentElement.classList.add('light');
+	}
 
 	// 暗色皮肤按需注入：浅色模式不下载 dark.css，进入暗色后再加载，
 	// 样式就绪后再统一挂 .dark，避免先暗后亮的闪烁。
 	var darkStyleState = 'idle';
 	var darkStyleWaiters = [];
 	var darkIntent = false;
+
+	// 历史缓存可能仍带配色方案派生的底色/文字，iframe 不再消费这些变量
+	var legacySurfaceVars = [
+		'--scheme-body-bg',
+		'--scheme-card-bg',
+		'--scheme-text',
+		'--scheme-border-muted',
+	];
 
 	function flushDarkStyleWaiters() {
 		var waiters = darkStyleWaiters;
@@ -74,26 +90,40 @@
 		}
 		var root = document.documentElement;
 		var style = root.style;
+		legacySurfaceVars.forEach(function (name) {
+			style.removeProperty(name);
+		});
 		if (data.reset) {
-			darkIntent = false;
-			root.classList.remove('dark');
-			root.classList.add('light');
+			if (lockedMode === 'dark') {
+				applyDarkMode(root);
+				if (themeMeta) {
+					themeMeta.setAttribute('content', '#17171a');
+				}
+				if (schemeMeta) {
+					schemeMeta.setAttribute('content', 'dark');
+				}
+			} else {
+				darkIntent = false;
+				root.classList.remove('dark');
+				root.classList.add('light');
+				if (themeMeta && defaultThemeColor) {
+					themeMeta.setAttribute('content', defaultThemeColor);
+				}
+				if (schemeMeta && defaultScheme) {
+					schemeMeta.setAttribute('content', defaultScheme);
+				}
+			}
 			(data.names || []).forEach(function (name) {
 				style.removeProperty(name);
 			});
-			if (themeMeta && defaultThemeColor) {
-				themeMeta.setAttribute('content', defaultThemeColor);
-			}
-			if (schemeMeta && defaultScheme) {
-				schemeMeta.setAttribute('content', defaultScheme);
-			}
 			// 重置配色不应清掉独立的 iframe 皮肤透明度
 			syncSkinFromParent();
 			return;
 		}
-		if (data.mode === 'dark') {
+		var mode = lockedMode || data.mode;
+		if (mode === 'dark') {
 			applyDarkMode(root);
-		} else if (data.mode === 'light') {
+		} else if (mode === 'light') {
 			darkIntent = false;
 			root.classList.remove('dark');
 			root.classList.add('light');
@@ -102,18 +132,21 @@
 			return;
 		}
 		Object.keys(data.vars).forEach(function (name) {
+			if (legacySurfaceVars.indexOf(name) !== -1) {
+				return;
+			}
 			if (/^--[a-z0-9-]+$/i.test(name)) {
 				style.setProperty(name, data.vars[name]);
 			}
 		});
-		if (data.mode === 'dark') {
+		if (mode === 'dark') {
 			if (themeMeta) {
 				themeMeta.setAttribute('content', '#17171a');
 			}
 			if (schemeMeta) {
 				schemeMeta.setAttribute('content', 'dark');
 			}
-		} else if (data.mode === 'light') {
+		} else if (mode === 'light') {
 			if (themeMeta && defaultThemeColor) {
 				themeMeta.setAttribute('content', defaultThemeColor);
 			}
@@ -162,6 +195,9 @@
 	var cachedTheme = themeStore.getJSON('theme-iframe-vars');
 	if (cachedTheme) {
 		applyThemeVars(cachedTheme);
+	}
+	if (lockedMode) {
+		applyThemeVars({ mode: lockedMode });
 	}
 
 	window.addEventListener('message', function (event) {

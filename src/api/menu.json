@@ -150,5 +150,29 @@
 				"href": "iframe/color.html"
 			}
 		]
+	},
+	{
+		"id": "component-gallery",
+		"title": "组件演示",
+		"icon": "layui-icon layui-icon-component",
+		"type": 0,
+		"children": [
+			{
+				"id": "component-gallery-dark",
+				"title": "暗黑模式",
+				"icon": "layui-icon layui-icon-moon",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/dark.html"
+			},
+			{
+				"id": "component-gallery-light",
+				"title": "默认模式",
+				"icon": "layui-icon layui-icon-light",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "iframe/light.html"
+			}
+		]
 	}
 ]

@@ -42,10 +42,11 @@
 			}
 		],
 		"dark": {
-			"side": "#000000",
-			"header": "#000000",
-			"tab": "#000000",
-			"logo": "#000000",
+			"side": "#23292e",
+			"header": "#141414",
+			"tab": "#1e1e1e",
+			"logo": "#23292e",
+			"body": "#1c1b22",
 			"selected": "#ffffff",
 			"headerText": "#ffffff",
 			"shades": ["#ffffff", "#d9d9d9", "#a6a6a6", "#737373", "#404040"]
@@ -89,13 +90,13 @@
 		{
 			"id": "0",
 			"label": "墨",
-			"side": "#4a4035",
-			"selected": "#36282b",
-			"logo": "#36282b",
-			"header": "#5b423a",
-			"headerText": "#FFFFFF",
-			"tab": "#36282b",
-			"shades": ["#f07c82", "#918072", "#624941", "#36292f", "#382129"]
+			"side": "#24262f",
+			"selected": "#16b777",
+			"logo": "#3a3d49",
+			"header": "#ffffff",
+			"headerText": "#333333",
+			"tab": "#ffffff",
+			"shades": ["#D1FAEA", "#8DF2C9", "#48EAA9", "#16B777", "#0D724A"]
 		},
 		{
 			"id": "1",

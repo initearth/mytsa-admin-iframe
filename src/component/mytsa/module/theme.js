@@ -46,10 +46,11 @@ layui.define(
 			disabled: 'rgba(0, 0, 0, 0.3)',
 		};
 		var DARK_SURFACE_FALLBACK = {
-			side: '#000000',
-			header: '#000000',
-			tab: '#000000',
-			logo: '#000000',
+			side: '#23292e',
+			header: '#141414',
+			tab: '#1e1e1e',
+			logo: '#23292e',
+			body: '#1c1b22',
 			selected: '#ffffff',
 			headerText: '#ffffff',
 			shades: ['#ffffff', '#d9d9d9', '#a6a6a6', '#737373', '#404040'],
@@ -141,6 +142,7 @@ layui.define(
 					header: d.header || DARK_SURFACE_FALLBACK.header,
 					tab: d.tab || DARK_SURFACE_FALLBACK.tab,
 					logo: d.logo || DARK_SURFACE_FALLBACK.logo,
+					body: d.body || DARK_SURFACE_FALLBACK.body,
 					selected: d.selected || DARK_SURFACE_FALLBACK.selected,
 					headerText: d.headerText || DARK_SURFACE_FALLBACK.headerText,
 					shades: d.shades || DARK_SURFACE_FALLBACK.shades,
@@ -179,7 +181,9 @@ layui.define(
 			return color;
 		}
 
-		var IFRAME_BACKGROUND_VARS = [
+		// 旧版本曾把配色方案派生的底色/文字写入 iframe，现由 iframe 的 light/dark 样式自行决定。
+		// 保留名单仅为清理历史缓存，不再下发；所有配色方案在此保持一致。
+		var IFRAME_LEGACY_SURFACE_VARS = [
 			'--scheme-body-bg',
 			'--scheme-card-bg',
 			'--scheme-text',
@@ -198,7 +202,7 @@ layui.define(
 			'--global-color-4',
 			'--global-color-5',
 		];
-		var IFRAME_VARS = IFRAME_BACKGROUND_VARS.concat(IFRAME_ACCENT_VARS);
+		var IFRAME_VARS = IFRAME_LEGACY_SURFACE_VARS.concat(IFRAME_ACCENT_VARS);
 
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
 		var DEFAULT_SKIN_OPACITY = 15;
@@ -339,7 +343,8 @@ layui.define(
 			return frames;
 		}
 
-		// full: 同步明暗意图与完整配色；accent: 仅强调色；reset: 兼容旧缓存清理
+		// full: 同步明暗意图与强调色；accent: 仅强调色；reset: 兼容旧缓存清理
+		// 配色方案的底色/文字不下发，iframe 由 light.css/dark.css 统一控制
 		// syncMode=visible 时不写缓存且只推可见 iframe，供滑块拖拽这类高频更新使用
 		function syncToIframe(scope, syncMode) {
 			var origin = window.location.origin;
@@ -352,8 +357,7 @@ layui.define(
 				store.remove('theme-iframe-vars');
 				payload = { type: 'mytsa-theme', reset: true, names: IFRAME_VARS };
 			} else {
-				var names = scope === 'full' ? IFRAME_VARS : IFRAME_ACCENT_VARS;
-				var vars = collectIframeVars(names);
+				var vars = collectIframeVars(IFRAME_ACCENT_VARS);
 				payload = { type: 'mytsa-theme', vars: vars };
 				if (scope === 'full') {
 					payload.mode = isDarkScheme() ? 'dark' : 'light';
@@ -446,9 +450,9 @@ layui.define(
 			);
 			style.setProperty(
 				'--scheme-tab-border',
-				isLightColor(tab) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.12)'
+				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
 			);
-			style.setProperty('--scheme-body-bg', darkContent ? side : '#F7F7F7');
+			style.setProperty('--scheme-body-bg', scheme.body || (darkContent ? side : '#F7F7F7'));
 			style.setProperty('--scheme-card-bg', darkContent ? tab : '#FAFAFA');
 			style.setProperty(
 				'--scheme-border-muted',
@@ -517,7 +521,7 @@ layui.define(
 				style.setProperty('--scheme-tab-text', getContrastText(tab));
 				style.setProperty(
 					'--scheme-tab-border',
-					isLightColor(tab) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.12)'
+					isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
 				);
 				style.setProperty(
 					'--scheme-body-bg',

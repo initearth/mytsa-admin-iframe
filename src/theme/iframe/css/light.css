@@ -1,5 +1,7 @@
 /* light.css：iframe 子页浅色模式的页面级配色 */
 html.light {
+	--iframe-body-bg: #f7f7f7;
+	--iframe-text: rgba(0, 0, 0, 0.85);
 	--iframe-scrollbar-thumb: #e6e6e6;
 	--iframe-scrollbar-corner: #f6f6f6;
 	--iframe-muted-text: #5f5f5f;
@@ -11,8 +13,8 @@ html.light {
 	--iframe-code-bg: #f6f6f6;
 	--iframe-log-bg: #f8f8f8;
 	--iframe-card-bg: #ffffff;
-	--iframe-primary: #16baaa;
-	--iframe-success: #16b777;
+	--iframe-primary: var(--global-selected-color, #16b777);
+	--iframe-success: var(--global-selected-color, #16b777);
 	--iframe-danger: #ff5722;
 }
 

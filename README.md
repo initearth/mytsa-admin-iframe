@@ -67,7 +67,10 @@ MyTSA
 │   ├── api/
 │   │   ├── mytsa.config.json       # 站点、菜单、主题、配色与皮肤配置
 │   │   ├── menu.json               # 菜单数据
-│   │   └── user.json / demo*.json  # iframe 示例数据
+│   │   ├── chinese-colors.json     # 中国传统色数据
+│   │   ├── component-color.json    # 请求演示与控制台预设数据
+│   │   ├── component-request.json  # 请求模块演示数据
+│   │   └── user.json               # 首页表格示例数据
 │   ├── component/
 │   │   ├── layui/                  # Layui 框架资源与扩展样式
 │   │   ├── mytsa/                  # 后台模块：菜单、标签页、主题

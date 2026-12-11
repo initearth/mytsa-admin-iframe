@@ -18,7 +18,7 @@
 	--lay-color-fill-2: rgba(255, 255, 255, 0.08);
 	--lay-color-fill-3: rgba(255, 255, 255, 0.12);
 	--lay-color-fill-4: rgba(255, 255, 255, 0.16);
-	--lay-color-primary: var(--global-selected-color, #16baaa);
+	--lay-color-primary: var(--global-selected-color, #16b777);
 	--lay-color-hover: var(--lay-color-fill-3);
 	--lay-color-active: var(--lay-color-fill-3);
 	--lay-shadow-1: 0 4px 6px rgba(0, 0, 0, 0.3), 0 1px 10px rgba(0, 0, 0, 0.2);
@@ -28,6 +28,8 @@
 html.dark {
 	background-color: var(--lay-color-bg-1);
 	color-scheme: dark;
+	--iframe-body-bg: var(--lay-color-bg-1);
+	--iframe-text: var(--lay-color-text-2);
 	--iframe-scrollbar-thumb: #484849;
 	--iframe-scrollbar-corner: #232324;
 	--iframe-muted-text: var(--lay-color-text-3);
@@ -132,6 +134,21 @@ html.mytsa-embedded .iframe-container {
 .dark .layui-form-select dl dd.layui-this {
 	background-color: var(--lay-color-active);
 	color: var(--lay-color-text-1);
+}
+
+.dark .layui-collapse,
+.dark .layui-colla-item,
+.dark .layui-colla-content {
+	border-color: var(--lay-color-border-2);
+}
+
+.dark .layui-colla-title {
+	color: var(--lay-color-text-1);
+	background-color: var(--lay-color-bg-2);
+}
+
+.dark .layui-colla-content {
+	color: var(--lay-color-text-2);
 }
 
 .dark .layui-table {

@@ -105,12 +105,19 @@ describe('主题配置', () => {
 		}
 	});
 
-	it('dark 模式使用固定黑色方案', async () => {
+	it('dark 模式使用固定参考配色方案', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const dark = config.theme.dark;
 		assert.ok(dark && typeof dark === 'object', 'theme.dark 必须是对象');
-		for (const field of ['side', 'header', 'tab', 'logo']) {
-			assert.match(dark[field], /^#000000$/i, `${field} 必须固定为黑色`);
+		const expected = {
+			side: '#23292e',
+			logo: '#23292e',
+			header: '#141414',
+			tab: '#1e1e1e',
+			body: '#1c1b22',
+		};
+		for (const [field, value] of Object.entries(expected)) {
+			assert.match(dark[field], new RegExp(`^${value}$`, 'i'), `${field} 固定配色不正确`);
 		}
 		for (const field of ['selected', 'headerText']) {
 			assert.match(dark[field], /^#ffffff$/i, `${field} 必须为白色`);

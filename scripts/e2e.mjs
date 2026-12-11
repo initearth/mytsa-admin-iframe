@@ -302,6 +302,29 @@ try {
 			),
 		'配色参考分组或中国传统色菜单缺失'
 	);
+	ok(
+		'菜单含组件演示 → 暗黑模式/默认模式',
+		Array.isArray(menuData) &&
+			menuData.some(
+				(group) =>
+					group &&
+					group.title === '组件演示' &&
+					Array.isArray(group.children) &&
+					group.children.some(
+						(child) =>
+							child &&
+							child.title === '暗黑模式' &&
+							/^iframe\/dark\.html(?:[?#]|$)/.test(child.href || '')
+					) &&
+					group.children.some(
+						(child) =>
+							child &&
+							child.title === '默认模式' &&
+							/^iframe\/light\.html(?:[?#]|$)/.test(child.href || '')
+					)
+			),
+		'组件演示分组或明暗模式菜单缺失'
+	);
 
 	const unstampedPages = [];
 	(function walkMenu(node) {
@@ -549,7 +572,8 @@ try {
 			/\.mytsa-tabs \.layui-tabs-header li\{[^}]*color:var\(--scheme-tab-text\)/.test(
 				mytsaBundle.text
 			) &&
-			/--scheme-tab-border/.test(mytsaBundle.text)
+			/--scheme-tab-border/.test(mytsaBundle.text),
+		'标签栏样式或边框变量缺失'
 	);
 	ok(
 		'关闭标签图标 hover 使用主题背景与白色图标',
@@ -663,6 +687,28 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
+		'默认主色为 #16b777',
+		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
+			configData.colors.some(
+				(color) =>
+					String(color.id) === '0' &&
+					String(color.side).toLowerCase() === '#24262f' &&
+					String(color.logo).toLowerCase() === '#3a3d49' &&
+					String(color.selected).toLowerCase() === '#16b777' &&
+					String(color.header).toLowerCase() === '#ffffff' &&
+					String(color.headerText).toLowerCase() === '#333333' &&
+					String(color.tab).toLowerCase() === '#ffffff'
+			) &&
+			/--global-selected-color:\s*#16b777\b/i.test(adminBundle.text) &&
+			/--global-color-3:\s*#16b777\b/i.test(adminBundle.text) &&
+			/--scheme-side:\s*#24262f\b/i.test(adminBundle.text) &&
+			/--scheme-logo:\s*#3a3d49\b/i.test(adminBundle.text) &&
+			/--scheme-header:\s*#ffffff\b/i.test(adminBundle.text) &&
+			/--scheme-tab:\s*#ffffff\b/i.test(adminBundle.text) &&
+			/--scheme-header-text:\s*#333333\b/i.test(adminBundle.text),
+		'默认主色或浅色模式兜底配色未统一'
+	);
+	ok(
 		'默认 light/dark 配色按文件拆分并合并进后台样式',
 		/theme\/admin\/css\/light\.css/.test(panelSource) &&
 			/theme\/admin\/css\/dark\.css/.test(panelSource) &&
@@ -706,6 +752,13 @@ try {
 			/--scheme-header-text/.test(themeModule.text) &&
 			/color:var\(--scheme-header-text\)/.test(adminBundle.text),
 		'headerText 配置、写入或样式消费缺失'
+	);
+	ok(
+		'顶栏右侧导航容器无额外内边距',
+		/\.mytsa-admin \.layui-header>\.layui-nav\.layui-layout-right\{padding:0\}/.test(
+			adminBundle.text
+		),
+		'右侧导航容器 padding 未移除'
 	);
 	ok(
 		'用户下拉菜单参考左侧菜单配色（背景与文字同侧栏）、无内边距且悬停用主题色高亮',
@@ -824,8 +877,14 @@ try {
 			/\.theme-mode-nav>a\.theme-mode-toggle:hover\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{/.test(adminBundle.text),
-		'顶栏开关缺失、未紧跟用户项或背景样式不正确'
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{/.test(adminBundle.text) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{[^}]*border-color:var\(--scheme-text-muted\)/.test(
+				adminBundle.text
+			) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch>i\{[^}]*background-color:var\(--scheme-text-muted\)/.test(
+				adminBundle.text
+			),
+		'顶栏开关缺失、未紧跟用户项或浅色态配色不正确'
 	);
 	ok(
 		'顶栏右侧图标统一具备更深的 hover 背景',
@@ -858,6 +917,10 @@ try {
 		'消息中心小红点未显式定位'
 	);
 	const iframeEntry = await request(base, '/component/iframe/iframe.js');
+	const iframeSource = await readFile(
+		resolve(root, 'src', 'component', 'iframe', 'iframe.js'),
+		'utf8'
+	);
 	const iframeBundle = await request(base, '/theme/iframe/css/iframe.bundle.css');
 	const lightCss = await request(base, '/theme/iframe/css/light.css');
 	const darkCss = await request(base, '/theme/iframe/css/dark.css');
@@ -874,9 +937,55 @@ try {
 			readFile(resolve(root, 'src', 'iframe', file), 'utf8')
 		)
 	);
+	const galleryScript = await request(base, '/theme/iframe/js/component-gallery.js');
+	const galleryLightPage = pageSources.find((item) => /iframe\/light\.html/.test(item.page));
+	const galleryDarkPage = pageSources.find((item) => /iframe\/dark\.html/.test(item.page));
+	ok(
+		'组件演示页按指定模式锁定并复用组件脚本',
+		galleryLightPage &&
+			galleryDarkPage &&
+			galleryScript.status === 200 &&
+			/<html[^>]*\bclass="[^"]*\blight\b[^"]*"[^>]*\bdata-theme-mode="light"/.test(
+				galleryLightPage.html
+			) &&
+			/<html[^>]*\bclass="[^"]*\bdark\b[^"]*"[^>]*\bdata-theme-mode="dark"/.test(
+				galleryDarkPage.html
+			) &&
+			/\.\.\/theme\/iframe\/css\/dark\.css/.test(galleryDarkPage.html) &&
+			/component-gallery\.js/.test(galleryLightPage.html) &&
+			/component-gallery\.js/.test(galleryDarkPage.html) &&
+			/data-theme-mode/.test(iframeEntry.text),
+		'组件演示页模式锁定、暗色样式或组件脚本缺失'
+	);
+	ok(
+		'组件演示脚本覆盖常用 Layui 组件',
+		galleryScript.status === 200 &&
+			/layui\.use\(/.test(galleryScript.text) &&
+			[
+				'table',
+				'laypage',
+				'layer',
+				'laydate',
+				'carousel',
+				'dropdown',
+				'tree',
+				'transfer',
+			].every((module) => new RegExp('[\'"]' + module + '[\'"]').test(galleryScript.text)) &&
+			/gallery-table/.test(galleryScript.text) &&
+			/gallery-carousel/.test(galleryScript.text),
+		'组件演示脚本模块或渲染调用缺失'
+	);
 	const themeSource = await readFile(
 		resolve(root, 'src', 'component', 'mytsa', 'module', 'theme.js'),
 		'utf8'
+	);
+	ok(
+		'标签栏边框在明暗模式下均与底色融合',
+		/--scheme-tab-border:\s*rgba\(0,\s*0,\s*0,\s*0\.05\)/.test(adminBundle.text) &&
+			/'--scheme-tab-border',\s*isLightColor\(tab\)\s*\?\s*'rgba\(0, 0, 0, 0\.05\)'\s*:\s*'rgba\(255, 255, 255, 0\.06\)'/.test(
+				themeSource
+			),
+		'标签栏边框透明度未降低'
 	);
 	ok(
 		'iframe.js 使用完整路径注册模块且不覆盖全局 base',
@@ -917,6 +1026,7 @@ try {
 			/--lay-color-text-1:\s*rgba\(255,\s*255,\s*255,\s*(?:0)?\.?8\)/.test(darkCss.text) &&
 			/--lay-color-primary/.test(darkCss.text) &&
 			/\.dark\s+\.layui-card/.test(darkCss.text) &&
+			/\.dark\s+\.layui-colla-title/.test(darkCss.text) &&
 			/classList\.add\(['"]dark['"]\)/.test(iframeEntry.text) &&
 			/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
 		`CSS HTTP ${darkCss.status} / JS HTTP ${iframeEntry.status}`
@@ -944,25 +1054,55 @@ try {
 		`浅色 CSS HTTP ${lightCss.status} / bundle HTTP ${iframeBundle.status} / 暗色 CSS HTTP ${darkCss.status}`
 	);
 	ok(
-		'dark 固定黑色方案且 light 保留配色联动',
-		configData.theme.dark &&
-			['side', 'header', 'tab', 'logo'].every(
-				(key) => configData.theme.dark[key] === '#000000'
+		'iframe 底色与文字不跟随配色方案（墨与其他方案一致）',
+		/--iframe-body-bg/.test(lightCss.text) &&
+			/--iframe-text/.test(lightCss.text) &&
+			/--iframe-body-bg/.test(darkCss.text) &&
+			/--iframe-text/.test(darkCss.text) &&
+			/--iframe-body-bg/.test(iframeBundle.text) &&
+			/--iframe-card-bg/.test(iframeBundle.text) &&
+			!/--scheme-body-bg/.test(iframeBundle.text) &&
+			!/--scheme-text/.test(iframeBundle.text) &&
+			/IFRAME_LEGACY_SURFACE_VARS/.test(themeSource) &&
+			!/IFRAME_BACKGROUND_VARS/.test(themeSource) &&
+			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
+			/legacySurfaceVars/.test(iframeSource) &&
+			/legacySurfaceVars\.indexOf\(name\)/.test(iframeSource),
+		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
+	);
+	ok(
+		'iframe 强调色跟随配色方案且默认回退 #16b777',
+		/--iframe-primary:\s*var\(--global-selected-color,\s*#16b777\)/i.test(iframeLightSource) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#16b777\)/i.test(
+				iframeBundle.text
 			) &&
+			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
+			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#16b777\)/i.test(darkCss.text),
+		'iframe 强调色未映射到配色方案或未回退默认主色'
+	);
+	ok(
+		'dark 固定参考配色方案且 light 保留配色联动',
+		configData.theme.dark &&
+			['side', 'logo'].every((key) => configData.theme.dark[key] === '#23292e') &&
+			configData.theme.dark.header === '#141414' &&
+			configData.theme.dark.tab === '#1e1e1e' &&
+			configData.theme.dark.body === '#1c1b22' &&
 			['selected', 'headerText'].every((key) => configData.theme.dark[key] === '#ffffff') &&
 			/function getDarkPalette\(\)/.test(themeSource) &&
 			/theme\.dark/.test(themeSource) &&
-			!/#141414|#1e1e1e/.test(themeSource) &&
+			/body:\s*d\.body\s*\|\|\s*DARK_SURFACE_FALLBACK\.body/.test(themeSource) &&
+			/scheme\.body\s*\|\|/.test(themeSource) &&
 			/root\.classList\.toggle\(['"]dark['"]/.test(themeSource) &&
 			/if \(isDarkScheme\(\)\) \{[\s\S]{0,120}?return;/.test(themeSource) &&
 			/payload\.mode = isDarkScheme\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
-			/scope === 'full' \? IFRAME_VARS : IFRAME_ACCENT_VARS/.test(themeSource) &&
+			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
 			/function applyPresetColor\([\s\S]{0,800}?syncToIframe\('full'\)/.test(themeSource) &&
-			/['"]light['"]\s*===\s*[\w$]+\.mode|\.mode\s*===\s*['"]light['"]/.test(
+			/['"]light['"]\s*===\s*[\w$]+|\.mode\s*===\s*['"]light['"]|\bmode\s*===\s*['"]light['"]/.test(
 				iframeEntry.text
 			) &&
 			/html\.dark/.test(adminBundle.text),
-		'dark 未固定黑色、自定义配色仍覆盖 dark 或 light 未同步完整配色'
+		'dark 固定配色、body 变量或 light 联动缺失'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');
