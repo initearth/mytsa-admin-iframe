@@ -1,0 +1,81 @@
+/* dark.css：后台外壳与 Layui 组件在深色模式下的固定黑底适配 */
+html.dark {
+	color-scheme: dark;
+}
+
+html.dark,
+html.dark body {
+	background-color: var(--scheme-body-bg);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-logo {
+	color: var(--scheme-side-text) !important;
+}
+
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-this > a,
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-this > a:hover,
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a,
+html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a:hover {
+	color: var(--scheme-selected-text) !important;
+}
+
+html.dark .layui-layer:not(.layer-anim-right),
+html.dark .layui-layer:not(.layer-anim-right) .layui-layer-content {
+	background-color: var(--scheme-card-bg);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-layer-title {
+	background-color: var(--scheme-header);
+	color: var(--scheme-header-text);
+	border-bottom-color: var(--scheme-border-muted);
+}
+
+html.dark .layui-layer-btn {
+	background-color: var(--scheme-card-bg);
+	border-top-color: var(--scheme-border-muted);
+}
+
+html.dark .layui-layer-btn a {
+	background-color: var(--scheme-subtle-fill);
+	border-color: var(--scheme-side-border);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-layer-btn .layui-layer-btn0 {
+	background-color: var(--global-selected-color);
+	border-color: var(--global-selected-color);
+	color: var(--scheme-selected-text);
+}
+
+html.dark .layui-input,
+html.dark .layui-select,
+html.dark .layui-textarea {
+	background-color: var(--scheme-tab);
+	border-color: var(--scheme-tab-border);
+	color: var(--scheme-text);
+}
+
+html.dark .layui-form-select dl {
+	background-color: var(--scheme-side);
+	border-color: var(--scheme-side-border);
+	color: var(--scheme-side-text);
+}
+
+html.dark .layui-form-select dl dd,
+html.dark .layui-form-select dl dt {
+	color: var(--scheme-side-text);
+}
+
+html.dark .layui-form-select dl dd.layui-this,
+html.dark .layui-form-select dl dd:hover {
+	background-color: var(--global-selected-color);
+	color: var(--scheme-selected-text);
+}
+
+html.dark .layui-btn-primary {
+	background-color: var(--scheme-subtle-fill);
+	border-color: var(--scheme-side-border);
+	color: var(--scheme-text);
+}

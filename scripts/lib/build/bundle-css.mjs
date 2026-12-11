@@ -30,8 +30,8 @@ export async function bundleMytsaCss(distDir) {
 	]);
 }
 
-// 项目自有样式：合并 admin.css / variables.css / reset.css，首页样式请求 5 → 3
-const ADMIN_SOURCES = ['admin.css', 'variables.css', 'reset.css'];
+// 项目自有样式：合并结构样式与 light/dark 模式样式，首页样式请求 6 → 3
+const ADMIN_SOURCES = ['admin.css', 'light.css', 'dark.css', 'reset.css'];
 
 export async function bundleAdminCss(distDir) {
 	const cssDir = join(distDir, 'theme', 'admin', 'css');
@@ -41,7 +41,7 @@ export async function bundleAdminCss(distDir) {
 	}
 	await writeFile(join(cssDir, 'admin.bundle.css'), content);
 
-	// 合并后这两份只被 panel.html 引用，删除避免产物冗余；variables.css 保留作为合并源
+	// 合并后结构/重置样式不再被引用，删除避免产物冗余；light.css/dark.css 保留为模式样式源
 	await Promise.all([
 		rm(join(cssDir, 'admin.css'), { force: true }),
 		rm(join(cssDir, 'reset.css'), { force: true }),
@@ -51,7 +51,7 @@ export async function bundleAdminCss(distDir) {
 	const html = await readFile(htmlPath, 'utf8');
 	const next = html
 		.replace(
-			/[ \t]*<link\b[^>]*href="theme\/admin\/css\/(?:variables|reset)\.css"[^>]*>\r?\n/g,
+			/[ \t]*<link\b[^>]*href="theme\/admin\/css\/(?:light|dark|reset)\.css(?:\?[^"]*)?"[^>]*>\r?\n/g,
 			''
 		)
 		.replace(

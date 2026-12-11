@@ -49,7 +49,8 @@ async function createFixture() {
 	);
 	await writeFile(join(dir, 'theme', 'admin', 'js', 'app.js'), 'window.app = 1;\n', 'utf8');
 	await writeFile(join(dir, 'theme', 'admin', 'css', 'admin.css'), '.admin{}\n', 'utf8');
-	await writeFile(join(dir, 'theme', 'admin', 'css', 'variables.css'), ':root{}\n', 'utf8');
+	await writeFile(join(dir, 'theme', 'admin', 'css', 'light.css'), ':root{}\n', 'utf8');
+	await writeFile(join(dir, 'theme', 'admin', 'css', 'dark.css'), 'html.dark{}\n', 'utf8');
 	await writeFile(join(dir, 'theme', 'admin', 'css', 'reset.css'), '.reset{}\n', 'utf8');
 	await writeFile(
 		join(dir, 'panel.html'),
@@ -58,7 +59,8 @@ async function createFixture() {
 			'<html>',
 			'<head>',
 			'<link rel="stylesheet" href="theme/admin/css/admin.css">',
-			'<link rel="stylesheet" href="theme/admin/css/variables.css">',
+			'<link rel="stylesheet" href="theme/admin/css/light.css">',
+			'<link rel="stylesheet" href="theme/admin/css/dark.css">',
 			'<link rel="stylesheet" href="theme/admin/css/reset.css">',
 			'</head>',
 			'<body>',
@@ -251,18 +253,19 @@ describe('构建子步骤', () => {
 		);
 		assert.match(bundle, /\.admin\{\}/);
 		assert.match(bundle, /:root\{\}/);
+		assert.match(bundle, /html\.dark\{\}/);
 		assert.match(bundle, /\.reset\{\}/);
 
 		const html = await readFile(join(fixtureDir, 'panel.html'), 'utf8');
 		assert.match(html, /theme\/admin\/css\/admin\.bundle\.css/);
 		assert.doesNotMatch(html, /theme\/admin\/css\/admin\.css"/);
-		assert.doesNotMatch(html, /variables\.css/);
+		assert.doesNotMatch(html, /light\.css/);
+		assert.doesNotMatch(html, /dark\.css/);
 		assert.doesNotMatch(html, /reset\.css/);
 
-		// variables.css 保留作为合并源
-		assert.ok(
-			await readFile(join(fixtureDir, 'theme', 'admin', 'css', 'variables.css'), 'utf8')
-		);
+		// light.css / dark.css 保留作为模式样式源
+		assert.ok(await readFile(join(fixtureDir, 'theme', 'admin', 'css', 'light.css'), 'utf8'));
+		assert.ok(await readFile(join(fixtureDir, 'theme', 'admin', 'css', 'dark.css'), 'utf8'));
 		await assert.rejects(() =>
 			readFile(join(fixtureDir, 'theme', 'admin', 'css', 'admin.css'), 'utf8')
 		);

@@ -617,6 +617,15 @@ try {
 	);
 	const themeModule = await request(base, '/component/mytsa/module/theme.js');
 	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
+	const panelSource = await readFile(resolve(root, 'src', 'panel.html'), 'utf8');
+	const adminLightCss = await readFile(
+		resolve(root, 'src', 'theme', 'admin', 'css', 'light.css'),
+		'utf8'
+	);
+	const adminDarkCss = await readFile(
+		resolve(root, 'src', 'theme', 'admin', 'css', 'dark.css'),
+		'utf8'
+	);
 	ok(
 		'侧栏底部链接容器与侧栏同宽',
 		/\.mytsa-admin \.layui-side-scroll\{[^}]*width:230px/.test(adminBundle.text) &&
@@ -652,6 +661,21 @@ try {
 			/--global-header-color/.test(themeModule.text) &&
 			/--global-color-/.test(themeModule.text),
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
+	);
+	ok(
+		'默认 light/dark 配色按文件拆分并合并进后台样式',
+		/theme\/admin\/css\/light\.css/.test(panelSource) &&
+			/theme\/admin\/css\/dark\.css/.test(panelSource) &&
+			!/theme\/admin\/css\/variables\.css/.test(panelSource) &&
+			/:root\s*\{[\s\S]*--global-selected-color/.test(adminLightCss) &&
+			/--scheme-side/.test(adminLightCss) &&
+			!/html\.dark\s*\{/.test(adminLightCss) &&
+			/html\.dark\s*\{/.test(adminDarkCss) &&
+			/color-scheme:\s*dark/.test(adminDarkCss) &&
+			/--scheme-text/.test(adminDarkCss) &&
+			/:root\{[^}]*--global-selected-color/.test(adminBundle.text) &&
+			/html\.dark/.test(adminBundle.text),
+		'light.css/dark.css 拆分或 admin.bundle.css 合并缺失'
 	);
 	ok(
 		'语义配色变量与 WCAG 对比度逻辑已构建',

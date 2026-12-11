@@ -42,6 +42,9 @@ const REQUIRED_FILES = [
 	'theme/request/js/request.config.js',
 	'component/mytsa/css/mytsa.css',
 	'theme/login/css/login.css',
+	'theme/admin/css/admin.bundle.css',
+	'theme/admin/css/light.css',
+	'theme/admin/css/dark.css',
 
 	'api/mytsa.config.json',
 	'api/menu.json',
