@@ -1,6 +1,7 @@
 node_modules/
 dist/
 src/component/layui/
+src/api/chinese-colors.json
 src/theme/plugin/
 src/theme/admin/images/
 src/theme/login/images/
