@@ -8,6 +8,15 @@
 	);
 }
 
+/* 子菜单沿用 Layui 的深色叠层，但叠层透明度需随左侧菜单滑块一起变化 */
+.mytsa-nav-tree .layui-nav-child {
+	background-color: color-mix(
+		in srgb,
+		rgba(0, 0, 0, 0.3) calc(var(--skin-menu-alpha, 1) * 100%),
+		transparent
+	);
+}
+
 .mytsa-nav-tree .layui-nav-item > a {
 	height: 50px;
 	line-height: 50px;

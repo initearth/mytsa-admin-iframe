@@ -870,6 +870,24 @@ try {
 		'三区背景透明度未独立配置或样式未按区域消费'
 	);
 	ok(
+		'左侧子菜单透明度跟随左侧菜单滑块',
+		/\.mytsa-nav-tree \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.3\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
+			mytsaBundle.text
+		),
+		'左侧子菜单背景未按左侧菜单透明度缩放'
+	);
+	ok(
+		'内容区背景按明暗模式固定且不随配色方案变化',
+		/#tsa_app_body\.layui-body\{background-color:#f2f2f2\}/i.test(adminBundle.text) &&
+			/html\.dark #tsa_app_body\.layui-body\{background-color:#17171a\}/i.test(
+				adminBundle.text
+			) &&
+			!/#tsa_app_body\.layui-body\{[^}]*var\(--(?:scheme-body-bg|skin-body-alpha)/.test(
+				adminBundle.text
+			),
+		'内容区背景未按明暗模式固定或仍消费配色变量'
+	);
+	ok(
 		'背景蒙层颜色与透明度合并在取色器中配置',
 		/skin-mask-color/.test(themeModule.text) &&
 			/alpha:[^\s,}]/.test(themeModule.text) &&
