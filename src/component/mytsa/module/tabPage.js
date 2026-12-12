@@ -500,39 +500,6 @@ layui.define(
 			boundUiElems[elem] = true;
 			var $root = $('#' + elem);
 
-			// layui.tabs 的滚动条只提供左右翻页，这里补一个悬停菜单入口
-			$root.children('.mytsa-tab-control').remove();
-			$root.append(
-				'<div class="mytsa-tab-control"><i class="layui-icon layui-icon-down mytsa-tab-tool" role="button" tabindex="0" aria-label="标签操作" title="标签操作"></i></div>'
-			);
-
-			dropdown.render({
-				elem: '#' + elem + ' .mytsa-tab-tool',
-				className: 'mytsa-tab-tool-dropdown',
-				trigger: 'hover',
-				data: [
-					{
-						title: '关 闭 当 前',
-						id: 1,
-					},
-					{
-						title: '关 闭 其 他',
-						id: 2,
-					},
-					{
-						title: '关 闭 全 部',
-						id: 3,
-					},
-				],
-				click: function (obj) {
-					var context = renderContext[elem];
-					if (!context) {
-						return;
-					}
-					handleTabMenuAction(obj.id, currentTabId(elem, context.state), context.option);
-				},
-			});
-
 			$root
 				.on('mousedown', '.layui-tabs-header > li[lay-id]', function (e) {
 					if (e.buttons !== 4) {

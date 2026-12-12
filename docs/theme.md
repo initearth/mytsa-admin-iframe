@@ -74,7 +74,7 @@
 - **框架主题**（`skin-body-opacity`）— 控制 `layui-body` 背景的不透明度
 - **内容组件**（`skin-iframe-opacity`）— 控制 iframe 背景的不透明度
 
-透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-tab-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` / 深色 `#17171a` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。
+透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-tab-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` / 深色 `#17171a` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--scheme-tab` 实底并置于 tab 列表之上，不随顶栏标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
 
 滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
 

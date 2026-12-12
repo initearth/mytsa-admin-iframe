@@ -32,8 +32,7 @@
 
 .mytsa-tabs > .layui-tabs-scroll,
 .mytsa-tabs .layui-tabs-header li,
-.mytsa-tabs .layui-tabs-bar .layui-icon,
-.mytsa-tabs .mytsa-tab-control > .mytsa-tab-tool {
+.mytsa-tabs .layui-tabs-bar .layui-icon {
 	transition:
 		background-color 0.3s,
 		color 0.3s,
@@ -44,13 +43,15 @@
 	height: 100%;
 }
 
-/* 普通模式下给最右侧工具栏留位；滚动模式由滚动容器统一留位 */
+/* 滚动模式给右侧箭头留位 */
 .mytsa-tabs > .layui-tabs-header {
 	padding: 0 40px 0 0 !important;
 }
 
 .mytsa-tabs > .layui-tabs-scroll {
-	padding-right: 80px;
+	padding-right: 40px;
+	border-left: 0;
+	border-right: 0;
 }
 
 .mytsa-tabs .layui-tabs-header li {
@@ -102,20 +103,18 @@
 	transform: scale(1.1);
 }
 
+/* 滚动箭头显式使用标签栏实底，避免透明度调节时透出下方 tab 列表 */
 .mytsa-tabs .layui-tabs-bar .layui-icon {
 	top: 0;
 	height: var(--mytsa-tab-height, 42px);
 	line-height: var(--mytsa-tab-height, 42px);
 	width: 40px;
 	border: 1px solid var(--scheme-tab-border);
-	background-color: color-mix(
-		in srgb,
-		var(--scheme-tab) calc(var(--skin-header-tab-alpha, 1) * 100%),
-		transparent
-	);
+	background-color: var(--scheme-tab);
 	box-shadow: none;
 	color: var(--scheme-tab-text);
 	text-align: center;
+	z-index: 1;
 }
 
 .mytsa-tabs .layui-tabs-bar .layui-icon-prev {
@@ -125,41 +124,13 @@
 
 .mytsa-tabs .layui-tabs-bar .layui-icon-next {
 	left: auto;
-	right: 40px;
+	right: 0;
 	border-right: 0;
 	border-left: 1px solid var(--scheme-tab-border);
 }
 
 .mytsa-tabs .layui-tabs-bar .layui-icon.layui-disabled {
 	color: color-mix(in srgb, var(--scheme-tab-text) 40%, transparent);
-}
-
-.mytsa-tabs .mytsa-tab-control {
-	position: absolute;
-	top: 0;
-	right: 0;
-	height: var(--mytsa-tab-height, 42px);
-	z-index: 1001;
-	pointer-events: none;
-}
-
-.mytsa-tabs .mytsa-tab-control > .mytsa-tab-tool {
-	position: absolute;
-	top: 0;
-	right: 0;
-	height: var(--mytsa-tab-height, 42px);
-	line-height: var(--mytsa-tab-height, 42px);
-	width: 40px;
-	pointer-events: auto;
-	background-color: color-mix(
-		in srgb,
-		var(--scheme-tab) calc(var(--skin-header-tab-alpha, 1) * 100%),
-		transparent
-	);
-	border-right: 1px solid var(--scheme-tab-border);
-	border-left: 1px solid var(--scheme-tab-border);
-	color: var(--scheme-tab-text);
-	text-align: center;
 }
 
 .mytsa-tabs-body {

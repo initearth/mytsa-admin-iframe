@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -11,12 +12,13 @@ export async function bundleMytsaCss(distDir) {
 	}
 	await writeFile(join(cssDir, 'mytsa.bundle.css'), content);
 
-	// 样式由 mytsa.js 通过 layui.link 注入，改写入口指向合并后的 bundle
+	// 样式由 mytsa.js 通过 layui.link 注入；带内容戳，避免浏览器缓存旧样式
+	const cssVersion = createHash('sha256').update(content).digest('hex').slice(0, 10);
 	const jsPath = join(distDir, 'component', 'mytsa', 'mytsa.js');
 	const js = await readFile(jsPath, 'utf8');
 	const next = js.replace(
 		/layui\.link\(\[\s*rootPath \+ 'css\/mytsa\.css',\s*rootPath \+ 'css\/module\/menu\.css',\s*rootPath \+ 'css\/module\/tabPage\.css',\s*\]\)/,
-		"layui.link(rootPath + 'css/mytsa.bundle.css')"
+		`layui.link(rootPath + 'css/mytsa.bundle.css?v=${cssVersion}')`
 	);
 	if (next !== js) {
 		await writeFile(jsPath, next);

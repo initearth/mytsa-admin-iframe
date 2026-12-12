@@ -531,10 +531,10 @@ try {
 
 	const mytsaEntry = await request(base, '/component/mytsa/mytsa.js');
 	ok(
-		'mytsa.js 通过 layui.link 模块化加载样式',
+		'mytsa.js 通过带版本戳的 layui.link 模块化加载样式',
 		mytsaEntry.status === 200 &&
 			/layui\.link\(/.test(mytsaEntry.text) &&
-			/mytsa\.bundle\.css/.test(mytsaEntry.text)
+			/mytsa\.bundle\.css\?v=[0-9a-f]{10}/.test(mytsaEntry.text)
 	);
 	ok(
 		'mytsa.js 使用完整路径注册模块且不覆盖全局 base',
@@ -595,6 +595,14 @@ try {
 			/关闭全部/.test(tabPageModule.text),
 		'标签页右键菜单缺失'
 	);
+	ok(
+		'标签栏无工具栏入口，仅保留右键菜单',
+		tabPageModule.status === 200 &&
+			!/mytsa-tabs-control/.test(tabPageModule.text) &&
+			!/layadmin-tabs-select/.test(tabPageModule.text) &&
+			!/layadmin-event/.test(tabPageModule.text),
+		'标签栏仍保留工具栏入口'
+	);
 	const tabPageSource = await readFile(
 		resolve(root, 'src', 'component', 'mytsa', 'module', 'tabPage.js'),
 		'utf8'
@@ -641,7 +649,7 @@ try {
 		'标签页激活圆点与标题缺少间距'
 	);
 	ok(
-		'标签工具栏下拉菜单参考左侧菜单配色（背景与文字同侧栏）',
+		'标签右键菜单参考左侧菜单配色（背景与文字同侧栏）',
 		/mytsa-tab-tool-dropdown/.test(tabPageModule.text) &&
 			/\.mytsa-tab-tool-dropdown\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-side\)/.test(
 				mytsaBundle.text
@@ -655,16 +663,13 @@ try {
 			/\.mytsa-tab-tool-dropdown \.layui-menu li:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)!important/.test(
 				mytsaBundle.text
 			),
-		'标签工具栏下拉菜单未参考左侧菜单配色'
+		'标签右键菜单未参考左侧菜单配色'
 	);
 	ok(
-		'标签工具栏固定在标签栏最右侧',
-		/\.mytsa-tabs \.mytsa-tab-control\{[^}]*right:0/.test(mytsaBundle.text) &&
-			/\.mytsa-tabs \.layui-tabs-bar \.layui-icon-next\{[^}]*right:40px/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*padding-right:80px/.test(mytsaBundle.text),
-		'标签工具栏或滚动箭头位置不符合预期'
+		'滚动箭头固定在标签栏最右侧且预留空间正确',
+		/\.mytsa-tabs \.layui-tabs-bar \.layui-icon-next\{[^}]*right:0/.test(mytsaBundle.text) &&
+			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*padding-right:40px/.test(mytsaBundle.text),
+		'滚动箭头位置或预留空间不符合预期'
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
@@ -895,6 +900,17 @@ try {
 		'左侧子菜单背景未按左侧菜单透明度缩放'
 	);
 	ok(
+		'标签滚动箭头使用实底遮挡且不随顶栏透明度透出',
+		/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*background-color:var\(--scheme-tab\)/.test(
+			mytsaBundle.text
+		) &&
+			/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*z-index:1/.test(mytsaBundle.text) &&
+			!/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*var\(--skin-header-tab-alpha/.test(
+				mytsaBundle.text
+			),
+		'标签滚动箭头未使用实底或仍随顶栏透明度透出'
+	);
+	ok(
 		'内容区默认底色固定，启用皮肤后按框架透明度联动',
 		/#tsa_app_body\.layui-body\{background-color:#f2f2f2\}/i.test(adminBundle.text) &&
 			/html\.dark #tsa_app_body\.layui-body\{background-color:#17171a\}/i.test(
@@ -1097,6 +1113,12 @@ try {
 			/layui\.request/.test(themeSource) &&
 			/data-select-color/.test(themeModule.text),
 		'主题模块未从配置的数据源加载配色方案'
+	);
+	ok(
+		'标签滚动容器无左右边框',
+		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-left:0/.test(mytsaBundle.text) &&
+			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-right:0/.test(mytsaBundle.text),
+		'标签滚动容器仍保留左右边框'
 	);
 	ok(
 		'标签栏边框在明暗模式下均与底色融合',

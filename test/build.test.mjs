@@ -231,7 +231,7 @@ describe('构建子步骤', () => {
 		assert.match(bundle, /\.mytsa\{\}/);
 
 		const js = await readFile(join(fixtureDir, 'component', 'mytsa', 'mytsa.js'), 'utf8');
-		assert.match(js, /layui\.link\(rootPath \+ 'css\/mytsa\.bundle\.css'\)/);
+		assert.match(js, /layui\.link\(rootPath \+ 'css\/mytsa\.bundle\.css\?v=[0-9a-f]{10}'\)/);
 		assert.doesNotMatch(js, /css\/module\/menu\.css/);
 
 		// 模块样式合并后删除；mytsa.css 仍供独立接入使用，必须保留
