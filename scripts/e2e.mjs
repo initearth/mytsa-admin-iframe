@@ -353,10 +353,28 @@ try {
 	const config = await request(base, '/api/mytsa.config.json');
 	ok('mytsa.config.json 可访问', config.status === 200, `HTTP ${config.status}`);
 	const configData = parseJson('mytsa.config.json', config.text);
+	const themeResponse = await request(base, '/api/theme.json');
+	ok('api/theme.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
+	const themeData = parseJson('api/theme.json', themeResponse.text);
 	ok(
-		'菜单配置指向数据文件',
-		Boolean(configData && configData.menu && typeof configData.menu.data === 'string'),
-		'menu.data 缺失'
+		'api/theme.json 是非空数组',
+		Boolean(Array.isArray(themeData) && themeData.length > 0),
+		'配色数据不是非空数组'
+	);
+	ok(
+		'菜单与配色配置均指向数据文件',
+		Boolean(configData && configData.menu && typeof configData.menu.data === 'string') &&
+			Boolean(
+				configData.colors &&
+				typeof configData.colors.data === 'string' &&
+				configData.colors.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/theme.json'
+			),
+		'menu.data 或 colors.data 缺失'
+	);
+	ok(
+		'配色数据地址带构建戳',
+		/\?t=[\w-]+/.test(configData.colors.data),
+		'colors.data 未注入构建戳'
 	);
 	const sourceConfig = parseJson(
 		'src/api/mytsa.config.json',
@@ -386,8 +404,8 @@ try {
 					Boolean(mode.id) &&
 					Boolean(mode.label)
 			) &&
-			Array.isArray(configData.colors) &&
-			configData.colors.every(
+			Array.isArray(themeData) &&
+			themeData.every(
 				(color) =>
 					/^#[0-9a-f]{6}$/i.test(color.side || '') &&
 					/^#[0-9a-f]{6}$/i.test(color.selected || '') &&
@@ -403,9 +421,9 @@ try {
 		'主题色提供 header 与扩展色阶',
 		Boolean(
 			configData &&
-			Array.isArray(configData.colors) &&
-			configData.colors.length > 0 &&
-			configData.colors.every(
+			Array.isArray(themeData) &&
+			themeData.length > 0 &&
+			themeData.every(
 				(color) =>
 					/^#[0-9a-f]{6}$/i.test(color.header || '') &&
 					Array.isArray(color.shades) &&
@@ -719,7 +737,7 @@ try {
 	ok(
 		'默认主色为 #1BA784',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
-			configData.colors.some(
+			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
 					String(color.side).toLowerCase() === '#1a6840' &&
@@ -776,8 +794,8 @@ try {
 	);
 	ok(
 		'主框架文字色由主题色阶派生且不使用黑白',
-		Array.isArray(configData.colors) &&
-			configData.colors.every(
+		Array.isArray(themeData) &&
+			themeData.every(
 				(color) =>
 					/^#[0-9a-f]{6}$/i.test(color.headerText || '') &&
 					!/^#(?:ffffff|000000)$/i.test(color.headerText || '')
@@ -1068,6 +1086,14 @@ try {
 		'utf8'
 	);
 	ok(
+		'主题模块按 colors.data 加载配色方案',
+		/function loadColors\(/.test(themeSource) &&
+			/colorsConfig\.data/.test(themeSource) &&
+			/layui\.request/.test(themeSource) &&
+			/data-select-color/.test(themeModule.text),
+		'主题模块未从配置的数据源加载配色方案'
+	);
+	ok(
 		'标签栏边框在明暗模式下均与底色融合',
 		/--scheme-tab-border:\s*rgba\(0,\s*0,\s*0,\s*0\.05\)/.test(adminBundle.text) &&
 			/'--scheme-tab-border',\s*isLightColor\(tab\)\s*\?\s*'rgba\(0, 0, 0, 0\.05\)'\s*:\s*'rgba\(255, 255, 255, 0\.06\)'/.test(
@@ -1170,7 +1196,7 @@ try {
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
-		'dark 固定参考配色方案且 light 保留配色联动',
+		'dark 固定暗色背景且 light 保留配色联动',
 		configData.theme.dark &&
 			['side', 'logo'].every((key) => configData.theme.dark[key] === '#23292e') &&
 			configData.theme.dark.header === '#141414' &&
@@ -1192,6 +1218,18 @@ try {
 			) &&
 			/html\.dark/.test(adminBundle.text),
 		'dark 固定配色、body 变量或 light 联动缺失'
+	);
+	ok(
+		'dark 模式三区文字色由配色方案 token 驱动',
+		/selected:\s*c\.selected\s*\|\|\s*d\.selected/.test(themeSource) &&
+			/headerText:\s*c\.headerText\s*\|\|\s*d\.headerText/.test(themeSource) &&
+			/shades:\s*c\.shades\s*&&\s*c\.shades\.length\s*\?\s*c\.shades\s*:\s*d\.shades/.test(
+				themeSource
+			) &&
+			/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text),
+		'dark 模式左侧菜单、顶栏或标签栏文字未跟随配色方案'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');
@@ -1238,9 +1276,9 @@ try {
 			/data-select-color/.test(themeModule.text) &&
 			/palette-swatch[^>]*style="background: [^;]+;color: /.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
-			Array.isArray(configData.colors) &&
-			configData.colors.length === 19 &&
-			configData.colors.every((color) => color.label && color.selected),
+			Array.isArray(themeData) &&
+			themeData.length === 19 &&
+			themeData.every((color) => color.label && color.selected),
 		'随机入口残留、色块文字缺失或配色方案不是 19 套'
 	);
 	ok(

@@ -55,8 +55,8 @@ try {
 		const menuKey = menuDataUrl.split(/[?#]/)[0].replace(/^\/+/, '');
 		const menuPath = join(staging, ...menuKey.split('/'));
 		pageHashes.set(menuKey, await hashFile(menuPath));
-		await stampConfiguration(staging, pageHashes);
 	}
+	await stampConfiguration(staging, pageHashes);
 } catch (error) {
 	await removePathWithRetry(staging).catch(() => {});
 	throw error;

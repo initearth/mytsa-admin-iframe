@@ -8,6 +8,7 @@ import {
 	walk,
 	findMissingReferences,
 	validateThemeConfig,
+	validateColorList,
 	validateRuntimeConfig,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
@@ -72,14 +73,18 @@ describe('菜单数据', () => {
 describe('主题配置', () => {
 	it('结构合法且主键、label 唯一', async () => {
 		const config = await readJson('api/mytsa.config.json');
+		const colors = await readJson(config.colors.data);
 		const errors = [];
 		validateThemeConfig(config, 'api/mytsa.config.json', errors);
+		validateColorList(colors, config.colors.data, errors, config.theme.defaultColor);
 		validateRuntimeConfig(config, 'api/mytsa.config.json', errors);
 		assert.deepEqual(errors, [], errors.join('\n'));
 	});
 
 	it('主题模式仅 light/dark，配色方案含完整六色', async () => {
 		const config = await readJson('api/mytsa.config.json');
+		const colors = await readJson(config.colors.data);
+		assert.equal(config.colors.data, 'api/theme.json', '配色数据源应为 api/theme.json');
 		const modes = config.theme.modes;
 		assert.ok(Array.isArray(modes) && modes.length > 0, 'theme.modes 必须是非空数组');
 		const modeIds = new Set(modes.map((mode) => String(mode.id)));
@@ -94,7 +99,7 @@ describe('主题配置', () => {
 			modeIds.has(String(config.theme.defaultMode)),
 			`defaultMode=${config.theme.defaultMode} 未在 modes 中`
 		);
-		for (const color of config.colors) {
+		for (const color of colors) {
 			for (const field of SCHEME_COLOR_FIELDS) {
 				assert.match(
 					color[field],
@@ -126,7 +131,8 @@ describe('主题配置', () => {
 
 	it('主题色提供完整色阶', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		for (const color of config.colors) {
+		const colors = await readJson(config.colors.data);
+		for (const color of colors) {
 			for (const field of ['selected', 'tab', 'header', 'headerText']) {
 				assert.match(
 					color[field],

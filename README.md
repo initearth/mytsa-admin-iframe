@@ -119,16 +119,16 @@ MyTSA
 | `theme.allowCustom`  | 是否允许自定义配色                                               |
 | `theme.modes`        | 主题模式列表                                                     |
 | `theme.skins`        | 背景皮肤列表，见下文“背景皮肤”                                   |
-| `colors`             | 配色方案，包含主色、侧栏、顶栏、标签栏与色阶                     |
+| `colors`             | 配色数据源配置，指向 `src/api/theme.json`                        |
 | `other`              | 首屏等待时间与站点链接                                           |
 
-菜单数据位于 `src/api/menu.json`，修改后重新构建即可生效。
+菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/theme.json`，由 `mytsa.config.json` 中的 `menu.data` 与 `colors.data` 引用；修改后重新构建即可生效。
 
 ### 配色方案
 
-`colors` 中每个方案包含 `side`、`selected`、`logo`、`header`、`headerText`、`tab` 与 `shades`，当前提供 19 组，色值取自 `src/api/chinese-colors.json`，默认方案为「竹绿」。
+`src/api/theme.json` 中每个方案包含 `side`、`selected`、`logo`、`header`、`headerText`、`tab` 与 `shades`，当前提供 19 组，色值取自 `src/api/chinese-colors.json`，默认方案为「竹绿」。`colors.data` 可改为后端接口地址，由主题模块异步加载。
 
-主题模式只决定页面明暗，区域颜色全部取自所选配色方案。暗黑模式下顶栏与标签栏使用固定深灰基色（`#141414` / `#1e1e1e`），不随配色方案变化。设置面板支持选择配色与自定义各区域颜色。
+浅色模式下区域颜色全部取自所选配色方案。暗黑模式下顶栏与标签栏背景使用固定深灰基色（`#141414` / `#1e1e1e`），但左侧菜单、顶栏与标签栏文字色及选中色跟随配色方案变化。设置面板支持选择配色与自定义各区域颜色。
 
 ### 背景皮肤
 

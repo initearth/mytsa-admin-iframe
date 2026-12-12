@@ -1,0 +1,211 @@
+[
+	{
+		"id": "0",
+		"label": "竹绿",
+		"side": "#1A6840",
+		"selected": "#1BA784",
+		"logo": "#20A162",
+		"header": "#1A6840",
+		"headerText": "#A2DEDD",
+		"tab": "#57C3C2",
+		"shades": ["#57C3C2", "#2BAE85", "#1BA784", "#20A162", "#1A6840"]
+	},
+	{
+		"id": "1",
+		"label": "翠绿",
+		"side": "#1A6840",
+		"selected": "#20A162",
+		"logo": "#229453",
+		"header": "#1A6840",
+		"headerText": "#ACDEC6",
+		"tab": "#55BB8A",
+		"shades": ["#55BB8A", "#40A070", "#20A162", "#229453", "#1A6840"]
+	},
+	{
+		"id": "2",
+		"label": "苍绿",
+		"side": "#141E1B",
+		"selected": "#223E36",
+		"logo": "#223E36",
+		"header": "#141E1B",
+		"headerText": "#5DBE8A",
+		"tab": "#5DBE8A",
+		"shades": ["#5DBE8A", "#40A070", "#248067", "#223E36", "#141E1B"]
+	},
+	{
+		"id": "3",
+		"label": "孔雀蓝",
+		"side": "#141E1B",
+		"selected": "#0EB0C9",
+		"logo": "#2F90B9",
+		"header": "#141E1B",
+		"headerText": "#51C4D3",
+		"tab": "#51C4D3",
+		"shades": ["#51C4D3", "#0EB0C9", "#12AA9C", "#2F90B9", "#141E1B"]
+	},
+	{
+		"id": "4",
+		"label": "霁青",
+		"side": "#132C33",
+		"selected": "#63BBD0",
+		"logo": "#1677B3",
+		"header": "#132C33",
+		"headerText": "#C6E6E8",
+		"tab": "#C6E6E8",
+		"shades": ["#C6E6E8", "#63BBD0", "#2F90B9", "#1677B3", "#132C33"]
+	},
+	{
+		"id": "5",
+		"label": "景泰蓝",
+		"side": "#101F30",
+		"selected": "#2775B6",
+		"logo": "#126BAE",
+		"header": "#101F30",
+		"headerText": "#5698C3",
+		"tab": "#5698C3",
+		"shades": ["#5698C3", "#1677B3", "#2775B6", "#126BAE", "#101F30"]
+	},
+	{
+		"id": "6",
+		"label": "靛青",
+		"side": "#101F30",
+		"selected": "#1661AB",
+		"logo": "#1661AB",
+		"header": "#101F30",
+		"headerText": "#198EC7",
+		"tab": "#1781B5",
+		"shades": ["#1781B5", "#2474B5", "#126BAE", "#1661AB", "#101F30"]
+	},
+	{
+		"id": "7",
+		"label": "群青",
+		"side": "#101F30",
+		"selected": "#1772B4",
+		"logo": "#126BAE",
+		"header": "#101F30",
+		"headerText": "#1692C1",
+		"tab": "#158BB8",
+		"shades": ["#158BB8", "#2775B6", "#1772B4", "#126BAE", "#101F30"]
+	},
+	{
+		"id": "8",
+		"label": "魏紫",
+		"side": "#681752",
+		"selected": "#7E1671",
+		"logo": "#7E1671",
+		"header": "#681752",
+		"headerText": "#D790C6",
+		"tab": "#983680",
+		"shades": ["#983680", "#8B2671", "#7E2065", "#7E1671", "#681752"]
+	},
+	{
+		"id": "9",
+		"label": "桔梗紫",
+		"side": "#1C0D1A",
+		"selected": "#813C85",
+		"logo": "#1E131D",
+		"header": "#1C0D1A",
+		"headerText": "#D1C2D3",
+		"tab": "#D1C2D3",
+		"shades": ["#D1C2D3", "#C8ADC4", "#813C85", "#1E131D", "#1C0D1A"]
+	},
+	{
+		"id": "10",
+		"label": "青莲",
+		"side": "#1C0D1A",
+		"selected": "#8B2671",
+		"logo": "#7E1671",
+		"header": "#1C0D1A",
+		"headerText": "#AD6598",
+		"tab": "#AD6598",
+		"shades": ["#AD6598", "#894276", "#8B2671", "#7E1671", "#1C0D1A"]
+	},
+	{
+		"id": "11",
+		"label": "藕荷",
+		"side": "#A6522C",
+		"selected": "#EDC3AE",
+		"logo": "#E16723",
+		"header": "#A6522C",
+		"headerText": "#FAEADB",
+		"tab": "#FBEEE2",
+		"shades": ["#FBEEE2", "#EDC3AE", "#F09C5A", "#E16723", "#A6522C"]
+	},
+	{
+		"id": "12",
+		"label": "朱红",
+		"side": "#5C1E19",
+		"selected": "#ED5126",
+		"logo": "#ED3321",
+		"header": "#5C1E19",
+		"headerText": "#F0945D",
+		"tab": "#F0945D",
+		"shades": ["#F0945D", "#F05A46", "#ED5126", "#ED3321", "#5C1E19"]
+	},
+	{
+		"id": "13",
+		"label": "胭脂红",
+		"side": "#4D1018",
+		"selected": "#F03F24",
+		"logo": "#CF4813",
+		"header": "#4D1018",
+		"headerText": "#F68C60",
+		"tab": "#F68C60",
+		"shades": ["#F68C60", "#F04A3A", "#F03F24", "#CF4813", "#4D1018"]
+	},
+	{
+		"id": "14",
+		"label": "赭石",
+		"side": "#4D1018",
+		"selected": "#862617",
+		"logo": "#862617",
+		"header": "#4D1018",
+		"headerText": "#F07C82",
+		"tab": "#F07C82",
+		"shades": ["#F07C82", "#F23E23", "#964D22", "#862617", "#4D1018"]
+	},
+	{
+		"id": "15",
+		"label": "雄黄",
+		"side": "#954416",
+		"selected": "#FF9900",
+		"logo": "#D9A40E",
+		"header": "#954416",
+		"headerText": "#F9D367",
+		"tab": "#F9D367",
+		"shades": ["#F9D367", "#F8BC31", "#FF9900", "#D9A40E", "#954416"]
+	},
+	{
+		"id": "16",
+		"label": "藤黄",
+		"side": "#EBB10D",
+		"selected": "#FFD111",
+		"logo": "#F1CA17",
+		"header": "#EBB10D",
+		"headerText": "#5A4405",
+		"tab": "#FFFEFA",
+		"shades": ["#FFFEFA", "#FED71A", "#FFD111", "#F1CA17", "#EBB10D"]
+	},
+	{
+		"id": "17",
+		"label": "银灰",
+		"side": "#363433",
+		"selected": "#918072",
+		"logo": "#624941",
+		"header": "#363433",
+		"headerText": "#B5AA90",
+		"tab": "#B5AA90",
+		"shades": ["#B5AA90", "#918072", "#867E76", "#624941", "#363433"]
+	},
+	{
+		"id": "18",
+		"label": "乳白",
+		"side": "#E7A23F",
+		"selected": "#F9F4DC",
+		"logo": "#F8BC31",
+		"header": "#E7A23F",
+		"headerText": "#59390B",
+		"tab": "#F8F4ED",
+		"shades": ["#F8F4ED", "#F9F4DC", "#F9D367", "#F8BC31", "#E7A23F"]
+	}
+]

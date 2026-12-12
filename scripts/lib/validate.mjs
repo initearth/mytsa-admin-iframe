@@ -62,26 +62,20 @@ export function collectLeafMenus(items, leaves = []) {
 	return leaves;
 }
 
-export function validateThemeConfig(config, configPath, errors) {
-	if (!config.menu || typeof config.menu !== 'object') {
-		errors.push(`${configPath} 缺少 menu 配置`);
-	}
-	if (!config.theme || typeof config.theme !== 'object') {
-		errors.push(`${configPath} 缺少 theme 配置`);
-	}
-	if (!Array.isArray(config.colors) || !config.colors.length) {
-		errors.push(`${configPath} 的 colors 必须是非空数组`);
+export function validateColorList(colors, colorsPath, errors, defaultColor) {
+	if (!Array.isArray(colors) || !colors.length) {
+		errors.push(`${colorsPath} 必须是非空数组`);
 		return;
 	}
 
 	const colorIds = new Set();
-	for (const [index, color] of config.colors.entries()) {
+	for (const [index, color] of colors.entries()) {
 		if (!color.id || !color.selected) {
-			errors.push(`${configPath} 的 colors[${index}] 缺少 id 或 selected`);
+			errors.push(`${colorsPath} 的 colors[${index}] 缺少 id 或 selected`);
 		}
 		for (const field of SCHEME_COLOR_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
-				errors.push(`${configPath} 的 colors[${index}] 缺少 ${field}`);
+				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
 			}
 		}
 		if (
@@ -89,18 +83,33 @@ export function validateThemeConfig(config, configPath, errors) {
 			(!Array.isArray(color.shades) ||
 				color.shades.some((value) => typeof value !== 'string'))
 		) {
-			errors.push(`${configPath} 的 colors[${index}] 的 shades 应为颜色字符串数组`);
+			errors.push(`${colorsPath} 的 colors[${index}] 的 shades 应为颜色字符串数组`);
 		}
 		if (colorIds.has(String(color.id))) {
-			errors.push(`${configPath} 的 colors 存在重复 id：${color.id}`);
+			errors.push(`${colorsPath} 的 colors 存在重复 id：${color.id}`);
 		}
 		colorIds.add(String(color.id));
 	}
 
-	const theme = config.theme || {};
-	if (theme.defaultColor !== undefined && !colorIds.has(String(theme.defaultColor))) {
-		errors.push(`${configPath} 的 theme.defaultColor=${theme.defaultColor} 未在 colors 中找到`);
+	if (defaultColor !== undefined && !colorIds.has(String(defaultColor))) {
+		errors.push(`${colorsPath} 中未找到 defaultColor=${defaultColor}`);
 	}
+}
+
+export function validateThemeConfig(config, configPath, errors) {
+	if (!config.menu || typeof config.menu !== 'object') {
+		errors.push(`${configPath} 缺少 menu 配置`);
+	}
+	if (!config.theme || typeof config.theme !== 'object') {
+		errors.push(`${configPath} 缺少 theme 配置`);
+	}
+	if (Array.isArray(config.colors)) {
+		validateColorList(config.colors, configPath, errors, config.theme.defaultColor);
+	} else if (!config.colors || typeof config.colors.data !== 'string' || !config.colors.data) {
+		errors.push(`${configPath} 的 colors.data 必须指向配色数据文件`);
+	}
+
+	const theme = config.theme || {};
 	if (!Array.isArray(theme.modes) || !theme.modes.length) {
 		errors.push(`${configPath} 的 theme.modes 必须是非空数组`);
 		return;

@@ -6,6 +6,7 @@ import {
 	walk,
 	findMissingReferences,
 	validateThemeConfig,
+	validateColorList,
 	validateRuntimeConfig,
 } from './lib/validate.mjs';
 
@@ -50,6 +51,7 @@ const REQUIRED_FILES = [
 
 	'api/mytsa.config.json',
 	'api/menu.json',
+	'api/theme.json',
 ];
 
 const CONFIG_PATH = 'api/mytsa.config.json';
@@ -199,6 +201,22 @@ for (const jsonFile of jsonFiles) {
 if (config) {
 	validateThemeConfig(config, CONFIG_PATH, errors);
 	validateRuntimeConfig(config, CONFIG_PATH, errors);
+
+	const colorData = config.colors && config.colors.data;
+	if (typeof colorData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(colorData)) {
+		const colorPath = colorData.split(/[?#]/)[0];
+		const colorFile = resolve(dist, colorPath.replace(/^\/+/, ''));
+		if (!(await exists(colorFile))) {
+			errors.push(`colors.data 指向的文件不存在：${colorPath}`);
+		} else {
+			try {
+				const colors = JSON.parse(await readFile(colorFile, 'utf8'));
+				validateColorList(colors, pathLabel(colorFile), errors, config.theme.defaultColor);
+			} catch (error) {
+				errors.push(`${pathLabel(colorFile)} JSON 解析失败：${error.message}`);
+			}
+		}
+	}
 }
 
 const MYTSA_ENTRY = 'component/mytsa/mytsa.js';

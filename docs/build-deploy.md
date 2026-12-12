@@ -116,4 +116,4 @@ location = /404.html {
 
 - 后台入口为 `panel.html`，不是 `index.html`，需配置服务器默认首页
 - iframe 子页通过 `postMessage` 同步主题，需确保主框架与子页同源
-- 菜单数据默认从 `api/menu.json` 加载，可在 `mytsa.config.json` 中改为后端接口地址
+- 菜单与配色数据默认从 `api/menu.json`、`api/theme.json` 加载，可在 `mytsa.config.json` 的 `menu.data`、`colors.data` 中改为后端接口地址

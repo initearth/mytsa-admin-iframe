@@ -164,19 +164,36 @@ export async function stampConfiguration(distDir, stampOrMap) {
 	const configPath = join(distDir, 'api', 'mytsa.config.json');
 	const content = await readFile(configPath, 'utf8');
 	const config = JSON.parse(content);
-	const data = config.menu && config.menu.data;
+	let menuData = null;
+	let changed = false;
 
-	if (typeof data !== 'string' || EXTERNAL_URL.test(data) || !/\.json(?:$|[?#])/i.test(data)) {
-		return null;
-	}
+	[config.menu, config.colors].forEach((source) => {
+		if (!source || typeof source !== 'object') {
+			return;
+		}
+		const data = source.data;
+		if (
+			typeof data !== 'string' ||
+			EXTERNAL_URL.test(data) ||
+			!/\.json(?:$|[?#])/i.test(data)
+		) {
+			return;
+		}
+		const stamp = stampForUrl(stampOrMap, rootKey(data));
+		if (!stamp) {
+			return;
+		}
+		if (source === config.menu) {
+			menuData = data;
+		}
+		source.data = withStamp(data, stamp);
+		changed = true;
+	});
 
-	const stamp = stampForUrl(stampOrMap, rootKey(data));
-	if (!stamp) {
-		return data;
+	if (changed) {
+		await writeFile(configPath, `${JSON.stringify(config, null, '\t')}\n`);
 	}
-	config.menu.data = withStamp(data, stamp);
-	await writeFile(configPath, `${JSON.stringify(config, null, '\t')}\n`);
-	return data;
+	return menuData;
 }
 
 // 给菜单数据中指向本地页面的 href 按页面内容哈希加戳，避免 iframe 子页命中旧缓存 HTML；
