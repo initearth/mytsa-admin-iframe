@@ -717,25 +717,25 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #16b777',
+		'默认主色为 #1BA784',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			configData.colors.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.side).toLowerCase() === '#24262f' &&
-					String(color.logo).toLowerCase() === '#3a3d49' &&
-					String(color.selected).toLowerCase() === '#16b777' &&
-					String(color.header).toLowerCase() === '#ffffff' &&
-					String(color.headerText).toLowerCase() === '#0d724a' &&
-					String(color.tab).toLowerCase() === '#ffffff'
+					String(color.side).toLowerCase() === '#1a6840' &&
+					String(color.logo).toLowerCase() === '#20a162' &&
+					String(color.selected).toLowerCase() === '#1ba784' &&
+					String(color.header).toLowerCase() === '#1a6840' &&
+					String(color.headerText).toLowerCase() === '#a2dedd' &&
+					String(color.tab).toLowerCase() === '#57c3c2'
 			) &&
-			/--global-selected-color:\s*#16b777\b/i.test(adminBundle.text) &&
-			/--global-color-3:\s*#16b777\b/i.test(adminBundle.text) &&
-			/--scheme-side:\s*#24262f\b/i.test(adminBundle.text) &&
-			/--scheme-logo:\s*#3a3d49\b/i.test(adminBundle.text) &&
-			/--scheme-header:\s*#ffffff\b/i.test(adminBundle.text) &&
-			/--scheme-tab:\s*#ffffff\b/i.test(adminBundle.text) &&
-			/--scheme-header-text:\s*#0d724a\b/i.test(adminBundle.text),
+			/--global-selected-color:\s*#1BA784\b/i.test(adminBundle.text) &&
+			/--global-color-3:\s*#1BA784\b/i.test(adminBundle.text) &&
+			/--scheme-side:\s*#1A6840\b/i.test(adminBundle.text) &&
+			/--scheme-logo:\s*#20A162\b/i.test(adminBundle.text) &&
+			/--scheme-header:\s*#1A6840\b/i.test(adminBundle.text) &&
+			/--scheme-tab:\s*#57C3C2\b/i.test(adminBundle.text) &&
+			/--scheme-header-text:\s*#A2DEDD\b/i.test(adminBundle.text),
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
@@ -1124,7 +1124,7 @@ try {
 		`浅色 CSS HTTP ${lightCss.status} / bundle HTTP ${iframeBundle.status} / 暗色 CSS HTTP ${darkCss.status}`
 	);
 	ok(
-		'iframe 底色与文字不跟随配色方案（墨与其他方案一致）',
+		'iframe 底色与文字不跟随配色方案（各方案一致）',
 		/--iframe-body-bg/.test(lightCss.text) &&
 			/--iframe-text/.test(lightCss.text) &&
 			/--iframe-body-bg/.test(darkCss.text) &&
@@ -1141,14 +1141,14 @@ try {
 		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
 	);
 	ok(
-		'iframe 强调色跟随配色方案且默认回退 #16b777',
-		/--iframe-primary:\s*var\(--global-selected-color,\s*#16b777\)/i.test(iframeLightSource) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#16b777\)/i.test(
+		'iframe 强调色跟随配色方案且默认回退 #1BA784',
+		/--iframe-primary:\s*var\(--global-selected-color,\s*#1BA784\)/i.test(iframeLightSource) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1BA784\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#16b777\)/i.test(darkCss.text),
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1BA784\)/i.test(darkCss.text),
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
@@ -1221,9 +1221,9 @@ try {
 			/palette-swatch[^>]*style="background: [^;]+;color: /.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(configData.colors) &&
-			configData.colors.length >= 15 &&
+			configData.colors.length === 19 &&
 			configData.colors.every((color) => color.label && color.selected),
-		'随机入口残留、色块文字缺失或配色方案不足 15 套'
+		'随机入口残留、色块文字缺失或配色方案不是 19 套'
 	);
 	ok(
 		'主题重置入口位于面板最下方且清除全部主题偏好',

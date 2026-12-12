@@ -1,32 +1,32 @@
 /* light.css：浅色模式默认配色与基础变量 */
 :root {
 	/* 主题颜色 */
-	--global-selected-color: #16b777;
-	--global-tab-color: #ffffff;
-	--global-header-color: #ffffff;
-	--global-color-1: #d1faea;
-	--global-color-2: #8df2c9;
-	--global-color-3: #16b777;
-	--global-color-4: #0d724a;
-	--global-color-5: #07563a;
+	--global-selected-color: #1ba784;
+	--global-tab-color: #57c3c2;
+	--global-header-color: #1a6840;
+	--global-color-1: #57c3c2;
+	--global-color-2: #2bae85;
+	--global-color-3: #1ba784;
+	--global-color-4: #20a162;
+	--global-color-5: #1a6840;
 
 	/* 配色方案 */
-	--scheme-side: #24262f;
-	--scheme-header: #ffffff;
-	--scheme-tab: #ffffff;
-	--scheme-logo: #3a3d49;
-	--scheme-side-text: #d1faea;
-	--scheme-header-text: #0d724a;
-	--scheme-tab-text: #0d724a;
+	--scheme-side: #1a6840;
+	--scheme-header: #1a6840;
+	--scheme-tab: #57c3c2;
+	--scheme-logo: #20a162;
+	--scheme-side-text: #57c3c2;
+	--scheme-header-text: #a2dedd;
+	--scheme-tab-text: #12472c;
 	--scheme-tab-border: rgba(0, 0, 0, 0.05);
 	--scheme-body-bg: #f7f7f7;
 	--scheme-card-bg: #fafafa;
-	--scheme-text: #0d724a;
+	--scheme-text: #1a6840;
 	--scheme-border-muted: rgba(0, 0, 0, 0.08);
 	--scheme-side-border: rgba(255, 255, 255, 0.08);
-	--scheme-selected-text: #073b26;
-	--scheme-text-muted: rgba(13, 114, 74, 0.65);
-	--scheme-dropdown-text: #d1faea;
+	--scheme-selected-text: #0c2f1d;
+	--scheme-text-muted: rgba(26, 104, 64, 0.65);
+	--scheme-dropdown-text: #57c3c2;
 	--scheme-subtle-fill: rgba(0, 0, 0, 0.1);
 	--scheme-hover-fill: rgba(0, 0, 0, 0.16);
 

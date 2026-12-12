@@ -1,6 +1,6 @@
 /* MyTSA 对 Layui 的样式扩展：由 iframe 明暗模式变量驱动，底色与文字不随配色方案变化 */
 html {
-	--lay-color-primary: var(--global-selected-color, #16b777);
+	--lay-color-primary: var(--global-selected-color, #1ba784);
 }
 
 .iframe-container {
@@ -42,11 +42,11 @@ body {
 }
 
 .layui-btn {
-	background-color: var(--global-selected-color, #16b777);
+	background-color: var(--global-selected-color, #1ba784);
 }
 
 .layui-btn.layui-btn-primary:hover {
-	border-color: var(--global-selected-color, #16b777);
+	border-color: var(--global-selected-color, #1ba784);
 }
 
 .layui-btn.layui-btn-normal {
@@ -66,21 +66,21 @@ body {
 }
 
 .layui-progress-bar {
-	background-color: var(--global-selected-color, #16b777);
+	background-color: var(--global-selected-color, #1ba784);
 }
 
 .layui-input:focus,
 .layui-textarea:focus {
-	border-color: var(--global-selected-color, #16b777) !important;
+	border-color: var(--global-selected-color, #1ba784) !important;
 }
 
 .layui-tab-brief > .layui-tab-title .layui-this {
-	color: var(--global-selected-color, #16b777);
+	color: var(--global-selected-color, #1ba784);
 }
 
 .layui-tab-brief > .layui-tab-more li.layui-this:after,
 .layui-tab-brief > .layui-tab-title .layui-this:after {
-	border-bottom: 2px solid var(--global-selected-color, #16b777);
+	border-bottom: 2px solid var(--global-selected-color, #1ba784);
 }
 
 .title-colorpicker {
@@ -117,7 +117,7 @@ body {
 }
 
 .layui-txt-green {
-	color: var(--global-selected-color, #16b777) !important;
+	color: var(--global-selected-color, #1ba784) !important;
 }
 
 .layui-txt-cyan {

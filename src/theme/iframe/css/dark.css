@@ -18,7 +18,7 @@
 	--lay-color-fill-2: rgba(255, 255, 255, 0.08);
 	--lay-color-fill-3: rgba(255, 255, 255, 0.12);
 	--lay-color-fill-4: rgba(255, 255, 255, 0.16);
-	--lay-color-primary: var(--global-selected-color, #16b777);
+	--lay-color-primary: var(--global-selected-color, #1ba784);
 	--lay-color-hover: var(--lay-color-fill-3);
 	--lay-color-active: var(--lay-color-fill-3);
 	--lay-shadow-1: 0 4px 6px rgba(0, 0, 0, 0.3), 0 1px 10px rgba(0, 0, 0, 0.2);

@@ -133,16 +133,16 @@ layui.extend({
 
 不依赖 DOM 的配色工具函数，便于独立测试与复用。
 
-| 方法                                 | 说明                                            |
-| ------------------------------------ | ----------------------------------------------- |
-| `parseRgb(color)`                    | 解析十六进制颜色为 `[r, g, b]`，失败返回 `null` |
-| `hslToHex(h, s, l)`                  | HSL 转十六进制                                  |
-| `isLightColor(color)`                | 判断颜色是否为浅色（亮度 > 160）                |
-| `getReadableTextColor(color)`        | 按 WCAG 相对亮度返回黑或白文字                  |
-| `getContrastText(color)`             | 暗底返回 `.8` 白，亮底返回黑                    |
-| `normalizeDarkText(value, bg)`       | 暗底上的 `#fff` 归一化为 `.8` 白                |
-| `isDarkHeaderText(value)`            | 判断文字色是否为白色系                          |
-| `buildRandomPalette(previousColor?)` | 生成随机配色方案（同色相派生六位置）            |
+| 方法                                    | 说明                                            |
+| --------------------------------------- | ----------------------------------------------- |
+| `parseRgb(color)`                       | 解析十六进制颜色为 `[r, g, b]`，失败返回 `null` |
+| `hslToHex(h, s, l)`                     | HSL 转十六进制                                  |
+| `isLightColor(color)`                   | 判断颜色是否为浅色（亮度 > 160）                |
+| `getReadableTextColor(color)`           | 按 WCAG 相对亮度返回黑或白文字                  |
+| `getContrastText(color)`                | 暗底返回 `.8` 白，亮底返回黑                    |
+| `normalizeDarkText(value, bg)`          | 暗底上的 `#fff` 归一化为 `.8` 白                |
+| `isDarkHeaderText(value)`               | 判断文字色是否为白色系                          |
+| `getThemeTextColor(background, shades)` | 从色阶派生满足 WCAG 对比度的文字色              |
 
 ## scope（站点标识）
 
