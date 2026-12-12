@@ -735,25 +735,25 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #1BA784',
+		'默认主色为 #A67C3D（香奈儿黑）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.side).toLowerCase() === '#1a6840' &&
-					String(color.logo).toLowerCase() === '#20a162' &&
-					String(color.selected).toLowerCase() === '#1ba784' &&
-					String(color.header).toLowerCase() === '#1a6840' &&
-					String(color.headerText).toLowerCase() === '#a2dedd' &&
-					String(color.tab).toLowerCase() === '#57c3c2'
+					String(color.side).toLowerCase() === '#111111' &&
+					String(color.logo).toLowerCase() === '#1a1a1a' &&
+					String(color.selected).toLowerCase() === '#a67c3d' &&
+					String(color.header).toLowerCase() === '#000000' &&
+					String(color.headerText).toLowerCase() === '#f5f0e6' &&
+					String(color.tab).toLowerCase() === '#f5f0e6'
 			) &&
-			/--global-selected-color:\s*#1BA784\b/i.test(adminBundle.text) &&
-			/--global-color-3:\s*#1BA784\b/i.test(adminBundle.text) &&
-			/--scheme-side:\s*#1A6840\b/i.test(adminBundle.text) &&
-			/--scheme-logo:\s*#20A162\b/i.test(adminBundle.text) &&
-			/--scheme-header:\s*#1A6840\b/i.test(adminBundle.text) &&
-			/--scheme-tab:\s*#57C3C2\b/i.test(adminBundle.text) &&
-			/--scheme-header-text:\s*#A2DEDD\b/i.test(adminBundle.text),
+			/--global-selected-color:\s*#A67C3D\b/i.test(adminBundle.text) &&
+			/--global-color-3:\s*#A67C3D\b/i.test(adminBundle.text) &&
+			/--scheme-side:\s*#111111\b/i.test(adminBundle.text) &&
+			/--scheme-logo:\s*#1A1A1A\b/i.test(adminBundle.text) &&
+			/--scheme-header:\s*#000000\b/i.test(adminBundle.text) &&
+			/--scheme-tab:\s*#F5F0E6\b/i.test(adminBundle.text) &&
+			/--scheme-header-text:\s*#F5F0E6\b/i.test(adminBundle.text),
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
@@ -895,15 +895,20 @@ try {
 		'左侧子菜单背景未按左侧菜单透明度缩放'
 	);
 	ok(
-		'内容区背景按明暗模式固定且不随配色方案变化',
+		'内容区默认底色固定，启用皮肤后按框架透明度联动',
 		/#tsa_app_body\.layui-body\{background-color:#f2f2f2\}/i.test(adminBundle.text) &&
 			/html\.dark #tsa_app_body\.layui-body\{background-color:#17171a\}/i.test(
 				adminBundle.text
 			) &&
-			!/#tsa_app_body\.layui-body\{[^}]*var\(--(?:scheme-body-bg|skin-body-alpha)/.test(
+			/html\.skin-active #tsa_app_body\.layui-body\{background-color:color-mix\(in srgb,#f2f2f2 calc\(var\(--skin-body-alpha,1\) \* 100%\),transparent\)\}/i.test(
 				adminBundle.text
-			),
-		'内容区背景未按明暗模式固定或仍消费配色变量'
+			) &&
+			/html\.dark\.skin-active #tsa_app_body\.layui-body\{background-color:color-mix\(in srgb,#17171a calc\(var\(--skin-body-alpha,1\) \* 100%\),transparent\)\}/i.test(
+				adminBundle.text
+			) &&
+			/classList\.toggle\(["']skin-active/.test(themeModule.text) &&
+			!/#tsa_app_body\.layui-body\{[^}]*var\(--scheme-body-bg/.test(adminBundle.text),
+		'内容区默认底色或皮肤透明度联动不符合预期'
 	);
 	ok(
 		'背景蒙层颜色与透明度合并在取色器中配置',
@@ -1185,14 +1190,14 @@ try {
 		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
 	);
 	ok(
-		'iframe 强调色跟随配色方案且默认回退 #1BA784',
-		/--iframe-primary:\s*var\(--global-selected-color,\s*#1BA784\)/i.test(iframeLightSource) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1BA784\)/i.test(
+		'iframe 强调色跟随配色方案且默认回退 #A67C3D',
+		/--iframe-primary:\s*var\(--global-selected-color,\s*#A67C3D\)/i.test(iframeLightSource) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#A67C3D\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1BA784\)/i.test(darkCss.text),
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#A67C3D\)/i.test(darkCss.text),
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
@@ -1277,9 +1282,25 @@ try {
 			/palette-swatch[^>]*style="background: [^;]+;color: /.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
-			themeData.length === 19 &&
+			themeData.length === 14 &&
+			[
+				'香奈儿黑',
+				'蒂芙尼蓝',
+				'爱马仕橙',
+				'克莱因蓝',
+				'法拉利红',
+				'星巴克绿',
+				'卡地亚红',
+				'摩卡慕斯',
+				'莫兰迪',
+				'小米橙',
+				'微信绿',
+				'小红书红',
+				'B站',
+				'抖音',
+			].every((label, index) => themeData[index].label === label) &&
 			themeData.every((color) => color.label && color.selected),
-		'随机入口残留、色块文字缺失或配色方案不是 19 套'
+		'随机入口残留、色块文字缺失或配色方案不是指定的 14 套'
 	);
 	ok(
 		'主题重置入口位于面板最下方且清除全部主题偏好',

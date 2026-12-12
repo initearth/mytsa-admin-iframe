@@ -378,13 +378,29 @@ body::after {
 	left: var(--mytsa-body-left);
 }
 
-/* 内容区底色按明暗模式固定，不随配色方案或皮肤透明度变化 */
+/* 内容区默认底色按明暗模式固定；启用皮肤后仅按框架透明度透出背景图，不改用配色方案基色 */
 #tsa_app_body.layui-body {
 	background-color: #f2f2f2;
 }
 
 html.dark #tsa_app_body.layui-body {
 	background-color: #17171a;
+}
+
+html.skin-active #tsa_app_body.layui-body {
+	background-color: color-mix(
+		in srgb,
+		#f2f2f2 calc(var(--skin-body-alpha, 1) * 100%),
+		transparent
+	);
+}
+
+html.dark.skin-active #tsa_app_body.layui-body {
+	background-color: color-mix(
+		in srgb,
+		#17171a calc(var(--skin-body-alpha, 1) * 100%),
+		transparent
+	);
 }
 
 .mytsa-admin .mytsa-page-tabs {

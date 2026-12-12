@@ -54,14 +54,14 @@ layui.define(
 		var COLOR_FALLBACK = [
 			{
 				id: '0',
-				label: '默认',
-				side: '#23292E',
-				selected: '#1BA784',
-				logo: '#20A162',
-				header: '#1A6840',
-				headerText: '#A2DEDD',
-				tab: '#57C3C2',
-				shades: ['#57C3C2', '#2BAE85', '#1BA784', '#20A162', '#1A6840'],
+				label: '香奈儿黑',
+				side: '#111111',
+				selected: '#A67C3D',
+				logo: '#1A1A1A',
+				header: '#000000',
+				headerText: '#F5F0E6',
+				tab: '#F5F0E6',
+				shades: ['#F5F0E6', '#D4C5A0', '#A67C3D', '#1A1A1A', '#000000'],
 			},
 		];
 
@@ -270,6 +270,8 @@ layui.define(
 				'--skin-image',
 				skin && skin.src ? 'url("' + skin.src + '")' : 'none'
 			);
+			// 启用皮肤时解除内容区实底，让固定默认色按框架透明度透出背景图
+			document.documentElement.classList.toggle('skin-active', !!(skin && skin.src));
 			style.setProperty('--skin-menu-alpha', String(1 - menuOpacity / 100));
 			style.setProperty('--skin-header-tab-alpha', String(1 - headerTabOpacity / 100));
 			style.setProperty('--skin-body-alpha', String(1 - bodyOpacity / 100));

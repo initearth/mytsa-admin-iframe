@@ -13,8 +13,8 @@ html.light {
 	--iframe-code-bg: #f6f6f6;
 	--iframe-log-bg: #f8f8f8;
 	--iframe-card-bg: #ffffff;
-	--iframe-primary: var(--global-selected-color, #1ba784);
-	--iframe-success: var(--global-selected-color, #1ba784);
+	--iframe-primary: var(--global-selected-color, #a67c3d);
+	--iframe-success: var(--global-selected-color, #a67c3d);
 	--iframe-danger: #ff5722;
 }
 
