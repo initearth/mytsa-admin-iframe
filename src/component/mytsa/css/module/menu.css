@@ -3,7 +3,7 @@
 	border-radius: 0px;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -40,7 +40,7 @@
 .layui-nav-tree .layui-this > a:hover {
 	background-color: color-mix(
 		in srgb,
-		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -144,7 +144,7 @@
 	overflow: hidden;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 	display: block;
@@ -180,7 +180,7 @@
 .dark-theme .layui-nav-tree {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -188,7 +188,7 @@
 .light-theme {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-card-bg) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -198,7 +198,7 @@
 .light-theme .mytsa-nav-tree .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-card-bg) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -216,10 +216,10 @@
 
 .light-theme .mytsa-nav-tree .layui-this a,
 .light-theme .mytsa-nav-tree .layui-this {
-	color: var(--scheme-selected-text, #ffffff) !important;
+	color: var(--scheme-selected-text, #073b26) !important;
 	background-color: color-mix(
 		in srgb,
-		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -227,7 +227,7 @@
 .light-theme .mytsa-nav-tree .layui-this a:hover {
 	background-color: color-mix(
 		in srgb,
-		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }

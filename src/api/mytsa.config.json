@@ -48,7 +48,7 @@
 			"logo": "#23292e",
 			"body": "#1c1b22",
 			"selected": "#ffffff",
-			"headerText": "#ffffff",
+			"headerText": "#EBEBEB",
 			"shades": ["#ffffff", "#d9d9d9", "#a6a6a6", "#737373", "#404040"]
 		},
 		"skins": [
@@ -94,7 +94,7 @@
 			"selected": "#16b777",
 			"logo": "#3a3d49",
 			"header": "#ffffff",
-			"headerText": "#333333",
+			"headerText": "#0D724A",
 			"tab": "#ffffff",
 			"shades": ["#D1FAEA", "#8DF2C9", "#48EAA9", "#16B777", "#0D724A"]
 		},
@@ -105,7 +105,7 @@
 			"selected": "#ed5126",
 			"logo": "#ed5126",
 			"header": "#862617",
-			"headerText": "#FFFFFF",
+			"headerText": "#F6DCCE",
 			"tab": "#f2cac9",
 			"shades": ["#f6dcce", "#f07c82", "#f04b22", "#cf4813", "#8a6913"]
 		},
@@ -116,7 +116,7 @@
 			"selected": "#f03f24",
 			"logo": "#f03f24",
 			"header": "#862617",
-			"headerText": "#FFFFFF",
+			"headerText": "#F6DCCE",
 			"tab": "#f6cec1",
 			"shades": ["#f6dcce", "#f07c82", "#f23e23", "#cf4813", "#8a6913"]
 		},
@@ -127,7 +127,7 @@
 			"selected": "#ff9900",
 			"logo": "#ff9900",
 			"header": "#826b48",
-			"headerText": "#FFFFFF",
+			"headerText": "#F9E6DD",
 			"tab": "#f9e8d0",
 			"shades": ["#f6dcce", "#f7c173", "#fca104", "#d9a40e", "#8a6913"]
 		},
@@ -138,7 +138,7 @@
 			"selected": "#ffd111",
 			"logo": "#ffd111",
 			"header": "#887322",
-			"headerText": "#FFFFFF",
+			"headerText": "#FBEFDB",
 			"tab": "#f9f4dc",
 			"shades": ["#f9e9cd", "#f9d770", "#fecc11", "#d2b116", "#867018"]
 		},
@@ -149,7 +149,7 @@
 			"selected": "#20a162",
 			"logo": "#20a162",
 			"header": "#20894d",
-			"headerText": "#FFFFFF",
+			"headerText": "#082114",
 			"tab": "#eef7f2",
 			"shades": ["#9eccab", "#55bb8a", "#229453", "#207f4c", "#3c9566"]
 		},
@@ -160,7 +160,7 @@
 			"selected": "#1ba784",
 			"logo": "#1ba784",
 			"header": "#248067",
-			"headerText": "#FFFFFF",
+			"headerText": "#E3F2EA",
 			"tab": "#dfecd5",
 			"shades": ["#eef7f2", "#9eccab", "#55bb8a", "#12a182", "#126e82"]
 		},
@@ -171,7 +171,7 @@
 			"selected": "#0eb0c9",
 			"logo": "#0eb0c9",
 			"header": "#1a94bc",
-			"headerText": "#FFFFFF",
+			"headerText": "#092337",
 			"tab": "#d8e3e7",
 			"shades": ["#eef7f2", "#93d5dc", "#51c4d3", "#10aec2", "#144a74"]
 		},
@@ -182,7 +182,7 @@
 			"selected": "#1661ab",
 			"logo": "#1661ab",
 			"header": "#0f59a4",
-			"headerText": "#FFFFFF",
+			"headerText": "#E2E1E4",
 			"tab": "#d0dfe6",
 			"shades": ["#e2e1e4", "#93d5dc", "#61649f", "#126bae", "#126e82"]
 		},
@@ -193,7 +193,7 @@
 			"selected": "#2775b6",
 			"logo": "#2775b6",
 			"header": "#15559a",
-			"headerText": "#FFFFFF",
+			"headerText": "#E2E1E4",
 			"tab": "#d8e3e7",
 			"shades": ["#e2e1e4", "#93d5dc", "#5698c3", "#2474b5", "#126e82"]
 		},
@@ -204,7 +204,7 @@
 			"selected": "#7e1671",
 			"logo": "#7e1671",
 			"header": "#8b2671",
-			"headerText": "#FFFFFF",
+			"headerText": "#E2E1E4",
 			"tab": "#e9d7df",
 			"shades": ["#e2e1e4", "#f07c82", "#a35c8f", "#7e2065", "#681752"]
 		},
@@ -215,7 +215,7 @@
 			"selected": "#813c85",
 			"logo": "#813c85",
 			"header": "#894276",
-			"headerText": "#FFFFFF",
+			"headerText": "#E2E1E4",
 			"tab": "#e9d7df",
 			"shades": ["#e2e1e4", "#ef82a0", "#a35c8f", "#983680", "#7e2065"]
 		},
@@ -226,7 +226,7 @@
 			"selected": "#edc3ae",
 			"logo": "#edc3ae",
 			"header": "#b7511d",
-			"headerText": "#FFFFFF",
+			"headerText": "#FBEFDB",
 			"tab": "#f6dcce",
 			"shades": ["#f9e9cd", "#f2b9b2", "#ddc871", "#8e804b", "#867018"]
 		},
@@ -237,7 +237,7 @@
 			"selected": "#f0ada0",
 			"logo": "#f0ada0",
 			"header": "#863020",
-			"headerText": "#FFFFFF",
+			"headerText": "#F6DCCE",
 			"tab": "#f2cac9",
 			"shades": ["#f6dcce", "#eeaa9c", "#b7ae8f", "#8e804b", "#867018"]
 		},
@@ -248,7 +248,7 @@
 			"selected": "#e2c17c",
 			"logo": "#e2c17c",
 			"header": "#826b48",
-			"headerText": "#FFFFFF",
+			"headerText": "#F9E6DD",
 			"tab": "#f2e6ce",
 			"shades": ["#f6dcce", "#e3bd8d", "#ddc871", "#d2b116", "#867018"]
 		},
@@ -259,7 +259,7 @@
 			"selected": "#918072",
 			"logo": "#918072",
 			"header": "#81776e",
-			"headerText": "#FFFFFF",
+			"headerText": "#191210",
 			"tab": "#fbecde",
 			"shades": ["#f6dcce", "#bdaead", "#97846c", "#8e804b", "#624941"]
 		}

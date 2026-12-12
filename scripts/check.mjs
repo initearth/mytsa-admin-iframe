@@ -114,6 +114,12 @@ const BUDGETS = [
 		limit: 40 * 1024,
 	},
 	{
+		label: '中国传统色数据',
+		match: (path) => path === 'api/chinese-colors.json',
+		// 完整色卡包含 CMYK/RGB 与十六进制值，按当前数据量放宽到 80KB
+		limit: 80 * 1024,
+	},
+	{
 		label: 'JSON',
 		match: (path) => path.endsWith('.json'),
 		// component-request.json 含 10 组演示数据与配套代码示例，放宽到 20KB
@@ -286,5 +292,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤24KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（component/layui/、component/axios/、theme/plugin/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤24KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

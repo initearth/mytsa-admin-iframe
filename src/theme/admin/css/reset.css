@@ -23,7 +23,7 @@
 .layui-form-checked[lay-skin='primary'] > i {
 	border-color: var(--global-selected-color) !important;
 	background-color: var(--global-selected-color);
-	color: var(--scheme-selected-text, #ffffff);
+	color: var(--scheme-selected-text, #073b26);
 }
 
 .layui-form-checkbox[lay-skin='primary'] > .layui-icon-indeterminate,

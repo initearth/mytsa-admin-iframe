@@ -57,7 +57,7 @@ body::after {
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-header-tab-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -74,10 +74,10 @@ body::after {
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd.layui-this > a {
 	background-color: color-mix(
 		in srgb,
-		var(--global-selected-color) calc(var(--skin-alpha, 1) * 100%),
+		var(--global-selected-color) calc(var(--skin-header-tab-alpha, 1) * 100%),
 		transparent
 	);
-	color: var(--scheme-selected-text, #ffffff);
+	color: var(--scheme-selected-text, #073b26);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child hr {
@@ -91,7 +91,7 @@ body::after {
 	width: calc(100% - 230px);
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-header) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-header) calc(var(--skin-header-tab-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -104,7 +104,7 @@ body::after {
 	position: relative;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-logo) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-logo) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 	width: 230px;
@@ -134,7 +134,7 @@ body::after {
 	z-index: 9999;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -154,7 +154,7 @@ body::after {
 	height: calc(100% - 60px) !important;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 	width: 230px;
@@ -208,7 +208,7 @@ body::after {
 
 .mytsa-admin .layui-side .layui-nav-tree .layui-nav-item.layui-this > a:hover,
 .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a:hover {
-	color: var(--scheme-selected-text, #ffffff) !important;
+	color: var(--scheme-selected-text, #073b26) !important;
 }
 
 .mytsa-admin .layui-header .layui-nav .layui-nav-item > a {
@@ -270,22 +270,26 @@ body::after {
 	justify-content: center;
 	height: 32px;
 	margin: 14px 8px;
-	padding: 0 10px;
+	padding: 0;
 	border-radius: 6px;
-	background-color: var(--scheme-subtle-fill);
+	background-color: transparent;
 	line-height: 1;
 	vertical-align: middle;
 }
 
+.mytsa-admin .layui-header .layui-nav-item > a.setting:hover {
+	background-color: transparent;
+}
+
 .mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle {
 	height: 32px;
-	margin: 14px 8px;
-	padding: 0 10px;
+	margin: 0;
+	padding: 0;
 	color: var(--scheme-text-muted) !important;
 }
 
 .mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle:hover {
-	background-color: var(--scheme-hover-fill);
+	background-color: transparent;
 }
 
 .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme {
@@ -365,7 +369,7 @@ body::after {
 	padding-bottom: 0px;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-body-bg) calc(var(--skin-alpha, 1) * 100%),
+		var(--scheme-body-bg) calc(var(--skin-body-alpha, 1) * 100%),
 		transparent
 	);
 	top: var(--mytsa-body-top);
@@ -468,7 +472,7 @@ body::after {
 }
 
 .mytsa-collapsed-pe a {
-	color: var(--scheme-selected-text, #ffffff) !important;
+	color: var(--scheme-selected-text, #073b26) !important;
 }
 
 /** 新增兼容 */
@@ -577,13 +581,9 @@ body::after {
 	animation: am-horizontal-roll_show 0.5s ease-out;
 }
 
-/** 右侧主题面板参考左侧菜单配色 */
+/** 右侧主题面板参考左侧菜单配色，但不跟随主框架透明度 */
 .layui-layer.layer-anim-right {
-	background-color: color-mix(
-		in srgb,
-		var(--scheme-side) calc(var(--skin-alpha, 1) * 100%),
-		transparent
-	);
+	background-color: var(--scheme-side);
 }
 
 .layui-layer.layer-anim-right .layui-layer-content {

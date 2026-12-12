@@ -508,17 +508,17 @@ layui.define(
 			 * 刷新当前页面
 			 */
 			this.refresh = function () {
-				var refreshBtn = $('.refresh a');
-				refreshBtn.addClass(
+				var refreshIcon = $('.refresh a i.layui-icon');
+				refreshIcon.addClass(
 					'layui-anim layui-anim-rotate layui-anim-loop layui-icon-loading'
 				);
-				refreshBtn.removeClass('layui-icon-refresh-1');
+				refreshIcon.removeClass('layui-icon-refresh-1');
 				mytsaAdmin.instances.tabPage.refresh(true);
 				setTimeout(function () {
-					refreshBtn.removeClass(
+					refreshIcon.removeClass(
 						'layui-anim layui-anim-rotate layui-anim-loop layui-icon-loading'
 					);
-					refreshBtn.addClass('layui-icon-refresh-1');
+					refreshIcon.addClass('layui-icon-refresh-1');
 				}, 600);
 			};
 

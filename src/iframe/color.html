@@ -17,125 +17,267 @@
 		<style>
 			.color-page {
 				padding: 15px;
+				--cb: var(--iframe-border-muted, var(--scheme-border-muted, #e6e6e6));
+				--cf: var(--iframe-fill, var(--scheme-card-bg, #f6f6f6));
+				--cm: var(--iframe-muted-text, var(--scheme-text-muted, #777));
+				--ct: var(--iframe-text, var(--scheme-text, #333));
+				--cc: var(--iframe-card-bg, var(--scheme-card-bg, #fff));
+			}
+			.color-page-header {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				align-items: center;
+				justify-content: space-between;
+			}
+			.color-page-title {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				align-items: baseline;
+			}
+			.color-stats {
+				padding: 3px 10px;
+				border: 1px solid var(--cb);
+				border-radius: 999px;
+				color: var(--cm);
+				font-size: 12px;
 			}
 			.color-toolbar {
 				display: flex;
+				flex-wrap: wrap;
 				gap: 10px;
 				align-items: center;
-				margin-bottom: 15px;
+				margin-bottom: 16px;
 			}
 			.color-toolbar .layui-input {
-				max-width: 320px;
+				width: 320px;
+				max-width: 100%;
+			}
+			.color-toolbar .layui-btn {
+				margin-right: 0;
+			}
+			.color-select {
+				height: 38px;
+				padding: 0 10px;
+				border: 1px solid var(--cb);
+				border-radius: 4px;
+				background: var(--cc);
+				color: var(--ct);
+				font-size: 13px;
 			}
 			.color-count {
 				margin-left: auto;
-				color: var(--scheme-text-muted, #999);
+				color: var(--cm);
 				font-size: 12px;
 			}
 			.color-layout {
 				display: grid;
-				grid-template-columns: 320px minmax(0, 1fr);
+				grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
 				gap: 16px;
+				align-items: start;
 			}
 			.color-preview {
+				position: sticky;
+				top: 12px;
 				overflow: hidden;
-				border: 1px solid var(--scheme-border-muted, #eee);
-				border-radius: 6px;
+				border: 1px solid var(--cb);
+				border-radius: 8px;
+				background: var(--cc);
 			}
-			.color-preview-swatch {
+			.color-preview-loading {
+				padding: 60px 20px;
+				color: var(--cm);
+				font-size: 13px;
+				text-align: center;
+			}
+			.color-hero-swatch {
 				display: flex;
 				flex-direction: column;
-				justify-content: flex-end;
-				height: 180px;
-				padding: 16px;
+				min-height: 196px;
+				padding: 18px;
 				box-sizing: border-box;
+				background: var(--swatch);
+				color: var(--on-swatch);
 			}
-			.color-preview-swatch strong {
-				font-size: 22px;
-				line-height: 1.2;
+			.color-hero-tag {
+				align-self: flex-start;
+				padding: 2px 9px;
+				border: 1px solid currentColor;
+				border-radius: 999px;
+				font-size: 11px;
+				opacity: 0.72;
 			}
-			.color-preview-swatch span {
+			.color-hero-swatch strong {
+				margin-top: auto;
+				font-size: 28px;
+				line-height: 1.25;
+			}
+			.color-hero-swatch span {
 				margin-top: 4px;
 				font-size: 12px;
 				letter-spacing: 1px;
 				opacity: 0.82;
 			}
-			.color-preview-meta {
-				padding: 14px;
+			.color-hero-body {
+				padding: 16px;
+			}
+			.color-hero-hex {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				align-items: baseline;
+				justify-content: space-between;
+			}
+			.color-hero-hex code {
+				font-size: 20px;
+				font-weight: 600;
+			}
+			.color-tone-title {
+				margin-top: 16px;
+				color: var(--cm);
+				font-size: 11px;
+			}
+			.color-tones {
+				display: grid;
+				grid-template-columns: repeat(5, minmax(0, 1fr));
+				gap: 6px;
+				margin-top: 8px;
+			}
+			.color-tone {
+				position: relative;
+				height: 42px;
+				border: 1px solid var(--cb);
+				border-radius: 4px;
+			}
+			.color-tone span {
+				position: absolute;
+				right: 0;
+				bottom: 3px;
+				left: 0;
+				font-size: 9px;
+				text-align: center;
+				opacity: 0.86;
 			}
 			.color-values {
 				display: grid;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
 				gap: 8px;
-				margin-top: 12px;
+				margin-top: 16px;
 			}
 			.color-values div {
 				padding: 8px 10px;
 				border-radius: 4px;
-				background-color: var(--scheme-card-bg, #f8f8f8);
-				font-size: 12px;
+				background: var(--cf);
 			}
 			.color-values em {
 				display: block;
+				color: var(--cm);
+				font-size: 11px;
 				font-style: normal;
-				opacity: 0.65;
 			}
 			.color-values code {
-				font-size: 13px;
+				font-size: 12px;
+				word-break: break-all;
+			}
+			.color-hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 14px;
+			}
+			.color-hero-actions .layui-btn {
+				margin-right: 0;
 			}
 			.color-grid {
 				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+				grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
 				gap: 10px;
 				align-content: start;
+				max-height: 68vh;
+				overflow-y: auto;
+				padding: 2px;
 			}
 			.color-card {
 				overflow: hidden;
 				padding: 0;
-				border: 1px solid var(--scheme-border-muted, #eee);
-				border-radius: 5px;
-				background: transparent;
-				color: var(--scheme-text, #333);
+				border: 1px solid var(--cb);
+				border-radius: 6px;
+				background: var(--cc);
+				color: var(--ct);
 				text-align: left;
 				cursor: pointer;
 			}
-			.color-card:hover,
 			.color-card.is-active {
 				border-color: var(--global-selected-color, #16b777);
 				box-shadow: 0 0 0 1px var(--global-selected-color, #16b777);
 			}
 			.color-card-swatch {
-				height: 62px;
+				display: flex;
+				align-items: flex-end;
+				height: 68px;
+				padding: 7px 8px;
+				box-sizing: border-box;
+				background: var(--swatch);
+				color: var(--on-swatch);
+			}
+			.color-card-swatch code {
+				font-size: 10px;
+				opacity: 0.86;
 			}
 			.color-card-meta {
-				padding: 7px 8px;
-				font-size: 12px;
-				line-height: 1.5;
+				padding: 8px;
+				line-height: 1.45;
 			}
-			.color-card-meta span,
-			.color-card-meta code {
+			.color-card-meta strong,
+			.color-card-meta span {
 				display: block;
 				overflow: hidden;
 				text-overflow: ellipsis;
 				white-space: nowrap;
 			}
-			.color-card-meta code {
-				font-size: 11px;
-				opacity: 0.65;
+			.color-card-meta strong {
+				font-size: 12px;
+				font-weight: 600;
+			}
+			.color-card-meta span {
+				margin-top: 2px;
+				color: var(--cm);
+				font-size: 10px;
+				letter-spacing: 0.5px;
 			}
 			.color-empty {
 				grid-column: 1 / -1;
-				padding: 40px;
+				padding: 48px 20px;
+				color: var(--cm);
+				font-size: 13px;
 				text-align: center;
-				color: var(--scheme-text-muted, #999);
 			}
 			.color-source {
 				margin: 16px 0 0;
+				color: var(--cm);
 				font-size: 12px;
-				color: var(--scheme-text-muted, #999);
 			}
-			@media (max-width: 900px) {
+			@media (max-width: 1000px) {
 				.color-layout {
+					grid-template-columns: 1fr;
+				}
+				.color-preview {
+					position: static;
+				}
+				.color-grid {
+					max-height: none;
+				}
+			}
+			@media (max-width: 600px) {
+				.color-toolbar .layui-input {
+					width: 100%;
+				}
+				.color-count {
+					width: 100%;
+					margin-left: 0;
+				}
+				.color-values {
 					grid-template-columns: 1fr;
 				}
 			}
@@ -144,21 +286,38 @@
 
 	<body class="iframe-container" data-component="chinese-color">
 		<div class="layui-card watermark color-page">
-			<div class="layui-card-header">中国传统色</div>
+			<div class="layui-card-header color-page-header">
+				<div class="color-page-title"><strong>中国传统色</strong></div>
+				<span class="color-stats" id="color-stats">正在加载…</span>
+			</div>
 			<div class="layui-card-body">
 				<div class="color-toolbar">
 					<input
 						class="layui-input"
 						id="color-search"
 						type="search"
-						placeholder="搜索色名 / 拼音 / HEX"
+						placeholder="搜索色名 / 拼音 / HEX / RGB"
 						aria-label="搜索中国传统色"
 					/>
+					<select class="color-select" id="color-filter" aria-label="按色系筛选">
+						<option value="all">全部色系</option>
+					</select>
+					<select class="color-select" id="color-sort" aria-label="色卡排序方式">
+						<option value="default">默认顺序</option>
+						<option value="hue">按色相</option>
+						<option value="light">按明度</option>
+						<option value="name">按拼音</option>
+					</select>
 					<button class="layui-btn" id="color-copy" type="button">复制 HEX</button>
+					<button class="layui-btn layui-btn-primary" id="color-clear" type="button">
+						重置
+					</button>
 					<span class="color-count" id="color-count">加载中…</span>
 				</div>
 				<div class="color-layout">
-					<aside class="color-preview" id="color-preview" aria-live="polite"></aside>
+					<aside class="color-preview" id="color-preview" aria-live="polite">
+						<div class="color-preview-loading">正在加载色卡…</div>
+					</aside>
 					<section
 						class="color-grid"
 						id="color-grid"

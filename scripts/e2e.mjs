@@ -456,7 +456,33 @@ try {
 	const colorData = await request(base, '/api/chinese-colors.json');
 	const colorScript = await request(base, '/theme/iframe/js/color.js');
 	const colorSource = parseJson('api/chinese-colors.json', colorData.text);
-	const colorRows = typeof colorSource === 'string' ? colorSource.split(';') : [];
+	const colorItems = Array.isArray(colorSource)
+		? colorSource
+		: typeof colorSource === 'string'
+			? colorSource
+					.split(';')
+					.filter(Boolean)
+					.map((row) => {
+						const [name, pinyin, hex] = row.split(',');
+						return { name, pinyin, hex: hex ? '#' + hex : '' };
+					})
+			: [];
+	const colorItemsValid = colorItems.every(
+		(item) =>
+			typeof item.name === 'string' &&
+			item.name.trim().length > 0 &&
+			typeof item.pinyin === 'string' &&
+			/^[0-9A-F]{6}$/i.test(String(item.hex || '').replace(/^#/, ''))
+	);
+	const colorFieldsValid =
+		!Array.isArray(colorSource) ||
+		colorItems.every(
+			(item) =>
+				Array.isArray(item.RGB) &&
+				item.RGB.length === 3 &&
+				Array.isArray(item.CMYK) &&
+				item.CMYK.length === 4
+		);
 	ok(
 		'中国传统色页接入色卡数据与渲染脚本',
 		Boolean(colorPage) &&
@@ -465,12 +491,16 @@ try {
 			/id="color-search"/.test(colorPage.html) &&
 			/theme\/iframe\/js\/color\.js/.test(colorPage.html) &&
 			colorData.status === 200 &&
-			colorRows.length >= 500 &&
-			colorRows.every((row) => /^[^,]+,[^,]+,[0-9A-F]{6}$/.test(row)) &&
+			colorItems.length >= 500 &&
+			colorItemsValid &&
+			colorFieldsValid &&
 			colorScript.status === 200 &&
 			/chinese-colors\.json/.test(colorScript.text) &&
+			/Array\.isArray\(/.test(colorScript.text) &&
+			/\.RGB/.test(colorScript.text) &&
+			/\.CMYK/.test(colorScript.text) &&
 			/color-grid/.test(colorScript.text),
-		`色卡数量 ${colorRows.length}，页面或脚本缺失`
+		`色卡数量 ${colorItems.length}，页面、字段或脚本缺失`
 	);
 
 	const notFound = await request(base, '/404.html');
@@ -576,11 +606,11 @@ try {
 		'标签栏样式或边框变量缺失'
 	);
 	ok(
-		'关闭标签图标 hover 使用主题背景与白色图标',
+		'关闭标签图标 hover 使用主题背景与主题文字色',
 		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:#fff\b/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--scheme-selected-text\)/.test(
 				mytsaBundle.text
 			),
 		'关闭标签图标 hover 背景或图标色不符合预期'
@@ -696,7 +726,7 @@ try {
 					String(color.logo).toLowerCase() === '#3a3d49' &&
 					String(color.selected).toLowerCase() === '#16b777' &&
 					String(color.header).toLowerCase() === '#ffffff' &&
-					String(color.headerText).toLowerCase() === '#333333' &&
+					String(color.headerText).toLowerCase() === '#0d724a' &&
 					String(color.tab).toLowerCase() === '#ffffff'
 			) &&
 			/--global-selected-color:\s*#16b777\b/i.test(adminBundle.text) &&
@@ -705,7 +735,7 @@ try {
 			/--scheme-logo:\s*#3a3d49\b/i.test(adminBundle.text) &&
 			/--scheme-header:\s*#ffffff\b/i.test(adminBundle.text) &&
 			/--scheme-tab:\s*#ffffff\b/i.test(adminBundle.text) &&
-			/--scheme-header-text:\s*#333333\b/i.test(adminBundle.text),
+			/--scheme-header-text:\s*#0d724a\b/i.test(adminBundle.text),
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
@@ -745,13 +775,26 @@ try {
 		'暗黑语义文字或填充 token 缺失'
 	);
 	ok(
-		'头部栏文字色由配色方案 headerText 驱动',
+		'主框架文字色由主题色阶派生且不使用黑白',
 		Array.isArray(configData.colors) &&
-			configData.colors.every((color) => /^#[0-9a-f]{6}$/i.test(color.headerText || '')) &&
-			/headerText/.test(themeModule.text) &&
-			/--scheme-header-text/.test(themeModule.text) &&
-			/color:var\(--scheme-header-text\)/.test(adminBundle.text),
-		'headerText 配置、写入或样式消费缺失'
+			configData.colors.every(
+				(color) =>
+					/^#[0-9a-f]{6}$/i.test(color.headerText || '') &&
+					!/^#(?:ffffff|000000)$/i.test(color.headerText || '')
+			) &&
+			/getThemeTextColor/.test(themeModule.text) &&
+			/withAlpha/.test(themeModule.text) &&
+			/--scheme-side-text/.test(themeModule.text) &&
+			/--scheme-tab-text/.test(themeModule.text) &&
+			/--scheme-selected-text/.test(themeModule.text) &&
+			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text) &&
+			/color:var\(--scheme-selected-text/.test(adminBundle.text) &&
+			!/--scheme-selected-text,\s*#(?:fff(?:fff)?|000(?:000)?)(?![0-9a-f])/i.test(
+				adminBundle.text + mytsaBundle.text
+			),
+		'主框架文字色仍使用黑白或未由主题色阶派生'
 	);
 	ok(
 		'顶栏右侧导航容器无额外内边距',
@@ -784,25 +827,47 @@ try {
 		'顶栏层级未高于页面标签栏，管理员下拉菜单会被遮挡'
 	);
 	ok(
-		'右侧主题面板参考左侧菜单配色（背景与文字同侧栏）',
-		/\.layui-layer\.layer-anim-right\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-side\)/.test(
+		'右侧主题面板参考左侧菜单配色且不跟随主框架透明度',
+		/\.layui-layer\.layer-anim-right\{[^}]*background-color:var\(--scheme-side\)/.test(
 			adminBundle.text
 		) &&
+			!/\.layui-layer\.layer-anim-right\{[^}]*--skin(?:-[a-z-]+)?-alpha/.test(
+				adminBundle.text
+			) &&
 			/\.layui-layer\.layer-anim-right \.layui-layer-content\{[^}]*color:var\(--scheme-side-text\)/.test(
 				adminBundle.text
 			) &&
 			/\.scheme-custom li\{[^}]*color:var\(--scheme-side-text\)/.test(adminBundle.text),
-		'右侧主题面板未参考左侧菜单配色'
+		'右侧主题面板配色或透明度隔离不符合预期'
 	);
 	ok(
 		'皮肤背景独立于主题模式与配色方案且默认不加载',
 		/--skin-image/.test(adminBundle.text) &&
+			/--skin-menu-alpha/.test(adminBundle.text) &&
+			/--skin-header-tab-alpha/.test(adminBundle.text) &&
+			/--skin-body-alpha/.test(adminBundle.text) &&
 			/--skin-alpha/.test(adminBundle.text) &&
 			/skin-background/.test(themeModule.text) &&
 			/skin-opacity/.test(themeModule.text) &&
 			/data-select-skin/.test(themeModule.text) &&
 			!/theme\/skins\//.test(themeModule.text),
 		'皮肤背景未独立或存在默认加载'
+	);
+	ok(
+		'背景透明度按左侧菜单、顶栏标签与主框架三部分独立控制',
+		/skin-menu-opacity/.test(themeModule.text) &&
+			/skin-header-tab-opacity/.test(themeModule.text) &&
+			/skin-body-opacity/.test(themeModule.text) &&
+			/左侧菜单/.test(themeModule.text) &&
+			/顶栏标签/.test(themeModule.text) &&
+			/框架主题/.test(themeModule.text) &&
+			/内容组件/.test(themeModule.text) &&
+			/var\(--skin-menu-alpha/.test(adminBundle.text) &&
+			/var\(--skin-header-tab-alpha/.test(adminBundle.text) &&
+			/var\(--skin-body-alpha/.test(adminBundle.text) &&
+			/var\(--skin-menu-alpha/.test(mytsaBundle.text) &&
+			/var\(--skin-header-tab-alpha/.test(mytsaBundle.text),
+		'三区背景透明度未独立配置或样式未按区域消费'
 	);
 	ok(
 		'背景蒙层颜色与透明度合并在取色器中配置',
@@ -847,15 +912,18 @@ try {
 		'用户入口块、头像或文字尺寸未缩小'
 	);
 	ok(
-		'顶栏设置图标具备常驻圆角背景且垂直居中',
+		'顶栏设置图标无背景与内边距且垂直居中',
 		/\.layui-nav-item>a\.setting\{[^}]*height:32px/.test(adminBundle.text) &&
 			/\.layui-nav-item>a\.setting\{[^}]*margin:14px 8px/.test(adminBundle.text) &&
-			/\.layui-nav-item>a\.setting\{[^}]*vertical-align:middle/.test(adminBundle.text) &&
-			/\.layui-nav-item>a\.setting\{[^}]*border-radius:6px[^}]*background-color:var\(--scheme-subtle-fill\)/.test(
+			/\.layui-nav-item>a\.setting\{[^}]*padding:0\b/.test(adminBundle.text) &&
+			/\.layui-nav-item>a\.setting\{[^}]*background-color:transparent/.test(
 				adminBundle.text
 			) &&
-			!/\.layui-nav-item>a\.setting:hover\{/.test(adminBundle.text),
-		'设置图标背景未常驻、仍依赖 hover 或上下留白不正确'
+			/\.layui-nav-item>a\.setting:hover\{[^}]*background-color:transparent/.test(
+				adminBundle.text
+			) &&
+			/\.layui-nav-item>a\.setting\{[^}]*vertical-align:middle/.test(adminBundle.text),
+		'设置图标仍保留背景或内边距'
 	);
 	ok(
 		'顶栏主题开关位于用户导航项之后并可切换明暗',
@@ -871,10 +939,12 @@ try {
 			/layui-icon-moon/.test(index.text) &&
 			/layui-icon-light/.test(index.text) &&
 			/ID-header-theme-mode-nav/.test(themeModule.text) &&
+			/\.theme-mode-nav>a\.theme-mode-toggle\{[^}]*margin:0\b/.test(adminBundle.text) &&
+			/\.theme-mode-nav>a\.theme-mode-toggle\{[^}]*padding:0\b/.test(adminBundle.text) &&
 			!/\.theme-mode-nav>a\.theme-mode-toggle\{[^}]*background-color:/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav>a\.theme-mode-toggle:hover\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
+			/\.theme-mode-nav>a\.theme-mode-toggle:hover\{[^}]*background-color:transparent/.test(
 				adminBundle.text
 			) &&
 			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{/.test(adminBundle.text) &&
@@ -1088,7 +1158,8 @@ try {
 			configData.theme.dark.header === '#141414' &&
 			configData.theme.dark.tab === '#1e1e1e' &&
 			configData.theme.dark.body === '#1c1b22' &&
-			['selected', 'headerText'].every((key) => configData.theme.dark[key] === '#ffffff') &&
+			configData.theme.dark.selected === '#ffffff' &&
+			configData.theme.dark.headerText === '#EBEBEB' &&
 			/function getDarkPalette\(\)/.test(themeSource) &&
 			/theme\.dark/.test(themeSource) &&
 			/body:\s*d\.body\s*\|\|\s*DARK_SURFACE_FALLBACK\.body/.test(themeSource) &&
@@ -1174,6 +1245,15 @@ try {
 	);
 
 	const adminModule = await request(base, '/component/mytsa/module/admin.js');
+	ok(
+		'刷新图标由锚点内的 i 承载',
+		/<li class="refresh[^>]*>\s*<a[^>]*>\s*<i class="layui-icon layui-icon-refresh-1"><\/i>/.test(
+			index.text
+		) &&
+			!/<li class="refresh[^>]*>\s*<a[^>]*class="[^"]*layui-icon/.test(index.text) &&
+			/\.refresh a i\.layui-icon/.test(adminModule.text),
+		'刷新图标仍直接挂在按钮式锚点上'
+	);
 	ok(
 		'标签关闭与侧边伸缩具备无障碍属性',
 		/aria-label="侧边伸缩"/.test(index.text) &&

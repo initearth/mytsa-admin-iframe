@@ -119,9 +119,8 @@ describe('主题配置', () => {
 		for (const [field, value] of Object.entries(expected)) {
 			assert.match(dark[field], new RegExp(`^${value}$`, 'i'), `${field} 固定配色不正确`);
 		}
-		for (const field of ['selected', 'headerText']) {
-			assert.match(dark[field], /^#ffffff$/i, `${field} 必须为白色`);
-		}
+		assert.match(dark.selected, /^#ffffff$/i, 'selected 必须为白色');
+		assert.match(dark.headerText, /^#ebebeb$/i, 'headerText 必须为浅灰而非纯白');
 		assert.ok(Array.isArray(dark.shades) && dark.shades.length >= 5, 'dark.shades 至少五色');
 	});
 
@@ -135,6 +134,11 @@ describe('主题配置', () => {
 					`${color.id} 的 ${field} 不是颜色值`
 				);
 			}
+			assert.doesNotMatch(
+				color.headerText,
+				/^#(?:fff(?:fff)?|000(?:000)?)$/i,
+				`${color.id} 的 headerText 不应为纯黑或纯白`
+			);
 			assert.ok(Array.isArray(color.shades), `${color.id} 缺少 shades 色阶`);
 			for (const value of color.shades) {
 				assert.match(value, /^#[0-9a-f]{3,8}$/i, `${color.id} 的色阶值不是颜色值`);

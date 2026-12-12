@@ -32,19 +32,15 @@ layui.define(
 		var DEFAULT_SIDE = '#23292E';
 		var DEFAULT_HEADER = '#FAFAFA';
 		// 配色纯函数由 themeColor 模块提供，这里保留同名引用减少调用处改动
-		var DARK_TEXT = themeColor.DARK_TEXT,
-			parseRgb = themeColor.parseRgb,
+		var parseRgb = themeColor.parseRgb,
 			isLightColor = themeColor.isLightColor,
+			contrastRatio = themeColor.contrastRatio,
 			getReadableTextColor = themeColor.getReadableTextColor,
+			getThemeTextColor = themeColor.getThemeTextColor,
+			withAlpha = themeColor.withAlpha,
 			getContrastText = themeColor.getContrastText,
 			normalizeDarkText = themeColor.normalizeDarkText,
 			isDarkHeaderText = themeColor.isDarkHeaderText;
-		var LIGHT_TEXT = {
-			strong: '#333333',
-			body: '#333333',
-			muted: 'rgba(0, 0, 0, 0.45)',
-			disabled: 'rgba(0, 0, 0, 0.3)',
-		};
 		var DARK_SURFACE_FALLBACK = {
 			side: '#23292e',
 			header: '#141414',
@@ -52,7 +48,7 @@ layui.define(
 			logo: '#23292e',
 			body: '#1c1b22',
 			selected: '#ffffff',
-			headerText: '#ffffff',
+			headerText: '#EBEBEB',
 			shades: ['#ffffff', '#d9d9d9', '#a6a6a6', '#737373', '#404040'],
 		};
 
@@ -208,7 +204,15 @@ layui.define(
 		var DEFAULT_SKIN_OPACITY = 15;
 		var DEFAULT_MASK_ALPHA = 15;
 		var SKIN_OPACITY_KEY = 'skin-opacity';
+		var SKIN_MENU_OPACITY_KEY = 'skin-menu-opacity';
+		var SKIN_HEADER_TAB_OPACITY_KEY = 'skin-header-tab-opacity';
+		var SKIN_BODY_OPACITY_KEY = 'skin-body-opacity';
 		var IFRAME_SKIN_OPACITY_KEY = 'skin-iframe-opacity';
+		var SKIN_AREA_OPACITIES = [
+			{ key: SKIN_MENU_OPACITY_KEY, label: '左侧菜单' },
+			{ key: SKIN_HEADER_TAB_OPACITY_KEY, label: '顶栏标签' },
+			{ key: SKIN_BODY_OPACITY_KEY, label: '框架主题' },
+		];
 
 		function getSkins() {
 			return (config && config.theme && config.theme.skins) || [];
@@ -216,6 +220,10 @@ layui.define(
 
 		function readOpacity(storageKey, fallback) {
 			var stored = store.get(storageKey);
+			// 旧版本只有一个主框架透明度，迁移为三区初始值
+			if ((stored === null || stored === '') && storageKey !== SKIN_OPACITY_KEY) {
+				stored = store.get(SKIN_OPACITY_KEY);
+			}
 			var value = stored === null || stored === '' ? fallback : Number(stored);
 			if (isNaN(value)) {
 				value = fallback;
@@ -231,7 +239,9 @@ layui.define(
 					? DEFAULT_SKIN_OPACITY
 					: Number(skin.opacity)
 				: 0;
-			var opacity = readOpacity(SKIN_OPACITY_KEY, fallbackOpacity);
+			var menuOpacity = readOpacity(SKIN_MENU_OPACITY_KEY, fallbackOpacity);
+			var headerTabOpacity = readOpacity(SKIN_HEADER_TAB_OPACITY_KEY, fallbackOpacity);
+			var bodyOpacity = readOpacity(SKIN_BODY_OPACITY_KEY, fallbackOpacity);
 			var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, fallbackOpacity);
 			var style = document.documentElement.style;
 			var maskColor = store.get('skin-mask-color');
@@ -242,7 +252,11 @@ layui.define(
 				'--skin-image',
 				skin && skin.src ? 'url("' + skin.src + '")' : 'none'
 			);
-			style.setProperty('--skin-alpha', String(1 - opacity / 100));
+			style.setProperty('--skin-menu-alpha', String(1 - menuOpacity / 100));
+			style.setProperty('--skin-header-tab-alpha', String(1 - headerTabOpacity / 100));
+			style.setProperty('--skin-body-alpha', String(1 - bodyOpacity / 100));
+			// 兼容旧版直接读取 --skin-alpha 的 iframe 页面
+			style.setProperty('--skin-alpha', String(1 - bodyOpacity / 100));
 			style.setProperty('--iframe-skin-alpha', String(1 - iframeOpacity / 100));
 			style.setProperty('--skin-mask-color', maskColor || getDefaultMaskColor());
 			syncToIframe('accent', syncMode);
@@ -266,16 +280,15 @@ layui.define(
 			);
 		}
 
-		// 暗黑语义文字与填充：正文跟内容区，顶栏相关 token 跟顶栏文字实际明暗
-		function setTextVars(darkContent, darkHeader) {
+		// 主框架文字 token 全部来自当前配色方案，仅在透明度上区分层级
+		function setTextVars(contentText, headerText, sideText) {
 			var style = document.documentElement.style;
-			var body = darkContent ? DARK_TEXT : LIGHT_TEXT;
-			var header = darkHeader ? DARK_TEXT : LIGHT_TEXT;
-			style.setProperty('--scheme-text-strong', body.strong);
-			style.setProperty('--scheme-text', body.body);
-			style.setProperty('--scheme-text-muted', header.muted);
-			style.setProperty('--scheme-text-disabled', body.disabled);
-			style.setProperty('--scheme-dropdown-text', darkHeader ? DARK_TEXT.strong : '#FFFFFF');
+			var darkHeader = isDarkHeaderText(headerText);
+			style.setProperty('--scheme-text-strong', contentText);
+			style.setProperty('--scheme-text', contentText);
+			style.setProperty('--scheme-text-muted', withAlpha(headerText, 0.65));
+			style.setProperty('--scheme-text-disabled', withAlpha(contentText, 0.3));
+			style.setProperty('--scheme-dropdown-text', withAlpha(sideText, 0.8));
 			style.setProperty(
 				'--scheme-subtle-fill',
 				darkHeader ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.1)'
@@ -286,13 +299,15 @@ layui.define(
 			);
 		}
 
-		// 顶栏文字/图标色：colors[].headerText > schemes[].headerText > 按背景色自动计算
+		// 顶栏文字优先使用对比度达标的配置色，否则按当前色阶派生
 		function getHeaderTextColor(scheme, header, color) {
-			var value =
-				(color && color.headerText) ||
-				(scheme && scheme.headerText) ||
-				getReadableTextColor(header);
-			return normalizeDarkText(value, header);
+			var shades = (color && color.shades) || (scheme && scheme.shades) || [];
+			var value = (color && color.headerText) || (scheme && scheme.headerText);
+			var normalized = normalizeDarkText(value, header, shades);
+			if (normalized && parseRgb(normalized) && contrastRatio(normalized, header) >= 4.5) {
+				return normalized;
+			}
+			return getThemeTextColor(header, shades) || getReadableTextColor(header);
 		}
 
 		function getStoredColor() {
@@ -416,7 +431,10 @@ layui.define(
 			var style = document.documentElement.style;
 			if (color.selected) {
 				style.setProperty('--global-selected-color', color.selected);
-				style.setProperty('--scheme-selected-text', getContrastText(color.selected));
+				style.setProperty(
+					'--scheme-selected-text',
+					getContrastText(color.selected, color.shades)
+				);
 			}
 			if (color.tab) {
 				style.setProperty('--global-tab-color', color.tab);
@@ -437,17 +455,21 @@ layui.define(
 			var darkContent = !isLightColor(tab);
 			var darkSide = !isLightColor(side);
 			var style = document.documentElement.style;
+			var shades = scheme.shades || [];
+			var sideText = getContrastText(side, shades);
+			var headerText = getHeaderTextColor(scheme, header, scheme);
+			var tabText = getContrastText(tab, shades);
+			var selected =
+				scheme.selected || style.getPropertyValue('--global-selected-color').trim();
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-tab', tab);
 			style.setProperty('--scheme-logo', logo);
-			style.setProperty('--scheme-side-text', getContrastText(side));
-			style.setProperty('--scheme-header-text', getHeaderTextColor(scheme, header));
-			style.setProperty('--scheme-tab-text', getContrastText(tab));
-			setTextVars(
-				darkContent,
-				isDarkHeaderText(style.getPropertyValue('--scheme-header-text'))
-			);
+			style.setProperty('--scheme-side-text', sideText);
+			style.setProperty('--scheme-header-text', headerText);
+			style.setProperty('--scheme-tab-text', tabText);
+			style.setProperty('--scheme-selected-text', getContrastText(selected, shades));
+			setTextVars(tabText, headerText, sideText);
 			style.setProperty(
 				'--scheme-tab-border',
 				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
@@ -472,6 +494,8 @@ layui.define(
 				return;
 			}
 			var style = document.documentElement.style;
+			var currentColor = getStoredColor() || getCurrentScheme() || {};
+			var shades = currentColor.shades || [];
 			var side = store.get('theme-custom-side');
 			var selected = store.get('theme-custom-selected');
 			var logo = store.get('theme-custom-logo');
@@ -480,7 +504,7 @@ layui.define(
 			var tab = store.get('theme-custom-tab');
 			if (side) {
 				style.setProperty('--scheme-side', side);
-				style.setProperty('--scheme-side-text', getContrastText(side));
+				style.setProperty('--scheme-side-text', getContrastText(side, shades));
 				style.setProperty(
 					'--scheme-side-border',
 					isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
@@ -488,7 +512,7 @@ layui.define(
 			}
 			if (selected) {
 				style.setProperty('--global-selected-color', selected);
-				style.setProperty('--scheme-selected-text', getContrastText(selected));
+				style.setProperty('--scheme-selected-text', getContrastText(selected, shades));
 			}
 			if (logo) {
 				style.setProperty('--scheme-logo', logo);
@@ -505,20 +529,22 @@ layui.define(
 					'--scheme-header-text',
 					normalizeDarkText(
 						headerText,
-						header || style.getPropertyValue('--scheme-header').trim()
+						header || style.getPropertyValue('--scheme-header').trim(),
+						shades
 					)
 				);
 			}
-			setTextVars(
-				!isLightColor(
-					tab || style.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER
-				),
-				isDarkHeaderText(style.getPropertyValue('--scheme-header-text'))
-			);
+			var currentSide =
+				side || style.getPropertyValue('--scheme-side').trim() || DEFAULT_SIDE;
+			var currentTab = tab || style.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
+			var sideText = getContrastText(currentSide, shades);
+			var tabText = getContrastText(currentTab, shades);
+			var currentHeaderText = style.getPropertyValue('--scheme-header-text').trim();
+			style.setProperty('--scheme-tab-text', tabText);
+			setTextVars(tabText, currentHeaderText, sideText);
 			if (tab) {
 				var darkContent = !isLightColor(tab);
 				style.setProperty('--scheme-tab', tab);
-				style.setProperty('--scheme-tab-text', getContrastText(tab));
 				style.setProperty(
 					'--scheme-tab-border',
 					isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
@@ -560,10 +586,22 @@ layui.define(
 				tab: '--scheme-tab',
 			}[name];
 			var value = key ? style.getPropertyValue(key).trim() : '';
+			var shades = (getStoredColor() || getCurrentScheme() || {}).shades || [];
 			if (name === 'headerText' && /^rgba\(/.test(value)) {
-				return isDarkHeaderText(value) ? '#FFFFFF' : '#000000';
+				return getHeaderTextColor(
+					getCurrentScheme(),
+					style.getPropertyValue('--scheme-header').trim() || DEFAULT_HEADER,
+					getStoredColor()
+				);
 			}
-			return value || '#FFFFFF';
+			return (
+				value ||
+				getThemeTextColor(
+					style.getPropertyValue('--scheme-side').trim() || DEFAULT_SIDE,
+					shades
+				) ||
+				'#FFFFFF'
+			);
 		}
 
 		function getMaskColor() {
@@ -649,7 +687,7 @@ layui.define(
 					'<span class="palette-swatch" style="background: ' +
 					color.selected +
 					';color: ' +
-					getContrastText(color.selected) +
+					getContrastText(color.selected, color.shades) +
 					';">' +
 					label +
 					'</span>' +
@@ -694,7 +732,14 @@ layui.define(
 			var skins = getSkins();
 			var current = store.get('skin-background') || '';
 
-			var opacity = readOpacity(SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
+			var areaRows = SKIN_AREA_OPACITIES.map(function (area) {
+				return buildOpacityRow(
+					area.label,
+					area.key,
+					readOpacity(area.key, DEFAULT_SKIN_OPACITY),
+					!current
+				);
+			}).join('');
 			var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
 			var items =
 				'<li' + (current ? '' : ' class="layui-this"') + ' data-select-skin="">无背景</li>';
@@ -717,8 +762,8 @@ layui.define(
 				'<ul class="skin-list">' +
 				items +
 				'</ul>\n' +
-				buildOpacityRow('主框架透明度', SKIN_OPACITY_KEY, opacity, !current) +
-				buildOpacityRow('iframe 透明度', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !current) +
+				areaRows +
+				buildOpacityRow('内容组件', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !current) +
 				'<div class="skin-mask-row">\n' +
 				'<span class="skin-mask-label">背景蒙层</span>\n' +
 				'<div class="set-custom-theme skin-mask-color" data-name="mask"></div>\n' +
@@ -836,13 +881,16 @@ layui.define(
 			} else {
 				store.remove('skin-background');
 			}
-			// 点击皮肤时套用配置中的默认方案（主框架 / iframe 透明度 + 背景蒙层）
+			// 点击皮肤时套用配置中的默认方案（三区 / iframe 透明度 + 背景蒙层）
 			if (skin) {
 				var skinOpacity =
 					skin.opacity === undefined || skin.opacity === null
 						? DEFAULT_SKIN_OPACITY
 						: Number(skin.opacity);
-				store.set(SKIN_OPACITY_KEY, String(skinOpacity));
+				$.each(SKIN_AREA_OPACITIES, function (i, area) {
+					store.set(area.key, String(skinOpacity));
+				});
+				store.remove(SKIN_OPACITY_KEY);
 				store.set(IFRAME_SKIN_OPACITY_KEY, String(skinOpacity));
 				if (skin.mask) {
 					store.set('skin-mask-color', skin.mask);
@@ -853,13 +901,15 @@ layui.define(
 			$box.find('.skin-opacity').toggleClass('is-disabled', !id);
 			$box.find('.skin-opacity-range').prop('disabled', !id);
 			if (skin) {
-				var opacity = readOpacity(SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
+				$.each(SKIN_AREA_OPACITIES, function (i, area) {
+					var opacity = readOpacity(area.key, DEFAULT_SKIN_OPACITY);
+					$box.find('[data-opacity-key="' + area.key + '"]')
+						.val(opacity)
+						.closest('.skin-opacity')
+						.find('.skin-opacity-value')
+						.text(opacity + '%');
+				});
 				var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
-				$box.find('[data-opacity-key="' + SKIN_OPACITY_KEY + '"]')
-					.val(opacity)
-					.closest('.skin-opacity')
-					.find('.skin-opacity-value')
-					.text(opacity + '%');
 				$box.find('[data-opacity-key="' + IFRAME_SKIN_OPACITY_KEY + '"]')
 					.val(iframeOpacity)
 					.closest('.skin-opacity')
@@ -930,14 +980,14 @@ layui.define(
 		}
 
 		body.on('input', '.skin-opacity-range', function () {
-			var key = $(this).attr('data-opacity-key') || SKIN_OPACITY_KEY;
+			var key = $(this).attr('data-opacity-key') || SKIN_BODY_OPACITY_KEY;
 			var value = readOpacityValue(this);
 			showOpacityValue(this, value);
 			scheduleOpacityApply(key, value);
 		});
 
 		body.on('change', '.skin-opacity-range', function () {
-			var key = $(this).attr('data-opacity-key') || SKIN_OPACITY_KEY;
+			var key = $(this).attr('data-opacity-key') || SKIN_BODY_OPACITY_KEY;
 			var value = readOpacityValue(this);
 			showOpacityValue(this, value);
 			flushOpacityApply(key, value);
@@ -991,6 +1041,9 @@ layui.define(
 					'theme-custom-tab',
 					'skin-background',
 					'skin-opacity',
+					'skin-menu-opacity',
+					'skin-header-tab-opacity',
+					'skin-body-opacity',
 					'skin-iframe-opacity',
 					'skin-mask-color',
 					'theme-menu',

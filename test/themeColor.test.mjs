@@ -65,8 +65,29 @@ describe('themeColor 配色纯函数', () => {
 
 		assert.equal(color.isDarkHeaderText('#FFFFFF'), true);
 		assert.equal(color.isDarkHeaderText('rgba(255, 255, 255, 0.8)'), true);
+		assert.equal(color.isDarkHeaderText('#F6DCCE'), true);
 		assert.equal(color.isDarkHeaderText('#333333'), false);
 	});
+
+	it('从主题色阶派生文字色且不使用纯黑白', () => {
+		const color = loadThemeColor();
+		const shades = ['#D1FAEA', '#8DF2C9', '#48EAA9', '#16B777', '#0D724A'];
+		const darkText = color.getThemeTextColor('#FFFFFF', shades);
+		const lightText = color.getThemeTextColor('#24262F', shades);
+		const accentText = color.getThemeTextColor('#16B777', shades);
+
+		for (const value of [darkText, lightText, accentText]) {
+			assert.match(value, /^#[0-9a-f]{6}$/i);
+			assert.doesNotMatch(value, /^#(?:ffffff|000000)$/i);
+		}
+		assert.ok(color.contrastRatio(darkText, '#FFFFFF') >= 4.5);
+		assert.ok(color.contrastRatio(lightText, '#24262F') >= 4.5);
+		assert.ok(color.contrastRatio(accentText, '#16B777') >= 4.5);
+		assert.equal(color.getContrastText('#16B777', shades), accentText);
+		assert.equal(color.normalizeDarkText('#FFFFFF', '#24262F', shades), lightText);
+		assert.equal(color.withAlpha(darkText, 0.65), 'rgba(13, 114, 74, 0.65)');
+	});
+
 	it('模块不再导出随机配色函数', () => {
 		const color = loadThemeColor();
 		assert.equal(color.buildRandomPalette, undefined);

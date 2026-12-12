@@ -15,18 +15,18 @@
 	--scheme-header: #ffffff;
 	--scheme-tab: #ffffff;
 	--scheme-logo: #3a3d49;
-	--scheme-side-text: #ffffff;
-	--scheme-header-text: #333333;
-	--scheme-tab-text: #000000;
+	--scheme-side-text: #d1faea;
+	--scheme-header-text: #0d724a;
+	--scheme-tab-text: #0d724a;
 	--scheme-tab-border: rgba(0, 0, 0, 0.05);
 	--scheme-body-bg: #f7f7f7;
 	--scheme-card-bg: #fafafa;
-	--scheme-text: #333333;
+	--scheme-text: #0d724a;
 	--scheme-border-muted: rgba(0, 0, 0, 0.08);
 	--scheme-side-border: rgba(255, 255, 255, 0.08);
-	--scheme-selected-text: #ffffff;
-	--scheme-text-muted: rgba(0, 0, 0, 0.45);
-	--scheme-dropdown-text: #ffffff;
+	--scheme-selected-text: #073b26;
+	--scheme-text-muted: rgba(13, 114, 74, 0.65);
+	--scheme-dropdown-text: #d1faea;
 	--scheme-subtle-fill: rgba(0, 0, 0, 0.1);
 	--scheme-hover-fill: rgba(0, 0, 0, 0.16);
 
@@ -35,6 +35,9 @@
 
 	/** 皮肤背景（独立于主题模式与配色方案，默认不加载） */
 	--skin-image: none;
+	--skin-menu-alpha: 1;
+	--skin-header-tab-alpha: 1;
+	--skin-body-alpha: 1;
 	--skin-alpha: 1;
 	--iframe-skin-alpha: 1;
 }
