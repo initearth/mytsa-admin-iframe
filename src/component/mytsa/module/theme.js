@@ -232,6 +232,13 @@ layui.define(
 		];
 		var IFRAME_VARS = IFRAME_LEGACY_SURFACE_VARS.concat(IFRAME_ACCENT_VARS);
 
+		// 侧栏/顶栏布局预设：亮色、暗色、主色；无记录时跟随配色方案主色
+		var LAYOUT_SIDE_KEY = 'theme-layout-side';
+		var LAYOUT_HEADER_KEY = 'theme-layout-header';
+		var SCHEME_LAYOUT_VALUE = 'scheme';
+		var LIGHT_LAYOUT_COLOR = '#FFFFFF';
+		var DARK_LAYOUT_COLOR = '#1F1F1F';
+
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
 		var DEFAULT_SKIN_OPACITY = 15;
 		var SKIN_OPACITY_KEY = 'skin-opacity';
@@ -776,6 +783,128 @@ layui.define(
 			);
 		}
 
+		function getLayoutColor(target, value) {
+			// 取当前模式的有效方案，避免 dark 模式下用浅色方案覆盖暗色背景
+			var current = getCurrentScheme() || {};
+			var base = getStoredColor() || {};
+			var computed = getComputedStyle(document.documentElement);
+			if (value === 'primary' || value === SCHEME_LAYOUT_VALUE) {
+				return (
+					computed.getPropertyValue('--global-selected-color').trim() ||
+					base.selected ||
+					current.selected ||
+					DEFAULT_HEADER
+				);
+			}
+			if (value === 'dark') {
+				var dark = base.darkConfig || {};
+				return (target === 'side' ? dark.sidebarBg : dark.headerBg) || DARK_LAYOUT_COLOR;
+			}
+			return (target === 'side' ? current.side : current.header) || LIGHT_LAYOUT_COLOR;
+		}
+
+		function applyLayoutPreset() {
+			var style = document.documentElement.style;
+			var computed = getComputedStyle(document.documentElement);
+			var current = getCurrentScheme() || {};
+			var shades = current.shades || [];
+			// dark 模式自定义配色不生效，布局预设同样不能覆盖暗色背景
+			var customSide = isDarkScheme() ? '' : store.get('theme-custom-side');
+			var customHeader = isDarkScheme() ? '' : store.get('theme-custom-header');
+			var side =
+				customSide ||
+				getLayoutColor('side', store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE);
+			var header =
+				customHeader ||
+				getLayoutColor('header', store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE);
+			var sideText = getContrastText(side, shades);
+			var headerText = getContrastText(header, shades);
+			var tab = computed.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
+			style.setProperty('--scheme-side', side);
+			style.setProperty('--scheme-logo', side);
+			style.setProperty('--scheme-side-text', sideText);
+			style.setProperty(
+				'--scheme-side-border',
+				isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
+			);
+			style.setProperty('--scheme-header', header);
+			style.setProperty('--scheme-header-text', headerText);
+			setTextVars(getContrastText(tab, shades), headerText, sideText);
+			syncThemeColor(side);
+		}
+
+		function buildLayoutHtml() {
+			var side = store.get('theme-custom-side')
+				? ''
+				: store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
+			var header = store.get('theme-custom-header')
+				? ''
+				: store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			var items = [
+				{ target: 'side', value: 'light', label: '亮色侧栏', active: side === 'light' },
+				{ target: 'side', value: 'dark', label: '暗色侧栏', active: side === 'dark' },
+				{
+					target: 'side',
+					value: 'primary',
+					label: '主色侧栏',
+					active: side === 'primary' || side === SCHEME_LAYOUT_VALUE,
+				},
+				{ target: 'header', value: 'light', label: '亮色顶栏', active: header === 'light' },
+				{ target: 'header', value: 'dark', label: '暗色顶栏', active: header === 'dark' },
+				{
+					target: 'header',
+					value: 'primary',
+					label: '主色顶栏',
+					active: header === 'primary' || header === SCHEME_LAYOUT_VALUE,
+				},
+			];
+			var list = '';
+			$.each(items, function (i, item) {
+				list +=
+					'<li' +
+					(item.active ? ' class="layui-this"' : '') +
+					' data-layout-target="' +
+					item.target +
+					'" data-layout-value="' +
+					item.value +
+					'">' +
+					item.label +
+					'</li>';
+			});
+			return (
+				'<div class="mytsaone-color layout-content">\n' +
+				'<div class="color-title">侧栏与顶栏</div>\n' +
+				'<div class="scheme-content palette-content">\n' +
+				'<ul class="layout-preset-list">' +
+				list +
+				'</ul>\n' +
+				'</div>\n' +
+				'</div>'
+			);
+		}
+
+		function syncLayoutPresets() {
+			var side = store.get('theme-custom-side')
+				? ''
+				: store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
+			var header = store.get('theme-custom-header')
+				? ''
+				: store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			if (side === SCHEME_LAYOUT_VALUE) {
+				side = 'primary';
+			}
+			if (header === SCHEME_LAYOUT_VALUE) {
+				header = 'primary';
+			}
+			$('.layout-preset-list li').each(function () {
+				var target = $(this).attr('data-layout-target');
+				$(this).toggleClass(
+					'layui-this',
+					(target === 'side' ? side : header) === $(this).attr('data-layout-value')
+				);
+			});
+		}
+
 		// 透明度滑块的 DOM 结构一致，仅标签、存储键与初始值不同
 		function buildOpacityRow(label, key, value, disabled) {
 			return (
@@ -873,6 +1002,7 @@ layui.define(
 					// 应用“主题模式 + 配色方案”：dark 背景固定暗色，文字与强调色由当前配色方案驱动
 					applyActiveTheme();
 					applyCustomTheme();
+					applyLayoutPreset();
 					applySkin();
 					syncThemeModeSwitch(isDarkScheme());
 					return config;
@@ -888,6 +1018,7 @@ layui.define(
 		};
 
 		body.on('click', '.setting', function () {
+			var layoutHtml = buildLayoutHtml();
 			var paletteHtml = buildPaletteHtml();
 			var skinHtml = buildSkinHtml();
 			var customHtml = buildCustomHtml();
@@ -904,7 +1035,7 @@ layui.define(
 				anim: -1,
 				skin: 'layer-anim-right',
 				move: false,
-				content: paletteHtml + skinHtml + customHtml + resetHtml,
+				content: paletteHtml + layoutHtml + skinHtml + customHtml + resetHtml,
 				success: function (layero, index) {
 					layero.find('.layui-layer-content').css({
 						height: '100%',
@@ -914,6 +1045,7 @@ layui.define(
 					form.render();
 
 					renderCustomPickers();
+					syncLayoutPresets();
 
 					$('#layui-layer-shade' + index).click(function () {
 						var $layero = $('#layui-layer' + index);
@@ -942,6 +1074,7 @@ layui.define(
 			store.set('theme-mode', mode.id);
 			applyActiveTheme();
 			applyCustomTheme();
+			applyLayoutPreset();
 			renderCustomPickers();
 			syncThemeModeSwitch(data.elem.checked);
 		});
@@ -1076,6 +1209,9 @@ layui.define(
 			$.each(['side', 'selected', 'logo', 'header', 'headerText', 'tab'], function (i, name) {
 				store.remove('theme-custom-' + name);
 			});
+			// 选择配色方案时侧栏与顶栏回到方案配色，不保留单独的布局预设
+			store.remove(LAYOUT_SIDE_KEY);
+			store.remove(LAYOUT_HEADER_KEY);
 			store.set('theme-color', color.id);
 			store.set('theme-color-color', color.selected);
 			store.set('theme-color-second', color.tab || '');
@@ -1087,7 +1223,9 @@ layui.define(
 			applyScheme(scheme);
 			syncToIframe('full');
 			applyCustomTheme();
+			applyLayoutPreset();
 			renderCustomPickers();
+			syncLayoutPresets();
 		}
 
 		body.on('click', '[data-select-color]', function () {
@@ -1095,6 +1233,26 @@ layui.define(
 			if (color) {
 				applyPresetColor(color, $(this));
 			}
+		});
+
+		body.on('click', '[data-layout-target]', function () {
+			var target = $(this).attr('data-layout-target');
+			var value = $(this).attr('data-layout-value');
+			if (target !== 'side' && target !== 'header') {
+				return;
+			}
+			store.set(target === 'side' ? LAYOUT_SIDE_KEY : LAYOUT_HEADER_KEY, value);
+			store.remove('theme-custom-' + target);
+			if (target === 'header') {
+				store.remove('theme-custom-headerText');
+			}
+			$(this)
+				.closest('.layout-preset-list')
+				.find('li[data-layout-target="' + target + '"]')
+				.removeClass('layui-this');
+			$(this).addClass('layui-this');
+			applyLayoutPreset();
+			renderCustomPickers();
 		});
 
 		// 主题重置：清除全部主题偏好，刷新后回到配置中的默认模式、配色与皮肤
@@ -1107,6 +1265,8 @@ layui.define(
 					'theme-color-second',
 					'theme-color-value',
 					'theme-palette-areas',
+					'theme-layout-side',
+					'theme-layout-header',
 					'theme-iframe-vars',
 					'theme-custom-side',
 					'theme-custom-selected',

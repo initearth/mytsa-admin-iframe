@@ -194,17 +194,6 @@ body::before {
 	color: var(--scheme-side-text) !important;
 }
 
-/* 左侧菜单 hover：透明背景 + 文字变为主题色（官方垂直导航悬停表现） */
-.mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a:hover {
-	background-color: transparent;
-	color: var(--global-selected-color) !important;
-}
-
-.mytsa-admin .layui-side .layui-nav-tree .layui-nav-item.layui-this > a:hover,
-.mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a:hover {
-	color: var(--scheme-selected-text, #073b26) !important;
-}
-
 .mytsa-admin .layui-header .layui-nav .layui-nav-item > a {
 	color: var(--scheme-header-text) !important;
 	font-size: 15px;
@@ -698,6 +687,14 @@ html.dark.skin-active #tsa_app_body.layui-body {
 	opacity: 0;
 	border-radius: 4px;
 	box-sizing: border-box;
+}
+
+/** 侧栏与顶栏布局预设（复用配色方案的三列网格与选中边框） */
+.layout-preset-list {
+	color: var(--scheme-side-text);
+	font-size: 12px;
+	line-height: 38px;
+	text-align: center;
 }
 
 /** 背景皮肤设置（独立于主题模式与配色方案） */

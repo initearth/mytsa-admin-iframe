@@ -638,14 +638,15 @@ try {
 		'标签栏样式或选中态变量缺失'
 	);
 	ok(
-		'浅色菜单选中态使用浅底与主题色文字',
-		/\.mytsa-nav-tree \.layui-nav-child dd\.layui-this[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-selected-bg\)/.test(
+		'菜单 hover 与选中态使用侧栏对比色叠加亮底且选中加粗',
+		/\.mytsa-nav-tree \.layui-nav-item a:hover,\.mytsa-nav-tree \.layui-this[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-side-text\) 18%,transparent\)/.test(
 			mytsaBundle.text
 		) &&
-			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--scheme-selected-fg\)!important/.test(
+			/\.mytsa-nav-tree \.layui-this>a\{font-weight:600\}/.test(mytsaBundle.text) &&
+			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--scheme-side-text\)!important/.test(
 				mytsaBundle.text
 			),
-		'浅色菜单选中态仍使用实色背景或文字色不符合预期'
+		'菜单 hover/选中背景或文字色仍与侧栏同色、选中未加粗'
 	);
 	ok(
 		'关闭标签图标 hover 使用主题背景与主题文字色',
@@ -688,6 +689,16 @@ try {
 		'滚动箭头位置或预留空间不符合预期'
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
+	ok(
+		'侧栏菜单文字使用侧栏对比色且不再以主题色覆盖 hover',
+		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--scheme-side-text\)!important\}/.test(
+			adminBundle.text
+		) &&
+			!/nav-tree \.layui-nav-item a:hover\{background-color:transparent;color:var\(--global-selected-color\)/.test(
+				adminBundle.text
+			),
+		'菜单文字未取侧栏对比色或 hover 仍把文字改成主题色'
+	);
 	ok(
 		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
 		/class="layui-header"[\s\S]*class="layui-side[\s\S]*id="tsa_app_tabs"[^>]*class="layadmin-pagetabs[\s\S]*?id="content"[^>]*class="mytsa-tabs layui-tabs"[^>]*lay-options="\{closable: true, headerMode:'scroll'\}"[\s\S]*?id="content-header"[^>]*class="layui-tabs-header[\s\S]*?id="tsa_app_body"[^>]*class="layui-body[\s\S]*?layadmin-body-shade/.test(
@@ -1336,9 +1347,29 @@ try {
 			!/id="ID-header-theme-mode"/.test(themeSource) &&
 			!/var modeHtml\s*=/.test(themeSource) &&
 			/var resetHtml = buildResetHtml\(\);/.test(themeSource) &&
-			/content:\s*paletteHtml\s*\+\s*skinHtml\s*\+\s*customHtml\s*\+\s*resetHtml/.test(
+			/content:\s*paletteHtml\s*\+\s*layoutHtml\s*\+\s*skinHtml\s*\+\s*customHtml\s*\+\s*resetHtml/.test(
 				themeSource
 			)
+	);
+	ok(
+		'侧栏与顶栏布局预设按两行三列置于配色方案下方且默认跟随主色',
+		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
+			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
+			/var SCHEME_LAYOUT_VALUE = 'scheme'/.test(themeSource) &&
+			/value === 'primary' \|\| value === SCHEME_LAYOUT_VALUE/.test(themeSource) &&
+			/function buildLayoutHtml\(\)/.test(themeSource) &&
+			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏/.test(
+				themeSource
+			) &&
+			/data-layout-target="/.test(themeSource) &&
+			/data-layout-value="/.test(themeSource) &&
+			/syncLayoutPresets\(\)/.test(themeSource) &&
+			/var layoutHtml = buildLayoutHtml\(\);/.test(themeSource) &&
+			/store\.remove\(LAYOUT_SIDE_KEY\)/.test(themeSource) &&
+			/store\.remove\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
+			/\.layout-preset-list/.test(adminBundle.text) &&
+			/grid-template-columns:repeat\(3/.test(adminBundle.text),
+		'布局预设缺失、顺序不符、未置于配色方案下方、默认未跟随主色、切换配色未清除预设或样式未生效'
 	);
 	ok(
 		'配色方案已移除随机入口且色块显示色名',
@@ -1398,6 +1429,8 @@ try {
 			/清除全部主题偏好并恢复默认/.test(themeSource) &&
 			/body\.on\(['"]click['"], ['"]\.reset-theme['"]/.test(themeSource) &&
 			/'theme-mode'/.test(themeSource) &&
+			/'theme-layout-side'/.test(themeSource) &&
+			/'theme-layout-header'/.test(themeSource) &&
 			/'theme-iframe-vars'/.test(themeSource) &&
 			/'skin-mask-color'/.test(themeSource) &&
 			/window\.location\.reload\(\)/.test(themeSource) &&

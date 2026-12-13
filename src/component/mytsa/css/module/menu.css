@@ -42,16 +42,18 @@
 	width: 230px;
 }
 
+.mytsa-nav-tree .layui-nav-item a:hover,
 .mytsa-nav-tree .layui-nav-child dd.layui-this,
-.layui-nav-tree .layui-nav-child dd.layui-this a,
-.layui-nav-tree .layui-this,
-.layui-nav-tree .layui-this > a,
-.layui-nav-tree .layui-this > a:hover {
-	background-color: color-mix(
-		in srgb,
-		var(--scheme-selected-bg) calc(var(--skin-menu-alpha, 1) * 100%),
-		transparent
-	);
+.mytsa-nav-tree .layui-nav-child dd.layui-this a,
+.mytsa-nav-tree .layui-this,
+.mytsa-nav-tree .layui-this > a,
+.mytsa-nav-tree .layui-this > a:hover {
+	background-color: color-mix(in srgb, var(--scheme-side-text) 18%, transparent);
+}
+
+.mytsa-nav-tree .layui-this > a,
+.mytsa-nav-tree .layui-nav-child dd.layui-this a {
+	font-weight: 600;
 }
 
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-child dd.layui-this a,
@@ -59,7 +61,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this > a,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this > a:hover,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a:hover {
-	color: var(--scheme-selected-fg) !important;
+	color: var(--scheme-side-text) !important;
 }
 
 .mytsa-nav-tree .toast {
@@ -80,10 +82,6 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a:h
 .mytsa-nav-tree .layui-nav-item a span {
 	letter-spacing: 2px;
 	font-size: 13.5px;
-}
-
-.mytsa-nav-tree .layui-nav-item a:hover {
-	background-color: transparent;
 }
 
 .mytsa-nav-tree .layui-nav-more {
