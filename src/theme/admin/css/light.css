@@ -1,13 +1,13 @@
 /* light.css：浅色模式默认配色与基础变量 */
 :root {
 	/* 主题颜色 */
-	--global-selected-color: #2f54eb;
+	--global-selected-color: #24262f;
 	--global-tab-color: #ffffff;
 	--global-header-color: #ffffff;
-	--global-color-1: #d6e4ff;
-	--global-color-2: #97aaf5;
-	--global-color-3: #2f54eb;
-	--global-color-4: #2643bc;
+	--global-color-1: #e8e9ed;
+	--global-color-2: #8a8d99;
+	--global-color-3: #24262f;
+	--global-color-4: #171922;
 	--global-color-5: #1a1a1a;
 
 	/* 配色方案 */
@@ -25,8 +25,8 @@
 	--scheme-border-muted: rgba(0, 0, 0, 0.08);
 	--scheme-side-border: rgba(0, 0, 0, 0.08);
 	--scheme-selected-text: #1a1a1a;
-	--scheme-selected-bg: #d6e4ff;
-	--scheme-selected-fg: #2f54eb;
+	--scheme-selected-bg: #e8e9ed;
+	--scheme-selected-fg: #24262f;
 	--scheme-text-muted: rgba(20, 20, 20, 0.65);
 	--scheme-dropdown-text: rgba(26, 26, 26, 0.8);
 	--scheme-subtle-fill: rgba(0, 0, 0, 0.08);

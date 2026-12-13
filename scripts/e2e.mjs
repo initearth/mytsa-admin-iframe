@@ -798,29 +798,29 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #2F54EB（靛蓝紫）',
+		'默认主色为 #24262F（高级黑）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.label) === '靛蓝紫' &&
+					String(color.label) === '高级黑' &&
 					String(color.side).toLowerCase() === '#ffffff' &&
 					String(color.logo).toLowerCase() === '#ffffff' &&
-					String(color.selected).toLowerCase() === '#2f54eb' &&
+					String(color.selected).toLowerCase() === '#24262f' &&
 					String(color.header).toLowerCase() === '#ffffff' &&
 					String(color.headerText).toLowerCase() === '#141414' &&
 					String(color.tab).toLowerCase() === '#ffffff' &&
 					String(color.body).toLowerCase() === '#f7f7f9'
 			) &&
-			/--global-selected-color:\s*#2F54EB\b/i.test(adminBundle.text) &&
-			/--global-color-3:\s*#2F54EB\b/i.test(adminBundle.text) &&
+			/--global-selected-color:\s*#24262F\b/i.test(adminBundle.text) &&
+			/--global-color-3:\s*#24262F\b/i.test(adminBundle.text) &&
 			/--scheme-side:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-logo:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-header:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-tab:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-header-text:\s*#141414\b/i.test(adminBundle.text) &&
-			/--scheme-selected-bg:\s*#D6E4FF\b/i.test(adminBundle.text) &&
-			/--scheme-selected-fg:\s*#2F54EB\b/i.test(adminBundle.text),
+			/--scheme-selected-bg:\s*#E8E9ED\b/i.test(adminBundle.text) &&
+			/--scheme-selected-fg:\s*#24262F\b/i.test(adminBundle.text),
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
@@ -1125,6 +1125,22 @@ try {
 		'顶栏开关缺失、未紧跟用户项或浅色态配色不正确'
 	);
 	ok(
+		'顶栏主题开关暗色态图标、滑块与边框颜色跟随后台开关底色',
+		/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*border-color:var\(--scheme-selected-text,#073b26\)/.test(
+			adminBundle.text
+		) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*background-color:var\(--global-selected-color\)/.test(
+				adminBundle.text
+			) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>i\{[^}]*background-color:var\(--scheme-selected-text,#073b26\)/.test(
+				adminBundle.text
+			) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>div\{[^}]*color:var\(--scheme-selected-text,#073b26\)!important/.test(
+				adminBundle.text
+			),
+		'暗色态开关图标、滑块或边框与底色同色'
+	);
+	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
 		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--header-hover-bg\)/.test(
 			adminBundle.text
@@ -1323,14 +1339,14 @@ try {
 		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
 	);
 	ok(
-		'iframe 强调色跟随配色方案且默认回退 #2F54EB',
-		/--iframe-primary:\s*var\(--global-selected-color,\s*#2F54EB\)/i.test(iframeLightSource) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#2F54EB\)/i.test(
+		'iframe 强调色跟随配色方案且默认回退 #24262F',
+		/--iframe-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(iframeLightSource) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#2F54EB\)/i.test(darkCss.text),
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(darkCss.text),
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
@@ -1437,10 +1453,11 @@ try {
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
 			themeData.length === 8 &&
-			['靛蓝紫', '科技蓝', '青绿', '紫罗兰', '珊瑚红', '琥珀橙', '石板蓝', '晴空蓝'].every(
+			['高级黑', '拂晓蓝', '极客蓝', '极光绿', '酱紫', '火山', '日暮', '薄暮'].every(
 				(label, index) => themeData[index].label === label
 			) &&
 			[
+				'#24262F',
 				'#2F54EB',
 				'#1677FF',
 				'#1AB394',
@@ -1448,7 +1465,6 @@ try {
 				'#F5686F',
 				'#F59B00',
 				'#5F80C7',
-				'#32A2D4',
 			].every(
 				(selected, index) => String(themeData[index].selected).toUpperCase() === selected
 			) &&
@@ -1474,6 +1490,15 @@ try {
 			/dc\.sidebarBg/.test(themeSource) &&
 			/dc\.headerBg/.test(themeSource),
 		'随机入口残留、色块文字缺失、暗色配置缺失或配色方案不是指定的 8 套'
+	);
+	ok(
+		'配色面板第 9 项为原生 color input 自定义取色器',
+		/palette-custom-swatch/.test(themeModule.text) &&
+			/type="color"/.test(themeModule.text) &&
+			/palette-color-input/.test(themeModule.text) &&
+			/palette-color-input/.test(themeSource) &&
+			/\.palette-color-input\{/.test(adminBundle.text),
+		'自定义取色器缺失或不是原生 color input'
 	);
 	ok(
 		'主题重置入口位于面板最下方且清除全部主题偏好',

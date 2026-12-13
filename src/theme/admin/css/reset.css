@@ -8,9 +8,6 @@
 
 .layui-form-onswitch {
 	background-color: var(--global-selected-color) !important;
-}
-
-.layui-form-onswitch {
 	border-color: var(--global-selected-color);
 }
 

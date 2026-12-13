@@ -54,14 +54,15 @@ layui.define(
 		var COLOR_FALLBACK = [
 			{
 				id: '0',
-				label: '香奈儿黑',
-				side: '#111111',
-				selected: '#A67C3D',
-				logo: '#1A1A1A',
-				header: '#000000',
-				headerText: '#F5F0E6',
-				tab: '#F5F0E6',
-				shades: ['#F5F0E6', '#D4C5A0', '#A67C3D', '#1A1A1A', '#000000'],
+				label: '高级黑',
+				side: '#FFFFFF',
+				selected: '#24262F',
+				logo: '#FFFFFF',
+				header: '#FFFFFF',
+				headerText: '#141414',
+				tab: '#FFFFFF',
+				body: '#F7F7F9',
+				shades: ['#E8E9ED', '#8A8D99', '#24262F', '#171922', '#1A1A1A'],
 			},
 		];
 
@@ -779,6 +780,23 @@ layui.define(
 					'</span>' +
 					'</li>';
 			});
+			var activeColor = getComputedStyle(document.documentElement)
+				.getPropertyValue('--global-selected-color')
+				.trim();
+			if (!/^#[0-9a-f]{6}$/i.test(activeColor)) {
+				activeColor = '#24262F';
+			}
+			items +=
+				'<li class="palette-custom' +
+				(String(current) === 'custom' ? ' layui-this' : '') +
+				'" title="自定义取色器">' +
+				'<span class="palette-swatch palette-custom-swatch">' +
+				'<input type="color" class="palette-color-input" value="' +
+				activeColor +
+				'" aria-label="自定义取色器" title="自定义取色器" />' +
+				'<span class="palette-custom-label">自定义</span>' +
+				'</span>' +
+				'</li>';
 			return (
 				'<div class="mytsaone-color">\n' +
 				'<div class="color-title">配色方案</div>\n' +
@@ -1242,7 +1260,7 @@ layui.define(
 		});
 
 		function applyPresetColor(color, active) {
-			$('[data-select-color]').removeClass('layui-this');
+			$('[data-select-color], .palette-custom').removeClass('layui-this');
 			if (active) {
 				active.addClass('layui-this');
 			}
@@ -1266,6 +1284,11 @@ layui.define(
 			applyLayoutPreset();
 			renderCustomPickers();
 			syncLayoutPresets();
+			$('.palette-color-input').val(
+				getComputedStyle(document.documentElement)
+					.getPropertyValue('--global-selected-color')
+					.trim()
+			);
 		}
 
 		body.on('click', '[data-select-color]', function () {
@@ -1273,6 +1296,50 @@ layui.define(
 			if (color) {
 				applyPresetColor(color, $(this));
 			}
+		});
+
+		body.on('input change', '.palette-color-input', function () {
+			var value = this.value;
+			if (!/^#[0-9a-f]{6}$/i.test(value)) {
+				return;
+			}
+			var current = resolveColor(config);
+			var shades =
+				current.shades && current.shades.length
+					? current.shades.slice()
+					: ['#E8E9ED', '#8A8D99', value, '#171922', '#1A1A1A'];
+			shades[2] = value;
+			var custom = normalizeColor({
+				id: 'custom',
+				label: '自定义',
+				name: 'custom',
+				title: '自定义取色器',
+				side: current.side || '#FFFFFF',
+				selected: value,
+				logo: current.logo || '#FFFFFF',
+				header: current.header || '#FFFFFF',
+				headerText: current.headerText || '#141414',
+				tab: current.tab || '#FFFFFF',
+				body: current.body || '#F7F7F9',
+				shades: shades,
+				color: value,
+				maskColor: withAlpha(value, 0.4),
+				headerBg: current.headerBg || 'rgba(255, 255, 255, 0.4)',
+				sidebarBg: current.sidebarBg || 'rgba(255, 255, 255, 0.4)',
+				cardBg: current.cardBg || 'rgba(255, 255, 255, 0.8)',
+				darkConfig: $.extend({}, current.darkConfig || {}, { color: value }),
+				defaultLayout: 'plainHeader',
+			});
+			$('[data-select-color]').removeClass('layui-this');
+			$(this).closest('li').addClass('layui-this');
+			store.set('theme-color', custom.id);
+			store.set('theme-color-color', value);
+			store.set('theme-color-value', JSON.stringify(custom));
+			store.set('theme-custom-selected', value);
+			applyActiveTheme();
+			applyCustomTheme();
+			applyLayoutPreset();
+			renderCustomPickers();
 		});
 
 		body.on('click', '[data-layout-target]', function () {

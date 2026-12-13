@@ -1,9 +1,36 @@
 [
 	{
 		"id": "0",
-		"label": "靛蓝紫",
+		"label": "高级黑",
+		"name": "premiumBlack",
+		"title": "高级黑",
+		"side": "#FFFFFF",
+		"selected": "#24262F",
+		"logo": "#FFFFFF",
+		"header": "#FFFFFF",
+		"headerText": "#141414",
+		"tab": "#FFFFFF",
+		"body": "#F7F7F9",
+		"shades": ["#E8E9ED", "#8A8D99", "#24262F", "#171922", "#1A1A1A"],
+		"color": "#24262F",
+		"maskColor": "rgba(36, 38, 47, 0.4)",
+		"headerBg": "rgba(255, 255, 255, 0.4)",
+		"sidebarBg": "rgba(255, 255, 255, 0.4)",
+		"cardBg": "rgba(255, 255, 255, 0.8)",
+		"darkConfig": {
+			"color": "#9AA4BF",
+			"maskColor": "rgba(0, 0, 0, 0)",
+			"headerBg": "rgba(24, 26, 34, 0.8)",
+			"sidebarBg": "rgba(24, 26, 34, 0.8)",
+			"cardBg": "rgba(24, 26, 34, 0.68)"
+		},
+		"defaultLayout": "plainHeader"
+	},
+	{
+		"id": "1",
+		"label": "拂晓蓝",
 		"name": "indigo",
-		"title": "靛蓝科技",
+		"title": "拂晓蓝",
 		"side": "#FFFFFF",
 		"selected": "#2F54EB",
 		"logo": "#FFFFFF",
@@ -27,10 +54,10 @@
 		"defaultLayout": "plainHeader"
 	},
 	{
-		"id": "1",
-		"label": "科技蓝",
+		"id": "2",
+		"label": "极客蓝",
 		"name": "technology",
-		"title": "蓝色科技",
+		"title": "极客蓝",
 		"side": "#FFFFFF",
 		"selected": "#1677FF",
 		"logo": "#FFFFFF",
@@ -54,10 +81,10 @@
 		"defaultLayout": "plainHeader"
 	},
 	{
-		"id": "2",
-		"label": "青绿",
+		"id": "3",
+		"label": "极光绿",
 		"name": "verdant",
-		"title": "青绿自然",
+		"title": "极光绿",
 		"side": "#FFFFFF",
 		"selected": "#1AB394",
 		"logo": "#FFFFFF",
@@ -81,10 +108,10 @@
 		"defaultLayout": "plainHeader"
 	},
 	{
-		"id": "3",
-		"label": "紫罗兰",
+		"id": "4",
+		"label": "酱紫",
 		"name": "violet",
-		"title": "紫色优雅",
+		"title": "酱紫",
 		"side": "#FFFFFF",
 		"selected": "#9333EA",
 		"logo": "#FFFFFF",
@@ -108,10 +135,10 @@
 		"defaultLayout": "plainHeader"
 	},
 	{
-		"id": "4",
-		"label": "珊瑚红",
+		"id": "5",
+		"label": "火山",
 		"name": "coral",
-		"title": "珊瑚暖阳",
+		"title": "火山",
 		"side": "#FFFFFF",
 		"selected": "#F5686F",
 		"logo": "#FFFFFF",
@@ -135,10 +162,10 @@
 		"defaultLayout": "plainHeader"
 	},
 	{
-		"id": "5",
-		"label": "琥珀橙",
+		"id": "6",
+		"label": "日暮",
 		"name": "amber",
-		"title": "琥珀暖橙",
+		"title": "日暮",
 		"side": "#FFFFFF",
 		"selected": "#F59B00",
 		"logo": "#FFFFFF",
@@ -162,10 +189,10 @@
 		"defaultLayout": "plainHeader"
 	},
 	{
-		"id": "6",
-		"label": "石板蓝",
+		"id": "7",
+		"label": "薄暮",
 		"name": "slate",
-		"title": "石板蓝调",
+		"title": "薄暮",
 		"side": "#FFFFFF",
 		"selected": "#5F80C7",
 		"logo": "#FFFFFF",
@@ -185,33 +212,6 @@
 			"headerBg": "rgba(26, 42, 68, 0.8)",
 			"sidebarBg": "rgba(26, 42, 68, 0.8)",
 			"cardBg": "rgba(26, 42, 68, 0.68)"
-		},
-		"defaultLayout": "plainHeader"
-	},
-	{
-		"id": "7",
-		"label": "晴空蓝",
-		"name": "sky",
-		"title": "晴空蔚蓝",
-		"side": "#FFFFFF",
-		"selected": "#32A2D4",
-		"logo": "#FFFFFF",
-		"header": "#FFFFFF",
-		"headerText": "#141414",
-		"tab": "#FFFFFF",
-		"body": "#F7F7F9",
-		"shades": ["#E2F2F9", "#99D1EA", "#32A2D4", "#2882AA", "#1A1A1A"],
-		"color": "#32A2D4",
-		"maskColor": "rgba(226, 242, 249, 0.4)",
-		"headerBg": "rgba(255, 255, 255, 0.4)",
-		"sidebarBg": "rgba(255, 255, 255, 0.4)",
-		"cardBg": "rgba(255, 255, 255, 0.8)",
-		"darkConfig": {
-			"color": "#13A8D8",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(16, 48, 64, 0.8)",
-			"sidebarBg": "rgba(16, 48, 64, 0.8)",
-			"cardBg": "rgba(16, 48, 64, 0.68)"
 		},
 		"defaultLayout": "plainHeader"
 	}
