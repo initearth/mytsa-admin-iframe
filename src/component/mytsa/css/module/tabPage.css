@@ -100,6 +100,10 @@
 		transform 0.2s;
 }
 
+.mytsa-tabs .layui-tabs-header .layui-this .layui-tabs-close {
+	color: var(--scheme-selected-fg);
+}
+
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:hover,
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:focus-visible {
 	background-color: var(--global-selected-color);

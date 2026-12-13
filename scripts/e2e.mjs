@@ -654,6 +654,16 @@ try {
 		'菜单/顶栏交互态未接入明暗分流 token 或选中未加粗'
 	);
 	ok(
+		'关闭标签图标默认色与标签文字一致且激活态跟随选中文字',
+		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close\{[^}]*color:var\(--scheme-tab-text\)/.test(
+			mytsaBundle.text
+		) &&
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--scheme-selected-fg\)\}/.test(
+				mytsaBundle.text
+			),
+		'关闭标签图标默认色未与标签文字一致'
+	);
+	ok(
 		'关闭标签图标 hover 使用主题背景与主题文字色',
 		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)/.test(
 			mytsaBundle.text
@@ -853,6 +863,9 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
+			/var tab = customTab \|\| header/.test(sideTextThemeSource) &&
+			/getSurfaceTextColor\(tab,\s*shades,\s*forceLightTab\)/.test(sideTextThemeSource) &&
+			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
 				sideTextThemeSource
 			) &&

@@ -824,9 +824,16 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = !customHeader && headerValue !== 'light';
 			var header = customHeader || getLayoutColor('header', headerValue);
+			// 标签栏默认跟随顶栏底色与文字；自定义标签色仍单独生效
+			var customTab = isDarkScheme() ? '' : store.get('theme-custom-tab');
+			var tab = customTab || header;
+			var forceLightTab = !customTab && headerValue !== 'light';
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
-			var tab = computed.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
+			var tabText = getSurfaceTextColor(tab, shades, forceLightTab);
+			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
+			var contentSurface = customTab || current.tab || DEFAULT_HEADER;
+			var contentText = getContrastText(contentSurface, shades);
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-logo', side);
 			style.setProperty('--scheme-side-text', sideText);
@@ -836,7 +843,13 @@ layui.define(
 			);
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-header-text', headerText);
-			setTextVars(getContrastText(tab, shades), headerText, sideText);
+			style.setProperty('--scheme-tab', tab);
+			style.setProperty('--scheme-tab-text', tabText);
+			style.setProperty(
+				'--scheme-tab-border',
+				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
+			);
+			setTextVars(contentText, headerText, sideText);
 			// 菜单/顶栏交互态按底色明暗分流：亮底用主题色浅底高亮，深底用白色叠加
 			var selected = computed.getPropertyValue('--global-selected-color').trim();
 			style.setProperty(
