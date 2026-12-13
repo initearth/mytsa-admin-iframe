@@ -410,6 +410,7 @@ html.dark.skin-active #tsa_app_body.layui-body {
 	right: 0;
 	height: var(--mytsa-tab-height);
 	z-index: 1000;
+	box-shadow: 0 2px 6px rgba(0, 21, 41, 0.12);
 }
 
 .mytsa-admin .layui-body > div {
@@ -609,6 +610,7 @@ html.dark.skin-active #tsa_app_body.layui-body {
 /** 右侧主题面板参考左侧菜单配色，但不跟随主框架透明度 */
 .layui-layer.layer-anim-right {
 	background-color: var(--scheme-side);
+	box-shadow: -2px 0 6px rgba(0, 21, 41, 0.2);
 }
 
 .layui-layer.layer-anim-right .layui-layer-content {

@@ -82,9 +82,13 @@
 	background-color: var(--global-selected-color) !important;
 }
 
+.mytsa-tabs .layui-tabs-header .layui-this {
+	background-color: var(--scheme-selected-bg);
+}
+
 .mytsa-tabs .layui-tabs-header .layui-this,
 .mytsa-tabs .layui-tabs-header .layui-this .title {
-	color: var(--global-selected-color);
+	color: var(--scheme-selected-fg);
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close {

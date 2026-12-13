@@ -628,8 +628,24 @@ try {
 			/\.mytsa-tabs \.layui-tabs-header li\{[^}]*color:var\(--scheme-tab-text\)/.test(
 				mytsaBundle.text
 			) &&
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this\{[^}]*background-color:var\(--scheme-selected-bg\)/.test(
+				mytsaBundle.text
+			) &&
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this[^{]*\{[^}]*color:var\(--scheme-selected-fg\)/.test(
+				mytsaBundle.text
+			) &&
 			/--scheme-tab-border/.test(mytsaBundle.text),
-		'标签栏样式或边框变量缺失'
+		'标签栏样式或选中态变量缺失'
+	);
+	ok(
+		'浅色菜单选中态使用浅底与主题色文字',
+		/\.mytsa-nav-tree \.layui-nav-child dd\.layui-this[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-selected-bg\)/.test(
+			mytsaBundle.text
+		) &&
+			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--scheme-selected-fg\)!important/.test(
+				mytsaBundle.text
+			),
+		'浅色菜单选中态仍使用实色背景或文字色不符合预期'
 	);
 	ok(
 		'关闭标签图标 hover 使用主题背景与主题文字色',
@@ -680,6 +696,9 @@ try {
 			/--mytsa-body-left:230px/.test(adminBundle.text) &&
 			/\.mytsa-mini\{--mytsa-body-left:60px\}/.test(adminBundle.text) &&
 			/\.mytsa-admin \.mytsa-page-tabs\{[^}]*top:var\(--mytsa-header-height\)/.test(
+				adminBundle.text
+			) &&
+			/\.mytsa-admin \.mytsa-page-tabs\{[^}]*box-shadow:0 2px 6px rgba\(0,21,41,\.12\)/.test(
 				adminBundle.text
 			) &&
 			/\.mytsa-tabs>\.layui-tabs-scroll[^{]*\{[^}]*position:absolute/.test(
@@ -740,25 +759,28 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #A67C3D（香奈儿黑）',
+		'默认主色为 #1AB394（默认青绿）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.side).toLowerCase() === '#111111' &&
-					String(color.logo).toLowerCase() === '#1a1a1a' &&
-					String(color.selected).toLowerCase() === '#a67c3d' &&
-					String(color.header).toLowerCase() === '#000000' &&
-					String(color.headerText).toLowerCase() === '#f5f0e6' &&
-					String(color.tab).toLowerCase() === '#f5f0e6'
+					String(color.label) === '默认青绿' &&
+					String(color.side).toLowerCase() === '#fafafa' &&
+					String(color.logo).toLowerCase() === '#ffffff' &&
+					String(color.selected).toLowerCase() === '#1ab394' &&
+					String(color.header).toLowerCase() === '#ffffff' &&
+					String(color.headerText).toLowerCase() === '#1f1f1f' &&
+					String(color.tab).toLowerCase() === '#ffffff'
 			) &&
-			/--global-selected-color:\s*#A67C3D\b/i.test(adminBundle.text) &&
-			/--global-color-3:\s*#A67C3D\b/i.test(adminBundle.text) &&
-			/--scheme-side:\s*#111111\b/i.test(adminBundle.text) &&
-			/--scheme-logo:\s*#1A1A1A\b/i.test(adminBundle.text) &&
-			/--scheme-header:\s*#000000\b/i.test(adminBundle.text) &&
-			/--scheme-tab:\s*#F5F0E6\b/i.test(adminBundle.text) &&
-			/--scheme-header-text:\s*#F5F0E6\b/i.test(adminBundle.text),
+			/--global-selected-color:\s*#1AB394\b/i.test(adminBundle.text) &&
+			/--global-color-3:\s*#1AB394\b/i.test(adminBundle.text) &&
+			/--scheme-side:\s*#FAFAFA\b/i.test(adminBundle.text) &&
+			/--scheme-logo:\s*#FFFFFF\b/i.test(adminBundle.text) &&
+			/--scheme-header:\s*#FFFFFF\b/i.test(adminBundle.text) &&
+			/--scheme-tab:\s*#FFFFFF\b/i.test(adminBundle.text) &&
+			/--scheme-header-text:\s*#1F1F1F\b/i.test(adminBundle.text) &&
+			/--scheme-selected-bg:\s*#DFF4F0\b/i.test(adminBundle.text) &&
+			/--scheme-selected-fg:\s*#1AB394\b/i.test(adminBundle.text),
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
@@ -850,10 +872,13 @@ try {
 		'顶栏层级未高于页面标签栏，管理员下拉菜单会被遮挡'
 	);
 	ok(
-		'右侧主题面板参考左侧菜单配色且不跟随主框架透明度',
+		'右侧主题面板参考左侧菜单配色、带左侧阴影且不跟随主框架透明度',
 		/\.layui-layer\.layer-anim-right\{[^}]*background-color:var\(--scheme-side\)/.test(
 			adminBundle.text
 		) &&
+			/\.layui-layer\.layer-anim-right\{[^}]*box-shadow:-2px 0 6px rgba\(0,21,41,\.2\)/.test(
+				adminBundle.text
+			) &&
 			!/\.layui-layer\.layer-anim-right\{[^}]*--skin(?:-[a-z-]+)?-alpha/.test(
 				adminBundle.text
 			) &&
@@ -861,7 +886,7 @@ try {
 				adminBundle.text
 			) &&
 			/\.scheme-custom li\{[^}]*color:var\(--scheme-side-text\)/.test(adminBundle.text),
-		'右侧主题面板配色或透明度隔离不符合预期'
+		'右侧主题面板配色、左侧阴影或透明度隔离不符合预期'
 	);
 	ok(
 		'皮肤背景独立于主题模式与配色方案且默认不加载',
@@ -894,7 +919,7 @@ try {
 	);
 	ok(
 		'左侧子菜单透明度跟随左侧菜单滑块',
-		/\.mytsa-nav-tree \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.3\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
+		/\.mytsa-nav-tree \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.02\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
 			mytsaBundle.text
 		),
 		'左侧子菜单背景未按左侧菜单透明度缩放'
@@ -1212,14 +1237,14 @@ try {
 		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
 	);
 	ok(
-		'iframe 强调色跟随配色方案且默认回退 #A67C3D',
-		/--iframe-primary:\s*var\(--global-selected-color,\s*#A67C3D\)/i.test(iframeLightSource) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#A67C3D\)/i.test(
+		'iframe 强调色跟随配色方案且默认回退 #1AB394',
+		/--iframe-primary:\s*var\(--global-selected-color,\s*#1AB394\)/i.test(iframeLightSource) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1AB394\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#A67C3D\)/i.test(darkCss.text),
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1AB394\)/i.test(darkCss.text),
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
@@ -1306,7 +1331,7 @@ try {
 			Array.isArray(themeData) &&
 			themeData.length === 14 &&
 			[
-				'香奈儿黑',
+				'默认青绿',
 				'蒂芙尼蓝',
 				'爱马仕橙',
 				'克莱因蓝',

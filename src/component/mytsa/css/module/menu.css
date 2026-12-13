@@ -8,11 +8,11 @@
 	);
 }
 
-/* 子菜单沿用 Layui 的深色叠层，但叠层透明度需随左侧菜单滑块一起变化 */
+/* 子菜单默认使用极浅叠层，且叠层透明度随左侧菜单滑块一起变化 */
 .mytsa-nav-tree .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		rgba(0, 0, 0, 0.3) calc(var(--skin-menu-alpha, 1) * 100%),
+		rgba(0, 0, 0, 0.02) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -49,9 +49,17 @@
 .layui-nav-tree .layui-this > a:hover {
 	background-color: color-mix(
 		in srgb,
-		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--scheme-selected-bg) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
+}
+
+html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-child dd.layui-this a,
+html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this > a,
+html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this > a:hover,
+html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a,
+html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a:hover {
+	color: var(--scheme-selected-fg) !important;
 }
 
 .mytsa-nav-tree .toast {

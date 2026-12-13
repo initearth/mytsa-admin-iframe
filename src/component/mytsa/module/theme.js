@@ -526,7 +526,17 @@ layui.define(
 			style.setProperty('--scheme-side-text', sideText);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab-text', tabText);
-			style.setProperty('--scheme-selected-text', getContrastText(selected, shades));
+			var selectedText = getContrastText(selected, shades);
+			var selectedBg = shades[0] || tab;
+			style.setProperty('--scheme-selected-text', selectedText);
+			style.setProperty(
+				'--scheme-selected-bg',
+				scheme.mode === 'dark' ? selected : selectedBg
+			);
+			style.setProperty(
+				'--scheme-selected-fg',
+				scheme.mode === 'dark' ? selectedText : selected
+			);
 			setTextVars(tabText, headerText, sideText);
 			style.setProperty(
 				'--scheme-tab-border',
@@ -597,6 +607,10 @@ layui.define(
 			var currentTab = tab || style.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
 			var sideText = getContrastText(currentSide, shades);
 			var tabText = getContrastText(currentTab, shades);
+			var currentSelected =
+				selected || style.getPropertyValue('--global-selected-color').trim();
+			style.setProperty('--scheme-selected-bg', shades[0] || currentTab);
+			style.setProperty('--scheme-selected-fg', currentSelected);
 			var currentHeaderText = style.getPropertyValue('--scheme-header-text').trim();
 			style.setProperty('--scheme-tab-text', tabText);
 			setTextVars(tabText, currentHeaderText, sideText);

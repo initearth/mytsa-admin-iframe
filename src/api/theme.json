@@ -1,14 +1,14 @@
 [
 	{
 		"id": "0",
-		"label": "香奈儿黑",
-		"side": "#111111",
-		"selected": "#A67C3D",
-		"logo": "#1A1A1A",
-		"header": "#000000",
-		"headerText": "#F5F0E6",
-		"tab": "#F5F0E6",
-		"shades": ["#F5F0E6", "#D4C5A0", "#A67C3D", "#1A1A1A", "#000000"]
+		"label": "默认青绿",
+		"side": "#FAFAFA",
+		"selected": "#1AB394",
+		"logo": "#FFFFFF",
+		"header": "#FFFFFF",
+		"headerText": "#1F1F1F",
+		"tab": "#FFFFFF",
+		"shades": ["#DFF4F0", "#93DBCD", "#1AB394", "#0F8C77", "#1A1A1A"]
 	},
 	{
 		"id": "1",

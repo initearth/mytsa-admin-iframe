@@ -1,6 +1,8 @@
 /* dark.css：后台外壳与 Layui 组件在深色模式下的固定黑底适配 */
 html.dark {
 	color-scheme: dark;
+	--scheme-selected-bg: var(--global-selected-color);
+	--scheme-selected-fg: var(--scheme-selected-text);
 }
 
 html.dark,

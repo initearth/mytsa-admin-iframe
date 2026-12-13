@@ -1,34 +1,36 @@
 /* light.css：浅色模式默认配色与基础变量 */
 :root {
 	/* 主题颜色 */
-	--global-selected-color: #a67c3d;
-	--global-tab-color: #f5f0e6;
-	--global-header-color: #000000;
-	--global-color-1: #f5f0e6;
-	--global-color-2: #d4c5a0;
-	--global-color-3: #a67c3d;
-	--global-color-4: #1a1a1a;
-	--global-color-5: #000000;
+	--global-selected-color: #1ab394;
+	--global-tab-color: #ffffff;
+	--global-header-color: #ffffff;
+	--global-color-1: #dff4f0;
+	--global-color-2: #93dbcd;
+	--global-color-3: #1ab394;
+	--global-color-4: #0f8c77;
+	--global-color-5: #1a1a1a;
 
 	/* 配色方案 */
-	--scheme-side: #111111;
-	--scheme-header: #000000;
-	--scheme-tab: #f5f0e6;
-	--scheme-logo: #1a1a1a;
-	--scheme-side-text: #f5f0e6;
-	--scheme-header-text: #f5f0e6;
-	--scheme-tab-text: #141414;
+	--scheme-side: #fafafa;
+	--scheme-header: #ffffff;
+	--scheme-tab: #ffffff;
+	--scheme-logo: #ffffff;
+	--scheme-side-text: #1a1a1a;
+	--scheme-header-text: #1f1f1f;
+	--scheme-tab-text: #1a1a1a;
 	--scheme-tab-border: rgba(0, 0, 0, 0.05);
-	--scheme-body-bg: #f7f7f7;
-	--scheme-card-bg: #fafafa;
-	--scheme-text: #141414;
+	--scheme-body-bg: #f8f8f8;
+	--scheme-card-bg: #ffffff;
+	--scheme-text: #1a1a1a;
 	--scheme-border-muted: rgba(0, 0, 0, 0.08);
-	--scheme-side-border: rgba(255, 255, 255, 0.08);
-	--scheme-selected-text: #141414;
-	--scheme-text-muted: rgba(245, 240, 230, 0.65);
-	--scheme-dropdown-text: rgba(245, 240, 230, 0.8);
-	--scheme-subtle-fill: rgba(255, 255, 255, 0.08);
-	--scheme-hover-fill: rgba(255, 255, 255, 0.12);
+	--scheme-side-border: rgba(0, 0, 0, 0.08);
+	--scheme-selected-text: #1a1a1a;
+	--scheme-selected-bg: #dff4f0;
+	--scheme-selected-fg: #1ab394;
+	--scheme-text-muted: rgba(31, 31, 31, 0.65);
+	--scheme-dropdown-text: rgba(26, 26, 26, 0.8);
+	--scheme-subtle-fill: rgba(0, 0, 0, 0.08);
+	--scheme-hover-fill: rgba(0, 0, 0, 0.12);
 
 	/** 圆角度数 */
 	--global-border-radius: 4px;
