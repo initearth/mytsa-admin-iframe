@@ -51,13 +51,13 @@ body::before {
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-header-tab-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd.layui-this {
-	background-color: transparent;
+	background-color: var(--menu-active-bg);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a {
@@ -66,12 +66,8 @@ body::before {
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a:hover,
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd.layui-this > a {
-	background-color: color-mix(
-		in srgb,
-		var(--global-selected-color) calc(var(--skin-header-tab-alpha, 1) * 100%),
-		transparent
-	);
-	color: var(--scheme-selected-text, #073b26);
+	background-color: var(--menu-hover-bg);
+	color: var(--menu-active-fg);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child hr {

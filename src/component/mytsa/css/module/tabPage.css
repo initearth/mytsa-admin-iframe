@@ -159,11 +159,11 @@
 .layui-dropdown.mytsa-tab-tool-dropdown {
 	width: 120px;
 	padding: 0;
-	border: 1px solid var(--scheme-tab-border);
+	border: 1px solid var(--scheme-side-border);
 	border-radius: var(--global-border-radius, 4px);
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-header-tab-alpha, 1) * 100%),
+		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -178,16 +178,19 @@
 	color: var(--scheme-side-text);
 }
 
-.mytsa-tab-tool-dropdown .layui-menu li:hover,
+.mytsa-tab-tool-dropdown .layui-menu li:hover {
+	background-color: var(--menu-hover-bg) !important;
+}
+
 .mytsa-tab-tool-dropdown .layui-menu .layui-menu-item-checked,
 .mytsa-tab-tool-dropdown .layui-menu .layui-menu-item-checked2 {
-	background-color: var(--global-selected-color) !important;
+	background-color: var(--menu-active-bg) !important;
 }
 
 .mytsa-tab-tool-dropdown .layui-menu li:hover .layui-menu-body-title,
 .mytsa-tab-tool-dropdown .layui-menu-item-checked .layui-menu-body-title,
 .mytsa-tab-tool-dropdown .layui-menu-item-checked2 .layui-menu-body-title {
-	color: var(--scheme-selected-text, #073b26);
+	color: var(--menu-active-fg);
 }
 
 .mytsa-tab-page-loading {

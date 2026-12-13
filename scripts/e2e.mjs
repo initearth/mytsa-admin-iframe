@@ -681,9 +681,9 @@ try {
 		'标签页激活圆点与标题缺少间距'
 	);
 	ok(
-		'标签右键菜单参考左侧菜单配色（背景与文字同侧栏）',
+		'标签右键菜单参考左侧菜单配色与交互态 token',
 		/mytsa-tab-tool-dropdown/.test(tabPageModule.text) &&
-			/\.mytsa-tab-tool-dropdown\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-side\)/.test(
+			/\.mytsa-tab-tool-dropdown\{[^}]*var\(--scheme-side\)[^}]*var\(--skin-menu-alpha/.test(
 				mytsaBundle.text
 			) &&
 			/\.mytsa-tab-tool-dropdown \.layui-menu\{[^}]*background-color:transparent/.test(
@@ -692,10 +692,16 @@ try {
 			/\.mytsa-tab-tool-dropdown \.layui-menu-body-title[^{]*\{[^}]*color:var\(--scheme-side-text\)/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu li:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)!important/.test(
+			/\.mytsa-tab-tool-dropdown \.layui-menu li:hover[^{]*\{[^}]*background-color:var\(--menu-hover-bg\)!important/.test(
+				mytsaBundle.text
+			) &&
+			/\.mytsa-tab-tool-dropdown \.layui-menu \.layui-menu-item-checked[^{]*\{[^}]*background-color:var\(--menu-active-bg\)!important/.test(
+				mytsaBundle.text
+			) &&
+			/\.mytsa-tab-tool-dropdown \.layui-menu-item-checked \.layui-menu-body-title[^{]*\{[^}]*color:var\(--menu-active-fg\)/.test(
 				mytsaBundle.text
 			),
-		'标签右键菜单未参考左侧菜单配色'
+		'标签右键菜单未复用左侧菜单配色或交互态 token'
 	);
 	ok(
 		'滚动箭头固定在标签栏最右侧且预留空间正确',
@@ -863,7 +869,9 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
-			/var tab = customTab \|\| header/.test(sideTextThemeSource) &&
+			/var tab = customTab \|\| \(isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR\)/.test(
+				sideTextThemeSource
+			) &&
 			/getSurfaceTextColor\(tab,\s*shades,\s*forceLightTab\)/.test(sideTextThemeSource) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
@@ -917,21 +925,24 @@ try {
 		'右侧导航容器 padding 未移除'
 	);
 	ok(
-		'用户下拉菜单参考左侧菜单配色（背景与文字同侧栏）、无内边距且悬停用主题色高亮',
+		'用户下拉菜单参考左侧菜单配色与交互态 token',
 		/\.layui-layout-right \.layui-nav-child\{[^}]*padding:0/.test(adminBundle.text) &&
-			/\.layui-nav-item\.user>\.layui-nav-child\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-side\)/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child\{[^}]*var\(--scheme-side\)[^}]*var\(--skin-menu-alpha/.test(
 				adminBundle.text
 			) &&
 			/\.layui-nav-item\.user>\.layui-nav-child dd>a\{color:var\(--scheme-side-text\)/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:(?:var\(--global-selected-color\)|color-mix\(in srgb,var\(--global-selected-color\))/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this\{background-color:var\(--menu-active-bg\)/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this>a[^{]*\{[^}]*color:var\(--scheme-selected-text/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:var\(--menu-hover-bg\)/.test(
+				adminBundle.text
+			) &&
+			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this>a[^{]*\{[^}]*color:var\(--menu-active-fg\)/.test(
 				adminBundle.text
 			),
-		'用户下拉菜单未参考左侧菜单配色或悬停高亮缺失'
+		'用户下拉菜单未复用左侧菜单配色或交互态 token'
 	);
 	ok(
 		'管理员下拉菜单位于页面标签栏之上不被遮挡',
@@ -955,6 +966,16 @@ try {
 			) &&
 			/\.scheme-custom li\{[^}]*color:var\(--scheme-side-text\)/.test(adminBundle.text),
 		'右侧主题面板配色、左侧阴影或透明度隔离不符合预期'
+	);
+	ok(
+		'右侧主题面板分组卡片化并拉开标题层级',
+		/\.layui-layer\.layer-anim-right \.mytsaone-color\{[^}]*border:1px solid var\(--scheme-side-border\)/.test(
+			mytsaBundle.text
+		) &&
+			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{[^}]*font-size:14px/.test(
+				mytsaBundle.text
+			),
+		'主题面板分组未卡片化或标题层级不清晰'
 	);
 	ok(
 		'皮肤背景独立于主题模式与配色方案且默认不加载',
@@ -1385,6 +1406,19 @@ try {
 			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
 			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text),
 		'dark 模式左侧菜单、顶栏或标签栏文字未跟随配色方案'
+	);
+	ok(
+		'明暗切换时侧栏与顶栏底色固定为配色方案主色',
+		/theme-custom-selected['"]\)\s*\|\|\s*base\.selected\s*\|\|\s*computed\.getPropertyValue\(['"]--global-selected-color/.test(
+			themeSource
+		),
+		'侧栏或顶栏底色仍随 dark 强调色变化'
+	);
+	ok(
+		'标签栏底色 light 为白、dark 为配置的 #181818',
+		/isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+			/forceLightTab = !customTab && isDarkScheme\(\)/.test(themeSource),
+		'标签栏底色或文字色未按明暗模式切换'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');

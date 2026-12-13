@@ -815,9 +815,11 @@ layui.define(
 			var base = getStoredColor() || {};
 			var computed = getComputedStyle(document.documentElement);
 			if (value === 'primary' || value === SCHEME_LAYOUT_VALUE) {
+				// 三区底色取稳定的配色方案主色，dark 的 darkConfig.color 只影响强调色
 				return (
-					computed.getPropertyValue('--global-selected-color').trim() ||
+					store.get('theme-custom-selected') ||
 					base.selected ||
+					computed.getPropertyValue('--global-selected-color').trim() ||
 					current.selected ||
 					DEFAULT_HEADER
 				);
@@ -842,10 +844,10 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = !customHeader && headerValue !== 'light';
 			var header = customHeader || getLayoutColor('header', headerValue);
-			// 标签栏默认跟随顶栏底色与文字；自定义标签色仍单独生效
+			// 标签栏 light 固定白底、dark 使用配置暗色；自定义标签色仍单独生效
 			var customTab = isDarkScheme() ? '' : store.get('theme-custom-tab');
-			var tab = customTab || header;
-			var forceLightTab = !customTab && headerValue !== 'light';
+			var tab = customTab || (isDarkScheme() ? getDarkPalette().tab : LIGHT_LAYOUT_COLOR);
+			var forceLightTab = !customTab && isDarkScheme() && headerValue !== 'light';
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var tabText = getSurfaceTextColor(tab, shades, forceLightTab);

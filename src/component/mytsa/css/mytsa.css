@@ -74,3 +74,47 @@
 		print-color-adjust: exact;
 	}
 }
+
+/** 右侧主题面板：分组卡片化，拉开标题与内容的层级 */
+.layui-layer.layer-anim-right .mytsaone-color {
+	margin: 0 10px 12px;
+	padding: 2px 0 12px;
+	border: 1px solid var(--scheme-side-border);
+	border-radius: 8px;
+	background-color: var(--scheme-subtle-fill);
+}
+
+.layui-layer.layer-anim-right .mytsaone-color + .mytsaone-color {
+	margin-top: 0;
+}
+
+.layui-layer.layer-anim-right .mytsaone-color .color-title {
+	padding: 14px 14px 10px 16px;
+	font-size: 14px;
+}
+
+.layui-layer.layer-anim-right .mytsaone-color .color-title:before {
+	left: 9px;
+	top: 17px;
+	height: 14px;
+}
+
+.layui-layer.layer-anim-right .mytsaone-color .scheme-content,
+.layui-layer.layer-anim-right .mytsaone-color .color-content,
+.layui-layer.layer-anim-right .mytsaone-color .skin-content,
+.layui-layer.layer-anim-right .mytsaone-color .scheme-custom {
+	padding: 6px 10px 0 16px;
+}
+
+.layui-layer.layer-anim-right .mytsaone-color .skin-content .skin-opacity {
+	margin-top: 12px;
+}
+
+.layui-layer.layer-anim-right .mytsaone-color .scheme-custom li {
+	padding: 0 4px;
+	border-radius: 4px;
+}
+
+.layui-layer.layer-anim-right .mytsaone-color .scheme-custom li:hover {
+	background-color: var(--scheme-hover-fill);
+}
