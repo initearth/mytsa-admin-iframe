@@ -120,8 +120,8 @@ layui.define(function (exports) {
 	}
 
 	// 从配色方案的色阶中选同色相文字色，必要时沿该色相调整明度以满足对比度
-	function getThemeTextColor(background, shades) {
-		var lightText = getReadableTextColor(background) === '#FFFFFF';
+	function getThemeTextColor(background, shades, forceLight) {
+		var lightText = forceLight || getReadableTextColor(background) === '#FFFFFF';
 		var candidates = (shades || [])
 			.map(function (value) {
 				return { value: value, rgb: parseRgb(value) };
@@ -172,10 +172,11 @@ layui.define(function (exports) {
 	}
 
 	// 有主题色阶时优先使用同色相文字色；无外包配置时保留黑白兜底
-	function getContrastText(color, shades) {
+	function getContrastText(color, shades, forceLight) {
+		var lightText = forceLight || getReadableTextColor(color) === '#FFFFFF';
 		return (
-			getThemeTextColor(color, shades) ||
-			(getReadableTextColor(color) === '#FFFFFF' ? DARK_TEXT.strong : '#000000')
+			getThemeTextColor(color, shades, forceLight) ||
+			(lightText ? DARK_TEXT.strong : '#000000')
 		);
 	}
 

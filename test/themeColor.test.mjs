@@ -88,6 +88,17 @@ describe('themeColor 配色纯函数', () => {
 		assert.equal(color.withAlpha(darkText, 0.65), 'rgba(13, 114, 74, 0.65)');
 	});
 
+	it('强制浅色文字时中亮主色不再切成黑字', () => {
+		const color = loadThemeColor();
+		const shades = ['#DEECFF', '#8BBBFF', '#1677FF', '#125FCC', '#1A1A1A'];
+		const forced = color.getContrastText('#1677FF', shades, true);
+
+		assert.notEqual(forced, color.getContrastText('#1677FF', shades));
+		assert.match(forced, /^#[0-9a-f]{6}$/i);
+		assert.ok(color.relativeLuminance(forced) > color.relativeLuminance('#1677FF'));
+		assert.equal(color.getContrastText('#1677FF'), color.getContrastText('#1677FF', [], false));
+	});
+
 	it('模块不再导出随机配色函数', () => {
 		const color = loadThemeColor();
 		assert.equal(color.buildRandomPalette, undefined);

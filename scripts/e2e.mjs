@@ -836,6 +836,31 @@ try {
 			/\.2126/.test(themeColorModule.text) &&
 			/--scheme-selected-text/.test(themeModule.text)
 	);
+	const sideTextThemeSource = await readFile(
+		resolve(root, 'src', 'component', 'mytsa', 'module', 'theme.js'),
+		'utf8'
+	);
+	const sideTextColorSource = await readFile(
+		resolve(root, 'src', 'component', 'mytsa', 'module', 'themeColor.js'),
+		'utf8'
+	);
+	ok(
+		'侧栏与顶栏跟随主色/深色布局时文字强制浅色',
+		/getSurfaceTextColor\(surface,\s*shades,\s*forceLight\)/.test(sideTextThemeSource) &&
+			/sideValue !== 'light'/.test(sideTextThemeSource) &&
+			/headerValue !== 'light'/.test(sideTextThemeSource) &&
+			/getSurfaceTextColor\(side,\s*shades,\s*forceLightSide\)/.test(sideTextThemeSource) &&
+			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
+				sideTextThemeSource
+			) &&
+			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
+				sideTextThemeSource
+			) &&
+			/function getThemeTextColor\(background,\s*shades,\s*forceLight\)/.test(
+				sideTextColorSource
+			),
+		'侧栏或顶栏文字仍按 WCAG 亮度切换为黑字'
+	);
 	ok(
 		'暗黑模式语义文字色按层级设置',
 		/--scheme-text-muted/.test(adminBundle.text) &&

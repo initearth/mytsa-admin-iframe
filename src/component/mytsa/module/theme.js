@@ -511,6 +511,14 @@ layui.define(
 			});
 		}
 
+		// 侧栏/顶栏跟随方案主色或深色布局时始终用浅色文字，
+		// 避免中亮主色（科技蓝、琥珀橙）按 WCAG 切成黑字；显式亮色布局仍保持白底深字
+		function getSurfaceTextColor(surface, shades, forceLight) {
+			return forceLight || !isLightColor(surface)
+				? getContrastText(surface, shades, true)
+				: getContrastText(surface, shades);
+		}
+
 		function applyScheme(scheme) {
 			var side = scheme.side || DEFAULT_SIDE;
 			var header = scheme.header || DEFAULT_HEADER;
@@ -520,7 +528,7 @@ layui.define(
 			var darkSide = !isLightColor(side);
 			var style = document.documentElement.style;
 			var shades = scheme.shades || [];
-			var sideText = getContrastText(side, shades);
+			var sideText = getSurfaceTextColor(side, shades);
 			var headerText = getHeaderTextColor(scheme, header, scheme);
 			var tabText = getContrastText(tab, shades);
 			var selected =
@@ -578,7 +586,7 @@ layui.define(
 			var tab = store.get('theme-custom-tab');
 			if (side) {
 				style.setProperty('--scheme-side', side);
-				style.setProperty('--scheme-side-text', getContrastText(side, shades));
+				style.setProperty('--scheme-side-text', getSurfaceTextColor(side, shades));
 				style.setProperty(
 					'--scheme-side-border',
 					isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
@@ -611,7 +619,7 @@ layui.define(
 			var currentSide =
 				side || style.getPropertyValue('--scheme-side').trim() || DEFAULT_SIDE;
 			var currentTab = tab || style.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
-			var sideText = getContrastText(currentSide, shades);
+			var sideText = getSurfaceTextColor(currentSide, shades);
 			var tabText = getContrastText(currentTab, shades);
 			var currentSelected =
 				selected || style.getPropertyValue('--global-selected-color').trim();
@@ -810,14 +818,14 @@ layui.define(
 			// dark 模式自定义配色不生效，布局预设同样不能覆盖暗色背景
 			var customSide = isDarkScheme() ? '' : store.get('theme-custom-side');
 			var customHeader = isDarkScheme() ? '' : store.get('theme-custom-header');
-			var side =
-				customSide ||
-				getLayoutColor('side', store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE);
-			var header =
-				customHeader ||
-				getLayoutColor('header', store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE);
-			var sideText = getContrastText(side, shades);
-			var headerText = getContrastText(header, shades);
+			var sideValue = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
+			var forceLightSide = !customSide && sideValue !== 'light';
+			var side = customSide || getLayoutColor('side', sideValue);
+			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			var forceLightHeader = !customHeader && headerValue !== 'light';
+			var header = customHeader || getLayoutColor('header', headerValue);
+			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
+			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var tab = computed.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-logo', side);
@@ -841,7 +849,10 @@ layui.define(
 					? 'color-mix(in srgb, ' + selected + ' 12%, transparent)'
 					: 'rgba(255, 255, 255, 0.18)'
 			);
-			style.setProperty('--menu-active-fg', isLightColor(side) ? selected : sideText);
+			style.setProperty(
+				'--menu-active-fg',
+				isLightColor(side) && !forceLightSide ? selected : sideText
+			);
 			style.setProperty(
 				'--header-hover-bg',
 				isLightColor(header) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
