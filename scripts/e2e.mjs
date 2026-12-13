@@ -759,28 +759,29 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #1AB394（默认青绿）',
+		'默认主色为 #2F54EB（靛蓝紫）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.label) === '默认青绿' &&
-					String(color.side).toLowerCase() === '#fafafa' &&
+					String(color.label) === '靛蓝紫' &&
+					String(color.side).toLowerCase() === '#ffffff' &&
 					String(color.logo).toLowerCase() === '#ffffff' &&
-					String(color.selected).toLowerCase() === '#1ab394' &&
+					String(color.selected).toLowerCase() === '#2f54eb' &&
 					String(color.header).toLowerCase() === '#ffffff' &&
-					String(color.headerText).toLowerCase() === '#1f1f1f' &&
-					String(color.tab).toLowerCase() === '#ffffff'
+					String(color.headerText).toLowerCase() === '#141414' &&
+					String(color.tab).toLowerCase() === '#ffffff' &&
+					String(color.body).toLowerCase() === '#f7f7f9'
 			) &&
-			/--global-selected-color:\s*#1AB394\b/i.test(adminBundle.text) &&
-			/--global-color-3:\s*#1AB394\b/i.test(adminBundle.text) &&
-			/--scheme-side:\s*#FAFAFA\b/i.test(adminBundle.text) &&
+			/--global-selected-color:\s*#2F54EB\b/i.test(adminBundle.text) &&
+			/--global-color-3:\s*#2F54EB\b/i.test(adminBundle.text) &&
+			/--scheme-side:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-logo:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-header:\s*#FFFFFF\b/i.test(adminBundle.text) &&
 			/--scheme-tab:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-header-text:\s*#1F1F1F\b/i.test(adminBundle.text) &&
-			/--scheme-selected-bg:\s*#DFF4F0\b/i.test(adminBundle.text) &&
-			/--scheme-selected-fg:\s*#1AB394\b/i.test(adminBundle.text),
+			/--scheme-header-text:\s*#141414\b/i.test(adminBundle.text) &&
+			/--scheme-selected-bg:\s*#D6E4FF\b/i.test(adminBundle.text) &&
+			/--scheme-selected-fg:\s*#2F54EB\b/i.test(adminBundle.text),
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
@@ -1255,28 +1256,29 @@ try {
 		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
 	);
 	ok(
-		'iframe 强调色跟随配色方案且默认回退 #1AB394',
-		/--iframe-primary:\s*var\(--global-selected-color,\s*#1AB394\)/i.test(iframeLightSource) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1AB394\)/i.test(
+		'iframe 强调色跟随配色方案且默认回退 #2F54EB',
+		/--iframe-primary:\s*var\(--global-selected-color,\s*#2F54EB\)/i.test(iframeLightSource) &&
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#2F54EB\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
-			/--lay-color-primary:\s*var\(--global-selected-color,\s*#1AB394\)/i.test(darkCss.text),
+			/--lay-color-primary:\s*var\(--global-selected-color,\s*#2F54EB\)/i.test(darkCss.text),
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
 		'dark 固定暗色背景且 light 保留配色联动',
 		configData.theme.dark &&
-			['side', 'logo'].every((key) => configData.theme.dark[key] === '#23292e') &&
-			configData.theme.dark.header === '#141414' &&
-			configData.theme.dark.tab === '#1e1e1e' &&
-			configData.theme.dark.body === '#1c1b22' &&
-			configData.theme.dark.selected === '#ffffff' &&
-			configData.theme.dark.headerText === '#EBEBEB' &&
+			['side', 'logo', 'header'].every((key) => configData.theme.dark[key] === '#1F1F1F') &&
+			configData.theme.dark.tab === '#181818' &&
+			configData.theme.dark.body === '#0F0F0F' &&
+			configData.theme.dark.selected === '#2F54EB' &&
+			configData.theme.dark.headerText === '#E6E6E6' &&
 			/function getDarkPalette\(\)/.test(themeSource) &&
 			/theme\.dark/.test(themeSource) &&
-			/body:\s*d\.body\s*\|\|\s*DARK_SURFACE_FALLBACK\.body/.test(themeSource) &&
+			/body:\s*dc\.cardBg\s*\|\|\s*d\.body\s*\|\|\s*DARK_SURFACE_FALLBACK\.body/.test(
+				themeSource
+			) &&
 			/scheme\.body\s*\|\|/.test(themeSource) &&
 			/root\.classList\.toggle\(['"]dark['"]/.test(themeSource) &&
 			/if \(isDarkScheme\(\)\) \{[\s\S]{0,120}?return;/.test(themeSource) &&
@@ -1291,7 +1293,7 @@ try {
 	);
 	ok(
 		'dark 模式三区文字色由配色方案 token 驱动',
-		/selected:\s*c\.selected\s*\|\|\s*d\.selected/.test(themeSource) &&
+		/selected:\s*dc\.color\s*\|\|\s*c\.selected\s*\|\|\s*d\.selected/.test(themeSource) &&
 			/headerText:\s*c\.headerText\s*\|\|\s*d\.headerText/.test(themeSource) &&
 			/shades:\s*c\.shades\s*&&\s*c\.shades\.length\s*\?\s*c\.shades\s*:\s*d\.shades/.test(
 				themeSource
@@ -1347,25 +1349,44 @@ try {
 			/palette-swatch[^>]*style="background: [^;]+;color: /.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
-			themeData.length === 14 &&
+			themeData.length === 8 &&
+			['靛蓝紫', '科技蓝', '青绿', '紫罗兰', '珊瑚红', '琥珀橙', '石板蓝', '晴空蓝'].every(
+				(label, index) => themeData[index].label === label
+			) &&
 			[
-				'默认青绿',
-				'蒂芙尼蓝',
-				'爱马仕橙',
-				'克莱因蓝',
-				'法拉利红',
-				'星巴克绿',
-				'卡地亚红',
-				'摩卡慕斯',
-				'莫兰迪',
-				'小米橙',
-				'微信绿',
-				'小红书红',
-				'B站',
-				'抖音',
-			].every((label, index) => themeData[index].label === label) &&
-			themeData.every((color) => color.label && color.selected),
-		'随机入口残留、色块文字缺失或配色方案不是指定的 14 套'
+				'#2F54EB',
+				'#1677FF',
+				'#1AB394',
+				'#9333EA',
+				'#F5686F',
+				'#F59B00',
+				'#5F80C7',
+				'#32A2D4',
+			].every(
+				(selected, index) => String(themeData[index].selected).toUpperCase() === selected
+			) &&
+			themeData.every(
+				(color) =>
+					color.label &&
+					color.selected &&
+					color.body &&
+					color.name &&
+					color.title &&
+					color.color &&
+					color.maskColor &&
+					color.headerBg &&
+					color.sidebarBg &&
+					color.cardBg &&
+					color.defaultLayout === 'plainHeader' &&
+					color.darkConfig &&
+					['color', 'maskColor', 'headerBg', 'sidebarBg', 'cardBg'].every(
+						(field) => color.darkConfig[field]
+					)
+			) &&
+			/darkConfig/.test(themeSource) &&
+			/dc\.sidebarBg/.test(themeSource) &&
+			/dc\.headerBg/.test(themeSource),
+		'随机入口残留、色块文字缺失、暗色配置缺失或配色方案不是指定的 8 套'
 	);
 	ok(
 		'主题重置入口位于面板最下方且清除全部主题偏好',

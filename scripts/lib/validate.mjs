@@ -13,6 +13,17 @@ export const SKIP_URL_PATTERN = /^(?:var\(|\$\{)/i;
 export const SCHEME_FIELDS = ['id', 'label'];
 
 export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
+export const SCHEME_META_FIELDS = [
+	'name',
+	'title',
+	'color',
+	'maskColor',
+	'headerBg',
+	'sidebarBg',
+	'cardBg',
+	'defaultLayout',
+];
+export const SCHEME_DARK_FIELDS = ['color', 'maskColor', 'headerBg', 'sidebarBg', 'cardBg'];
 
 const REFERENCE_PATTERN = {
 	html: /\b(?:src|href)\s*=\s*["']([^"']+)["']/gi,
@@ -76,6 +87,20 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		for (const field of SCHEME_COLOR_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
+			}
+		}
+		for (const field of SCHEME_META_FIELDS) {
+			if (typeof color[field] !== 'string' || !color[field]) {
+				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
+			}
+		}
+		if (!color.darkConfig || typeof color.darkConfig !== 'object') {
+			errors.push(`${colorsPath} 的 colors[${index}] 缺少 darkConfig`);
+		} else {
+			for (const field of SCHEME_DARK_FIELDS) {
+				if (typeof color.darkConfig[field] !== 'string' || !color.darkConfig[field]) {
+					errors.push(`${colorsPath} 的 colors[${index}] 缺少 darkConfig.${field}`);
+				}
 			}
 		}
 		if (

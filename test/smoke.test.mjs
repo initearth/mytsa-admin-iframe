@@ -12,6 +12,8 @@ import {
 	validateRuntimeConfig,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
+	SCHEME_META_FIELDS,
+	SCHEME_DARK_FIELDS,
 } from '../scripts/lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -115,17 +117,17 @@ describe('主题配置', () => {
 		const dark = config.theme.dark;
 		assert.ok(dark && typeof dark === 'object', 'theme.dark 必须是对象');
 		const expected = {
-			side: '#23292e',
-			logo: '#23292e',
-			header: '#141414',
-			tab: '#1e1e1e',
-			body: '#1c1b22',
+			side: '#1f1f1f',
+			logo: '#1f1f1f',
+			header: '#1f1f1f',
+			tab: '#181818',
+			body: '#0f0f0f',
 		};
 		for (const [field, value] of Object.entries(expected)) {
 			assert.match(dark[field], new RegExp(`^${value}$`, 'i'), `${field} 固定配色不正确`);
 		}
-		assert.match(dark.selected, /^#ffffff$/i, 'selected 必须为白色');
-		assert.match(dark.headerText, /^#ebebeb$/i, 'headerText 必须为浅灰而非纯白');
+		assert.match(dark.selected, /^#2f54eb$/i, 'selected 必须为 Ele 主色');
+		assert.match(dark.headerText, /^#e6e6e6$/i, 'headerText 必须为浅灰而非纯白');
 		assert.ok(Array.isArray(dark.shades) && dark.shades.length >= 5, 'dark.shades 至少五色');
 	});
 
@@ -148,6 +150,22 @@ describe('主题配置', () => {
 			assert.ok(Array.isArray(color.shades), `${color.id} 缺少 shades 色阶`);
 			for (const value of color.shades) {
 				assert.match(value, /^#[0-9a-f]{3,8}$/i, `${color.id} 的色阶值不是颜色值`);
+			}
+			for (const field of SCHEME_META_FIELDS) {
+				assert.ok(
+					typeof color[field] === 'string' && color[field],
+					`${color.id} 缺少 ${field}`
+				);
+			}
+			assert.ok(
+				color.darkConfig && typeof color.darkConfig === 'object',
+				`${color.id} 缺少 darkConfig`
+			);
+			for (const field of SCHEME_DARK_FIELDS) {
+				assert.ok(
+					typeof color.darkConfig[field] === 'string' && color.darkConfig[field],
+					`${color.id} 的 darkConfig.${field} 缺失`
+				);
 			}
 		}
 	});

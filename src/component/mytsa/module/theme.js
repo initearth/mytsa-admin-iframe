@@ -76,13 +76,23 @@ layui.define(
 			return {
 				id: color.id,
 				label: color.label,
+				name: color.name,
+				title: color.title,
 				side: side,
 				header: header,
 				headerText: color.headerText || '',
 				tab: color.tab || header,
 				logo: color.logo || color.selected || side,
+				body: color.body,
 				selected: color.selected,
 				shades: color.shades || [],
+				color: color.color || color.selected,
+				maskColor: color.maskColor,
+				headerBg: color.headerBg,
+				sidebarBg: color.sidebarBg,
+				cardBg: color.cardBg,
+				darkConfig: color.darkConfig,
+				defaultLayout: color.defaultLayout,
 			};
 		}
 
@@ -142,22 +152,25 @@ layui.define(
 		}
 
 		// 由“主题模式 + 配色方案”合成内部方案：
-		// light 使用所选配色方案；dark 背景固定暗色，但文字与强调色跟随所选配色
+		// light 使用所选配色方案；dark 优先使用方案内的 darkConfig，全局 theme.dark 兜底
 		function buildEffectiveScheme(color, mode) {
 			var c = normalizeColor(color);
 			var dark = !!(mode && mode.mode === 'dark');
 			if (dark) {
 				var d = getDarkPalette();
+				var dc = c.darkConfig || {};
+				var darkSide = dc.sidebarBg || d.side || DARK_SURFACE_FALLBACK.side;
 				return {
 					id: mode ? mode.id : 'dark',
 					label: mode ? mode.label : '深色模式',
 					mode: 'dark',
-					side: d.side || DARK_SURFACE_FALLBACK.side,
-					header: d.header || DARK_SURFACE_FALLBACK.header,
-					tab: d.tab || DARK_SURFACE_FALLBACK.tab,
-					logo: d.logo || DARK_SURFACE_FALLBACK.logo,
-					body: d.body || DARK_SURFACE_FALLBACK.body,
-					selected: c.selected || d.selected || DARK_SURFACE_FALLBACK.selected,
+					side: darkSide,
+					header: dc.headerBg || d.header || DARK_SURFACE_FALLBACK.header,
+					tab: dc.cardBg || d.tab || DARK_SURFACE_FALLBACK.tab,
+					logo: darkSide,
+					body: dc.cardBg || d.body || DARK_SURFACE_FALLBACK.body,
+					selected:
+						dc.color || c.selected || d.selected || DARK_SURFACE_FALLBACK.selected,
 					headerText: c.headerText || d.headerText || DARK_SURFACE_FALLBACK.headerText,
 					shades: c.shades && c.shades.length ? c.shades : d.shades,
 				};
@@ -171,6 +184,7 @@ layui.define(
 				headerText: c.headerText,
 				tab: c.tab,
 				logo: c.logo,
+				body: c.body,
 				selected: c.selected,
 				shades: c.shades,
 			};
