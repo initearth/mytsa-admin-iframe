@@ -1263,10 +1263,11 @@ try {
 		'主题模块未从配置的数据源加载配色方案'
 	);
 	ok(
-		'标签滚动容器无左右边框',
-		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-left:0/.test(mytsaBundle.text) &&
+		'标签滚动容器无左右上边框',
+		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-top:0/.test(mytsaBundle.text) &&
+			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-left:0/.test(mytsaBundle.text) &&
 			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-right:0/.test(mytsaBundle.text),
-		'标签滚动容器仍保留左右边框'
+		'标签滚动容器仍保留上边框或左右边框'
 	);
 	ok(
 		'标签栏边框在明暗模式下均与底色融合',
