@@ -960,6 +960,24 @@ try {
 		'背景蒙层未合并为带 alpha 的取色器'
 	);
 	ok(
+		'背景皮肤使用渐变叠层与背景图双层写法',
+		/body::before\{[^}]*background:linear-gradient\(var\(--skin-mask-color,rgba\(222,242,249,\.4\)\),var\(--skin-mask-color,rgba\(222,242,249,\.4\)\)\) center\/102% 102%,var\(--skin-image,none\) center\/100% 100%/.test(
+			adminBundle.text
+		) &&
+			!/body::after\{/.test(adminBundle.text) &&
+			/rgba\(222, 242, 249, 0\.4\)/.test(themeModule.text),
+		'背景皮肤未按渐变叠层 + 背景图双层写法输出'
+	);
+	ok(
+		'暗黑模式 body 透明以透出背景皮肤',
+		/html\.dark\s*\{[^}]*background-color:\s*var\(--scheme-body-bg\)/.test(adminDarkCss) &&
+			/html\.dark body\s*\{[^}]*background-color:\s*transparent/.test(adminDarkCss) &&
+			/html\.dark\{[^}]*background-color:var\(--scheme-body-bg\)/.test(adminBundle.text) &&
+			/html\.dark body\{background-color:transparent/.test(adminBundle.text) &&
+			/body::before\{[^}]*z-index:-1/.test(adminBundle.text),
+		'暗黑模式 body 底色仍会遮住背景皮肤'
+	);
+	ok(
 		'背景皮肤与透明度/蒙层在配置中联动',
 		configData.theme.skins.every(
 			(skin) => typeof skin.opacity === 'number' && /^rgba\(/.test(skin.mask || '')

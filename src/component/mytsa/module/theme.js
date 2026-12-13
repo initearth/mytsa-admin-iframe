@@ -220,7 +220,6 @@ layui.define(
 
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
 		var DEFAULT_SKIN_OPACITY = 15;
-		var DEFAULT_MASK_ALPHA = 15;
 		var SKIN_OPACITY_KEY = 'skin-opacity';
 		var SKIN_MENU_OPACITY_KEY = 'skin-menu-opacity';
 		var SKIN_HEADER_TAB_OPACITY_KEY = 'skin-header-tab-opacity';
@@ -283,21 +282,7 @@ layui.define(
 		}
 
 		function getDefaultMaskColor() {
-			var base =
-				document.documentElement.style.getPropertyValue('--scheme-body-bg').trim() ||
-				'#000000';
-			var rgb = parseRgb(base) || [0, 0, 0];
-			return (
-				'rgba(' +
-				rgb[0] +
-				', ' +
-				rgb[1] +
-				', ' +
-				rgb[2] +
-				', ' +
-				DEFAULT_MASK_ALPHA / 100 +
-				')'
-			);
+			return 'rgba(222, 242, 249, 0.4)';
 		}
 
 		// 主框架文字 token 全部来自当前配色方案，仅在透明度上区分层级

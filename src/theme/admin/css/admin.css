@@ -29,20 +29,14 @@ body::before {
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background-image: var(--skin-image, none);
-	background-size: cover;
-	background-position: center;
+	background:
+		linear-gradient(
+				var(--skin-mask-color, rgba(222, 242, 249, 0.4)),
+				var(--skin-mask-color, rgba(222, 242, 249, 0.4))
+			)
+			center / 102% 102%,
+		var(--skin-image, none) center / 100% 100%;
 	background-attachment: fixed;
-}
-
-/* 整页遮罩：颜色含 alpha，由取色器统一配置；位于背景图之上、内容之下 */
-body::after {
-	content: '';
-	position: fixed;
-	inset: 0;
-	z-index: -1;
-	pointer-events: none;
-	background-color: var(--skin-mask-color, transparent);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-child {

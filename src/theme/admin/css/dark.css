@@ -3,11 +3,13 @@ html.dark {
 	color-scheme: dark;
 	--scheme-selected-bg: var(--global-selected-color);
 	--scheme-selected-fg: var(--scheme-selected-text);
+	background-color: var(--scheme-body-bg);
+	color: var(--scheme-text);
 }
 
-html.dark,
+/* 背景皮肤绘制在 body::before（z-index:-1），body 必须透明才能透出暗色皮肤 */
 html.dark body {
-	background-color: var(--scheme-body-bg);
+	background-color: transparent;
 	color: var(--scheme-text);
 }
 
