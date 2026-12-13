@@ -21,7 +21,7 @@ html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-this > a,
 html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-this > a:hover,
 html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a,
 html.dark .mytsa-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a:hover {
-	color: var(--scheme-selected-text) !important;
+	color: var(--menu-active-fg) !important;
 }
 
 html.dark .layui-layer:not(.layer-anim-right),

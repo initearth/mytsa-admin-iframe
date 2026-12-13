@@ -31,6 +31,10 @@
 	--scheme-dropdown-text: rgba(26, 26, 26, 0.8);
 	--scheme-subtle-fill: rgba(0, 0, 0, 0.08);
 	--scheme-hover-fill: rgba(0, 0, 0, 0.12);
+	--menu-hover-bg: rgba(0, 0, 0, 0.04);
+	--menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
+	--menu-active-fg: var(--global-selected-color);
+	--header-hover-bg: rgba(0, 0, 0, 0.04);
 
 	/** 圆角度数 */
 	--global-border-radius: 4px;

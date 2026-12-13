@@ -638,15 +638,20 @@ try {
 		'标签栏样式或选中态变量缺失'
 	);
 	ok(
-		'菜单 hover 与选中态使用侧栏对比色叠加亮底且选中加粗',
-		/\.mytsa-nav-tree \.layui-nav-item a:hover,\.mytsa-nav-tree \.layui-this[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-side-text\) 18%,transparent\)/.test(
+		'菜单 hover/选中按明暗分流且选中加粗',
+		/\.mytsa-nav-tree \.layui-nav-item a:hover\{background-color:var\(--menu-hover-bg\)\}/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-nav-tree \.layui-this>a\{font-weight:600\}/.test(mytsaBundle.text) &&
-			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--scheme-side-text\)!important/.test(
+			/\.mytsa-nav-tree \.layui-this[^{]*\{[^}]*background-color:var\(--menu-active-bg\)\}/.test(
 				mytsaBundle.text
-			),
-		'菜单 hover/选中背景或文字色仍与侧栏同色、选中未加粗'
+			) &&
+			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--menu-active-fg\)!important/.test(
+				mytsaBundle.text
+			) &&
+			/\.mytsa-nav-tree \.layui-this>a\{font-weight:600\}/.test(mytsaBundle.text) &&
+			/var\(--menu-hover-bg\)/.test(mytsaBundle.text) &&
+			/var\(--menu-active-bg\)/.test(mytsaBundle.text),
+		'菜单/顶栏交互态未接入明暗分流 token 或选中未加粗'
 	);
 	ok(
 		'关闭标签图标 hover 使用主题背景与主题文字色',
@@ -690,14 +695,27 @@ try {
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
-		'侧栏菜单文字使用侧栏对比色且不再以主题色覆盖 hover',
+		'侧栏菜单文字使用侧栏对比色且顶栏 hover 接入明暗 token',
 		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--scheme-side-text\)!important\}/.test(
 			adminBundle.text
 		) &&
+			/\.mytsa-admin \.layui-header[^{]*:hover\{background-color:var\(--header-hover-bg\)\}/.test(
+				adminBundle.text
+			) &&
 			!/nav-tree \.layui-nav-item a:hover\{background-color:transparent;color:var\(--global-selected-color\)/.test(
 				adminBundle.text
 			),
-		'菜单文字未取侧栏对比色或 hover 仍把文字改成主题色'
+		'菜单文字未取侧栏对比色或顶栏 hover 未接入明暗 token'
+	);
+	ok(
+		'暗色模式选中菜单文字使用明暗分流 token',
+		/html\.dark[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--menu-active-fg\)!important/.test(
+			adminBundle.text
+		) &&
+			!/html\.dark[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--scheme-selected-text\)/.test(
+				adminBundle.text
+			),
+		'暗色模式选中菜单文字未接入 --menu-active-fg'
 	);
 	ok(
 		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
@@ -1069,14 +1087,14 @@ try {
 		'顶栏开关缺失、未紧跟用户项或浅色态配色不正确'
 	);
 	ok(
-		'顶栏右侧图标统一具备更深的 hover 背景',
-		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
+		'顶栏右侧图标 hover 背景接入明暗 token',
+		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--header-hover-bg\)/.test(
 			adminBundle.text
 		) &&
-			/\.layui-nav-item\.user>a\.user-entry:hover\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
+			/\.layui-nav-item\.user>a\.user-entry:hover\{[^}]*background-color:var\(--header-hover-bg\)/.test(
 				adminBundle.text
 			),
-		'顶栏图标 hover 背景缺失或过轻'
+		'顶栏图标 hover 背景接入明暗 token'
 	);
 	ok(
 		'顶栏左侧图标统一具备圆角 hover 背景且垂直居中',
@@ -1086,7 +1104,7 @@ try {
 			/\.layui-layout-left \.layui-nav-item>a[^{]*\{[^}]*vertical-align:middle/.test(
 				adminBundle.text
 			) &&
-			/\.layui-layout-left \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--scheme-hover-fill\)/.test(
+			/\.layui-layout-left \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--header-hover-bg\)/.test(
 				adminBundle.text
 			),
 		'顶栏左侧图标 hover 背景缺失或未垂直居中'

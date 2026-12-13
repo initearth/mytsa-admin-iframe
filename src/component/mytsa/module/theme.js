@@ -797,8 +797,7 @@ layui.define(
 				);
 			}
 			if (value === 'dark') {
-				var dark = base.darkConfig || {};
-				return (target === 'side' ? dark.sidebarBg : dark.headerBg) || DARK_LAYOUT_COLOR;
+				return DARK_LAYOUT_COLOR;
 			}
 			return (target === 'side' ? current.side : current.header) || LIGHT_LAYOUT_COLOR;
 		}
@@ -830,6 +829,23 @@ layui.define(
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-header-text', headerText);
 			setTextVars(getContrastText(tab, shades), headerText, sideText);
+			// 菜单/顶栏交互态按底色明暗分流：亮底用主题色浅底高亮，深底用白色叠加
+			var selected = computed.getPropertyValue('--global-selected-color').trim();
+			style.setProperty(
+				'--menu-hover-bg',
+				isLightColor(side) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
+			);
+			style.setProperty(
+				'--menu-active-bg',
+				isLightColor(side)
+					? 'color-mix(in srgb, ' + selected + ' 12%, transparent)'
+					: 'rgba(255, 255, 255, 0.18)'
+			);
+			style.setProperty('--menu-active-fg', isLightColor(side) ? selected : sideText);
+			style.setProperty(
+				'--header-hover-bg',
+				isLightColor(header) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
+			);
 			syncThemeColor(side);
 		}
 

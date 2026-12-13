@@ -220,7 +220,7 @@ body::before {
 
 .mytsa-admin .layui-header .layui-layout-left .layui-nav-item > a:hover,
 .mytsa-admin .layui-header .layui-layout-right .layui-nav-item > a:hover {
-	background-color: var(--scheme-hover-fill);
+	background-color: var(--header-hover-bg);
 }
 
 .mytsa-admin .layui-header .layui-layout-right .layui-nav-item > a .layui-badge-dot {
@@ -244,7 +244,7 @@ body::before {
 }
 
 .mytsa-admin .layui-header .layui-nav-item.user > a.user-entry:hover {
-	background-color: var(--scheme-hover-fill);
+	background-color: var(--header-hover-bg);
 }
 
 .mytsa-admin .layui-header .layui-nav-item > a.setting {
