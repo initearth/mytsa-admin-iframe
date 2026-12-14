@@ -1180,6 +1180,23 @@ try {
 		'暗色态开关图标、滑块或边框与底色同色'
 	);
 	ok(
+		'暗色模式下主题开关边框不使用黑色',
+		/html\.dark \.mytsa-admin \.layui-header \.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{border-color:var\(--scheme-text-muted\)\}/.test(
+			adminBundle.text
+		),
+		'暗色模式主题开关边框未覆盖为浅色 token'
+	);
+	ok(
+		'暗色模式下主题开关图标与滑块颜色降低为半透明黑',
+		/html\.dark \.mytsa-admin \.layui-header \.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>i\{background-color:rgba\(0,0,0,\.88\)\}/.test(
+			mytsaBundle.text
+		) &&
+			/html\.dark \.mytsa-admin \.layui-header \.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>div\{color:rgba\(0,0,0,\.88\)!important/.test(
+				mytsaBundle.text
+			),
+		'暗色模式主题开关图标或滑块颜色不符合预期'
+	);
+	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
 		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--header-hover-bg\)/.test(
 			adminBundle.text

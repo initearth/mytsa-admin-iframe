@@ -13,6 +13,10 @@ html.dark body {
 	color: var(--scheme-text);
 }
 
+html.dark .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch {
+	border-color: var(--scheme-text-muted);
+}
+
 html.dark .layui-logo {
 	color: var(--scheme-side-text) !important;
 }
