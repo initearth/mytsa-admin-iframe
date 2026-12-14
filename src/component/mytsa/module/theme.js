@@ -99,12 +99,12 @@ layui.define(
 
 		function getColorById(id) {
 			var colors = getColorList();
-			var color = getItemById(colors, id);
-			if (color && config.theme.allowCustom !== false) {
-				return color;
-			}
-			var fallback = getItemById(colors, config.theme.defaultColor);
-			return fallback || colors[0] || COLOR_FALLBACK[0];
+			return (
+				getItemById(colors, id) ||
+				getItemById(colors, config.theme.defaultColor) ||
+				colors[0] ||
+				COLOR_FALLBACK[0]
+			);
 		}
 
 		// 归一化主题模式（仅 light/dark，不含配色）
@@ -126,17 +126,11 @@ layui.define(
 		function resolveMode(option) {
 			var modes = getModeList();
 			var fallback = getItemById(modes, option.theme.defaultMode) || modes[0];
-			if (option.theme.allowCustom === false) {
-				return fallback;
-			}
 			return getItemById(modes, store.get('theme-mode')) || fallback;
 		}
 
 		function resolveColor(option) {
 			var fallback = getColorById(option.theme.defaultColor) || COLOR_FALLBACK[0];
-			if (option.theme.allowCustom === false) {
-				return fallback;
-			}
 			var byId = getItemById(getColorList(), store.get('theme-color'));
 			return byId || getStoredColor() || fallback;
 		}
@@ -571,174 +565,45 @@ layui.define(
 			store.set('theme-mode', scheme.id);
 		}
 
-		function applyCustomTheme() {
-			// dark 模式固定黑色，自定义配色只作用于 light 模式
-			if (isDarkScheme()) {
-				return;
-			}
-			var style = document.documentElement.style;
-			var currentColor = getStoredColor() || getCurrentScheme() || {};
-			var shades = currentColor.shades || [];
-			var side = store.get('theme-custom-side');
-			var selected = store.get('theme-custom-selected');
-			var logo = store.get('theme-custom-logo');
-			var header = store.get('theme-custom-header');
-			var headerText = store.get('theme-custom-headerText');
-			var tab = store.get('theme-custom-tab');
-			if (side) {
-				style.setProperty('--scheme-side', side);
-				style.setProperty('--scheme-side-text', getSurfaceTextColor(side, shades));
-				style.setProperty(
-					'--scheme-side-border',
-					isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
-				);
-			}
-			if (selected) {
-				style.setProperty('--global-selected-color', selected);
-				style.setProperty('--scheme-selected-text', getContrastText(selected, shades));
-			}
-			if (logo) {
-				style.setProperty('--scheme-logo', logo);
-			}
-			if (header) {
-				style.setProperty('--scheme-header', header);
-				style.setProperty(
-					'--scheme-header-text',
-					getHeaderTextColor(getCurrentScheme(), header, getStoredColor())
-				);
-			}
-			if (headerText) {
-				style.setProperty(
-					'--scheme-header-text',
-					normalizeDarkText(
-						headerText,
-						header || style.getPropertyValue('--scheme-header').trim(),
-						shades
-					)
-				);
-			}
-			var currentSide =
-				side || style.getPropertyValue('--scheme-side').trim() || DEFAULT_SIDE;
-			var currentTab = tab || style.getPropertyValue('--scheme-tab').trim() || DEFAULT_HEADER;
-			var sideText = getSurfaceTextColor(currentSide, shades);
-			var tabText = getContrastText(currentTab, shades);
-			var currentSelected =
-				selected || style.getPropertyValue('--global-selected-color').trim();
-			style.setProperty('--scheme-selected-bg', shades[0] || currentTab);
-			style.setProperty('--scheme-selected-fg', currentSelected);
-			var currentHeaderText = style.getPropertyValue('--scheme-header-text').trim();
-			style.setProperty('--scheme-tab-text', tabText);
-			setTextVars(tabText, currentHeaderText, sideText);
-			if (tab) {
-				var darkContent = !isLightColor(tab);
-				style.setProperty('--scheme-tab', tab);
-				style.setProperty(
-					'--scheme-tab-border',
-					isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
-				);
-				style.setProperty(
-					'--scheme-body-bg',
-					darkContent
-						? style.getPropertyValue('--scheme-side').trim() || DEFAULT_SIDE
-						: '#F7F7F7'
-				);
-				style.setProperty('--scheme-card-bg', darkContent ? tab : '#FAFAFA');
-				style.setProperty(
-					'--scheme-border-muted',
-					darkContent ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'
-				);
-			}
-			syncThemeColor(side || logo);
-			syncToIframe('accent');
-		}
-
 		// 是否暗黑模式：仅由“主题模式”决定，用于根类与 iframe 明暗推送
 		function isDarkScheme() {
 			var mode = getCurrentMode();
 			return !!(mode && mode.mode === 'dark');
 		}
 
-		function getCustomColor(name) {
-			var stored = store.get('theme-custom-' + name);
-			if (stored) {
-				return stored;
-			}
-			var style = document.documentElement.style;
-			var key = {
-				side: '--scheme-side',
-				selected: '--global-selected-color',
-				logo: '--scheme-logo',
-				header: '--scheme-header',
-				headerText: '--scheme-header-text',
-				tab: '--scheme-tab',
-			}[name];
-			var value = key ? style.getPropertyValue(key).trim() : '';
-			var shades = (getStoredColor() || getCurrentScheme() || {}).shades || [];
-			if (name === 'headerText' && /^rgba\(/.test(value)) {
-				return getHeaderTextColor(
-					getCurrentScheme(),
-					style.getPropertyValue('--scheme-header').trim() || DEFAULT_HEADER,
-					getStoredColor()
-				);
-			}
-			return (
-				value ||
-				getThemeTextColor(
-					style.getPropertyValue('--scheme-side').trim() || DEFAULT_SIDE,
-					shades
-				) ||
-				'#FFFFFF'
-			);
-		}
-
 		function getMaskColor() {
 			return store.get('skin-mask-color') || getDefaultMaskColor();
 		}
 
-		function renderCustomPickers() {
-			$.each($('.scheme-custom .set-custom-theme, .skin-mask-color'), function () {
-				var elem = $(this);
-				var name = elem.attr('data-name');
-				var isMask = elem.hasClass('skin-mask-color');
-				elem.empty().removeClass('layui-inline').removeAttr('lay-colorpicker-id');
-				colorpicker.render({
-					elem: elem[0],
-					color: isMask ? getMaskColor() : getCustomColor(name),
-					alpha: isMask,
-					format: isMask ? 'rgb' : 'hex',
-					predefine: true,
-					change: function (value) {
-						if (isMask) {
-							document.documentElement.style.setProperty('--skin-mask-color', value);
-						}
-					},
-					done: function (value) {
-						if (isMask) {
-							store.set('skin-mask-color', value);
-							applySkin();
-							return;
-						}
-						store.set('theme-custom-' + name, value);
-						applyCustomTheme();
-					},
-				});
+		function renderMaskPicker() {
+			var elem = $('.skin-mask-color');
+			if (!elem.length) {
+				return;
+			}
+			elem.empty().removeClass('layui-inline').removeAttr('lay-colorpicker-id');
+			colorpicker.render({
+				elem: elem[0],
+				color: getMaskColor(),
+				alpha: true,
+				format: 'rgb',
+				predefine: true,
+				change: function (value) {
+					document.documentElement.style.setProperty('--skin-mask-color', value);
+				},
+				done: function (value) {
+					store.set('skin-mask-color', value);
+					applySkin();
+				},
 			});
 		}
 
-		function buildCustomHtml() {
+		function buildPanelHeaderHtml() {
 			return (
-				'<div class="mytsaone-color">\n' +
-				'<div class="color-title">自定义配色</div>\n' +
-				'<div class="scheme-custom">\n' +
-				'<ul>\n' +
-				'<li><span>侧栏背景色</span><div class="set-custom-theme" data-name="side"></div></li>\n' +
-				'<li><span>主色（选中色）</span><div class="set-custom-theme" data-name="selected"></div></li>\n' +
-				'<li><span>LOGO 背景色</span><div class="set-custom-theme" data-name="logo"></div></li>\n' +
-				'<li><span>头部栏背景色</span><div class="set-custom-theme" data-name="header"></div></li>\n' +
-				'<li><span>顶栏文字色</span><div class="set-custom-theme" data-name="headerText"></div></li>\n' +
-				'<li><span>标签栏背景色</span><div class="set-custom-theme" data-name="tab"></div></li>\n' +
-				'</ul>\n' +
-				'</div>\n' +
+				'<div class="theme-panel-header">\n' +
+				'<span class="theme-panel-title">主题风格设置</span>\n' +
+				'<button type="button" class="theme-panel-close" aria-label="关闭主题风格设置" title="关闭主题风格设置">' +
+				'<i class="layui-icon layui-icon-close"></i>' +
+				'</button>\n' +
 				'</div>'
 			);
 		}
@@ -780,23 +645,6 @@ layui.define(
 					'</span>' +
 					'</li>';
 			});
-			var activeColor = getComputedStyle(document.documentElement)
-				.getPropertyValue('--global-selected-color')
-				.trim();
-			if (!/^#[0-9a-f]{6}$/i.test(activeColor)) {
-				activeColor = '#24262F';
-			}
-			items +=
-				'<li class="palette-custom' +
-				(String(current) === 'custom' ? ' layui-this' : '') +
-				'" title="自定义取色器">' +
-				'<span class="palette-swatch palette-custom-swatch">' +
-				'<input type="color" class="palette-color-input" value="' +
-				activeColor +
-				'" aria-label="自定义取色器" title="自定义取色器" />' +
-				'<span class="palette-custom-label">自定义</span>' +
-				'</span>' +
-				'</li>';
 			return (
 				'<div class="mytsaone-color">\n' +
 				'<div class="color-title">配色方案</div>\n' +
@@ -817,7 +665,6 @@ layui.define(
 			if (value === 'primary' || value === SCHEME_LAYOUT_VALUE) {
 				// 三区底色取稳定的配色方案主色，dark 的 darkConfig.color 只影响强调色
 				return (
-					store.get('theme-custom-selected') ||
 					base.selected ||
 					computed.getPropertyValue('--global-selected-color').trim() ||
 					current.selected ||
@@ -835,25 +682,20 @@ layui.define(
 			var computed = getComputedStyle(document.documentElement);
 			var current = getCurrentScheme() || {};
 			var shades = current.shades || [];
-			// dark 模式自定义配色不生效，布局预设同样不能覆盖暗色背景
-			var customSide = isDarkScheme() ? '' : store.get('theme-custom-side');
-			var customHeader = isDarkScheme() ? '' : store.get('theme-custom-header');
 			var sideValue = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
-			var forceLightSide = !customSide && sideValue !== 'light';
-			var side = customSide || getLayoutColor('side', sideValue);
+			var forceLightSide = sideValue !== 'light';
+			var side = getLayoutColor('side', sideValue);
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
-			var forceLightHeader = !customHeader && headerValue !== 'light';
-			var header = customHeader || getLayoutColor('header', headerValue);
-			// 标签栏 light 固定白底、dark 使用配置暗色；自定义标签色仍单独生效
-			var customTab = isDarkScheme() ? '' : store.get('theme-custom-tab');
-			var tab = customTab || (isDarkScheme() ? getDarkPalette().tab : LIGHT_LAYOUT_COLOR);
-			var forceLightTab = !customTab && isDarkScheme() && headerValue !== 'light';
+			var forceLightHeader = headerValue !== 'light';
+			var header = getLayoutColor('header', headerValue);
+			// 标签栏 light 固定白底、dark 使用配置暗色
+			var tab = isDarkScheme() ? getDarkPalette().tab : LIGHT_LAYOUT_COLOR;
+			var forceLightTab = isDarkScheme() && headerValue !== 'light';
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var tabText = getSurfaceTextColor(tab, shades, forceLightTab);
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
-			var contentSurface = customTab || current.tab || DEFAULT_HEADER;
-			var contentText = getContrastText(contentSurface, shades);
+			var contentText = getContrastText(current.tab || DEFAULT_HEADER, shades);
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-logo', side);
 			style.setProperty('--scheme-side-text', sideText);
@@ -894,12 +736,8 @@ layui.define(
 		}
 
 		function buildLayoutHtml() {
-			var side = store.get('theme-custom-side')
-				? ''
-				: store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
-			var header = store.get('theme-custom-header')
-				? ''
-				: store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			var side = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
+			var header = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var items = [
 				{ target: 'side', value: 'light', label: '亮色侧栏', active: side === 'light' },
 				{ target: 'side', value: 'dark', label: '暗色侧栏', active: side === 'dark' },
@@ -920,10 +758,11 @@ layui.define(
 			];
 			var list = '';
 			$.each(items, function (i, item) {
+				var className = 'layout-preset-' + item.value + (item.active ? ' layui-this' : '');
 				list +=
-					'<li' +
-					(item.active ? ' class="layui-this"' : '') +
-					' data-layout-target="' +
+					'<li class="' +
+					className +
+					'" data-layout-target="' +
 					item.target +
 					'" data-layout-value="' +
 					item.value +
@@ -944,12 +783,8 @@ layui.define(
 		}
 
 		function syncLayoutPresets() {
-			var side = store.get('theme-custom-side')
-				? ''
-				: store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
-			var header = store.get('theme-custom-header')
-				? ''
-				: store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			var side = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
+			var header = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			if (side === SCHEME_LAYOUT_VALUE) {
 				side = 'primary';
 			}
@@ -1026,7 +861,7 @@ layui.define(
 				buildOpacityRow('内容组件', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !current) +
 				'<div class="skin-mask-row">\n' +
 				'<span class="skin-mask-label">背景蒙层</span>\n' +
-				'<div class="set-custom-theme skin-mask-color" data-name="mask"></div>\n' +
+				'<div class="skin-mask-color"></div>\n' +
 				'</div>\n' +
 				'</div>\n' +
 				'</div>'
@@ -1042,7 +877,7 @@ layui.define(
 
 		var theme = {
 			/**
-			 * 主题初始化：配色方案 + 主题色 + 自定义配色 + 自动顶栏
+			 * 主题初始化：配色方案 + 布局预设 + 皮肤 + 自动顶栏
 			 *
 			 * @param {*} option mytsa.config 配置
 			 */
@@ -1053,15 +888,10 @@ layui.define(
 				var site = (option && option.site) || {};
 				store = storage.local(site.scope ? 'mytsa:' + site.scope + ':' : '');
 
-				if (option.theme.allowCustom === false) {
-					$('.setting').remove();
-				}
-
 				return loadColors(option).then(function (colors) {
 					config.colors = colors;
 					// 应用“主题模式 + 配色方案”：dark 背景固定暗色，文字与强调色由当前配色方案驱动
 					applyActiveTheme();
-					applyCustomTheme();
 					applyLayoutPreset();
 					applySkin();
 					syncThemeModeSwitch(isDarkScheme());
@@ -1078,10 +908,10 @@ layui.define(
 		};
 
 		body.on('click', '.setting', function () {
+			var headerHtml = buildPanelHeaderHtml();
 			var layoutHtml = buildLayoutHtml();
 			var paletteHtml = buildPaletteHtml();
 			var skinHtml = buildSkinHtml();
-			var customHtml = buildCustomHtml();
 			var resetHtml = buildResetHtml();
 
 			layer.open({
@@ -1095,7 +925,7 @@ layui.define(
 				anim: -1,
 				skin: 'layer-anim-right',
 				move: false,
-				content: paletteHtml + layoutHtml + skinHtml + customHtml + resetHtml,
+				content: headerHtml + paletteHtml + layoutHtml + skinHtml + resetHtml,
 				success: function (layero, index) {
 					layero.find('.layui-layer-content').css({
 						height: '100%',
@@ -1104,10 +934,10 @@ layui.define(
 
 					form.render();
 
-					renderCustomPickers();
+					renderMaskPicker();
 					syncLayoutPresets();
 
-					$('#layui-layer-shade' + index).click(function () {
+					function closePanel() {
 						var $layero = $('#layui-layer' + index);
 						$layero.animate(
 							{
@@ -1118,7 +948,9 @@ layui.define(
 								layer.close(index);
 							}
 						);
-					});
+					}
+					layero.find('.theme-panel-close').on('click', closePanel);
+					$('#layui-layer-shade' + index).click(closePanel);
 
 					form.render('checkbox');
 				},
@@ -1133,9 +965,8 @@ layui.define(
 			}
 			store.set('theme-mode', mode.id);
 			applyActiveTheme();
-			applyCustomTheme();
 			applyLayoutPreset();
-			renderCustomPickers();
+			renderMaskPicker();
 			syncThemeModeSwitch(data.elem.checked);
 		});
 
@@ -1183,7 +1014,7 @@ layui.define(
 					.closest('.skin-opacity')
 					.find('.skin-opacity-value')
 					.text(iframeOpacity + '%');
-				renderCustomPickers();
+				renderMaskPicker();
 			}
 		});
 
@@ -1262,13 +1093,10 @@ layui.define(
 		});
 
 		function applyPresetColor(color, active) {
-			$('[data-select-color], .palette-custom').removeClass('layui-this');
+			$('[data-select-color]').removeClass('layui-this');
 			if (active) {
 				active.addClass('layui-this');
 			}
-			$.each(['side', 'selected', 'logo', 'header', 'headerText', 'tab'], function (i, name) {
-				store.remove('theme-custom-' + name);
-			});
 			// 选择配色方案时侧栏与顶栏回到方案配色，不保留单独的布局预设
 			store.remove(LAYOUT_SIDE_KEY);
 			store.remove(LAYOUT_HEADER_KEY);
@@ -1282,15 +1110,9 @@ layui.define(
 			applyColor(scheme);
 			applyScheme(scheme);
 			syncToIframe('full');
-			applyCustomTheme();
 			applyLayoutPreset();
-			renderCustomPickers();
+			renderMaskPicker();
 			syncLayoutPresets();
-			$('.palette-color-input').val(
-				getComputedStyle(document.documentElement)
-					.getPropertyValue('--global-selected-color')
-					.trim()
-			);
 		}
 
 		body.on('click', '[data-select-color]', function () {
@@ -1300,50 +1122,6 @@ layui.define(
 			}
 		});
 
-		body.on('input change', '.palette-color-input', function () {
-			var value = this.value;
-			if (!/^#[0-9a-f]{6}$/i.test(value)) {
-				return;
-			}
-			var current = resolveColor(config);
-			var shades =
-				current.shades && current.shades.length
-					? current.shades.slice()
-					: ['#E8E9ED', '#8A8D99', value, '#171922', '#1A1A1A'];
-			shades[2] = value;
-			var custom = normalizeColor({
-				id: 'custom',
-				label: '自定义',
-				name: 'custom',
-				title: '自定义取色器',
-				side: current.side || '#FFFFFF',
-				selected: value,
-				logo: current.logo || '#FFFFFF',
-				header: current.header || '#FFFFFF',
-				headerText: current.headerText || '#141414',
-				tab: current.tab || '#FFFFFF',
-				body: current.body || '#F7F7F9',
-				shades: shades,
-				color: value,
-				maskColor: withAlpha(value, 0.4),
-				headerBg: current.headerBg || 'rgba(255, 255, 255, 0.4)',
-				sidebarBg: current.sidebarBg || 'rgba(255, 255, 255, 0.4)',
-				cardBg: current.cardBg || 'rgba(255, 255, 255, 0.8)',
-				darkConfig: $.extend({}, current.darkConfig || {}, { color: value }),
-				defaultLayout: 'plainHeader',
-			});
-			$('[data-select-color]').removeClass('layui-this');
-			$(this).closest('li').addClass('layui-this');
-			store.set('theme-color', custom.id);
-			store.set('theme-color-color', value);
-			store.set('theme-color-value', JSON.stringify(custom));
-			store.set('theme-custom-selected', value);
-			applyActiveTheme();
-			applyCustomTheme();
-			applyLayoutPreset();
-			renderCustomPickers();
-		});
-
 		body.on('click', '[data-layout-target]', function () {
 			var target = $(this).attr('data-layout-target');
 			var value = $(this).attr('data-layout-value');
@@ -1351,17 +1129,13 @@ layui.define(
 				return;
 			}
 			store.set(target === 'side' ? LAYOUT_SIDE_KEY : LAYOUT_HEADER_KEY, value);
-			store.remove('theme-custom-' + target);
-			if (target === 'header') {
-				store.remove('theme-custom-headerText');
-			}
 			$(this)
 				.closest('.layout-preset-list')
 				.find('li[data-layout-target="' + target + '"]')
 				.removeClass('layui-this');
 			$(this).addClass('layui-this');
 			applyLayoutPreset();
-			renderCustomPickers();
+			renderMaskPicker();
 		});
 
 		// 主题重置：清除全部主题偏好，刷新后回到配置中的默认模式、配色与皮肤
@@ -1377,12 +1151,6 @@ layui.define(
 					'theme-layout-side',
 					'theme-layout-header',
 					'theme-iframe-vars',
-					'theme-custom-side',
-					'theme-custom-selected',
-					'theme-custom-logo',
-					'theme-custom-header',
-					'theme-custom-headerText',
-					'theme-custom-tab',
 					'skin-background',
 					'skin-opacity',
 					'skin-menu-opacity',

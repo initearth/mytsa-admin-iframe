@@ -30,6 +30,12 @@ html.dark .layui-layer:not(.layer-anim-right) .layui-layer-content {
 	color: var(--scheme-text);
 }
 
+html.dark .layui-layer.layer-anim-right {
+	--panel-surface-bg: #1f1f1f;
+	--panel-surface-fg: #e6e6e6;
+	--panel-surface-border: rgba(255, 255, 255, 0.12);
+}
+
 html.dark .layui-layer-title {
 	background-color: var(--scheme-header);
 	color: var(--scheme-header-text);

@@ -628,14 +628,14 @@ try {
 			/\.mytsa-tabs \.layui-tabs-header li\{[^}]*color:var\(--scheme-tab-text\)/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this\{[^}]*background-color:var\(--scheme-selected-bg\)/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this\{[^}]*background-color:transparent/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this[^{]*\{[^}]*color:var\(--scheme-selected-fg\)/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this,\.mytsa-tabs \.layui-tabs-header \.layui-this \.title\{color:var\(--global-selected-color\)\}/.test(
 				mytsaBundle.text
 			) &&
 			/--scheme-tab-border/.test(mytsaBundle.text),
-		'标签栏样式或选中态变量缺失'
+		'标签栏样式或选中态主色缺失'
 	);
 	ok(
 		'菜单 hover/选中按明暗分流且选中加粗',
@@ -654,31 +654,34 @@ try {
 		'菜单/顶栏交互态未接入明暗分流 token 或选中未加粗'
 	);
 	ok(
-		'关闭标签图标默认色与标签文字一致且激活态跟随选中文字',
+		'关闭标签图标默认色与标签文字一致且激活态使用主色',
 		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close\{[^}]*color:var\(--scheme-tab-text\)/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--scheme-selected-fg\)\}/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--global-selected-color\)\}/.test(
 				mytsaBundle.text
 			),
-		'关闭标签图标默认色未与标签文字一致'
+		'关闭标签图标默认色或激活态主色不符合预期'
 	);
 	ok(
-		'关闭标签图标 hover 使用主题背景与主题文字色',
-		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:var\(--global-selected-color\)/.test(
+		'关闭标签图标 hover 使用主色淡底与主色图标',
+		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--global-selected-color\) 12%,transparent\)/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--scheme-selected-text\)/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--global-selected-color\)/.test(
 				mytsaBundle.text
 			),
 		'关闭标签图标 hover 背景或图标色不符合预期'
 	);
 	ok(
-		'标签页激活圆点与标题保持间距',
+		'标签页激活圆点使用主色并与标题保持间距',
 		/\.mytsa-tabs \.layui-tabs-header \.mytsa-tab-page-active\{[^}]*margin-right:6px/.test(
 			mytsaBundle.text
-		),
-		'标签页激活圆点与标题缺少间距'
+		) &&
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.mytsa-tab-page-active\{background-color:var\(--global-selected-color\)!important\}/.test(
+				mytsaBundle.text
+			),
+		'标签页激活圆点间距或主色缺失'
 	);
 	ok(
 		'标签右键菜单参考左侧菜单配色与交互态 token',
@@ -869,7 +872,7 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
-			/var tab = customTab \|\| \(isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR\)/.test(
+			/var tab = isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(
 				sideTextThemeSource
 			) &&
 			/getSurfaceTextColor\(tab,\s*shades,\s*forceLightTab\)/.test(sideTextThemeSource) &&
@@ -951,10 +954,13 @@ try {
 		'顶栏层级未高于页面标签栏，管理员下拉菜单会被遮挡'
 	);
 	ok(
-		'右侧主题面板参考左侧菜单配色、带左侧阴影且不跟随主框架透明度',
-		/\.layui-layer\.layer-anim-right\{[^}]*background-color:var\(--scheme-side\)/.test(
+		'右侧主题面板固定明暗背景、带左侧阴影且不跟随主框架透明度',
+		/\.layui-layer\.layer-anim-right\{[^}]*--panel-surface-bg:#ffffff[^}]*background-color:var\(--panel-surface-bg\)/.test(
 			adminBundle.text
 		) &&
+			/html\.dark \.layui-layer\.layer-anim-right\{[^}]*--panel-surface-bg:#1f1f1f/.test(
+				adminBundle.text
+			) &&
 			/\.layui-layer\.layer-anim-right\{[^}]*box-shadow:-2px 0 6px rgba\(0,21,41,\.2\)/.test(
 				adminBundle.text
 			) &&
@@ -964,18 +970,30 @@ try {
 			/\.layui-layer\.layer-anim-right \.layui-layer-content\{[^}]*color:var\(--scheme-side-text\)/.test(
 				adminBundle.text
 			) &&
-			/\.scheme-custom li\{[^}]*color:var\(--scheme-side-text\)/.test(adminBundle.text),
-		'右侧主题面板配色、左侧阴影或透明度隔离不符合预期'
+			/\.skin-content \.skin-mask-row\{[^}]*color:var\(--scheme-side-text\)/.test(
+				adminBundle.text
+			),
+		'右侧主题面板明暗底色、左侧阴影或透明度隔离不符合预期'
 	);
 	ok(
 		'右侧主题面板分组卡片化并拉开标题层级',
 		/\.layui-layer\.layer-anim-right \.mytsaone-color\{[^}]*border:1px solid var\(--scheme-side-border\)/.test(
 			mytsaBundle.text
 		) &&
+			/\.layui-layer\.layer-anim-right \.theme-panel-header\+\.mytsaone-color\{margin-top:10px\}/.test(
+				mytsaBundle.text
+			) &&
 			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{[^}]*font-size:14px/.test(
 				mytsaBundle.text
 			),
-		'主题面板分组未卡片化或标题层级不清晰'
+		'主题面板分组未卡片化、首个分组上边距不符或标题层级不清晰'
+	);
+	ok(
+		'右侧主题面板滚动条不进入标题区域',
+		/\.layui-layer\.layer-anim-right::after\{[^}]*content:'';position:absolute;top:0;right:0[^}]*height:50px[^}]*pointer-events:none/.test(
+			mytsaBundle.text
+		),
+		'标题区域滚动条遮罩缺失'
 	);
 	ok(
 		'皮肤背景独立于主题模式与配色方案且默认不加载',
@@ -1076,11 +1094,11 @@ try {
 		'皮肤联动配置缺失'
 	);
 	ok(
-		'自定义配色选择器边框随侧栏配色自适应',
-		/\.set-custom-theme \.layui-colorpicker\{[^}]*border-color:var\(--scheme-side-border\)/.test(
+		'背景蒙层取色器边框随侧栏配色自适应',
+		/\.skin-content \.skin-mask-color \.layui-colorpicker\{[^}]*border-color:var\(--scheme-side-border\)/.test(
 			adminBundle.text
 		) &&
-			/\.set-custom-theme \.layui-colorpicker:hover\{[^}]*border-color:var\(--scheme-side-text\)/.test(
+			/\.skin-content \.skin-mask-color \.layui-colorpicker:hover\{[^}]*border-color:var\(--scheme-side-text\)/.test(
 				adminBundle.text
 			),
 		'颜色选择器仍使用固定白色边框'
@@ -1263,11 +1281,9 @@ try {
 		'主题模块未从配置的数据源加载配色方案'
 	);
 	ok(
-		'标签滚动容器无左右上边框',
-		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-top:0/.test(mytsaBundle.text) &&
-			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-left:0/.test(mytsaBundle.text) &&
-			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border-right:0/.test(mytsaBundle.text),
-		'标签滚动容器仍保留上边框或左右边框'
+		'标签滚动容器四边无边框',
+		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border:0/.test(mytsaBundle.text),
+		'标签滚动容器仍保留边框'
 	);
 	ok(
 		'标签栏边框在明暗模式下均与底色融合',
@@ -1386,7 +1402,7 @@ try {
 			) &&
 			/scheme\.body\s*\|\|/.test(themeSource) &&
 			/root\.classList\.toggle\(['"]dark['"]/.test(themeSource) &&
-			/if \(isDarkScheme\(\)\) \{[\s\S]{0,120}?return;/.test(themeSource) &&
+			/isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
 			/payload\.mode = isDarkScheme\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
 			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
 			/function applyPresetColor\([\s\S]{0,800}?syncToIframe\('full'\)/.test(themeSource) &&
@@ -1410,15 +1426,15 @@ try {
 	);
 	ok(
 		'明暗切换时侧栏与顶栏底色固定为配色方案主色',
-		/theme-custom-selected['"]\)\s*\|\|\s*base\.selected\s*\|\|\s*computed\.getPropertyValue\(['"]--global-selected-color/.test(
+		/base\.selected\s*\|\|\s*computed\.getPropertyValue\(['"]--global-selected-color/.test(
 			themeSource
-		),
-		'侧栏或顶栏底色仍随 dark 强调色变化'
+		) && !/theme-custom-selected/.test(themeSource),
+		'侧栏或顶栏底色仍随 dark 强调色变化或残留自定义配色'
 	);
 	ok(
 		'标签栏底色 light 为白、dark 为配置的 #181818',
 		/isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
-			/forceLightTab = !customTab && isDarkScheme\(\)/.test(themeSource),
+			/forceLightTab = isDarkScheme\(\)/.test(themeSource),
 		'标签栏底色或文字色未按明暗模式切换'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
@@ -1443,23 +1459,37 @@ try {
 		`JS HTTP ${hljsLib.status} / CSS HTTP ${hljsLight.status}/${hljsDark.status} / demo HTTP ${componentDemo.status}`
 	);
 	ok(
-		'设置面板已删除主题模式分组且保留配色方案与自定义配色',
+		'设置面板已删除主题模式与自定义配色分组',
 		/palette-swatch/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
 			/data-select-color/.test(themeModule.text) &&
-			/theme-custom-headerText/.test(themeModule.text) &&
-			/顶栏文字色/.test(themeModule.text) &&
 			!/function buildModeHtml\(/.test(themeSource) &&
 			!/<div class="color-title">主题模式<\/div>/.test(themeSource) &&
 			!/id="ID-header-theme-mode"/.test(themeSource) &&
 			!/var modeHtml\s*=/.test(themeSource) &&
+			!/自定义配色|自定义取色器/.test(themeSource) &&
+			!/theme-custom-|palette-custom|buildCustomHtml/.test(themeSource) &&
 			/var resetHtml = buildResetHtml\(\);/.test(themeSource) &&
-			/content:\s*paletteHtml\s*\+\s*layoutHtml\s*\+\s*skinHtml\s*\+\s*customHtml\s*\+\s*resetHtml/.test(
+			/content:\s*headerHtml\s*\+\s*paletteHtml\s*\+\s*layoutHtml\s*\+\s*skinHtml\s*\+\s*resetHtml/.test(
 				themeSource
 			)
 	);
 	ok(
-		'侧栏与顶栏布局预设按两行三列置于配色方案下方且默认跟随主色',
+		'右侧面板顶部包含主题风格设置标题与关闭按钮',
+		/function buildPanelHeaderHtml\(\)/.test(themeSource) &&
+			/主题风格设置/.test(themeModule.text) &&
+			/theme-panel-close/.test(themeModule.text) &&
+			/layui-icon-close/.test(themeModule.text) &&
+			/var headerHtml = buildPanelHeaderHtml\(\);/.test(themeSource) &&
+			/layero\.find\(['"]\.theme-panel-close['"]\)\.on\(['"]click['"],\s*closePanel\)/.test(
+				themeSource
+			) &&
+			/\.theme-panel-header\{[^}]*position:sticky/.test(mytsaBundle.text) &&
+			/\.theme-panel-close\{[^}]*font-size:18px/.test(mytsaBundle.text),
+		'右侧面板标题、关闭图标或关闭事件缺失'
+	);
+	ok(
+		'侧栏与顶栏布局预设按两行三列显示白/黑/主色色块且默认跟随主色',
 		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
 			/var SCHEME_LAYOUT_VALUE = 'scheme'/.test(themeSource) &&
@@ -1468,6 +1498,7 @@ try {
 			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏/.test(
 				themeSource
 			) &&
+			/'layout-preset-' \+ item\.value/.test(themeSource) &&
 			/data-layout-target="/.test(themeSource) &&
 			/data-layout-value="/.test(themeSource) &&
 			/syncLayoutPresets\(\)/.test(themeSource) &&
@@ -1475,8 +1506,17 @@ try {
 			/store\.remove\(LAYOUT_SIDE_KEY\)/.test(themeSource) &&
 			/store\.remove\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
 			/\.layout-preset-list/.test(adminBundle.text) &&
-			/grid-template-columns:repeat\(3/.test(adminBundle.text),
-		'布局预设缺失、顺序不符、未置于配色方案下方、默认未跟随主色、切换配色未清除预设或样式未生效'
+			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
+			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:#1a1a1a\}/.test(
+				adminBundle.text
+			) &&
+			/\.layout-preset-list li\.layout-preset-dark\{background-color:#000;color:#fff\}/.test(
+				adminBundle.text
+			) &&
+			/\.layout-preset-list li\.layout-preset-primary\{background-color:var\(--global-selected-color\);color:var\(--scheme-selected-text\)\}/.test(
+				adminBundle.text
+			),
+		'布局预设缺失、色块颜色不符、未置于配色方案下方、默认未跟随主色、切换配色未清除预设或样式未生效'
 	);
 	ok(
 		'配色方案已移除随机入口且色块显示色名',
@@ -1527,13 +1567,14 @@ try {
 		'随机入口残留、色块文字缺失、暗色配置缺失或配色方案不是指定的 8 套'
 	);
 	ok(
-		'配色面板第 9 项为原生 color input 自定义取色器',
-		/palette-custom-swatch/.test(themeModule.text) &&
-			/type="color"/.test(themeModule.text) &&
-			/palette-color-input/.test(themeModule.text) &&
-			/palette-color-input/.test(themeSource) &&
-			/\.palette-color-input\{/.test(adminBundle.text),
-		'自定义取色器缺失或不是原生 color input'
+		'配色面板已移除自定义取色入口',
+		!/palette-custom-swatch/.test(themeModule.text) &&
+			!/type="color"/.test(themeModule.text) &&
+			!/palette-color-input/.test(themeModule.text) &&
+			!/palette-color-input/.test(themeSource) &&
+			!/palette-custom|自定义取色器/.test(themeSource) &&
+			!/\.palette-color-input\{/.test(adminBundle.text),
+		'自定义取色器入口仍有残留'
 	);
 	ok(
 		'主题重置入口位于面板最下方且清除全部主题偏好',

@@ -75,6 +75,58 @@
 	}
 }
 
+/** 右侧主题面板顶部标题与关闭按钮 */
+.layui-layer.layer-anim-right::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 10;
+	box-sizing: border-box;
+	width: 8px;
+	height: 50px;
+	border-bottom: 1px solid var(--scheme-side-border);
+	background-color: var(--panel-surface-bg);
+	pointer-events: none;
+}
+
+.layui-layer.layer-anim-right .theme-panel-header {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-sizing: border-box;
+	height: 50px;
+	padding: 0 10px 0 20px;
+	border-bottom: 1px solid var(--scheme-side-border);
+	background-color: var(--panel-surface-bg);
+	color: var(--scheme-side-text);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.layui-layer.layer-anim-right .theme-panel-close {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background-color: transparent;
+	color: var(--scheme-side-text);
+	font-size: 18px;
+	line-height: 32px;
+	text-align: center;
+	cursor: pointer;
+}
+
+.layui-layer.layer-anim-right .theme-panel-close:hover,
+.layui-layer.layer-anim-right .theme-panel-close:focus-visible {
+	background-color: var(--scheme-hover-fill);
+	color: var(--global-selected-color);
+}
+
 /** 右侧主题面板：分组卡片化，拉开标题与内容的层级 */
 .layui-layer.layer-anim-right .mytsaone-color {
 	margin: 0 10px 12px;
@@ -82,6 +134,10 @@
 	border: 1px solid var(--scheme-side-border);
 	border-radius: 8px;
 	background-color: var(--scheme-subtle-fill);
+}
+
+.layui-layer.layer-anim-right .theme-panel-header + .mytsaone-color {
+	margin-top: 10px;
 }
 
 .layui-layer.layer-anim-right .mytsaone-color + .mytsaone-color {
@@ -101,20 +157,10 @@
 
 .layui-layer.layer-anim-right .mytsaone-color .scheme-content,
 .layui-layer.layer-anim-right .mytsaone-color .color-content,
-.layui-layer.layer-anim-right .mytsaone-color .skin-content,
-.layui-layer.layer-anim-right .mytsaone-color .scheme-custom {
+.layui-layer.layer-anim-right .mytsaone-color .skin-content {
 	padding: 6px 10px 0 16px;
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .skin-content .skin-opacity {
 	margin-top: 12px;
-}
-
-.layui-layer.layer-anim-right .mytsaone-color .scheme-custom li {
-	padding: 0 4px;
-	border-radius: 4px;
-}
-
-.layui-layer.layer-anim-right .mytsaone-color .scheme-custom li:hover {
-	background-color: var(--scheme-hover-fill);
 }

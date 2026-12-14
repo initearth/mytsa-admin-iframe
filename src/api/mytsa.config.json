@@ -28,7 +28,6 @@
 	"theme": {
 		"defaultMode": "light",
 		"defaultColor": "0",
-		"allowCustom": true,
 		"modes": [
 			{
 				"id": "light",

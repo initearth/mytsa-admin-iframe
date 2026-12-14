@@ -4,17 +4,16 @@
 
 ## 主题模式
 
-| id      | 名称     | 说明                                                                                                      |
-| ------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `light` | 浅色模式 | 默认；左栏、顶栏、标签栏、右侧弹出面板随配色方案变化；iframe 底色与文字固定为浅色，仅强调色随配色方案变化 |
-| `dark`  | 深色模式 | 背景固定暗色；左侧菜单、顶栏、标签栏文字与选中色跟随所选配色                                              |
+| id      | 名称     | 说明                                                                                                                    |
+| ------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `light` | 浅色模式 | 默认；左栏、顶栏、标签栏随配色方案变化，右侧弹出面板固定 `#ffffff`；iframe 底色与文字固定为浅色，仅强调色随配色方案变化 |
+| `dark`  | 深色模式 | 背景固定暗色；左侧菜单、顶栏、标签栏文字与选中色跟随所选配色                                                            |
 
 深色模式下：
 
 - 左栏/LOGO 为 `#23292e`、顶栏为 `#141414`、标签栏为 `#1e1e1e`、`layui-body` 背景为 `#1c1b22`，均来自 `theme.dark` 固定配置
-- 右侧弹出面板沿用固定暗色背景；左侧菜单、顶栏与标签栏文字及选中色跟随所选配色
+- 右侧弹出面板固定 `#1f1f1f` 背景；左侧菜单、顶栏与标签栏文字及选中色跟随所选配色
 - 仅调整文字色、边框、选中态，以及 Layui 组件的必要暗色样式
-- 自定义配色不覆盖深色模式，切回浅色后继续生效
 - iframe 子页浅色样式由 `light.css` 提供并并入首屏样式，暗色样式由 `dark.css` 按需加载；样式就绪后再挂 `.dark` 类并移除 `.light`，避免闪烁
 - 配色方案（包括默认的「默认青绿」）不改写入 iframe 的底色与文字，所有方案在 iframe 内保持一致；仅主色、按钮、进度等强调色继续联动
 
@@ -35,11 +34,6 @@
 | `shades`     | `--global-color-1` ~ `5`  | 色阶（由浅到深）                   |
 
 顶栏文字色优先级：`theme.json[].headerText` > 深色配置中的 `headerText` > 按背景色自动计算（WCAG 相对亮度）。
-
-### 自定义配色
-
-设置面板「自定义配色」区域可单独修改六处颜色，每项存于 localStorage：
-`theme-custom-side`、`theme-custom-selected`、`theme-custom-logo`、`theme-custom-header`、`theme-custom-headerText`、`theme-custom-tab`。
 
 ## 背景皮肤
 
@@ -80,7 +74,7 @@
 
 ### 整页蒙层
 
-由 `body::after` 实现，取色器开启 `alpha` 通道。存于 `skin-mask-color`。未设置时取当前内容区背景色派生默认蒙层。
+由 `body::after` 实现，蒙层取色器开启 `alpha` 通道。存于 `skin-mask-color`。未设置时取当前内容区背景色派生默认蒙层。
 
 ## iframe 主题同步
 
@@ -117,20 +111,19 @@ iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars`
 
 所有主题与皮肤偏好按 `site.scope` 前缀隔离（`mytsa:<scope>:`）：
 
-| 键                        | 说明               |
-| ------------------------- | ------------------ |
-| `theme-mode`              | 当前主题模式 id    |
-| `theme-color`             | 当前配色方案 id    |
-| `theme-color-value`       | 当前配色方案 JSON  |
-| `theme-color-color`       | 当前主色           |
-| `theme-color-second`      | 当前标签栏色       |
-| `theme-custom-*`          | 自定义配色六处颜色 |
-| `theme-iframe-vars`       | iframe 主题缓存    |
-| `skin-background`         | 当前皮肤 id        |
-| `skin-menu-opacity`       | 左侧菜单透明度     |
-| `skin-header-tab-opacity` | 顶栏标签透明度     |
-| `skin-body-opacity`       | 框架主题透明度     |
-| `skin-iframe-opacity`     | 内容组件透明度     |
-| `skin-mask-color`         | 整页蒙层颜色       |
+| 键                        | 说明              |
+| ------------------------- | ----------------- |
+| `theme-mode`              | 当前主题模式 id   |
+| `theme-color`             | 当前配色方案 id   |
+| `theme-color-value`       | 当前配色方案 JSON |
+| `theme-color-color`       | 当前主色          |
+| `theme-color-second`      | 当前标签栏色      |
+| `theme-iframe-vars`       | iframe 主题缓存   |
+| `skin-background`         | 当前皮肤 id       |
+| `skin-menu-opacity`       | 左侧菜单透明度    |
+| `skin-header-tab-opacity` | 顶栏标签透明度    |
+| `skin-body-opacity`       | 框架主题透明度    |
+| `skin-iframe-opacity`     | 内容组件透明度    |
+| `skin-mask-color`         | 整页蒙层颜色      |
 
 面板底部的“主题重置”会清除以上全部键并刷新页面，恢复配置中的默认模式、配色与皮肤；iframe 主题缓存会一并清除。

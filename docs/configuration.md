@@ -62,13 +62,12 @@
 
 ### theme
 
-| 字段           | 类型      | 默认    | 说明                                         |
-| -------------- | --------- | ------- | -------------------------------------------- |
-| `defaultMode`  | `string`  | `light` | 默认主题模式 id                              |
-| `defaultColor` | `string`  | `0`     | 默认配色方案 id                              |
-| `allowCustom`  | `boolean` | `true`  | 是否允许自定义配色（`false` 时移除设置入口） |
-| `modes`        | `Array`   | —       | 主题模式列表                                 |
-| `skins`        | `Array`   | —       | 背景皮肤列表                                 |
+| 字段           | 类型     | 默认    | 说明            |
+| -------------- | -------- | ------- | --------------- |
+| `defaultMode`  | `string` | `light` | 默认主题模式 id |
+| `defaultColor` | `string` | `0`     | 默认配色方案 id |
+| `modes`        | `Array`  | —       | 主题模式列表    |
+| `skins`        | `Array`  | —       | 背景皮肤列表    |
 
 `theme.modes` 每项：
 

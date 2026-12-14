@@ -50,9 +50,7 @@
 
 .mytsa-tabs > .layui-tabs-scroll {
 	padding-right: 40px;
-	border-top: 0;
-	border-left: 0;
-	border-right: 0;
+	border: 0;
 }
 
 .mytsa-tabs .layui-tabs-header li {
@@ -84,12 +82,12 @@
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this {
-	background-color: var(--scheme-selected-bg);
+	background-color: transparent;
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this,
 .mytsa-tabs .layui-tabs-header .layui-this .title {
-	color: var(--scheme-selected-fg);
+	color: var(--global-selected-color);
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close {
@@ -102,13 +100,13 @@
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this .layui-tabs-close {
-	color: var(--scheme-selected-fg);
+	color: var(--global-selected-color);
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:hover,
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:focus-visible {
-	background-color: var(--global-selected-color);
-	color: var(--scheme-selected-text);
+	background-color: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
+	color: var(--global-selected-color);
 	transform: scale(1.1);
 }
 
