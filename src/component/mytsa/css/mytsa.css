@@ -200,7 +200,7 @@
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-light .layout-swatch {
 	background-color: #fff;
-	color: #1a1a1a;
+	color: var(--global-selected-color);
 }
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-dark .layout-swatch {
@@ -210,7 +210,7 @@
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-primary .layout-swatch {
 	background-color: var(--global-selected-color);
-	color: var(--scheme-selected-text);
+	color: #fff;
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-list li {
@@ -254,4 +254,12 @@
 .layui-layer.layer-anim-right .skin-content .skin-list li:hover .skin-thumb:after {
 	border-color: var(--global-selected-color);
 	opacity: 1;
+}
+
+.layui-layer.layer-anim-right .palette-swatch {
+	color: #fff;
+}
+
+.layui-layer.layer-anim-right .skin-content .skin-thumb.skin-empty {
+	color: var(--global-selected-color);
 }

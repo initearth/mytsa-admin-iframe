@@ -691,7 +691,7 @@ html.dark.skin-active #tsa_app_body.layui-body {
 
 .layout-preset-list li.layout-preset-light {
 	background-color: #fff;
-	color: #1a1a1a;
+	color: var(--global-selected-color);
 }
 
 .layout-preset-list li.layout-preset-dark {
@@ -701,7 +701,7 @@ html.dark.skin-active #tsa_app_body.layui-body {
 
 .layout-preset-list li.layout-preset-primary {
 	background-color: var(--global-selected-color);
-	color: var(--scheme-selected-text);
+	color: #fff;
 }
 
 /** 背景皮肤设置（独立于主题模式与配色方案） */
@@ -868,7 +868,7 @@ html.dark.skin-active #tsa_app_body.layui-body {
 	height: 26px;
 	border-radius: 2px;
 	background-color: var(--global-selected-color);
-	color: var(--scheme-selected-text);
+	color: #fff;
 	font-size: 18px;
 	line-height: 26px;
 	text-align: center;

@@ -638,8 +638,6 @@ layui.define(
 					'">' +
 					'<span class="palette-swatch" style="background: ' +
 					color.selected +
-					';color: ' +
-					getContrastText(color.selected, color.shades) +
 					';">' +
 					label +
 					'</span>' +

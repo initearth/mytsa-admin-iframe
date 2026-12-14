@@ -1507,13 +1507,13 @@ try {
 			/store\.remove\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
 			/\.layout-preset-list/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
-			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:#1a1a1a\}/.test(
+			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:var\(--global-selected-color\)\}/.test(
 				adminBundle.text
 			) &&
 			/\.layout-preset-list li\.layout-preset-dark\{background-color:#000;color:#fff\}/.test(
 				adminBundle.text
 			) &&
-			/\.layout-preset-list li\.layout-preset-primary\{background-color:var\(--global-selected-color\);color:var\(--scheme-selected-text\)\}/.test(
+			/\.layout-preset-list li\.layout-preset-primary\{background-color:var\(--global-selected-color\);color:#fff\}/.test(
 				adminBundle.text
 			),
 		'布局预设缺失、色块颜色不符、未置于配色方案下方、默认未跟随主色、切换配色未清除预设或样式未生效'
@@ -1545,7 +1545,7 @@ try {
 			!/palette-random/.test(themeModule.text) &&
 			!/buildRandomPalette/.test(themeColorModule.text) &&
 			/data-select-color/.test(themeModule.text) &&
-			/palette-swatch[^>]*style="background: [^;]+;color: /.test(themeModule.text) &&
+			/palette-swatch[^>]*style="background: [^;]+;"/.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
 			themeData.length === 8 &&
@@ -1616,6 +1616,24 @@ try {
 			/reset-theme/.test(themeModule.text) &&
 			/\.theme-reset \.reset-theme/.test(adminBundle.text),
 		'主题重置入口缺失、位置不在末尾或清理键不完整'
+	);
+	ok(
+		'主题面板色块文字与重置图标颜色符合主色或白色规则',
+		!/palette-swatch[^>]*style="[^"]*color:/.test(themeModule.text) &&
+			/\.layui-layer\.layer-anim-right \.palette-swatch\{color:#fff\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.layout-preset-light \.layout-swatch\{[^}]*color:var\(--global-selected-color\)\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.layout-preset-primary \.layout-swatch\{[^}]*color:#fff\}/.test(mytsaBundle.text) &&
+			/\.skin-thumb\.skin-empty\{color:var\(--global-selected-color\)\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.theme-reset \.reset-theme \.layui-icon-refresh-1\{[^}]*color:#fff/.test(
+				adminBundle.text
+			),
+		'主题面板色块文字或重置图标颜色不符合预期'
 	);
 
 	const adminModule = await request(base, '/component/mytsa/module/admin.js');
