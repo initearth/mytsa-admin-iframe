@@ -645,8 +645,10 @@ try {
 			/mytsa-tab-hover-bar/.test(tabPageModule.text) &&
 			/mouseover\.mytsaTabBar/.test(tabPageSource) &&
 			/offsetLeft/.test(tabPageSource) &&
-			/offsetWidth/.test(tabPageSource),
-		'标签栏 hover 滑动色条缺失或未跟随标签位置'
+			/offsetWidth/.test(tabPageSource) &&
+			/hasClass\(['"]layui-this['"]\)/.test(tabPageSource) &&
+			/opacity:\s*isActive\s*\?\s*0\s*:\s*1/.test(tabPageSource),
+		'标签栏 hover 滑动色条缺失、未跟随标签位置或激活态未隐藏'
 	);
 	ok(
 		'菜单 hover/选中按明暗分流且选中加粗',

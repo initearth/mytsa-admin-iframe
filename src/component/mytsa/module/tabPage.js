@@ -74,10 +74,11 @@ layui.define(
 			if (!node || !$bar.length) {
 				return;
 			}
+			var isActive = $item.hasClass && $item.hasClass('layui-this');
 			$bar.css({
 				left: node.offsetLeft,
 				width: node.offsetWidth,
-				opacity: 1,
+				opacity: isActive ? 0 : 1,
 			});
 		}
 
