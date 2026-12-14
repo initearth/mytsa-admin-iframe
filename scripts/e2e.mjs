@@ -1519,6 +1519,27 @@ try {
 		'布局预设缺失、色块颜色不符、未置于配色方案下方、默认未跟随主色、切换配色未清除预设或样式未生效'
 	);
 	ok(
+		'布局预设与背景皮肤可见色块与配色方案同尺寸并保留 5px 选中留白',
+		/layout-swatch/.test(themeModule.text) &&
+			/<span class="skin-thumb skin-empty">无背景<\/span>/.test(themeModule.text) &&
+			/\.layui-layer\.layer-anim-right \.layout-preset-list,\.layui-layer\.layer-anim-right \.skin-content \.skin-list\{grid-template-columns:repeat\(3,1fr\);gap:10px\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.layout-swatch,\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb\{[^}]*position:relative[^}]*width:100%[^}]*height:100%[^}]*border-radius:3px[^}]*box-shadow:inset 0 0 0 1px var\(--scheme-side-border\)/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.skin-content \.skin-list li\{box-sizing:content-box[^}]*height:48px[^}]*padding:5px[^}]*border:0/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.layout-swatch:after,\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb:after\{[^}]*top:-7px[^}]*padding:5px[^}]*border:2px solid transparent/.test(
+				mytsaBundle.text
+			) &&
+			/\.layout-preset-list li\.layui-this \.layout-swatch:after[^}]*\.skin-list li\.layui-this \.skin-thumb:after[^}]*\{[^}]*border-color:var\(--global-selected-color\);opacity:1/.test(
+				mytsaBundle.text
+			),
+		'布局预设或背景皮肤可见色块尺寸、内描边或选中留白不符合预期'
+	);
+	ok(
 		'配色方案已移除随机入口且色块显示色名',
 		!/data-random-color/.test(themeModule.text) &&
 			!/palette-random/.test(themeModule.text) &&

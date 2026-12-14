@@ -767,7 +767,9 @@ layui.define(
 					'" data-layout-value="' +
 					item.value +
 					'">' +
+					'<span class="layout-swatch">' +
 					item.label +
+					'</span>' +
 					'</li>';
 			});
 			return (
@@ -837,7 +839,9 @@ layui.define(
 			}).join('');
 			var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
 			var items =
-				'<li' + (current ? '' : ' class="layui-this"') + ' data-select-skin="">无背景</li>';
+				'<li' +
+				(current ? '' : ' class="layui-this"') +
+				' data-select-skin=""><span class="skin-thumb skin-empty">无背景</span></li>';
 			$.each(skins, function (i, skin) {
 				items +=
 					'<li' +

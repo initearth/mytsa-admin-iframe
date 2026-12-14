@@ -164,3 +164,94 @@
 .layui-layer.layer-anim-right .mytsaone-color .skin-content .skin-opacity {
 	margin-top: 12px;
 }
+
+/** 布局预设与背景皮肤可见色块复用配色方案尺寸与外描边 */
+.layui-layer.layer-anim-right .layout-preset-list,
+.layui-layer.layer-anim-right .skin-content .skin-list {
+	grid-template-columns: repeat(3, 1fr);
+	gap: 10px;
+}
+
+.layui-layer.layer-anim-right .layout-preset-list li,
+.layui-layer.layer-anim-right .skin-content .skin-list li {
+	background-color: transparent;
+}
+
+.layui-layer.layer-anim-right .layout-preset-list li {
+	box-shadow: none;
+}
+
+.layui-layer.layer-anim-right .layout-swatch,
+.layui-layer.layer-anim-right .skin-content .skin-thumb {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: content-box;
+	width: 100%;
+	height: 100%;
+	border-radius: 3px;
+	box-shadow: inset 0 0 0 1px var(--scheme-side-border);
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+	overflow: visible;
+}
+
+.layui-layer.layer-anim-right .layout-preset-list li.layout-preset-light .layout-swatch {
+	background-color: #fff;
+	color: #1a1a1a;
+}
+
+.layui-layer.layer-anim-right .layout-preset-list li.layout-preset-dark .layout-swatch {
+	background-color: #000;
+	color: #fff;
+}
+
+.layui-layer.layer-anim-right .layout-preset-list li.layout-preset-primary .layout-swatch {
+	background-color: var(--global-selected-color);
+	color: var(--scheme-selected-text);
+}
+
+.layui-layer.layer-anim-right .skin-content .skin-list li {
+	box-sizing: content-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	padding: 5px;
+	border: 0;
+	line-height: normal;
+	overflow: visible;
+}
+
+.layui-layer.layer-anim-right .skin-content .skin-thumb {
+	background-size: cover;
+	background-position: center;
+}
+
+.layui-layer.layer-anim-right .layout-swatch:after,
+.layui-layer.layer-anim-right .skin-content .skin-thumb:after {
+	content: '';
+	position: absolute;
+	z-index: 20;
+	top: -7px;
+	left: -7px;
+	box-sizing: content-box;
+	width: 100%;
+	height: 100%;
+	padding: 5px;
+	border: 2px solid transparent;
+	border-radius: 4px;
+	opacity: 0;
+	transition: all 0.3s;
+	pointer-events: none;
+}
+
+.layui-layer.layer-anim-right .layout-preset-list li.layui-this .layout-swatch:after,
+.layui-layer.layer-anim-right .layout-preset-list li:hover .layout-swatch:after,
+.layui-layer.layer-anim-right .skin-content .skin-list li.layui-this .skin-thumb:after,
+.layui-layer.layer-anim-right .skin-content .skin-list li:hover .skin-thumb:after {
+	border-color: var(--global-selected-color);
+	opacity: 1;
+}
