@@ -43,6 +43,23 @@
 	height: 100%;
 }
 
+/* 顶栏式 hover 滑动色条 */
+.mytsa-tabs .mytsa-tab-hover-bar {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 2px;
+	background-color: var(--global-selected-color);
+	opacity: 0;
+	pointer-events: none;
+	z-index: 2;
+	transition:
+		left 0.2s,
+		width 0.2s,
+		opacity 0.2s;
+}
+
 /* 滚动模式给右侧箭头留位 */
 .mytsa-tabs > .layui-tabs-header {
 	padding: 0 40px 0 0 !important;

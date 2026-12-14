@@ -55,6 +55,32 @@ layui.define(
 			return $('#' + (headerElemCache[elem] || elem + '-header'));
 		}
 
+		function firstOrEmpty($collection) {
+			var node = $collection && $collection.get && $collection.get(0);
+			return node ? $(node) : $();
+		}
+
+		function tabHoverBar(elem) {
+			return firstOrEmpty(headerRoot(elem).children('.mytsa-tab-hover-bar'));
+		}
+
+		function activeTabItem(elem) {
+			return firstOrEmpty(headerRoot(elem).children('li.layui-this'));
+		}
+
+		function positionTabHoverBar(elem, $item) {
+			var node = $item && $item[0];
+			var $bar = tabHoverBar(elem);
+			if (!node || !$bar.length) {
+				return;
+			}
+			$bar.css({
+				left: node.offsetLeft,
+				width: node.offsetWidth,
+				opacity: 1,
+			});
+		}
+
 		function bodyContent(elem) {
 			return $('#' + (bodyElemCache[elem] || elem + '-body'));
 		}
@@ -526,6 +552,18 @@ layui.define(
 			var $header = headerRoot(elem);
 			var mouseScrollStep = 100;
 
+			if (!tabHoverBar(elem).length) {
+				$header.append('<div class="mytsa-tab-hover-bar"></div>');
+			}
+			$header
+				.on('mouseover.mytsaTabBar', 'li[lay-id]', function () {
+					positionTabHoverBar(elem, $(this));
+				})
+				.on('mouseleave.mytsaTabBar', function () {
+					positionTabHoverBar(elem, activeTabItem(elem));
+				});
+			positionTabHoverBar(elem, activeTabItem(elem));
+
 			// 鼠标滚轮：wheel 为标准事件，deltaY > 0 表示向下滚动
 			$header.off('.mytsaTabs').on('wheel.mytsaTabs', function (e) {
 				e.preventDefault();
@@ -649,6 +687,7 @@ layui.define(
 			onTabChange(option.elem, function (id) {
 				activateFrame(option, state, id || currentTabId(option.elem, state));
 				syncTabLoading(option, state);
+				positionTabHoverBar(option.elem, activeTabItem(option.elem));
 			});
 
 			var defaultTab = option.data && option.data[option.index];

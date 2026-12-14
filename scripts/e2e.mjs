@@ -638,6 +638,17 @@ try {
 		'标签栏样式或选中态主色缺失'
 	);
 	ok(
+		'标签栏 hover 使用顶栏式上方滑动色条',
+		/\.mytsa-tabs \.mytsa-tab-hover-bar\{[^}]*position:absolute[^}]*height:2px[^}]*background-color:var\(--global-selected-color\)[^}]*transition:left \.2s,width \.2s,opacity \.2s/.test(
+			mytsaBundle.text
+		) &&
+			/mytsa-tab-hover-bar/.test(tabPageModule.text) &&
+			/mouseover\.mytsaTabBar/.test(tabPageSource) &&
+			/offsetLeft/.test(tabPageSource) &&
+			/offsetWidth/.test(tabPageSource),
+		'标签栏 hover 滑动色条缺失或未跟随标签位置'
+	);
+	ok(
 		'菜单 hover/选中按明暗分流且选中加粗',
 		/\.mytsa-nav-tree \.layui-nav-item a:hover\{background-color:var\(--menu-hover-bg\)\}/.test(
 			mytsaBundle.text
