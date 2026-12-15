@@ -32,6 +32,7 @@
 	],
 	"scripts": {
 		"dev": "vite",
+		"dev:backend": "php backend/think run --host 127.0.0.1 --port 8100",
 		"build": "node scripts/build.mjs",
 		"preview": "vite preview",
 		"check": "node scripts/check.mjs",

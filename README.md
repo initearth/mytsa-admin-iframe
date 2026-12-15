@@ -91,6 +91,7 @@ MyTSA
 │           │   ├── full.webp       # 原图，用于页面背景
 │           │   └── thumb.webp      # 缩略图，用于设置面板
 │           └── 02/ 03/ 04/         # 结构相同
+├── backend/                        # ThinkPHP 调试后端（登录与首页接口）
 ├── scripts/
 │   ├── build.mjs                   # 构建入口
 │   ├── check.mjs                   # 产物校验
@@ -166,6 +167,34 @@ MyTSA
 `login.html` 通过 axios 原生方法向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；令牌存储在 `window.MYTSA_AUTH_STORAGE_KEY` 指定的键中，注入与刷新通过 axios 原生拦截器配置。
 
 后台侧栏菜单同样通过请求模块加载（`component/axios` + `component/request`），因此会自动携带全局配置的鉴权头；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
+
+### ThinkPHP 调试后端
+
+`backend/` 是基于 `topthink/think` 8 的本地调试后端，只提供登录与首页示例接口，不接入数据库。账号写在 `backend/config/debug.php`，默认可用 `admin / admin123`、`demo / demo123`。鉴权使用本地开发模式加载的 `initearth/think-jwt`（Composer path 仓库 + symlink），登录成功后签发 JWT，受保护接口通过 `Authorization: Bearer <token>` 校验。
+
+```bash
+composer install --working-dir=backend
+cp backend/.example.env backend/.env
+php backend/think jwt:secret
+# 将上一步输出的密钥写入 backend/.env 的 JWT_SECRET
+npm run dev:backend
+```
+
+后端默认监听 `http://127.0.0.1:8100`，接口如下：
+
+- `GET /api/health`：健康检查，无需登录
+- `POST /admin/login`：登录，返回 `{ status: 'success', code: 0, data: { token, ... } }`
+- `GET /admin/me`：当前用户信息，需 `Authorization: Bearer <token>`
+- `GET /api/dashboard`：控制面板首页概览、待办和快捷入口，需登录
+- `GET /api/user.json`：首页表格数据，保持 Layui 的 `{ code, msg, count, data }` 格式
+
+若要让 Vite 开发服务器把登录与首页接口代理到该后端，设置环境变量后启动：
+
+```bash
+VITE_DEBUG_BACKEND=1 npm run dev
+```
+
+代理只接管 `/admin/login`、`/admin/me`、`/api/dashboard`、`/api/user.json`；菜单、主题和站点配置仍走 `src/api` 下的静态 JSON，原有构建产物不受影响。JWT 参数位于 `backend/.env`：`JWT_SECRET` 为 HS256 密钥（至少 32 字节），`JWT_ACCESS_TTL` 控制有效期（秒），`JWT_ISSUER` 与 `JWT_AUDIENCE` 控制签发者和受众。
 
 ## 请求模块
 
