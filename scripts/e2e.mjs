@@ -166,6 +166,11 @@ try {
 			!index.text.includes('theme/admin/js/bootstrap.js')
 	);
 	ok(
+		'panel.html 进入时校验登录令牌',
+		/http\.get\(['"]\/admin\/me['"]\)/.test(index.text) &&
+			/location\.href\s*=\s*['"]login\.html['"]/.test(index.text)
+	);
+	ok(
 		'panel.html 声明 referrer no-referrer',
 		/<meta\s+name="referrer"[^>]*no-referrer/i.test(index.text)
 	);
@@ -253,6 +258,11 @@ try {
 		/<script>[\s\S]*submit\(login\)[\s\S]*panel\.html[\s\S]*<\/script>/.test(login.text)
 	);
 	ok(
+		'login.html 取得令牌后才跳转',
+		/if \(!token\)[\s\S]*?return;/.test(login.text) &&
+			/localStorage\.setItem[\s\S]*?window\.location\.href = 'panel\.html'/.test(login.text)
+	);
+	ok(
 		'login.html 引入请求模块入口',
 		/component\/request\/request\.js/.test(login.text) &&
 			/layui\.use\(\[['"]form['"],\s*['"]request['"]\]/.test(login.text)
@@ -295,8 +305,31 @@ try {
 		!/sessionStorage|data-guard-login/.test(login.text) &&
 			!/localStorage\s*\.\s*(?:get|remove|key|clear)/i.test(login.text)
 	);
-	const leakedMock = await request(base, '/mock/api.json');
-	ok('构建产物不包含 Mock 账号数据', leakedMock.status === 404, `HTTP ${leakedMock.status}`);
+	const mockDataResponse = await request(base, '/api/mock/api.json');
+	ok(
+		'构建产物包含 Mock 账号数据',
+		mockDataResponse.status === 200,
+		`HTTP ${mockDataResponse.status}`
+	);
+	const mockData = parseJson('api/mock/api.json', mockDataResponse.text);
+	ok(
+		'Mock 数据包含可用账号',
+		Boolean(mockData.accounts && mockData.accounts.admin && mockData.accounts.demo)
+	);
+	const requestConfigAsset = await request(base, '/theme/request/js/request.config.js');
+	ok(
+		'request.config.js 内置静态 Mock 适配器',
+		/api\/mock\/api\.json/.test(requestConfigAsset.text) &&
+			/\/admin\/me/.test(requestConfigAsset.text) &&
+			/\/admin\/login/.test(requestConfigAsset.text)
+	);
+	ok(
+		'request.config.js 显式拒绝 Mock 失败响应',
+		/AxiosError/.test(requestConfigAsset.text) &&
+			/Promise\.reject\(/.test(requestConfigAsset.text) &&
+			/(?:isAxiosError\s*=\s*!0|isAxiosError\s*=\s*true)/.test(requestConfigAsset.text) &&
+			/ERR_BAD_REQUEST/.test(requestConfigAsset.text)
+	);
 
 	const menu = await request(base, '/api/menu.json');
 	ok('api/menu.json 可访问', menu.status === 200, `HTTP ${menu.status}`);

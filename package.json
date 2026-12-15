@@ -33,7 +33,7 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "node scripts/build.mjs",
-		"preview": "vite preview",
+		"preview": "vite preview --outDir ../dist",
 		"check": "node scripts/check.mjs",
 		"check:package": "node scripts/check-package.mjs",
 		"e2e": "node scripts/e2e.mjs",

@@ -55,6 +55,7 @@ const required = [
 	'dist/api/mytsa.config.json',
 	'dist/api/menu.json',
 	'dist/api/theme.json',
+	'dist/api/mock/api.json',
 ];
 for (const path of required) {
 	if (!files.includes(path)) {

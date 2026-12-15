@@ -211,7 +211,20 @@
 					});
 				});
 
-				admin.render();
+				// 进入后台前校验令牌：静态 Mock API 与真实后端均通过 /admin/me 判定
+				http.get('/admin/me')
+					.then(function () {
+						admin.render();
+					})
+					.catch(function () {
+						try {
+							// 令牌按站点隔离存储，键名与请求配置保持一致
+							localStorage.removeItem(window.MYTSA_AUTH_STORAGE_KEY);
+						} catch (error) {
+							// 存储异常忽略，仍完成登出跳转
+						}
+						window.location.href = 'login.html';
+					});
 
 				admin.logout(function () {
 					try {

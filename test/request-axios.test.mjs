@@ -34,7 +34,27 @@ function makeAxiosStub() {
 	};
 }
 
-function loadConfig(token) {
+function makeFetchMock(data) {
+	return async () => ({
+		ok: true,
+		json: async () => data,
+	});
+}
+
+const mockApiData = {
+	accounts: {
+		admin: {
+			id: 1,
+			name: '管理员',
+			group: '超级管理员组',
+			password: 'admin123',
+		},
+	},
+	users: [],
+	dashboard: {},
+};
+
+function loadConfig(token, fetchMock) {
 	const axios = makeAxiosStub();
 	const store = new Map();
 	if (token) {
@@ -46,6 +66,11 @@ function loadConfig(token) {
 			getItem: (key) => (store.has(key) ? store.get(key) : null),
 		},
 		Object,
+		fetch: fetchMock,
+		TextEncoder,
+		TextDecoder,
+		btoa,
+		atob,
 	};
 	vm.createContext(sandbox);
 	vm.runInContext(configSource, sandbox, { filename: 'request.config.js' });
@@ -114,6 +139,66 @@ describe('request axios 全局配置', () => {
 		const config = { headers: {}, meta: { auth: false } };
 		const result = axios.requestInterceptors[0](config);
 		assert.equal(result.headers.Authorization, undefined);
+	});
+
+	it('Mock 接口使用内置适配器', () => {
+		const { axios } = loadConfig('abc123');
+		const config = { url: '/admin/me', headers: {} };
+		const result = axios.requestInterceptors[0](config);
+		assert.equal(typeof result.adapter, 'function');
+	});
+
+	it('Mock 登录成功签发演示令牌', async () => {
+		const { axios } = loadConfig('', makeFetchMock(mockApiData));
+		const config = axios.requestInterceptors[0]({
+			url: '/admin/login',
+			method: 'post',
+			data: { username: 'admin', password: 'admin123' },
+			headers: {},
+			meta: { auth: false },
+		});
+		const response = await config.adapter(config);
+		assert.equal(response.status, 200);
+		assert.match(response.data.data.token, /^mock\./);
+	});
+
+	it('Mock 登录密码错误以 AxiosError 风格拒绝', async () => {
+		const { axios } = loadConfig('', makeFetchMock(mockApiData));
+		const config = axios.requestInterceptors[0]({
+			url: '/admin/login',
+			method: 'post',
+			data: { username: 'admin', password: 'wrong' },
+			headers: {},
+			meta: { auth: false },
+		});
+		await assert.rejects(config.adapter(config), (error) => {
+			assert.equal(error.isAxiosError, true);
+			assert.equal(error.message, '用户名或密码错误');
+			assert.equal(error.status, 401);
+			assert.equal(error.response.status, 401);
+			assert.equal(error.response.data.message, '用户名或密码错误');
+			assert.equal(error.config, config);
+			return true;
+		});
+	});
+
+	it('Mock 无效令牌以 AxiosError 风格拒绝', async () => {
+		const { axios } = loadConfig('invalid-token', makeFetchMock(mockApiData));
+		const config = axios.requestInterceptors[0]({ url: '/admin/me', headers: {} });
+		await assert.rejects(config.adapter(config), (error) => {
+			assert.equal(error.isAxiosError, true);
+			assert.equal(error.message, '登录状态无效或已过期');
+			assert.equal(error.status, 401);
+			assert.equal(error.response.status, 401);
+			return true;
+		});
+	});
+
+	it('普通接口不启用 Mock 适配器', () => {
+		const { axios } = loadConfig('abc123');
+		const config = { url: 'api/menu.json', headers: {} };
+		const result = axios.requestInterceptors[0](config);
+		assert.equal(result.adapter, undefined);
 	});
 
 	it('已存在鉴权头时不重复注入', () => {

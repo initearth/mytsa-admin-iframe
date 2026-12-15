@@ -52,6 +52,7 @@ const REQUIRED_FILES = [
 	'api/mytsa.config.json',
 	'api/menu.json',
 	'api/theme.json',
+	'api/mock/api.json',
 ];
 
 const CONFIG_PATH = 'api/mytsa.config.json';
