@@ -6,141 +6,146 @@
 		<meta name="color-scheme" content="light" />
 		<meta name="referrer" content="no-referrer" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-		<title>登录</title>
+		<meta name="theme-color" content="#16b8aa" />
+		<title>登录 - MyTSA Admin</title>
 		<link rel="stylesheet" href="component/layui/css/layui.css" />
 		<link rel="stylesheet" href="theme/login/css/login.css" />
 	</head>
 
 	<body>
-		<div class="login-page" style="background-image: url(theme/login/images/background.svg)">
-			<div class="layui-row">
-				<div class="layui-col-sm6 login-bg layui-hide-xs">
-					<img
-						class="login-bg-img"
-						src="theme/login/images/banner.webp"
-						alt="登录页插图"
+		<div class="login-page">
+			<div class="login-theme-toggle" title="主题模式" aria-label="主题模式">
+				<div class="layui-form ws-header-theme" lay-filter="header-theme">
+					<input
+						type="checkbox"
+						name="theme-mode"
+						id="ID-header-theme-mode-nav"
+						lay-filter="header-theme-mode"
+						lay-skin="switch"
+						title=""
 					/>
+					<div lay-checkbox="" class="theme-mode-icons">
+						<i class="layui-icon layui-icon-moon"></i>|<i
+							class="layui-icon layui-icon-light"
+						></i>
+					</div>
 				</div>
-				<div class="layui-col-sm6 layui-col-xs12 login-form">
-					<form class="layui-form">
-						<div class="form-center">
-							<div class="form-center-box">
-								<div class="top-log-title">
-									<img
-										class="top-log"
-										src="theme/login/images/logo.webp"
-										alt="MyTSA"
-										width="50"
-										height="50"
-										decoding="async"
+			</div>
+			<div class="login-shell layui-row">
+				<div class="login-intro layui-col-sm6 layui-hide-xs">
+					<div class="brand">
+						<div class="brand-mark">
+							<img
+								class="brand-logo-image"
+								src="theme/login/images/logo.webp"
+								alt="MyTSA"
+								decoding="async"
+							/>
+						</div>
+						<span>MyTSA Admin</span>
+					</div>
+					<div class="intro-copy">
+						<h1>
+							简洁可靠的<br />
+							后台管理模板
+						</h1>
+						<p>
+							基于 layui 的 iframe 版管理后台，主题通过父窗口统一注入并联动 iframe。
+						</p>
+						<div class="intro-tags">
+							<span>layui</span>
+							<span>iframe</span>
+							<span>Theme Sync</span>
+						</div>
+					</div>
+					<div class="intro-footer">© 2026 MyTSA</div>
+				</div>
+				<div class="login-panel layui-col-sm6 layui-col-xs12">
+					<div class="form-box">
+						<div class="form-title">
+							<h2>账号登录</h2>
+							<p>请输入账号和密码继续</p>
+						</div>
+						<form class="layui-form" lay-filter="login">
+							<div class="layui-form-item">
+								<div class="layui-input-wrap">
+									<div class="layui-input-prefix">
+										<i class="layui-icon layui-icon-username"></i>
+									</div>
+									<input
+										type="text"
+										name="username"
+										required
+										lay-verify="required"
+										aria-label="账号"
+										placeholder="请输入账号"
+										autocomplete="username"
+										class="layui-input"
 									/>
-									<span>MyTSA</span>
-								</div>
-								<div class="top-desc">
-									以 超 乎 想 象 的 速 度 构 建 内 部 工 具
-								</div>
-								<div style="margin-top: 30px">
-									<div class="layui-form-item">
-										<div class="layui-input-wrap">
-											<div class="layui-input-prefix">
-												<i class="layui-icon layui-icon-username"></i>
-											</div>
-											<input
-												name="username"
-												lay-verify="required"
-												placeholder="账户"
-												autocomplete="username"
-												class="layui-input"
-											/>
-										</div>
-									</div>
-									<div class="layui-form-item">
-										<div class="layui-input-wrap">
-											<div class="layui-input-prefix">
-												<i class="layui-icon layui-icon-password"></i>
-											</div>
-											<input
-												type="password"
-												name="password"
-												value=""
-												lay-verify="required"
-												placeholder="密码"
-												autocomplete="current-password"
-												class="layui-input"
-												lay-affix="eye"
-											/>
-										</div>
-									</div>
-									<div class="login-account-hints">
-										<span>调试账号（点击填写）：</span>
-										<button
-											type="button"
-											class="login-account-hint"
-											data-login-username="admin"
-											data-login-password="admin123"
-										>
-											admin / admin123
-										</button>
-										<button
-											type="button"
-											class="login-account-hint"
-											data-login-username="demo"
-											data-login-password="demo123"
-										>
-											demo / demo123
-										</button>
-									</div>
-									<div class="tab-log-verification">
-										<div class="verification-text">
-											<div class="layui-input-wrap">
-												<div class="layui-input-prefix">
-													<i class="layui-icon layui-icon-auz"></i>
-												</div>
-												<!-- 演示占位：验证码不参与校验，不强制填写 -->
-												<input
-													placeholder="验证码"
-													autocomplete="off"
-													class="layui-input"
-												/>
-											</div>
-										</div>
-										<img
-											src="theme/login/images/captcha.gif"
-											alt="验证码"
-											class="verification-img"
-										/>
-									</div>
-									<div class="layui-form-item">
-										<div class="remember-passsword">
-											<div class="remember-cehcked">
-												<input
-													type="checkbox"
-													name="like1[write]"
-													lay-skin="primary"
-													title="自动登录"
-												/>
-											</div>
-										</div>
-									</div>
-									<div class="login-alert" id="login-alert"></div>
-									<div class="login-btn">
-										<button
-											type="button"
-											lay-submit
-											lay-filter="login"
-											class="layui-btn login"
-										>
-											登 录
-										</button>
-									</div>
-									<div class="other-login">
-										<div class="other-login-methods">其他方式</div>
-										<div class="greenText">注册账号</div>
-									</div>
 								</div>
 							</div>
+							<div class="layui-form-item">
+								<div class="layui-input-wrap">
+									<div class="layui-input-prefix">
+										<i class="layui-icon layui-icon-password"></i>
+									</div>
+									<input
+										type="password"
+										name="password"
+										required
+										lay-verify="required"
+										lay-affix="eye"
+										aria-label="密码"
+										placeholder="请输入密码"
+										autocomplete="current-password"
+										class="layui-input"
+									/>
+								</div>
+							</div>
+							<div class="layui-form-item remember-item">
+								<input
+									type="checkbox"
+									name="remember"
+									lay-skin="primary"
+									title="自动登录"
+									checked
+								/>
+							</div>
+							<div
+								class="login-alert"
+								id="login-alert"
+								role="alert"
+								aria-live="polite"
+							></div>
+							<button
+								type="button"
+								lay-submit
+								lay-filter="login"
+								class="layui-btn layui-btn-fluid login-submit"
+							>
+								登 录
+							</button>
+						</form>
+						<div class="login-account-hints">
+							<span>调试账号（点击填写）：</span>
+							<button
+								type="button"
+								class="login-account-hint"
+								data-login-username="admin"
+								data-login-password="admin123"
+							>
+								admin / admin123
+							</button>
+							<button
+								type="button"
+								class="login-account-hint"
+								data-login-username="demo"
+								data-login-password="demo123"
+							>
+								demo / demo123
+							</button>
 						</div>
-					</form>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -149,13 +154,45 @@
 		<script src="component/axios/axios.min.js"></script>
 		<script src="component/request/request.js"></script>
 		<script src="theme/request/js/request.config.js"></script>
+		<script src="component/mytsa/mytsa.js"></script>
 		<script>
-			layui.use(['form', 'request'], function () {
+			layui.use(['form', 'request', 'theme'], function () {
 				var form = layui.form;
 				var http = layui.request;
+				var theme = layui.theme;
 				var usernameInput = document.querySelector('input[name="username"]');
 				var passwordInput = document.querySelector('input[name="password"]');
 				var loginAlert = document.getElementById('login-alert');
+				var submitButton = document.querySelector('.login-submit');
+
+				function setLoading(loading) {
+					submitButton.disabled = loading;
+					submitButton.classList.toggle('layui-btn-disabled', loading);
+					submitButton.textContent = loading ? '登录中...' : '登 录';
+				}
+
+				// 与 panel.html 共用主题配置和存储前缀，保证明暗模式双向同步
+				var themeFallback = {
+					site: { scope: 'default' },
+					theme: {
+						defaultMode: 'light',
+						defaultColor: '0',
+						modes: [
+							{ id: 'light', label: '浅色模式', mode: 'light' },
+							{ id: 'dark', label: '深色模式', mode: 'dark' },
+						],
+					},
+					colors: [],
+				};
+				http.get('api/mytsa.config.json', { meta: { auth: false } })
+					.then(function (response) {
+						return theme.render(response.data || themeFallback, {
+							styleTarget: 'stylesheet',
+						});
+					})
+					.catch(function () {
+						return theme.render(themeFallback, { styleTarget: 'stylesheet' });
+					});
 
 				Array.prototype.forEach.call(
 					document.querySelectorAll('.login-account-hint'),
@@ -169,12 +206,18 @@
 				);
 
 				form.on('submit(login)', function (data) {
+					if (submitButton.disabled) {
+						return false;
+					}
+					loginAlert.textContent = '';
+					setLoading(true);
 					http.post('/admin/login', data.field, { meta: { auth: false } })
 						.then(function (response) {
 							var data = response.data || {};
 							var token = data.token || (data.data && data.data.token);
 							if (!token) {
 								loginAlert.textContent = '登录失败：未返回有效令牌';
+								setLoading(false);
 								return;
 							}
 							try {
@@ -182,6 +225,7 @@
 								localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token);
 							} catch (error) {
 								loginAlert.textContent = '登录失败：无法保存登录状态';
+								setLoading(false);
 								return;
 							}
 							window.location.href = 'panel.html';
@@ -192,6 +236,7 @@
 								(responseData && responseData.message) ||
 								(error && error.message) ||
 								'登录失败';
+							setLoading(false);
 						});
 					return false;
 				});

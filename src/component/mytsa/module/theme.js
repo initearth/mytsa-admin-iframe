@@ -19,6 +19,52 @@ layui.define(
 
 		var body = $('body');
 
+		// 主题变量默认写入 html style；登录页等轻量页面可改用独立 style 标签，
+		// 避免 documentElement 上出现大量内联变量。
+		var STYLE_ELEMENT_ID = 'mytsa-theme-vars';
+		var styleTarget = 'inline';
+		var themeStyleElement = null;
+		var themeStyleRules = {};
+
+		function renderThemeStyle() {
+			if (!themeStyleElement) {
+				return;
+			}
+			var content = Object.keys(themeStyleRules)
+				.map(function (name) {
+					return name + ':' + themeStyleRules[name] + ';';
+				})
+				.join('');
+			themeStyleElement.textContent = ':root{' + content + '}';
+		}
+
+		function getThemeStyle() {
+			if (styleTarget !== 'stylesheet') {
+				return document.documentElement.style;
+			}
+			if (!themeStyleElement) {
+				themeStyleElement = document.getElementById(STYLE_ELEMENT_ID);
+				if (!themeStyleElement) {
+					themeStyleElement = document.createElement('style');
+					themeStyleElement.id = STYLE_ELEMENT_ID;
+					(document.head || document.documentElement).appendChild(themeStyleElement);
+				}
+			}
+			return {
+				setProperty: function (name, value) {
+					themeStyleRules[name] = value;
+					renderThemeStyle();
+				},
+				getPropertyValue: function (name) {
+					return themeStyleRules[name] || '';
+				},
+				removeProperty: function (name) {
+					delete themeStyleRules[name];
+					renderThemeStyle();
+				},
+			};
+		}
+
 		function getItemById(list, id) {
 			var result = null;
 			$.each(list || [], function (i, item) {
@@ -276,7 +322,7 @@ layui.define(
 			var headerTabOpacity = readOpacity(SKIN_HEADER_TAB_OPACITY_KEY, fallbackOpacity);
 			var bodyOpacity = readOpacity(SKIN_BODY_OPACITY_KEY, fallbackOpacity);
 			var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, fallbackOpacity);
-			var style = document.documentElement.style;
+			var style = getThemeStyle();
 			var maskColor = store.get('skin-mask-color');
 			if (!maskColor && skin && skin.mask) {
 				maskColor = skin.mask;
@@ -303,7 +349,7 @@ layui.define(
 
 		// 主框架文字 token 全部来自当前配色方案，仅在透明度上区分层级
 		function setTextVars(contentText, headerText, sideText) {
-			var style = document.documentElement.style;
+			var style = getThemeStyle();
 			var darkHeader = isDarkHeaderText(headerText);
 			style.setProperty('--scheme-text-strong', contentText);
 			style.setProperty('--scheme-text', contentText);
@@ -386,7 +432,7 @@ layui.define(
 		}
 
 		function collectIframeVars(names) {
-			var style = document.documentElement.style;
+			var style = getThemeStyle();
 			var computed = window.getComputedStyle(document.documentElement);
 			var vars = {};
 			$.each(names || IFRAME_ACCENT_VARS, function (i, name) {
@@ -475,7 +521,7 @@ layui.define(
 		function applyRootMode(dark) {
 			var root = document.documentElement;
 			root.classList.toggle('dark', !!dark);
-			root.style.colorScheme = dark ? 'dark' : 'light';
+			getThemeStyle().setProperty('color-scheme', dark ? 'dark' : 'light');
 			var schemeMeta = document.querySelector('meta[name="color-scheme"]');
 			if (schemeMeta) {
 				schemeMeta.setAttribute('content', dark ? 'dark' : 'light');
@@ -487,7 +533,7 @@ layui.define(
 			if (!color) {
 				return;
 			}
-			var style = document.documentElement.style;
+			var style = getThemeStyle();
 			if (color.selected) {
 				style.setProperty('--global-selected-color', color.selected);
 				style.setProperty(
@@ -521,7 +567,7 @@ layui.define(
 			var logo = scheme.logo || side;
 			var darkContent = !isLightColor(tab);
 			var darkSide = !isLightColor(side);
-			var style = document.documentElement.style;
+			var style = getThemeStyle();
 			var shades = scheme.shades || [];
 			var sideText = getSurfaceTextColor(side, shades);
 			var headerText = getHeaderTextColor(scheme, header, scheme);
@@ -588,7 +634,7 @@ layui.define(
 				format: 'rgb',
 				predefine: true,
 				change: function (value) {
-					document.documentElement.style.setProperty('--skin-mask-color', value);
+					getThemeStyle().setProperty('--skin-mask-color', value);
 				},
 				done: function (value) {
 					store.set('skin-mask-color', value);
@@ -676,7 +722,7 @@ layui.define(
 		}
 
 		function applyLayoutPreset() {
-			var style = document.documentElement.style;
+			var style = getThemeStyle();
 			var computed = getComputedStyle(document.documentElement);
 			var current = getCurrentScheme() || {};
 			var shades = current.shades || [];
@@ -882,9 +928,17 @@ layui.define(
 			 * 主题初始化：配色方案 + 布局预设 + 皮肤 + 自动顶栏
 			 *
 			 * @param {*} option mytsa.config 配置
+			 * @param {*} options 可选参数：styleTarget='stylesheet' 时写入独立 style 标签
 			 */
-			render: function (option) {
+			render: function (option, options) {
 				config = option;
+				styleTarget =
+					options && options.styleTarget === 'stylesheet' ? 'stylesheet' : 'inline';
+				if (styleTarget === 'stylesheet') {
+					themeStyleRules = {};
+					themeStyleElement = document.getElementById(STYLE_ELEMENT_ID);
+					renderThemeStyle();
+				}
 
 				// 按站点隔离主题存储，避免同源多站点共用 localStorage 造成串站
 				var site = (option && option.site) || {};

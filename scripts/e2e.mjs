@@ -263,9 +263,10 @@ try {
 			/localStorage\.setItem[\s\S]*?window\.location\.href = 'panel\.html'/.test(login.text)
 	);
 	ok(
-		'login.html 引入请求模块入口',
+		'login.html 引入请求与主题模块入口',
 		/component\/request\/request\.js/.test(login.text) &&
-			/layui\.use\(\[['"]form['"],\s*['"]request['"]\]/.test(login.text)
+			/component\/mytsa\/mytsa\.js/.test(login.text) &&
+			/layui\.use\(\[['"]form['"],\s*['"]request['"],\s*['"]theme['"]\]/.test(login.text)
 	);
 	ok(
 		'login.html 通过 axios 提交登录请求',
@@ -293,11 +294,33 @@ try {
 		'login.html 声明 referrer no-referrer',
 		/<meta\s+name="referrer"[^>]*no-referrer/i.test(login.text)
 	);
+	ok('login.html 与后台页面资源隔离', !/(?:theme\/admin|component\/login)\//.test(login.text));
 	ok(
-		'login.html 与后台资源隔离',
-		!/(?:theme\/admin|component\/mytsa|component\/login)\//.test(login.text)
+		'login.html 复用后台主题开关与状态',
+		/id="ID-header-theme-mode-nav"/.test(login.text) &&
+			/lay-filter="header-theme-mode"/.test(login.text) &&
+			/theme\.render\(/.test(login.text) &&
+			/styleTarget:\s*['"]stylesheet['"]/.test(login.text)
 	);
-	ok('login.html 不声明 theme-color', !/<meta\s+name="theme-color"/i.test(login.text));
+	ok(
+		'login.html 声明 theme-color',
+		/<meta\s+name="theme-color"\s+content="#16b8aa"/i.test(login.text)
+	);
+	const loginCss = await request(base, '/theme/login/css/login.css');
+	ok(
+		'login.css 跟随后台主题方案',
+		loginCss.status === 200 &&
+			/--login-primary:var\(--global-selected-color/.test(loginCss.text) &&
+			/--login-body-bg:var\(--scheme-body-bg/.test(loginCss.text) &&
+			/--login-panel-bg:var\(--scheme-tab/.test(loginCss.text) &&
+			/--login-muted:color-mix\(\s*in srgb,\s*var\(--scheme-text/.test(loginCss.text)
+	);
+	ok(
+		'login.html 使用双栏登录卡片',
+		/class="login-shell layui-row"/.test(login.text) &&
+			/class="login-intro layui-col-sm6 layui-hide-xs"/.test(login.text) &&
+			/class="login-panel layui-col-sm6 layui-col-xs12"/.test(login.text)
+	);
 	ok(
 		// 登录页不做前端会话守卫：禁止 sessionStorage 与读取 localStorage；
 		// 登录成功后写入令牌（localStorage.setItem，供全局鉴权携带）不受限
@@ -866,7 +889,9 @@ try {
 			/--global-selected-color/.test(themeModule.text) &&
 			/--global-tab-color/.test(themeModule.text) &&
 			/--global-header-color/.test(themeModule.text) &&
-			/--global-color-/.test(themeModule.text),
+			/--global-color-/.test(themeModule.text) &&
+			/styleTarget/.test(themeModule.text) &&
+			/mytsa-theme-vars/.test(themeModule.text),
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(

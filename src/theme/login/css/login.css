@@ -1,259 +1,476 @@
+:root {
+	/* 跟随后台主题方案：JS 加载前保留静态兜底值 */
+	--login-primary: var(--global-selected-color, #16b8aa);
+	--login-primary-hover: color-mix(in srgb, var(--login-primary) 82%, #ffffff);
+	--login-primary-active: color-mix(in srgb, var(--login-primary) 82%, #000000);
+	--login-primary-soft: color-mix(in srgb, var(--login-primary) 12%, transparent);
+	--login-body-bg: var(--scheme-body-bg, #eef2f7);
+	--login-panel-bg: var(--scheme-tab, #ffffff);
+	--login-text: var(--scheme-text, #303133);
+	--login-muted: color-mix(in srgb, var(--scheme-text, #303133) 75%, var(--scheme-tab, #ffffff));
+	--login-border: var(--scheme-border-muted, #e5e7eb);
+}
+
+* {
+	box-sizing: border-box;
+}
+
 html,
 body {
 	height: 100%;
+	margin: 0;
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+	background:
+		radial-gradient(circle at 15% 20%, var(--login-primary-soft), transparent 32%),
+		radial-gradient(
+			circle at 85% 80%,
+			color-mix(in srgb, var(--login-primary) 16%, transparent),
+			transparent 30%
+		),
+		var(--login-body-bg);
+	color: var(--login-text);
 }
 
 .login-page {
-	width: 100%;
-	height: 100%;
-	overflow-x: hidden;
-	overflow-y: auto;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-
-.layui-row {
-	width: 1000px;
-	height: 600px;
-	box-shadow: 2px 0 6px rgba(0, 21, 41, 0.2);
-	border: 3px solid whitesmoke;
-	border-radius: 15px;
-}
-
-.login-bg {
-	height: 100%;
-	box-sizing: border-box;
-	background-color: rgb(250, 250, 250);
+	min-height: 100vh;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-bottom-left-radius: 15px;
-	border-top-left-radius: 15px;
+	padding: 32px;
 }
 
-.login-bg-img {
-	width: 90%;
-	display: inline-block;
-	margin: 0 auto;
+.login-theme-toggle {
+	position: fixed;
+	top: 24px;
+	right: 32px;
+	z-index: 20;
 }
 
-.login-form {
-	height: 100%;
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background-color: #fff;
-	border-bottom-right-radius: 15px;
-	border-top-right-radius: 15px;
+.login-theme-toggle .ws-header-theme {
+	line-height: 1;
 }
 
-.form-center {
-	background: #fff;
-	box-sizing: border-box;
-	flex-flow: row wrap;
-	width: 100%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	text-align: center;
+.login-theme-toggle .layui-form-switch {
+	height: 22px;
+	line-height: 20px;
+	min-width: 48px;
+	margin-top: 0;
+	padding: 0 4px;
+	border-color: var(--login-muted);
+	background-color: transparent;
 }
 
-.form-center-box {
-	width: 360px;
+.login-theme-toggle .layui-form-switch > i {
+	top: 3px;
+	width: 14px;
+	height: 14px;
+	background-color: var(--login-muted);
 }
 
-.top-log-title {
-	align-items: center;
-	justify-content: center;
-	display: flex;
-	margin-bottom: 30px;
+.login-theme-toggle .layui-form-switch > div {
+	margin-left: 18px;
+	color: var(--login-muted) !important;
+	line-height: 20px;
 }
 
-.top-log {
-	width: 50px;
-	border-radius: 12px;
-	margin-right: 20px;
-	height: 50px;
+.login-theme-toggle .layui-form-switch > div i {
+	font-size: 11px;
 }
 
-.top-log-title span {
-	font-size: 32px;
-	font-weight: 700;
-	color: #16b777;
+.login-theme-toggle .layui-form-onswitch {
+	border-color: var(--scheme-selected-text, #fff);
+	background-color: var(--global-selected-color, var(--login-primary));
 }
 
-.top-desc {
-	font-size: 14px;
-	color: #808695;
+.login-theme-toggle .layui-form-onswitch > i {
+	background-color: var(--scheme-selected-text, #fff);
 }
 
-.tab-log-method {
-	width: 100%;
-	display: flex;
-	padding: 20px 0px;
+.login-theme-toggle .layui-form-onswitch > div {
+	margin-right: 18px;
+	margin-left: 0;
+	color: var(--scheme-selected-text, #fff) !important;
 }
 
-.tab-log-method-item {
-	flex: 1;
-	box-sizing: border-box;
-	padding: 5px 50px;
-	text-align: right;
-	color: #1f2225;
-	font-size: 16px;
-}
-
-.tab-log-method-item:nth-child(2) {
-	text-align: left;
-}
-
-.tab-log-method-item > span {
-	display: inline-block;
-	width: 40px;
-	text-align: center;
-	height: 30px;
-	border-bottom: 2px solid transparent;
-}
-
-.tab-log-method-item > span:hover {
-	cursor: pointer;
-	color: #16b777;
-	border-bottom: 2px solid #16b777;
-}
-
-.tab-log-verification {
-	width: 100%;
-	display: flex;
-}
-
-.verification-text {
-	flex: 2;
-	box-sizing: border-box;
-	margin-right: 20px;
-}
-
-.verification-img {
-	flex: 1;
-	box-sizing: border-box;
-	border: 1px solid #eeeeee;
-	border-radius: 4px;
-	height: 40px;
+.login-shell.layui-row {
+	width: min(1000px, 100%);
+	min-height: 580px;
+	margin: 0;
 	overflow: hidden;
-	text-align: center;
-}
-
-.remember-passsword {
-	margin: 20px 0;
-	width: 100%;
-	display: flex;
-	box-sizing: border-box;
-}
-
-.remember-cehcked {
-	flex: 1;
-	text-align: left;
-}
-
-.greenText {
-	color: #16b777;
-	cursor: pointer;
-}
-
-.login-btn {
-	width: 100%;
-	box-sizing: border-box;
-}
-
-.login-btn > .layui-btn {
-	width: 100%;
-}
-
-.other-login {
-	width: 100%;
-	box-sizing: border-box;
-	margin: 20px 0 0;
-	text-align: left;
+	border-radius: 18px;
+	background: var(--login-panel-bg);
+	box-shadow: 0 24px 70px rgba(15, 23, 42, 0.18);
 	display: flex;
 }
 
-.other-login-methods {
-	display: inline-block;
-	flex: 1;
+.login-intro.layui-col-sm6 {
+	position: relative;
+	padding: 46px;
+	color: #fff;
+	background:
+		radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.24), transparent 24%),
+		linear-gradient(150deg, var(--login-primary), #17233a 78%);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	overflow: hidden;
 }
 
-.layui-input {
-	border-radius: 4px;
-	line-height: 40px;
-	height: 40px;
+.login-intro::after {
+	content: '';
+	position: absolute;
+	right: -90px;
+	bottom: -90px;
+	width: 280px;
+	height: 280px;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 50%;
 }
 
-.layui-btn {
-	border-radius: 4px;
-	background-color: #16b777;
+.brand {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: 0.5px;
 }
 
-@media (min-width: 992px) and (max-width: 1200px) {
-	.layui-row {
-		width: 900px;
-	}
-}
-@media (min-width: 768px) and (max-width: 992px) {
-	.layui-row {
-		width: 90%;
-	}
-	.form-center {
-		width: 90%;
-	}
-}
-@media (max-width: 768px) {
-	.layui-row {
-		width: 90%;
-	}
-	.login-form {
-		border-bottom-left-radius: 15px;
-		border-top-left-radius: 15px;
-	}
-	.form-center-box {
-		width: 95%;
-	}
+.brand-mark {
+	width: 46px;
+	height: 46px;
+	border-radius: 14px;
+	display: grid;
+	place-items: center;
+	background: rgba(255, 255, 255, 0.18);
+	border: 1px solid rgba(255, 255, 255, 0.32);
 }
 
-/* 调试账号提示：点击账号可快速填充表单 */
+.brand-logo-image {
+	width: 28px;
+	height: 28px;
+	object-fit: contain;
+}
+
+.intro-copy {
+	position: relative;
+	z-index: 1;
+}
+
+.intro-copy h1 {
+	margin: 0 0 18px;
+	font-size: 34px;
+	line-height: 1.3;
+}
+
+.intro-copy p {
+	margin: 0;
+	max-width: 330px;
+	line-height: 1.9;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+.intro-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 28px;
+}
+
+.intro-tags span {
+	padding: 5px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	background: rgba(255, 255, 255, 0.14);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.intro-footer {
+	position: relative;
+	z-index: 1;
+	font-size: 12px;
+	color: rgba(255, 255, 255, 0.7);
+}
+
+.login-panel.layui-col-sm6,
+.login-panel.layui-col-xs12 {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 48px 40px;
+	background: var(--login-panel-bg);
+}
+
+.form-box {
+	width: 100%;
+	max-width: 360px;
+}
+
+.form-title h2 {
+	margin: 0 0 8px;
+	font-size: 26px;
+}
+
+.form-title p {
+	margin: 0 0 30px;
+	color: var(--login-muted);
+}
+
+.layui-form-item {
+	margin-bottom: 20px;
+}
+
+.layui-input-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 46px;
+	border: 1px solid var(--login-border);
+	border-radius: 10px;
+	background: #fff;
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+
+.layui-input-wrap:focus-within {
+	border-color: var(--login-primary);
+	box-shadow: 0 0 0 1px var(--login-primary-soft);
+}
+
+.layui-input-wrap .layui-input {
+	width: 100%;
+	height: 44px;
+	line-height: 44px;
+	padding: 0 44px 0 48px;
+	border: 0 !important;
+	border-radius: 10px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--login-text);
+}
+
+/* Layui 的 .layui-input-prefix + .layui-input 优先级更高，需同权重覆盖 */
+.layui-input-wrap .layui-input-prefix + .layui-input,
+.layui-input-wrap .layui-input-prefix ~ * .layui-input {
+	padding-left: 48px !important;
+}
+
+.layui-input-wrap .layui-input-prefix,
+.layui-input-wrap .layui-input-suffix {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--login-muted);
+	line-height: 1;
+}
+
+.layui-input-wrap .layui-input-prefix {
+	left: 8px;
+}
+
+.layui-input-wrap .layui-input-suffix {
+	right: 8px;
+}
+
+.layui-input-wrap .layui-icon {
+	color: var(--login-muted);
+	font-size: 16px;
+	line-height: 16px;
+}
+
+.remember-item {
+	margin-top: -2px;
+}
+
+.layui-form-checkbox {
+	margin-top: -2px;
+}
+
+.login-alert {
+	min-height: 22px;
+	margin: -6px 0 12px;
+	color: #f56c6c;
+	font-size: 13px;
+	line-height: 22px;
+	text-align: left;
+}
+
+.login-submit {
+	height: 46px;
+	border-color: var(--login-primary) !important;
+	border-radius: 10px;
+	background-color: var(--login-primary) !important;
+	color: #fff !important;
+	font-size: 14px;
+}
+
+.login-submit:not(.layui-btn-disabled):hover {
+	border-color: var(--login-primary-hover) !important;
+	background-color: var(--login-primary-hover) !important;
+}
+
+.login-submit:not(.layui-btn-disabled):active {
+	border-color: var(--login-primary-active) !important;
+	background-color: var(--login-primary-active) !important;
+}
+
 .login-account-hints {
-	margin: -2px 0 16px;
-	color: #808695;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px 8px;
+	margin-top: 20px;
+	color: var(--login-muted);
 	font-size: 12px;
 	line-height: 20px;
-	text-align: left;
+	text-align: center;
 }
 
 .login-account-hint {
-	margin-left: 8px;
-	padding: 0 4px;
+	padding: 0;
 	border: 0;
 	background: transparent;
-	color: #16b777;
+	color: var(--login-muted);
 	font: inherit;
 	cursor: pointer;
 }
 
-.login-account-hint:hover {
-	text-decoration: underline;
+.login-account-hint:hover,
+.login-account-hint:focus-visible {
+	color: var(--login-primary);
 }
 
 .login-account-hint:focus-visible {
-	outline: 2px solid #16b777;
+	outline: 2px solid var(--login-primary);
 	outline-offset: 2px;
 	border-radius: 3px;
 }
 
-/* 登录失败提示：屏幕阅读器可同步播报 */
-.login-alert {
-	min-height: 20px;
-	margin: 0 0 4px;
-	color: #ff5722;
-	font-size: 13px;
-	line-height: 20px;
-	text-align: left;
+html.dark body {
+	background:
+		radial-gradient(
+			circle at 15% 20%,
+			color-mix(in srgb, var(--login-primary) 14%, transparent),
+			transparent 32%
+		),
+		radial-gradient(
+			circle at 85% 80%,
+			color-mix(in srgb, var(--login-primary) 10%, transparent),
+			transparent 30%
+		),
+		var(--scheme-body-bg, #101418);
+	color: var(--scheme-text, #e6e6e6);
+}
+
+html.dark .login-shell.layui-row {
+	background: var(--scheme-tab, #181818);
+	box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .login-panel.layui-col-sm6,
+html.dark .login-panel.layui-col-xs12 {
+	background: var(--scheme-tab, #181818);
+}
+
+html.dark .form-title h2,
+html.dark .layui-input-wrap .layui-input {
+	color: var(--scheme-text, #e6e6e6);
+}
+
+html.dark .form-title p,
+html.dark .login-account-hints,
+html.dark .login-account-hint {
+	color: var(--login-muted);
+}
+
+html.dark .layui-input-wrap {
+	border-color: var(--scheme-border-muted, rgba(255, 255, 255, 0.12));
+	background: var(--scheme-card-bg, #1c1c1c);
+}
+
+html.dark .layui-input-wrap .layui-icon {
+	color: var(--login-muted);
+}
+
+html.dark .login-theme-toggle .layui-form-switch {
+	border-color: var(--login-muted);
+}
+
+html.dark .login-theme-toggle .layui-form-switch > i {
+	background-color: var(--login-muted);
+}
+
+html.dark .login-theme-toggle .layui-form-switch > div {
+	color: var(--login-muted) !important;
+}
+
+html.dark .layui-form-checkbox {
+	background-color: transparent;
+}
+
+html.dark .layui-form-checkbox[lay-skin='primary'] {
+	border-color: transparent !important;
+}
+
+html.dark .layui-form-checkbox[lay-skin='primary'] > i {
+	background-color: var(--scheme-card-bg, #1c1c1c);
+	border-color: var(--scheme-border-muted, rgba(255, 255, 255, 0.12));
+}
+
+html.dark .layui-form-checked[lay-skin='primary'] > i {
+	border-color: var(--global-selected-color, var(--login-primary)) !important;
+	background-color: var(--global-selected-color, var(--login-primary));
+	color: var(--scheme-selected-text, #fff);
+}
+
+html.dark .login-alert {
+	color: #ff7a7a;
+}
+
+@media (max-width: 992px) {
+	.login-shell.layui-row {
+		min-height: auto;
+	}
+}
+
+@media (max-width: 900px) {
+	.login-intro {
+		display: none !important;
+	}
+
+	.login-panel.layui-col-sm6,
+	.login-panel.layui-col-xs12 {
+		width: 100% !important;
+	}
+}
+
+@media (max-width: 768px) {
+	.login-page {
+		padding: 16px;
+	}
+
+	.login-theme-toggle {
+		top: 16px;
+		right: 16px;
+	}
+
+	.login-shell.layui-row {
+		border-radius: 14px;
+	}
+
+	.login-panel.layui-col-sm6,
+	.login-panel.layui-col-xs12 {
+		padding: 42px 28px;
+	}
 }
