@@ -1743,6 +1743,13 @@ try {
 
 	const adminModule = await request(base, '/component/mytsa/module/admin.js');
 	ok(
+		'后台主题变量写入独立样式节点',
+		/themeRender=function\([^)]*\)\{return\s+\w+\.render\([^)]*styleTarget:\s*['"]stylesheet['"]/.test(
+			adminModule.text
+		) && /:root,html\.dark\{/.test(themeModule.text),
+		'后台主题仍写入 html style 或样式表选择器未覆盖 html.dark'
+	);
+	ok(
 		'刷新图标由锚点内的 i 承载',
 		/<li class="refresh[^>]*>\s*<a[^>]*>\s*<i class="layui-icon layui-icon-refresh-1"><\/i>/.test(
 			index.text

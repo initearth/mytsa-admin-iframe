@@ -488,7 +488,7 @@ layui.define(
 			 * 主题配置
 			 */
 			this.themeRender = function (option) {
-				return theme.render(option);
+				return theme.render(option, { styleTarget: 'stylesheet' });
 			};
 
 			/**

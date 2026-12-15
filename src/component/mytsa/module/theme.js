@@ -19,7 +19,7 @@ layui.define(
 
 		var body = $('body');
 
-		// 主题变量默认写入 html style；登录页等轻量页面可改用独立 style 标签，
+		// 主题变量默认写入 html style 以兼容外部调用；后台与登录页显式改用独立 style 标签，
 		// 避免 documentElement 上出现大量内联变量。
 		var STYLE_ELEMENT_ID = 'mytsa-theme-vars';
 		var styleTarget = 'inline';
@@ -35,7 +35,8 @@ layui.define(
 					return name + ':' + themeStyleRules[name] + ';';
 				})
 				.join('');
-			themeStyleElement.textContent = ':root{' + content + '}';
+			// 追加 html.dark 选择器，使其优先级覆盖 dark.css 中的同名变量。
+			themeStyleElement.textContent = ':root,html.dark{' + content + '}';
 		}
 
 		function getThemeStyle() {
