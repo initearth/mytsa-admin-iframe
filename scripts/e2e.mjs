@@ -1430,6 +1430,15 @@ try {
 		`HTTP ${iframeEntry.status}`
 	);
 	ok(
+		'iframe 主题变量写入独立样式节点',
+		iframeEntry.status === 200 &&
+			/mytsa-theme-vars/.test(iframeEntry.text) &&
+			/:root,html\.dark\{/.test(iframeEntry.text) &&
+			/getComputedStyle/.test(iframeEntry.text) &&
+			!/document\.documentElement\.style\.setProperty/.test(iframeSource),
+		'iframe 主题仍写入 html style 或未适配父页面样式表模式'
+	);
+	ok(
 		'iframe 暗黑模式由 Layui 风格 dark 类驱动',
 		darkCss.status === 200 &&
 			/:root\.dark/.test(darkCss.text) &&

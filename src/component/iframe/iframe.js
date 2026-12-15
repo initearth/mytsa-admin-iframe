@@ -41,6 +41,49 @@
 		'--scheme-border-muted',
 	];
 
+	// 主题变量统一写入独立 style 节点，避免 documentElement 上出现内联变量
+	var STYLE_ELEMENT_ID = 'mytsa-theme-vars';
+	var themeStyleElement = null;
+	var themeStyleRules = {};
+
+	function renderThemeStyle() {
+		if (!themeStyleElement) {
+			return;
+		}
+		themeStyleElement.textContent =
+			':root,html.dark{' +
+			Object.keys(themeStyleRules)
+				.map(function (name) {
+					return name + ':' + themeStyleRules[name] + ';';
+				})
+				.join('') +
+			'}';
+	}
+
+	function getThemeStyle() {
+		if (!themeStyleElement) {
+			themeStyleElement = document.getElementById(STYLE_ELEMENT_ID);
+			if (!themeStyleElement) {
+				themeStyleElement = document.createElement('style');
+				themeStyleElement.id = STYLE_ELEMENT_ID;
+				document.head.appendChild(themeStyleElement);
+			}
+		}
+		return {
+			setProperty: function (name, value) {
+				themeStyleRules[name] = value;
+				renderThemeStyle();
+			},
+			removeProperty: function (name) {
+				delete themeStyleRules[name];
+				renderThemeStyle();
+			},
+			getPropertyValue: function (name) {
+				return themeStyleRules[name] || '';
+			},
+		};
+	}
+
 	function flushDarkStyleWaiters() {
 		var waiters = darkStyleWaiters;
 		darkStyleWaiters = [];
@@ -89,7 +132,7 @@
 			return;
 		}
 		var root = document.documentElement;
-		var style = root.style;
+		var style = getThemeStyle();
 		legacySurfaceVars.forEach(function (name) {
 			style.removeProperty(name);
 		});
@@ -160,14 +203,24 @@
 	function syncSkinFromParent() {
 		try {
 			if (window.parent && window.parent !== window && window.parent.document) {
-				var parentStyle = window.parent.document.documentElement.style;
-				var value = parentStyle.getPropertyValue('--iframe-skin-alpha');
+				var parentWindow = window.parent;
+				var parentRoot = parentWindow.document.documentElement;
+				var parentComputed = parentWindow.getComputedStyle
+					? parentWindow.getComputedStyle(parentRoot)
+					: null;
+				var value =
+					parentComputed && parentComputed.getPropertyValue('--iframe-skin-alpha');
 				if (!value) {
 					// 兼容旧版父页面未下发独立变量的情况
-					value = parentStyle.getPropertyValue('--skin-alpha');
+					value = parentComputed && parentComputed.getPropertyValue('--skin-alpha');
+				}
+				if (!value && parentRoot.style) {
+					value =
+						parentRoot.style.getPropertyValue('--iframe-skin-alpha') ||
+						parentRoot.style.getPropertyValue('--skin-alpha');
 				}
 				if (value) {
-					document.documentElement.style.setProperty('--skin-alpha', value);
+					getThemeStyle().setProperty('--skin-alpha', value);
 				}
 			}
 		} catch (error) {

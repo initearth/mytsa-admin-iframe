@@ -9,7 +9,15 @@ const source = await readFile(
 );
 
 function loadIframe(options = {}) {
-	const state = { listeners: {}, vars: [], removed: [], classes: [] };
+	const styleElement = { id: '', textContent: '', setAttribute() {} };
+	const state = {
+		listeners: {},
+		removed: [],
+		classes: [],
+		inlineVars: [],
+		styleElement,
+		styleCreated: false,
+	};
 
 	const documentElement = {
 		getAttribute(name) {
@@ -28,7 +36,7 @@ function loadIframe(options = {}) {
 		},
 		style: {
 			setProperty(name, value) {
-				state.vars.push([name, value]);
+				state.inlineVars.push([name, value]);
 			},
 			removeProperty(name) {
 				state.removed.push(name);
@@ -71,8 +79,15 @@ function loadIframe(options = {}) {
 				return null;
 			},
 			documentElement,
+			getElementById(id) {
+				return id === 'mytsa-theme-vars' && state.styleCreated ? styleElement : null;
+			},
 			head: { appendChild() {} },
-			createElement() {
+			createElement(tagName) {
+				if (tagName === 'style') {
+					state.styleCreated = true;
+					return styleElement;
+				}
 				return { setAttribute() {}, href: '', rel: '' };
 			},
 			body: {},
@@ -123,7 +138,10 @@ describe('iframe 主题消息', () => {
 			source: { name: 'other-window' },
 			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
 		});
-		assert.equal(env.state.vars.length, 0, '非父窗口来源的消息应被忽略');
+		assert.ok(
+			!/--brand/.test(env.state.styleElement.textContent),
+			'非父窗口来源的消息应被忽略'
+		);
 
 		// 父窗口下发的消息：正常应用
 		handler({
@@ -131,8 +149,10 @@ describe('iframe 主题消息', () => {
 			source: env.parent,
 			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
 		});
-		assert.equal(env.state.vars.length, 1, '父窗口的消息应被应用');
-		assert.deepEqual(env.state.vars[0], ['--brand', 'red']);
+		assert.equal(env.state.styleCreated, true, '应创建独立样式节点');
+		assert.equal(env.state.styleElement.id, 'mytsa-theme-vars');
+		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '父窗口的消息应被应用');
+		assert.deepEqual(env.state.inlineVars, [], '主题变量不应写入 html style');
 	});
 
 	it('跨域消息仍被忽略', () => {
@@ -144,7 +164,8 @@ describe('iframe 主题消息', () => {
 			source: env.parent,
 			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
 		});
-		assert.equal(env.state.vars.length, 0, '跨域消息应被忽略');
+		assert.ok(!/--brand/.test(env.state.styleElement.textContent), '跨域消息应被忽略');
+		assert.deepEqual(env.state.inlineVars, []);
 	});
 
 	it('非主题消息不触发样式变更', () => {
@@ -156,7 +177,8 @@ describe('iframe 主题消息', () => {
 			source: env.parent,
 			data: { type: 'other-message', vars: { '--brand': 'red' } },
 		});
-		assert.equal(env.state.vars.length, 0);
+		assert.ok(!/--brand/.test(env.state.styleElement.textContent));
+		assert.deepEqual(env.state.inlineVars, []);
 	});
 
 	it('data-theme-mode 锁定暗黑模式时不被父窗口消息覆盖', () => {
@@ -171,6 +193,19 @@ describe('iframe 主题消息', () => {
 			data: { type: 'mytsa-theme', mode: 'light', vars: { '--brand': 'red' } },
 		});
 		assert.equal(env.state.classes.indexOf('light'), -1, '父窗口下发浅色模式时仍保持锁定');
-		assert.deepEqual(env.state.vars[0], ['--brand', 'red'], '强调色仍应正常同步');
+		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '强调色仍应正常同步');
+		assert.deepEqual(env.state.inlineVars, []);
+	});
+
+	it('主题变量写入独立样式节点而非 html style', () => {
+		const env = loadIframe();
+		env.state.listeners.message({
+			origin: 'http://localhost',
+			source: env.parent,
+			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
+		});
+		assert.equal(env.state.styleElement.id, 'mytsa-theme-vars');
+		assert.equal(env.state.styleElement.textContent, ':root,html.dark{--brand:red;}');
+		assert.deepEqual(env.state.inlineVars, []);
 	});
 });
