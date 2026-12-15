@@ -71,6 +71,25 @@
 											/>
 										</div>
 									</div>
+									<div class="login-account-hints">
+										<span>调试账号（点击填写）：</span>
+										<button
+											type="button"
+											class="login-account-hint"
+											data-login-username="admin"
+											data-login-password="admin123"
+										>
+											admin / admin123
+										</button>
+										<button
+											type="button"
+											class="login-account-hint"
+											data-login-username="demo"
+											data-login-password="demo123"
+										>
+											demo / demo123
+										</button>
+									</div>
 									<div class="tab-log-verification">
 										<div class="verification-text">
 											<div class="layui-input-wrap">
@@ -134,6 +153,20 @@
 			layui.use(['form', 'request'], function () {
 				var form = layui.form;
 				var http = layui.request;
+				var usernameInput = document.querySelector('input[name="username"]');
+				var passwordInput = document.querySelector('input[name="password"]');
+				var loginAlert = document.getElementById('login-alert');
+
+				Array.prototype.forEach.call(
+					document.querySelectorAll('.login-account-hint'),
+					function (hint) {
+						hint.addEventListener('click', function () {
+							usernameInput.value = hint.getAttribute('data-login-username');
+							passwordInput.value = hint.getAttribute('data-login-password');
+							loginAlert.textContent = '';
+						});
+					}
+				);
 
 				form.on('submit(login)', function (data) {
 					http.post('/admin/login', data.field, { meta: { auth: false } })
@@ -151,8 +184,7 @@
 							window.location.href = 'panel.html';
 						})
 						.catch(function (error) {
-							document.getElementById('login-alert').textContent =
-								error.message || '登录失败';
+							loginAlert.textContent = error.message || '登录失败';
 						});
 					return false;
 				});

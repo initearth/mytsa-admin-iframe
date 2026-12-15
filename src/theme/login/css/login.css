@@ -219,6 +219,35 @@ body {
 	}
 }
 
+/* 调试账号提示：点击账号可快速填充表单 */
+.login-account-hints {
+	margin: -2px 0 16px;
+	color: #808695;
+	font-size: 12px;
+	line-height: 20px;
+	text-align: left;
+}
+
+.login-account-hint {
+	margin-left: 8px;
+	padding: 0 4px;
+	border: 0;
+	background: transparent;
+	color: #16b777;
+	font: inherit;
+	cursor: pointer;
+}
+
+.login-account-hint:hover {
+	text-decoration: underline;
+}
+
+.login-account-hint:focus-visible {
+	outline: 2px solid #16b777;
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+
 /* 登录失败提示：屏幕阅读器可同步播报 */
 .login-alert {
 	min-height: 20px;

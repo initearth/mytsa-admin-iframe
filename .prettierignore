@@ -8,8 +8,6 @@ src/theme/login/images/
 src/theme/skins/
 src/robots.txt
 package-lock.json
-backend/vendor/
-backend/runtime/
-backend/composer.lock
+mock/
 *.min.*
 favicon.ico

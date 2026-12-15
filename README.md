@@ -91,7 +91,7 @@ MyTSA
 │           │   ├── full.webp       # 原图，用于页面背景
 │           │   └── thumb.webp      # 缩略图，用于设置面板
 │           └── 02/ 03/ 04/         # 结构相同
-├── backend/                        # ThinkPHP 调试后端（登录与首页接口）
+├── mock/                           # 前端 Mock API 数据（仅开发服务器使用，不进入 dist）
 ├── scripts/
 │   ├── build.mjs                   # 构建入口
 │   ├── check.mjs                   # 产物校验
@@ -168,19 +168,17 @@ MyTSA
 
 后台侧栏菜单同样通过请求模块加载（`component/axios` + `component/request`），因此会自动携带全局配置的鉴权头；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
 
-### ThinkPHP 调试后端
+### 前端 Mock API
 
-`backend/` 是基于 `topthink/think` 8 的本地调试后端，只提供登录与首页示例接口，不接入数据库。账号写在 `backend/config/debug.php`，默认可用 `admin / admin123`、`demo / demo123`。鉴权使用本地开发模式加载的 `initearth/think-jwt`（Composer path 仓库 + symlink），登录成功后签发 JWT，受保护接口通过 `Authorization: Bearer <token>` 校验。
+Vite 开发服务器默认启用本地 Mock API，无需启动任何后端。账号、控制面板与表格数据集中在 `mock/api.json`，该文件位于项目根目录，构建时不会复制到 `dist`，因此生产包不包含演示账号密码。
 
 ```bash
-composer install --working-dir=backend
-cp backend/.example.env backend/.env
-php backend/think jwt:secret
-# 将上一步输出的密钥写入 backend/.env 的 JWT_SECRET
-npm run dev:backend
+npm run dev
 ```
 
-后端默认监听 `http://127.0.0.1:8100`，接口如下：
+打开 `http://127.0.0.1:5173/login.html`，登录页提供 `admin / admin123` 与 `demo / demo123` 的快速填写按钮。
+
+Mock 接口如下：
 
 - `GET /api/health`：健康检查，无需登录
 - `POST /admin/login`：登录，返回 `{ status: 'success', code: 0, data: { token, ... } }`
@@ -188,13 +186,9 @@ npm run dev:backend
 - `GET /api/dashboard`：控制面板首页概览、待办和快捷入口，需登录
 - `GET /api/user.json`：首页表格数据，保持 Layui 的 `{ code, msg, count, data }` 格式
 
-若要让 Vite 开发服务器把登录与首页接口代理到该后端，设置环境变量后启动：
+登录成功后返回 `mock-token-<username>`，请求配置会把它写入 `mytsa:default:mytsa-token` 并以 `Authorization: Bearer ...` 注入；受保护接口会校验该请求头。菜单、主题和站点配置仍走 `src/api` 下的静态 JSON，原有构建产物不受影响。
 
-```bash
-VITE_DEBUG_BACKEND=1 npm run dev
-```
-
-代理只接管 `/admin/login`、`/admin/me`、`/api/dashboard`、`/api/user.json`；菜单、主题和站点配置仍走 `src/api` 下的静态 JSON，原有构建产物不受影响。JWT 参数位于 `backend/.env`：`JWT_SECRET` 为 HS256 密钥（至少 32 字节），`JWT_ACCESS_TTL` 控制有效期（秒），`JWT_ISSUER` 与 `JWT_AUDIENCE` 控制签发者和受众。
+若后续要接入真实后端，使用 `VITE_MOCK_API=0 npm run dev` 关闭 Mock，再在 `vite.config.js` 中配置代理或网关。
 
 ## 请求模块
 

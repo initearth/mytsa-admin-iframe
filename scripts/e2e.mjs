@@ -265,6 +265,21 @@ try {
 			/meta:\s*\{\s*auth:\s*false\s*\}/.test(login.text)
 	);
 	ok(
+		'login.html 展示可点击的调试账号提示',
+		/调试账号（点击填写）/.test(login.text) &&
+			/admin\s*\/\s*admin123/.test(login.text) &&
+			/demo\s*\/\s*demo123/.test(login.text) &&
+			/data-login-username=/.test(login.text) &&
+			/data-login-password=/.test(login.text)
+	);
+	ok(
+		'login.html 支持点击快速填写账号',
+		/class="login-account-hint"/.test(login.text) &&
+			/addEventListener\(['"]click['"]/.test(login.text) &&
+			/usernameInput\.value\s*=/.test(login.text) &&
+			/passwordInput\.value\s*=/.test(login.text)
+	);
+	ok(
 		'login.html 声明 referrer no-referrer',
 		/<meta\s+name="referrer"[^>]*no-referrer/i.test(login.text)
 	);
@@ -280,6 +295,8 @@ try {
 		!/sessionStorage|data-guard-login/.test(login.text) &&
 			!/localStorage\s*\.\s*(?:get|remove|key|clear)/i.test(login.text)
 	);
+	const leakedMock = await request(base, '/mock/api.json');
+	ok('构建产物不包含 Mock 账号数据', leakedMock.status === 404, `HTTP ${leakedMock.status}`);
 
 	const menu = await request(base, '/api/menu.json');
 	ok('api/menu.json 可访问', menu.status === 200, `HTTP ${menu.status}`);
