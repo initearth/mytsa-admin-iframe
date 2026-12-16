@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="theme-color" content="#16b8aa" />
+		<meta name="color-scheme" content="light" />
+		<meta name="referrer" content="no-referrer" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+		<title>站点列表 - MyTSA Admin</title>
+		<link rel="stylesheet" href="component/layui/css/layui.css" />
+		<link rel="stylesheet" href="theme/website/css/website.css" />
+	</head>
+
+	<body>
+		<div class="website-page">
+			<div class="website-theme-toggle" title="主题模式" aria-label="主题模式">
+				<div class="layui-form ws-header-theme" lay-filter="header-theme">
+					<input
+						type="checkbox"
+						name="theme-mode"
+						id="ID-header-theme-mode-nav"
+						lay-filter="header-theme-mode"
+						lay-skin="switch"
+						title=""
+					/>
+					<div lay-checkbox="" class="theme-mode-icons">
+						<i class="layui-icon layui-icon-moon"></i>|<i
+							class="layui-icon layui-icon-light"
+						></i>
+					</div>
+				</div>
+			</div>
+			<main class="website-shell">
+				<header class="website-top">
+					<div class="website-brand">
+						<img class="website-logo" src="theme/login/images/logo.webp" alt="MyTSA" />
+						<div>
+							<h1>站点列表</h1>
+							<p>选择要管理的站点，进入对应后台</p>
+						</div>
+					</div>
+					<a class="website-back" href="login.html">返回登录</a>
+				</header>
+
+				<section class="website-panel">
+					<div class="website-panel-head">
+						<div>
+							<h2>我的站点</h2>
+							<p>同一账号可在不同站点间切换，登录态与主题设置按站点独立保存。</p>
+						</div>
+						<span class="website-count" id="website-count">加载中</span>
+					</div>
+					<div class="website-grid" id="website-list">
+						<div class="website-loading">正在加载站点...</div>
+					</div>
+				</section>
+
+				<footer class="website-footer">MyTSA · 多站点后台入口</footer>
+			</main>
+		</div>
+
+		<script src="component/layui/layui.js"></script>
+		<script src="component/axios/axios.min.js"></script>
+		<script src="component/request/request.js"></script>
+		<script src="theme/request/js/request.config.js"></script>
+		<script src="component/mytsa/mytsa.js"></script>
+		<script>
+			layui.use(['request', 'theme'], function () {
+				var http = layui.request;
+				var theme = layui.theme;
+				var scope = window.MYTSA_SITE_SCOPE || 'default';
+				var fallbackSites = [
+					{
+						id: 'default',
+						name: '默认站点',
+						scope: 'default',
+						badge: '主站',
+						description: '管理后台主站点，包含仪表盘、菜单与组件演示。',
+					},
+				];
+				var themeFallback = {
+					site: { scope: scope },
+					theme: { defaultMode: 'light', defaultColor: '0' },
+					colors: [],
+				};
+
+				http.get('api/mytsa.config.json', { meta: { auth: false } })
+					.then(function (response) {
+						var config = response.data || themeFallback;
+						config.site = config.site || {};
+						config.site.scope = scope;
+						return theme.render(config, { styleTarget: 'stylesheet' });
+					})
+					.catch(function () {
+						return theme.render(themeFallback, { styleTarget: 'stylesheet' });
+					});
+
+				function hasSession(siteScope) {
+					try {
+						return Boolean(localStorage.getItem('mytsa:' + siteScope + ':mytsa-token'));
+					} catch (error) {
+						return false;
+					}
+				}
+
+				function renderSites(sites) {
+					var list = document.getElementById('website-list');
+					var count = document.getElementById('website-count');
+					var items = Array.isArray(sites) ? sites : fallbackSites;
+					list.textContent = '';
+					count.textContent = items.length + ' 个站点';
+					items.forEach(function (site) {
+						var siteScope = site.scope || site.id || 'default';
+						var online = hasSession(siteScope);
+						var card = document.createElement('a');
+						card.className = 'website-card';
+						card.href = 'panel.html?mytsa_scope=' + encodeURIComponent(siteScope);
+						card.setAttribute('data-scope', siteScope);
+						card.setAttribute('aria-label', '进入' + site.name);
+
+						var top = document.createElement('div');
+						top.className = 'website-card-top';
+						var badge = document.createElement('span');
+						badge.className = 'website-card-badge';
+						badge.textContent = site.badge || '站点';
+						var status = document.createElement('span');
+						status.className = 'website-status' + (online ? ' is-online' : '');
+						status.textContent = online ? '已登录' : '未登录';
+						top.appendChild(badge);
+						top.appendChild(status);
+
+						var title = document.createElement('h3');
+						title.textContent = site.name;
+						var desc = document.createElement('p');
+						desc.textContent = site.description || '';
+						var foot = document.createElement('div');
+						foot.className = 'website-card-foot';
+						var code = document.createElement('span');
+						code.textContent = siteScope;
+						var enter = document.createElement('span');
+						enter.className = 'website-card-enter';
+						enter.textContent = '进入后台 →';
+						foot.appendChild(code);
+						foot.appendChild(enter);
+
+						card.appendChild(top);
+						card.appendChild(title);
+						card.appendChild(desc);
+						card.appendChild(foot);
+						list.appendChild(card);
+					});
+				}
+
+				http.get('api/websites.json', { meta: { auth: false } })
+					.then(function (response) {
+						renderSites(response.data);
+					})
+					.catch(function () {
+						renderSites(fallbackSites);
+					});
+			});
+		</script>
+	</body>
+</html>

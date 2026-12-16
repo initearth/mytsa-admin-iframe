@@ -54,14 +54,19 @@ const mockApiData = {
 	dashboard: {},
 };
 
-function loadConfig(token, fetchMock) {
+function loadConfig(token, fetchMock, search = '') {
 	const axios = makeAxiosStub();
 	const store = new Map();
+	const match = /(?:^|[?&])mytsa_scope=([^&]*)/.exec(search);
+	let scope = match ? decodeURIComponent(match[1]) : 'default';
+	if (!/^[a-z0-9_-]+$/i.test(scope)) {
+		scope = 'default';
+	}
 	if (token) {
-		store.set('mytsa:default:mytsa-token', token);
+		store.set(`mytsa:${scope}:mytsa-token`, token);
 	}
 	const sandbox = {
-		window: { axios },
+		window: { axios, location: { search } },
 		localStorage: {
 			getItem: (key) => (store.has(key) ? store.get(key) : null),
 		},
@@ -124,6 +129,19 @@ describe('request axios 全局配置', () => {
 		assert.equal(axios.defaults.validateStatus(500), false);
 		assert.equal(axios.defaults.headers.common['X-Requested-With'], 'XMLHttpRequest');
 		assert.equal(window.MYTSA_AUTH_STORAGE_KEY, 'mytsa:default:mytsa-token');
+	});
+
+	it('按站点 scope 隔离令牌键', () => {
+		const { window } = loadConfig('', undefined, '?mytsa_scope=demo');
+		assert.equal(window.MYTSA_SITE_SCOPE, 'demo');
+		assert.equal(window.MYTSA_AUTH_STORAGE_KEY, 'mytsa:demo:mytsa-token');
+	});
+
+	it('请求拦截器读取当前站点令牌', () => {
+		const { axios } = loadConfig('demo-token', undefined, '?mytsa_scope=demo');
+		const config = { headers: {} };
+		axios.requestInterceptors[0](config);
+		assert.equal(config.headers.Authorization, 'Bearer demo-token');
 	});
 
 	it('请求拦截器自动注入令牌', () => {

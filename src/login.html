@@ -164,6 +164,11 @@
 				var passwordInput = document.querySelector('input[name="password"]');
 				var loginAlert = document.getElementById('login-alert');
 				var submitButton = document.querySelector('.login-submit');
+				var siteScope = window.MYTSA_SITE_SCOPE || 'default';
+
+				function panelUrl() {
+					return 'panel.html?mytsa_scope=' + encodeURIComponent(siteScope);
+				}
 
 				function setLoading(loading) {
 					submitButton.disabled = loading;
@@ -173,7 +178,7 @@
 
 				// 与 panel.html 共用主题配置和存储前缀，保证明暗模式双向同步
 				var themeFallback = {
-					site: { scope: 'default' },
+					site: { scope: siteScope },
 					theme: {
 						defaultMode: 'light',
 						defaultColor: '0',
@@ -186,7 +191,10 @@
 				};
 				http.get('api/mytsa.config.json', { meta: { auth: false } })
 					.then(function (response) {
-						return theme.render(response.data || themeFallback, {
+						var config = response.data || themeFallback;
+						config.site = config.site || {};
+						config.site.scope = siteScope;
+						return theme.render(config, {
 							styleTarget: 'stylesheet',
 						});
 					})
@@ -228,7 +236,7 @@
 								setLoading(false);
 								return;
 							}
-							window.location.href = 'panel.html';
+							window.location.href = panelUrl();
 						})
 						.catch(function (error) {
 							var responseData = error && error.response && error.response.data;

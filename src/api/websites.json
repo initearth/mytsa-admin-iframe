@@ -1,0 +1,23 @@
+[
+	{
+		"id": "default",
+		"name": "默认站点",
+		"scope": "default",
+		"badge": "主站",
+		"description": "管理后台主站点，包含仪表盘、菜单与组件演示。"
+	},
+	{
+		"id": "demo",
+		"name": "演示站点",
+		"scope": "demo",
+		"badge": "演示",
+		"description": "用于向客户演示，登录态与主题设置独立保存。"
+	},
+	{
+		"id": "preview",
+		"name": "预览站点",
+		"scope": "preview",
+		"badge": "预览",
+		"description": "用于上线前验收，和主站点的数据与设置互不干扰。"
+	}
+]

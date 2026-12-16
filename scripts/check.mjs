@@ -18,6 +18,7 @@ const dist = resolve(root, 'dist');
 const REQUIRED_FILES = [
 	'panel.html',
 	'login.html',
+	'website.html',
 	'404.html',
 	'iframe/home.html',
 	'iframe/workbench.html',
@@ -45,6 +46,7 @@ const REQUIRED_FILES = [
 	'theme/request/js/request.config.js',
 	'component/mytsa/css/mytsa.css',
 	'theme/login/css/login.css',
+	'theme/website/css/website.css',
 	'theme/admin/css/admin.bundle.css',
 	'theme/admin/css/light.css',
 	'theme/admin/css/dark.css',
@@ -52,6 +54,7 @@ const REQUIRED_FILES = [
 	'api/mytsa.config.json',
 	'api/menu.json',
 	'api/theme.json',
+	'api/websites.json',
 	'api/mock/api.json',
 ];
 

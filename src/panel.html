@@ -203,11 +203,19 @@
 				var admin = layui.admin;
 				var http = layui.request;
 				var configPath = 'api/mytsa.config.json';
+				var siteScope = window.MYTSA_SITE_SCOPE || 'default';
+
+				function loginUrl() {
+					return 'login.html?mytsa_scope=' + encodeURIComponent(siteScope);
+				}
 
 				admin.setConfigurationPath(configPath);
 				admin.setConfigurationProvider(function () {
 					return http.get(configPath).then(function (response) {
-						return response.data;
+						var config = response.data || {};
+						config.site = config.site || {};
+						config.site.scope = siteScope;
+						return config;
 					});
 				});
 
@@ -223,7 +231,7 @@
 						} catch (error) {
 							// 存储异常忽略，仍完成登出跳转
 						}
-						window.location.href = 'login.html';
+						window.location.href = loginUrl();
 					});
 
 				admin.logout(function () {
@@ -233,7 +241,7 @@
 					} catch (error) {
 						// 存储异常忽略，仍完成登出跳转
 					}
-					window.location.href = 'login.html';
+					window.location.href = loginUrl();
 				});
 			});
 		</script>

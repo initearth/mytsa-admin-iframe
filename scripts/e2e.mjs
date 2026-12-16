@@ -168,7 +168,11 @@ try {
 	ok(
 		'panel.html 进入时校验登录令牌',
 		/http\.get\(['"]\/admin\/me['"]\)/.test(index.text) &&
-			/location\.href\s*=\s*['"]login\.html['"]/.test(index.text)
+			/location\.href\s*=\s*loginUrl\(\)/.test(index.text)
+	);
+	ok(
+		'panel.html 保留站点标识跳转登录',
+		/MYTSA_SITE_SCOPE/.test(index.text) && /login\.html\?mytsa_scope=/.test(index.text)
 	);
 	ok(
 		'panel.html 声明 referrer no-referrer',
@@ -252,15 +256,23 @@ try {
 	}
 
 	const login = await request(base, '/login.html');
+	const website = await request(base, '/website.html');
+	const websitesResponse = await request(base, '/api/websites.json');
+	const websitesData = parseJson('api/websites.json', websitesResponse.text);
 	ok('login.html 可访问', login.status === 200, `HTTP ${login.status}`);
+	ok('website.html 可访问', website.status === 200, `HTTP ${website.status}`);
 	ok(
 		'login.html 内联登录跳转',
-		/<script>[\s\S]*submit\(login\)[\s\S]*panel\.html[\s\S]*<\/script>/.test(login.text)
+		/<script>[\s\S]*submit\(login\)[\s\S]*<\/script>/.test(login.text)
 	);
 	ok(
 		'login.html 取得令牌后才跳转',
 		/if \(!token\)[\s\S]*?return;/.test(login.text) &&
-			/localStorage\.setItem[\s\S]*?window\.location\.href = 'panel\.html'/.test(login.text)
+			/localStorage\.setItem[\s\S]*?window\.location\.href = panelUrl\(\)/.test(login.text)
+	);
+	ok(
+		'login.html 按站点跳转到后台',
+		/MYTSA_SITE_SCOPE/.test(login.text) && /panel\.html\?mytsa_scope=/.test(login.text)
 	);
 	ok(
 		'login.html 引入请求与主题模块入口',
@@ -295,6 +307,26 @@ try {
 		/<meta\s+name="referrer"[^>]*no-referrer/i.test(login.text)
 	);
 	ok('login.html 与后台页面资源隔离', !/(?:theme\/admin|component\/login)\//.test(login.text));
+	ok(
+		'website.html 提供多站点中转入口',
+		/<meta\s+name="robots"[^>]*noindex/i.test(website.text) &&
+			/<meta\s+name="referrer"[^>]*no-referrer/i.test(website.text) &&
+			/theme\/website\/css\/website\.css/.test(website.text) &&
+			/id="website-list"/.test(website.text) &&
+			/api\/websites\.json/.test(website.text) &&
+			/panel\.html\?mytsa_scope=/.test(website.text),
+		'站点列表页缺少中转所需结构或资源'
+	);
+	ok(
+		'websites.json 提供可用站点',
+		websitesResponse.status === 200 &&
+			Array.isArray(websitesData) &&
+			websitesData.length >= 2 &&
+			websitesData.every(
+				(site) => site && site.name && site.scope && /^[a-z0-9_-]+$/i.test(site.scope)
+			),
+		'站点数据不是有效数组或站点 scope 非法'
+	);
 	ok(
 		'login.html 复用后台主题开关与状态',
 		/id="ID-header-theme-mode-nav"/.test(login.text) &&
@@ -520,6 +552,7 @@ try {
 	const pageSources = [
 		{ page: '/panel.html', html: index.text },
 		{ page: '/login.html', html: login.text },
+		{ page: '/website.html', html: website.text },
 	];
 
 	for (const page of pages.slice(2)) {
@@ -655,6 +688,12 @@ try {
 			/MYTSA_AUTH_STORAGE_KEY/.test(requestConfig.text) &&
 			!/REQUEST_GLOBAL_DEFAULTS/.test(requestConfig.text),
 		`HTTP ${requestConfig.status}`
+	);
+	ok(
+		'request.config.js 按站点隔离令牌键',
+		/MYTSA_SITE_SCOPE/.test(requestConfig.text) &&
+			/mytsa_scope/.test(requestConfig.text) &&
+			/MYTSA_AUTH_STORAGE_KEY/.test(requestConfig.text)
 	);
 	const mytsaBundle = await request(base, '/component/mytsa/css/mytsa.bundle.css');
 	ok('mytsa 合并样式可访问', mytsaBundle.status === 200, `HTTP ${mytsaBundle.status}`);

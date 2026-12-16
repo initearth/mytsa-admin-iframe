@@ -17,6 +17,18 @@
 	var axios = window.axios;
 	window.__MYTSA_AXIOS_CONFIG__ = true;
 
+	// 站点标识由中转页/登录页通过 mytsa_scope 传入，未声明时沿用默认站点
+	function getSiteScope() {
+		try {
+			var search = (window.location && window.location.search) || '';
+			var match = /(?:^|[?&])mytsa_scope=([^&]*)/.exec(search);
+			var scope = match ? decodeURIComponent(match[1]) : 'default';
+			return /^[a-z0-9_-]+$/i.test(scope) ? scope : 'default';
+		} catch (error) {
+			return 'default';
+		}
+	}
+
 	var defaults = {
 		baseURL: '',
 		timeout: 10000,
@@ -27,8 +39,9 @@
 	};
 
 	window.MYTSA_REQUEST_DEFAULTS = defaults;
+	window.MYTSA_SITE_SCOPE = getSiteScope();
 	// 与站点 scope 隔离的令牌键，登录、登出与请求拦截器共用
-	window.MYTSA_AUTH_STORAGE_KEY = 'mytsa:default:mytsa-token';
+	window.MYTSA_AUTH_STORAGE_KEY = 'mytsa:' + window.MYTSA_SITE_SCOPE + ':mytsa-token';
 
 	Object.keys(defaults).forEach(function (key) {
 		axios.defaults[key] = defaults[key];
