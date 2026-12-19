@@ -166,7 +166,7 @@ try {
 			!index.text.includes('theme/admin/js/bootstrap.js')
 	);
 	ok(
-		'panel.html 进入时校验登录令牌',
+		'panel.html 进入时校验登录状态',
 		/http\.get\(['"]\/admin\/me['"]\)/.test(index.text) &&
 			/location\.href\s*=\s*loginUrl\(\)/.test(index.text)
 	);
@@ -266,13 +266,19 @@ try {
 		/<script>[\s\S]*submit\(login\)[\s\S]*<\/script>/.test(login.text)
 	);
 	ok(
-		'login.html 取得令牌后才跳转',
-		/if \(!token\)[\s\S]*?return;/.test(login.text) &&
+		'login.html 按认证模式保存凭据后跳转',
+		/if \(requireToken && !token\)[\s\S]*?return;/.test(login.text) &&
 			/localStorage\.setItem[\s\S]*?window\.location\.href = panelUrl\(\)/.test(login.text)
 	);
 	ok(
 		'login.html 按站点跳转到后台',
 		/MYTSA_SITE_SCOPE/.test(login.text) && /panel\.html\?mytsa_scope=/.test(login.text)
+	);
+	ok(
+		'页面声明认证模式',
+		[login.text, index.text, website.text].every((html) =>
+			/window\.MYTSA_AUTH_MODE\s*=/.test(html)
+		)
 	);
 	ok(
 		'login.html 引入请求与主题模块入口',
@@ -355,7 +361,7 @@ try {
 	);
 	ok(
 		// 登录页不做前端会话守卫：禁止 sessionStorage 与读取 localStorage；
-		// 登录成功后写入令牌（localStorage.setItem，供全局鉴权携带）不受限
+		// token/both 模式写入令牌（localStorage.setItem）不受限，session 模式由 Cookie 承载
 		'login.html 无前端会话代码',
 		!/sessionStorage|data-guard-login/.test(login.text) &&
 			!/localStorage\s*\.\s*(?:get|remove|key|clear)/i.test(login.text)
@@ -377,6 +383,13 @@ try {
 		/api\/mock\/api\.json/.test(requestConfigAsset.text) &&
 			/\/admin\/me/.test(requestConfigAsset.text) &&
 			/\/admin\/login/.test(requestConfigAsset.text)
+	);
+	ok(
+		'request.config.js 支持 token/session/both 认证模式',
+		/['"]token['"]/.test(requestConfigAsset.text) &&
+			/['"]session['"]/.test(requestConfigAsset.text) &&
+			/['"]both['"]/.test(requestConfigAsset.text) &&
+			/\/admin\/logout/.test(requestConfigAsset.text)
 	);
 	ok(
 		'request.config.js 显式拒绝 Mock 失败响应',

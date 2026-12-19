@@ -195,6 +195,9 @@
 		<script src="component/layui/layui.js"></script>
 		<script src="component/axios/axios.min.js"></script>
 		<script src="component/request/request.js"></script>
+		<script>
+			window.MYTSA_AUTH_MODE = 'token';
+		</script>
 		<script src="theme/request/js/request.config.js"></script>
 		<script src="component/mytsa/mytsa.js"></script>
 
@@ -219,7 +222,7 @@
 					});
 				});
 
-				// 进入后台前校验令牌：静态 Mock API 与真实后端均通过 /admin/me 判定
+				// 进入后台前校验登录状态：token / session / both 均通过 /admin/me 判定
 				http.get('/admin/me')
 					.then(function () {
 						admin.render();
@@ -235,13 +238,17 @@
 					});
 
 				admin.logout(function () {
-					try {
-						// 令牌按站点隔离存储，键名与请求配置保持一致
-						localStorage.removeItem(window.MYTSA_AUTH_STORAGE_KEY);
-					} catch (error) {
-						// 存储异常忽略，仍完成登出跳转
-					}
-					window.location.href = loginUrl();
+					http.post('/admin/logout')
+						.catch(function () {})
+						.then(function () {
+							try {
+								// 令牌按站点隔离存储，键名与请求配置保持一致
+								localStorage.removeItem(window.MYTSA_AUTH_STORAGE_KEY);
+							} catch (error) {
+								// 存储异常忽略，仍完成登出跳转
+							}
+							window.location.href = loginUrl();
+						});
 				});
 			});
 		</script>

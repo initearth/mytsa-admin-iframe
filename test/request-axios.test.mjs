@@ -54,9 +54,32 @@ const mockApiData = {
 	dashboard: {},
 };
 
-function loadConfig(token, fetchMock, search = '') {
+function makeDocument() {
+	const cookies = new Map();
+	return {
+		cookies,
+		get cookie() {
+			return Array.from(cookies, ([name, value]) => `${name}=${value}`).join('; ');
+		},
+		set cookie(value) {
+			const pair = String(value).split(';')[0];
+			const separator = pair.indexOf('=');
+			if (separator < 0) return;
+			const name = pair.slice(0, separator).trim();
+			const content = pair.slice(separator + 1).trim();
+			if (/Max-Age=0/i.test(value)) {
+				cookies.delete(name);
+			} else {
+				cookies.set(name, content);
+			}
+		},
+	};
+}
+
+function loadConfig(token, fetchMock, search = '', authMode = 'token') {
 	const axios = makeAxiosStub();
 	const store = new Map();
+	const document = makeDocument();
 	const match = /(?:^|[?&])mytsa_scope=([^&]*)/.exec(search);
 	let scope = match ? decodeURIComponent(match[1]) : 'default';
 	if (!/^[a-z0-9_-]+$/i.test(scope)) {
@@ -66,7 +89,8 @@ function loadConfig(token, fetchMock, search = '') {
 		store.set(`mytsa:${scope}:mytsa-token`, token);
 	}
 	const sandbox = {
-		window: { axios, location: { search } },
+		window: { axios, location: { search }, MYTSA_AUTH_MODE: authMode },
+		document,
 		localStorage: {
 			getItem: (key) => (store.has(key) ? store.get(key) : null),
 		},
@@ -76,10 +100,12 @@ function loadConfig(token, fetchMock, search = '') {
 		TextDecoder,
 		btoa,
 		atob,
+		encodeURIComponent,
+		decodeURIComponent,
 	};
 	vm.createContext(sandbox);
 	vm.runInContext(configSource, sandbox, { filename: 'request.config.js' });
-	return { axios, window: sandbox.window };
+	return { axios, window: sandbox.window, document };
 }
 
 describe('request axios 入口', () => {
@@ -225,6 +251,92 @@ describe('request axios 全局配置', () => {
 		const result = axios.requestInterceptors[0](config);
 		assert.equal(result.headers.authorization, 'Custom x');
 		assert.equal(result.headers.Authorization, undefined);
+	});
+
+	it('未知认证模式回退到 token', () => {
+		const { axios, window } = loadConfig('abc123', undefined, '', 'unknown');
+		assert.equal(window.MYTSA_AUTH_MODE, 'token');
+		assert.equal(axios.defaults.withCredentials, false);
+		const config = { headers: {} };
+		axios.requestInterceptors[0](config);
+		assert.equal(config.headers.Authorization, 'Bearer abc123');
+	});
+
+	it('session 模式开启凭据发送且不注入令牌', () => {
+		const { axios } = loadConfig('abc123', undefined, '', 'session');
+		assert.equal(axios.defaults.withCredentials, true);
+		const config = { headers: {} };
+		axios.requestInterceptors[0](config);
+		assert.equal(config.headers.Authorization, undefined);
+		assert.equal(config.withCredentials, true);
+	});
+
+	it('both 模式同时携带令牌与 Cookie', () => {
+		const { axios } = loadConfig('abc123', undefined, '', 'both');
+		assert.equal(axios.defaults.withCredentials, true);
+		const config = { headers: {} };
+		axios.requestInterceptors[0](config);
+		assert.equal(config.headers.Authorization, 'Bearer abc123');
+		assert.equal(config.withCredentials, true);
+	});
+
+	it('session 模式 Mock 登录写入 Cookie 并通过 Cookie 校验', async () => {
+		const { axios, document } = loadConfig('', makeFetchMock(mockApiData), '', 'session');
+		const loginConfig = axios.requestInterceptors[0]({
+			url: '/admin/login',
+			method: 'post',
+			data: { username: 'admin', password: 'admin123' },
+			headers: {},
+			meta: { auth: false },
+		});
+		const loginResponse = await loginConfig.adapter(loginConfig);
+		assert.equal(loginResponse.status, 200);
+		assert.equal(loginResponse.data.data.token, undefined);
+		assert.match(document.cookie, /mytsa%3Adefault%3Amytsa-session=/);
+
+		const meConfig = axios.requestInterceptors[0]({ url: '/admin/me', headers: {} });
+		const meResponse = await meConfig.adapter(meConfig);
+		assert.equal(meResponse.status, 200);
+		assert.equal(meResponse.data.data.username, 'admin');
+	});
+
+	it('both 模式任一凭据有效即通过', async () => {
+		const { axios } = loadConfig('invalid-token', makeFetchMock(mockApiData), '', 'both');
+		const loginConfig = axios.requestInterceptors[0]({
+			url: '/admin/login',
+			method: 'post',
+			data: { username: 'admin', password: 'admin123' },
+			headers: {},
+			meta: { auth: false },
+		});
+		await loginConfig.adapter(loginConfig);
+
+		const meConfig = axios.requestInterceptors[0]({ url: '/admin/me', headers: {} });
+		assert.equal(meConfig.headers.Authorization, 'Bearer invalid-token');
+		const meResponse = await meConfig.adapter(meConfig);
+		assert.equal(meResponse.status, 200);
+		assert.equal(meResponse.data.data.username, 'admin');
+	});
+
+	it('Mock 退出登录清除 session Cookie', async () => {
+		const { axios, document } = loadConfig('', makeFetchMock(mockApiData), '', 'session');
+		const loginConfig = axios.requestInterceptors[0]({
+			url: '/admin/login',
+			method: 'post',
+			data: { username: 'admin', password: 'admin123' },
+			headers: {},
+			meta: { auth: false },
+		});
+		await loginConfig.adapter(loginConfig);
+		assert.match(document.cookie, /mytsa%3Adefault%3Amytsa-session=/);
+
+		const logoutConfig = axios.requestInterceptors[0]({
+			url: '/admin/logout',
+			method: 'post',
+			headers: {},
+		});
+		await logoutConfig.adapter(logoutConfig);
+		assert.doesNotMatch(document.cookie, /mytsa%3Adefault%3Amytsa-session=/);
 	});
 
 	it('响应拦截器解包 success 信封', () => {

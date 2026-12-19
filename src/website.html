@@ -63,6 +63,9 @@
 		<script src="component/layui/layui.js"></script>
 		<script src="component/axios/axios.min.js"></script>
 		<script src="component/request/request.js"></script>
+		<script>
+			window.MYTSA_AUTH_MODE = 'token';
+		</script>
 		<script src="theme/request/js/request.config.js"></script>
 		<script src="component/mytsa/mytsa.js"></script>
 		<script>
@@ -96,12 +99,22 @@
 						return theme.render(themeFallback, { styleTarget: 'stylesheet' });
 					});
 
-				function hasSession(siteScope) {
+				function hasCredential(siteScope) {
 					try {
-						return Boolean(localStorage.getItem('mytsa:' + siteScope + ':mytsa-token'));
+						if (localStorage.getItem('mytsa:' + siteScope + ':mytsa-token')) {
+							return true;
+						}
 					} catch (error) {
-						return false;
+						// 存储不可用时继续检查 Cookie
 					}
+					var name = encodeURIComponent('mytsa:' + siteScope + ':mytsa-session') + '=';
+					var parts = String(document.cookie || '').split(';');
+					for (var i = 0; i < parts.length; i += 1) {
+						if (parts[i].trim().indexOf(name) === 0) {
+							return true;
+						}
+					}
+					return false;
 				}
 
 				function renderSites(sites) {
@@ -112,7 +125,7 @@
 					count.textContent = items.length + ' 个站点';
 					items.forEach(function (site) {
 						var siteScope = site.scope || site.id || 'default';
-						var online = hasSession(siteScope);
+						var online = hasCredential(siteScope);
 						var card = document.createElement('a');
 						card.className = 'website-card';
 						card.href = 'panel.html?mytsa_scope=' + encodeURIComponent(siteScope);

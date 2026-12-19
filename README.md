@@ -165,9 +165,18 @@ MyTSA
 
 ## 登录与权限
 
-`login.html` 通过 axios 原生方法向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。账号校验与权限判定由后端服务或网关完成；令牌存储在 `window.MYTSA_AUTH_STORAGE_KEY` 指定的键中，注入与刷新通过 axios 原生拦截器配置。
+`login.html` 通过 axios 原生方法向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。认证模式由 `window.MYTSA_AUTH_MODE` 决定，支持 `token`、`session`、`both` 三种；`both` 表示任一凭据有效即通过。
 
-后台侧栏菜单同样通过请求模块加载（`component/axios` + `component/request`），因此会自动携带全局配置的鉴权头；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
+```html
+<script>
+	window.MYTSA_AUTH_MODE = 'token'; // token | session | both
+</script>
+<script src="theme/request/js/request.config.js"></script>
+```
+
+该变量必须在加载 `request.config.js` 前设置，涉及 `login.html`、`panel.html`、`website.html` 与 `iframe/request.html`。默认值为 `token`：令牌写入 `window.MYTSA_AUTH_STORAGE_KEY` 指定的 localStorage 键，并由 axios 请求拦截器注入 `Authorization: Bearer ...`。`session` 模式不读写令牌，开启 `withCredentials: true`，凭据由服务端 Cookie 承载。`both` 模式同时发送令牌和 Cookie。
+
+后台侧栏菜单同样通过请求模块加载（`component/axios` + `component/request`），因此会自动携带全局配置的凭据；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
 
 ### 前端 Mock API（随项目打包）
 
@@ -184,14 +193,15 @@ npm run build
 Mock 由 `theme/request/js/request.config.js` 中的 axios 适配器提供，接口如下：
 
 - `GET /api/health`：健康检查，无需登录
-- `POST /admin/login`：登录，返回 `{ status: 'success', code: 0, data: { token, ... } }`
-- `GET /admin/me`：当前用户信息，需 `Authorization: Bearer <token>`
+- `POST /admin/login`：登录，返回 `{ status: 'success', code: 0, data: { ... } }`；`token` / `both` 模式返回 `token`，`session` 模式通过 Cookie 承载登录态
+- `GET /admin/me`：当前用户信息，按当前认证模式校验 Bearer 令牌或 Cookie
+- `POST /admin/logout`：退出登录，清除 Mock Cookie；真实后端应同步销毁服务端 Session
 - `GET /api/dashboard`：控制面板首页概览、待办和快捷入口，需登录
 - `GET /api/user.json`：首页表格数据，保持 Layui 的 `{ code, msg, count, data }` 格式
 
-登录成功后签发 `mock.<payload>.<checksum>` 演示令牌，写入 `mytsa:default:mytsa-token` 并以 `Authorization: Bearer ...` 注入。`panel.html` 进入时请求 `/admin/me` 校验令牌；校验失败会清除令牌并跳转登录页。菜单、主题和站点配置仍走 `src/api` 下的静态 JSON。
+`token` / `both` 模式登录成功后签发 `mock.<payload>.<checksum>` 演示令牌，写入 `mytsa:<scope>:mytsa-token` 并以 `Authorization: Bearer ...` 注入。`session` / `both` 模式写入按 scope 隔离的演示 Cookie。`panel.html` 进入时请求 `/admin/me` 校验登录状态；校验失败会清除本地令牌并跳转登录页。菜单、主题和站点配置仍走 `src/api` 下的静态 JSON。
 
-> 演示令牌只用于静态项目完整体验，密钥在前端可见，不具备真实安全意义。生产环境请接入服务端鉴权。
+> 演示令牌与演示 Cookie 只用于静态项目完整体验，密钥在前端可见，不具备真实安全意义。生产环境请接入服务端鉴权，Session Cookie 应使用 `HttpOnly`、`Secure`、`SameSite`，并为 `session` 模式补充 CSRF 防护。
 
 若后续要接入真实后端，在加载 `theme/request/js/request.config.js` 前设置 `window.MYTSA_MOCK_API = false` 即可关闭 Mock。
 

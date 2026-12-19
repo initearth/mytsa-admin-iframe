@@ -17,6 +17,18 @@
 	var axios = window.axios;
 	window.__MYTSA_AXIOS_CONFIG__ = true;
 
+	// 认证模式：token / session / both（both 表示任一凭据有效即通过）
+	function getAuthMode() {
+		var mode = String(window.MYTSA_AUTH_MODE || 'token').toLowerCase();
+		return ['token', 'session', 'both'].indexOf(mode) >= 0 ? mode : 'token';
+	}
+
+	var authMode = getAuthMode();
+	var useToken = authMode === 'token' || authMode === 'both';
+	var useSession = authMode === 'session' || authMode === 'both';
+
+	window.MYTSA_AUTH_MODE = authMode;
+
 	// 站点标识由中转页/登录页通过 mytsa_scope 传入，未声明时沿用默认站点
 	function getSiteScope() {
 		try {
@@ -32,7 +44,7 @@
 	var defaults = {
 		baseURL: '',
 		timeout: 10000,
-		withCredentials: false,
+		withCredentials: useSession,
 		validateStatus: function (status) {
 			return status >= 200 && status < 300;
 		},
@@ -77,6 +89,7 @@
 	var MOCK_PATHS = {
 		'/admin/login': true,
 		'/admin/me': true,
+		'/admin/logout': true,
 		'/api/dashboard': true,
 		'/api/user.json': true,
 		'/api/health': true,
@@ -205,6 +218,77 @@
 		return payload.sub;
 	}
 
+	// 演示用 Cookie Session：真实项目应由后端设置 HttpOnly / Secure Cookie。
+	function sessionCookieName() {
+		return 'mytsa:' + window.MYTSA_SITE_SCOPE + ':mytsa-session';
+	}
+
+	function writeSessionCookie(username) {
+		if (typeof document === 'undefined') {
+			return;
+		}
+		var now = Date.now();
+		var payload = {
+			sub: username,
+			iat: now,
+			exp: now + 60 * 60 * 1000,
+		};
+		var body = utf8ToBase64Url(JSON.stringify(payload));
+		var value = 'session.' + body + '.' + checksum(body + MOCK_TOKEN_SECRET);
+		document.cookie =
+			encodeURIComponent(sessionCookieName()) +
+			'=' +
+			encodeURIComponent(value) +
+			'; Path=/; SameSite=Lax';
+	}
+
+	function readSessionCookie() {
+		if (typeof document === 'undefined') {
+			return '';
+		}
+		var name = encodeURIComponent(sessionCookieName()) + '=';
+		var parts = String(document.cookie || '').split(';');
+		for (var i = 0; i < parts.length; i += 1) {
+			var item = parts[i].trim();
+			if (item.indexOf(name) === 0) {
+				return decodeURIComponent(item.slice(name.length));
+			}
+		}
+		return '';
+	}
+
+	function clearSessionCookie() {
+		if (typeof document === 'undefined') {
+			return;
+		}
+		document.cookie =
+			encodeURIComponent(sessionCookieName()) + '=; Path=/; Max-Age=0; SameSite=Lax';
+	}
+
+	function verifySession(value, data) {
+		var text = String(value || '');
+		if (text.indexOf('session.') !== 0) {
+			return null;
+		}
+		var parts = text.split('.');
+		if (parts.length !== 3 || checksum(parts[1] + MOCK_TOKEN_SECRET) !== parts[2]) {
+			return null;
+		}
+		var payload;
+		try {
+			payload = JSON.parse(base64UrlToUtf8(parts[1]));
+		} catch (error) {
+			return null;
+		}
+		if (!payload || !payload.sub || !data.accounts || !data.accounts[payload.sub]) {
+			return null;
+		}
+		if (!payload.exp || payload.exp <= Date.now()) {
+			return null;
+		}
+		return payload.sub;
+	}
+
 	function parseBody(data) {
 		if (!data) {
 			return {};
@@ -306,21 +390,39 @@
 					name: account.name,
 					group: account.group,
 				};
+				var result = {
+					tokenType: 'Bearer',
+					expiresIn: 3600,
+					user: user,
+				};
+				if (useToken) {
+					result.token = createToken(username);
+				}
+				if (useSession) {
+					writeSessionCookie(username);
+				}
 				return makeResponse(config, 200, {
 					status: 'success',
 					code: 0,
 					message: '登录成功',
-					data: {
-						token: createToken(username),
-						tokenType: 'Bearer',
-						expiresIn: 3600,
-						user: user,
-					},
+					data: result,
+				});
+			}
+
+			if (url === '/admin/logout' && method === 'post') {
+				clearSessionCookie();
+				return makeResponse(config, 200, {
+					status: 'success',
+					code: 0,
+					message: '退出成功',
+					data: null,
 				});
 			}
 
 			if (url === '/admin/me' || url === '/api/dashboard' || url === '/api/user.json') {
-				var subject = verifyToken(getBearer(config), data);
+				var tokenSubject = useToken ? verifyToken(getBearer(config), data) : null;
+				var sessionSubject = useSession ? verifySession(readSessionCookie(), data) : null;
+				var subject = tokenSubject || sessionSubject;
 				if (!subject) {
 					return rejectResponse(config, 401, '登录状态无效或已过期');
 				}
@@ -358,19 +460,24 @@
 		});
 	}
 
-	// 全局令牌鉴权：单次配置传 meta: { auth: false } 可跳过
+	// 全局鉴权：单次配置传 meta: { auth: false } 可跳过
 	axios.interceptors.request.use(function (config) {
 		var meta = config.meta || {};
 		if (meta.auth !== false) {
-			var token = readToken();
-			if (token && !hasAuthHeader(config.headers)) {
-				var value = 'Bearer ' + token;
-				if (config.headers && typeof config.headers.set === 'function') {
-					config.headers.set('Authorization', value);
-				} else {
-					config.headers = config.headers || {};
-					config.headers.Authorization = value;
+			if (useToken) {
+				var token = readToken();
+				if (token && !hasAuthHeader(config.headers)) {
+					var value = 'Bearer ' + token;
+					if (config.headers && typeof config.headers.set === 'function') {
+						config.headers.set('Authorization', value);
+					} else {
+						config.headers = config.headers || {};
+						config.headers.Authorization = value;
+					}
 				}
+			}
+			if (useSession && config.withCredentials !== true) {
+				config.withCredentials = true;
 			}
 		}
 		if (mockEnabled && isMockEndpoint(config.url)) {

@@ -208,41 +208,52 @@ axios
 
 ## 鉴权
 
-令牌键统一使用 `window.MYTSA_AUTH_STORAGE_KEY`（字符串），通过 axios 原生拦截器注入与刷新，不需要鉴权插件：
+全局鉴权由 `theme/request/js/request.config.js` 的 axios 拦截器完成，支持三种模式：
+
+| 模式 | 配置值    | 前端行为                                                                      | 后端校验           |
+| ---- | --------- | ----------------------------------------------------------------------------- | ------------------ |
+| 令牌 | `token`   | 从 `window.MYTSA_AUTH_STORAGE_KEY` 读取令牌，注入 `Authorization: Bearer ...` | 校验 Bearer 令牌   |
+| 会话 | `session` | 不读写令牌，开启 `withCredentials: true`，由浏览器携带 Cookie                 | 校验服务端 Session |
+| 两者 | `both`    | 同时携带令牌和 Cookie                                                         | 任一有效即通过     |
+
+模式必须在加载 `request.config.js` 前声明，默认值为 `token`：
+
+```html
+<script>
+	window.MYTSA_AUTH_MODE = 'session';
+</script>
+<script src="theme/request/js/request.config.js"></script>
+```
+
+需要设置 `window.MYTSA_AUTH_MODE` 的页面：`login.html`、`panel.html`、`website.html` 与 `iframe/request.html`。
+
+业务侧仍使用统一接口：
+
+- `POST /admin/login`：`token` / `both` 模式返回 `token`，`session` 模式只依赖 Cookie
+- `GET /admin/me`：进入后台前校验登录状态，失败返回 401
+- `POST /admin/logout`：退出登录，前端会清除本地令牌并跳转登录页
+
+`token` 成功后写入 `localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token)`；`session` 模式下登录页不要求返回令牌，也不写 localStorage。请求拦截器统一处理凭据注入：
 
 ```js
-var tokenKey = window.MYTSA_AUTH_STORAGE_KEY;
-var api = axios.create();
-
-api.interceptors.request.use(function (config) {
-	var token = localStorage.getItem(tokenKey);
-	if (token) {
-		config.headers.Authorization = 'Bearer ' + token;
+axios.interceptors.request.use(function (config) {
+	var meta = config.meta || {};
+	if (meta.auth !== false) {
+		if (useToken) {
+			var token = readToken();
+			if (token && !hasAuthHeader(config.headers)) {
+				config.headers.Authorization = 'Bearer ' + token;
+			}
+		}
+		if (useSession) {
+			config.withCredentials = true;
+		}
 	}
 	return config;
 });
-
-api.interceptors.response.use(undefined, function (error) {
-	var config = error.config;
-	if (
-		!axios.isAxiosError(error) ||
-		!error.response ||
-		error.response.status !== 401 ||
-		!config ||
-		config._retry
-	) {
-		return Promise.reject(error);
-	}
-	config._retry = true;
-	return axios.post('/auth/refresh').then(function (response) {
-		localStorage.setItem(tokenKey, response.data.token);
-		config.headers.Authorization = 'Bearer ' + response.data.token;
-		return api(config);
-	});
-});
 ```
 
-登录成功后把令牌写入 `localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token)`；401 时在响应拦截器里刷新并重试原请求。
+接入真实后端时，在加载 `request.config.js` 前设置 `window.MYTSA_MOCK_API = false`。Session Cookie 必须由后端设置 `HttpOnly`、`Secure`、`SameSite`；跨域时后端需要返回 `Access-Control-Allow-Credentials: true` 且不能将 `Access-Control-Allow-Origin` 设为 `*`。
 
 ## 响应信封
 
