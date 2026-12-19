@@ -25,6 +25,38 @@ export const SCHEME_META_FIELDS = [
 ];
 export const SCHEME_DARK_FIELDS = ['color', 'maskColor', 'headerBg', 'sidebarBg', 'cardBg'];
 
+// 将分组 theme.json 展开为校验使用的扁平结构，同时兼容旧版扁平配置。
+export function expandColor(color) {
+	if (!color) return color;
+	if (typeof color.side === 'string') return color;
+
+	const global = color.global || {};
+	const header = color.header || {};
+	const tabs = color.tabs || {};
+	const side = color.side || {};
+	const body = color.body || {};
+	const dark = color.dark || color.darkConfig || {};
+
+	return {
+		...color,
+		side: side.bg,
+		selected: global.selected,
+		logo: side.logo,
+		header: header.bg,
+		headerText: header.text,
+		tab: tabs.bg,
+		body: body.bg,
+		shades: global.shades,
+		color: global.color,
+		maskColor: global.maskColor,
+		headerBg: header.skinBg,
+		sidebarBg: side.skinBg,
+		cardBg: body.cardBg,
+		darkConfig: dark,
+		defaultLayout: global.defaultLayout,
+	};
+}
+
 const REFERENCE_PATTERN = {
 	html: /\b(?:src|href)\s*=\s*["']([^"']+)["']/gi,
 	css: /url\(\s*(['"]?)([^'")]*)\1\s*\)/gi,
@@ -80,7 +112,8 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 	}
 
 	const colorIds = new Set();
-	for (const [index, color] of colors.entries()) {
+	for (const [index, rawColor] of colors.entries()) {
+		const color = expandColor(rawColor);
 		if (!color.id || !color.selected) {
 			errors.push(`${colorsPath} 的 colors[${index}] 缺少 id 或 selected`);
 		}

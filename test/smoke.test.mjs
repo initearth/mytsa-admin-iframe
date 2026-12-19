@@ -10,6 +10,7 @@ import {
 	validateThemeConfig,
 	validateColorList,
 	validateRuntimeConfig,
+	expandColor,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
 	SCHEME_META_FIELDS,
@@ -75,7 +76,7 @@ describe('菜单数据', () => {
 describe('主题配置', () => {
 	it('结构合法且主键、label 唯一', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = await readJson(config.colors.data);
+		const colors = (await readJson(config.colors.data)).map(expandColor);
 		const errors = [];
 		validateThemeConfig(config, 'api/mytsa.config.json', errors);
 		validateColorList(colors, config.colors.data, errors, config.theme.defaultColor);
@@ -85,7 +86,7 @@ describe('主题配置', () => {
 
 	it('主题模式仅 light/dark，配色方案含完整六色', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = await readJson(config.colors.data);
+		const colors = (await readJson(config.colors.data)).map(expandColor);
 		assert.equal(config.colors.data, 'api/theme.json', '配色数据源应为 api/theme.json');
 		const modes = config.theme.modes;
 		assert.ok(Array.isArray(modes) && modes.length > 0, 'theme.modes 必须是非空数组');
@@ -133,7 +134,7 @@ describe('主题配置', () => {
 
 	it('主题色提供完整色阶', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = await readJson(config.colors.data);
+		const colors = (await readJson(config.colors.data)).map(expandColor);
 		for (const color of colors) {
 			for (const field of ['selected', 'tab', 'header', 'headerText']) {
 				assert.match(
@@ -168,6 +169,36 @@ describe('主题配置', () => {
 				);
 			}
 		}
+	});
+
+	it('分组配色可展开为旧版扁平结构', async () => {
+		const config = await readJson('api/mytsa.config.json');
+		const colors = await readJson(config.colors.data);
+		const grouped = colors[0];
+		const flat = expandColor(grouped);
+
+		assert.equal(flat.side, grouped.side.bg);
+		assert.equal(flat.selected, grouped.global.selected);
+		assert.equal(flat.logo, grouped.side.logo);
+		assert.equal(flat.header, grouped.header.bg);
+		assert.equal(flat.headerText, grouped.header.text);
+		assert.equal(flat.tab, grouped.tabs.bg);
+		assert.equal(flat.body, grouped.body.bg);
+		assert.equal(flat.shades, grouped.global.shades);
+		assert.equal(flat.darkConfig, grouped.dark);
+
+		const legacy = {
+			id: 'legacy',
+			side: '#ffffff',
+			selected: '#000000',
+			logo: '#ffffff',
+			header: '#ffffff',
+			headerText: '#141414',
+			tab: '#ffffff',
+			body: '#f7f7f9',
+			shades: [],
+		};
+		assert.strictEqual(expandColor(legacy), legacy, '旧扁平配置应原样返回');
 	});
 
 	it('首页标签指向存在的页面', async () => {

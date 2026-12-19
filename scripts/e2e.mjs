@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { expandColor } from './lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -473,11 +474,30 @@ try {
 	const configData = parseJson('mytsa.config.json', config.text);
 	const themeResponse = await request(base, '/api/theme.json');
 	ok('api/theme.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
-	const themeData = parseJson('api/theme.json', themeResponse.text);
+	const rawThemeData = parseJson('api/theme.json', themeResponse.text);
+	const themeData = Array.isArray(rawThemeData) ? rawThemeData.map(expandColor) : rawThemeData;
 	ok(
 		'api/theme.json 是非空数组',
 		Boolean(Array.isArray(themeData) && themeData.length > 0),
 		'配色数据不是非空数组'
+	);
+	ok(
+		'api/theme.json 使用分组结构',
+		Array.isArray(rawThemeData) &&
+			rawThemeData.length > 0 &&
+			rawThemeData.every(
+				(color) =>
+					color.global &&
+					typeof color.header === 'object' &&
+					typeof color.tabs === 'object' &&
+					typeof color.side === 'object' &&
+					typeof color.body === 'object' &&
+					typeof color.dark === 'object' &&
+					!('headerText' in color) &&
+					!('tab' in color) &&
+					!('darkConfig' in color)
+			),
+		'配色方案应按 global/header/tabs/side/body/dark 分组'
 	);
 	ok(
 		'菜单与配色配置均指向数据文件',
@@ -1428,6 +1448,14 @@ try {
 	const themeSource = await readFile(
 		resolve(root, 'src', 'component', 'mytsa', 'module', 'theme.js'),
 		'utf8'
+	);
+	ok(
+		'主题模块兼容分组与扁平配色',
+		/function expandColor\(/.test(themeSource) &&
+			/color\.global/.test(themeSource) &&
+			/color\.tabs/.test(themeSource) &&
+			/typeof color\.side === 'string'/.test(themeSource),
+		'主题模块缺少分组配置展开逻辑'
 	);
 	ok(
 		'主题模块按 colors.data 加载配色方案',

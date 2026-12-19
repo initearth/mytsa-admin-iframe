@@ -113,12 +113,47 @@ layui.define(
 			},
 		];
 
+		// 将分组配置展开为运行时字段，同时兼容旧版扁平配置。
+		function expandColor(color) {
+			if (!color) {
+				return color;
+			}
+			if (typeof color.side === 'string') {
+				return color;
+			}
+			var global = color.global || {};
+			var header = color.header || {};
+			var tabs = color.tabs || {};
+			var side = color.side || {};
+			var body = color.body || {};
+			var dark = color.dark || color.darkConfig || {};
+			return Object.assign({}, color, {
+				side: side.bg,
+				selected: global.selected,
+				logo: side.logo,
+				header: header.bg,
+				headerText: header.text,
+				tab: tabs.bg,
+				body: body.bg,
+				shades: global.shades,
+				color: global.color,
+				maskColor: global.maskColor,
+				headerBg: header.skinBg,
+				sidebarBg: side.skinBg,
+				cardBg: body.cardBg,
+				darkConfig: dark,
+				defaultLayout: global.defaultLayout,
+			});
+		}
+
 		function getColorList() {
-			return config && Array.isArray(config.colors) ? config.colors : [];
+			var colors = config && Array.isArray(config.colors) ? config.colors : [];
+			return colors.map(expandColor);
 		}
 
 		// 归一化一套配色方案（colors 每项即完整六位置配色）
 		function normalizeColor(color) {
+			color = expandColor(color);
 			var side = color.side || color.base || DEFAULT_SIDE;
 			var header = color.header || color.selected || DEFAULT_HEADER;
 			return {

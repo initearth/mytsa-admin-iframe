@@ -19,21 +19,23 @@
 
 ## 配色方案
 
-配色方案决定侧栏、主色、LOGO、顶栏、顶栏文字、标签栏六处颜色，以及一组色阶。当前提供 14 组方案：默认青绿、蒂芙尼蓝、爱马仕橙、克莱因蓝、法拉利红、星巴克绿、卡地亚红、摩卡慕斯、莫兰迪、小米橙、微信绿、小红书红、B站、抖音，默认方案为「默认青绿」；浅色模式完整生效，深色模式下文字与强调色继续联动。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
+配色方案决定侧栏、主色、LOGO、顶栏、顶栏文字、标签栏六处颜色，以及一组色阶。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；浅色模式完整生效，深色模式下文字与强调色继续联动。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
 
-配色方案六处颜色：
+配色方案按使用区域分组：
 
-| 字段         | CSS 变量                  | 说明                               |
-| ------------ | ------------------------- | ---------------------------------- |
-| `side`       | `--scheme-side`           | 侧栏背景色                         |
-| `selected`   | `--global-selected-color` | 主色（选中色）                     |
-| `logo`       | `--scheme-logo`           | LOGO 背景色                        |
-| `header`     | `--scheme-header`         | 顶栏背景色                         |
-| `headerText` | `--scheme-header-text`    | 顶栏文字色（缺省按背景色自动计算） |
-| `tab`        | `--scheme-tab`            | 标签栏背景色                       |
-| `shades`     | `--global-color-1` ~ `5`  | 色阶（由浅到深）                   |
+| 分组     | 字段                 | CSS 变量                  | 说明                               |
+| -------- | -------------------- | ------------------------- | ---------------------------------- |
+| `global` | `selected`           | `--global-selected-color` | 主色（选中色）                     |
+| `global` | `shades`             | `--global-color-1` ~ `5`  | 色阶（由浅到深）                   |
+| `header` | `bg`                 | `--scheme-header`         | 顶栏背景色                         |
+| `header` | `text`               | `--scheme-header-text`    | 顶栏文字色（缺省按背景色自动计算） |
+| `tabs`   | `bg`                 | `--scheme-tab`            | 标签栏背景色                       |
+| `side`   | `bg`                 | `--scheme-side`           | 侧栏背景色                         |
+| `side`   | `logo`               | `--scheme-logo`           | LOGO 背景色                        |
+| `body`   | `bg`                 | `--scheme-body-bg`        | 内容区背景色                       |
+| `dark`   | `color/headerBg/...` | —                         | 深色模式下按方案覆盖               |
 
-顶栏文字色优先级：`theme.json[].headerText` > 深色配置中的 `headerText` > 按背景色自动计算（WCAG 相对亮度）。
+顶栏文字色优先级：`theme.json[].header.text` > 深色配置中的 `headerText` > 按背景色自动计算（WCAG 相对亮度）。
 
 ## 背景皮肤
 
