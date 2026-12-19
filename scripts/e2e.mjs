@@ -931,10 +931,16 @@ try {
 		'标签右键菜单未复用左侧菜单配色或交互态 token'
 	);
 	ok(
-		'滚动箭头固定在标签栏最右侧且预留空间正确',
+		'滚动箭头固定在标签栏最右侧、预留空间正确且无底部边框',
 		/\.mytsa-tabs \.layui-tabs-bar \.layui-icon-next\{[^}]*right:0/.test(mytsaBundle.text) &&
-			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*padding-right:40px/.test(mytsaBundle.text),
-		'滚动箭头位置或预留空间不符合预期'
+			/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*padding-right:40px/.test(mytsaBundle.text) &&
+			/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*border-bottom:0/.test(
+				mytsaBundle.text
+			) &&
+			!/\.mytsa-tabs \.layui-tabs-bar \.layui-icon-(?:prev|next)\{[^}]*border-bottom/.test(
+				mytsaBundle.text
+			),
+		'滚动箭头位置、预留空间或底部边框不符合预期'
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
@@ -1514,6 +1520,13 @@ try {
 		'标签滚动容器四边无边框',
 		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border:0/.test(mytsaBundle.text),
 		'标签滚动容器仍保留边框'
+	);
+	ok(
+		'content-header 顶部边框已启用',
+		/\.mytsa-tabs \.layui-tabs-header\{[^}]*border-top:1px solid var\(--scheme-tab-border\)/.test(
+			mytsaBundle.text
+		),
+		'content-header 顶部边框未启用'
 	);
 	ok(
 		'标签栏边框在明暗模式下均与底色融合',

@@ -41,6 +41,7 @@
 
 .mytsa-tabs .layui-tabs-header {
 	height: 100%;
+	border-top: 1px solid var(--scheme-tab-border);
 }
 
 /* 顶栏式 hover 滑动色条 */
@@ -138,6 +139,7 @@
 	line-height: var(--mytsa-tab-height, 42px);
 	width: 40px;
 	border: 1px solid var(--scheme-tab-border);
+	border-bottom: 0;
 	background-color: var(--scheme-tab);
 	box-shadow: none;
 	color: var(--scheme-tab-text);
