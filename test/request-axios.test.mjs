@@ -76,7 +76,7 @@ function makeDocument() {
 	};
 }
 
-function loadConfig(token, fetchMock, search = '', authMode = 'token') {
+function loadConfig(token, fetchMock, search = '', authMode = 'both') {
 	const axios = makeAxiosStub();
 	const store = new Map();
 	const document = makeDocument();
@@ -146,15 +146,24 @@ describe('request axios 入口', () => {
 });
 
 describe('request axios 全局配置', () => {
-	it('写入基础默认值并暴露令牌键', () => {
+	it('未配置时默认采用 both 并暴露令牌键', () => {
 		const { axios, window } = loadConfig('');
+		assert.equal(window.MYTSA_AUTH_MODE, 'both');
 		assert.equal(axios.defaults.baseURL, '');
 		assert.equal(axios.defaults.timeout, 10000);
-		assert.equal(axios.defaults.withCredentials, false);
+		assert.equal(axios.defaults.withCredentials, true);
 		assert.equal(axios.defaults.validateStatus(299), true);
 		assert.equal(axios.defaults.validateStatus(500), false);
 		assert.equal(axios.defaults.headers.common['X-Requested-With'], 'XMLHttpRequest');
 		assert.equal(window.MYTSA_AUTH_STORAGE_KEY, 'mytsa:default:mytsa-token');
+	});
+
+	it('token 模式保持 withCredentials false 并注入令牌', () => {
+		const { axios } = loadConfig('abc123', undefined, '', 'token');
+		assert.equal(axios.defaults.withCredentials, false);
+		const config = { headers: {} };
+		axios.requestInterceptors[0](config);
+		assert.equal(config.headers.Authorization, 'Bearer abc123');
 	});
 
 	it('按站点 scope 隔离令牌键', () => {
@@ -253,10 +262,10 @@ describe('request axios 全局配置', () => {
 		assert.equal(result.headers.Authorization, undefined);
 	});
 
-	it('未知认证模式回退到 token', () => {
+	it('未知认证模式回退到 both', () => {
 		const { axios, window } = loadConfig('abc123', undefined, '', 'unknown');
-		assert.equal(window.MYTSA_AUTH_MODE, 'token');
-		assert.equal(axios.defaults.withCredentials, false);
+		assert.equal(window.MYTSA_AUTH_MODE, 'both');
+		assert.equal(axios.defaults.withCredentials, true);
 		const config = { headers: {} };
 		axios.requestInterceptors[0](config);
 		assert.equal(config.headers.Authorization, 'Bearer abc123');

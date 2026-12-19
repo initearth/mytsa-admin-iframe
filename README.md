@@ -167,14 +167,16 @@ MyTSA
 
 `login.html` 通过 axios 原生方法向 `/admin/login` 提交表单，成功后跳转到 `panel.html`。认证模式由 `window.MYTSA_AUTH_MODE` 决定，支持 `token`、`session`、`both` 三种；`both` 表示任一凭据有效即通过。
 
+不配置时默认采用 `both`。如需覆盖，必须在加载 `request.config.js` 前声明：
+
 ```html
 <script>
-	window.MYTSA_AUTH_MODE = 'token'; // token | session | both
+	window.MYTSA_AUTH_MODE = 'session'; // token | session | both
 </script>
 <script src="theme/request/js/request.config.js"></script>
 ```
 
-该变量必须在加载 `request.config.js` 前设置，涉及 `login.html`、`panel.html`、`website.html` 与 `iframe/request.html`。默认值为 `token`：令牌写入 `window.MYTSA_AUTH_STORAGE_KEY` 指定的 localStorage 键，并由 axios 请求拦截器注入 `Authorization: Bearer ...`。`session` 模式不读写令牌，开启 `withCredentials: true`，凭据由服务端 Cookie 承载。`both` 模式同时发送令牌和 Cookie。
+`token` 模式将令牌写入 `window.MYTSA_AUTH_STORAGE_KEY` 指定的 localStorage 键，并由 axios 请求拦截器注入 `Authorization: Bearer ...`。`session` 模式不读写令牌，开启 `withCredentials: true`，凭据由服务端 Cookie 承载。默认的 `both` 模式同时发送令牌和 Cookie，任一有效即通过。
 
 后台侧栏菜单同样通过请求模块加载（`component/axios` + `component/request`），因此会自动携带全局配置的凭据；未引入请求组件时菜单回退到 `jQuery.ajax`，组件仍可独立使用。`admin.getConfiguration()` 返回本次加载的 `mytsa.config` 配置（未加载时为空对象），供业务模块读取站点配置。
 

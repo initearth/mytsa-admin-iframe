@@ -19,8 +19,8 @@
 
 	// 认证模式：token / session / both（both 表示任一凭据有效即通过）
 	function getAuthMode() {
-		var mode = String(window.MYTSA_AUTH_MODE || 'token').toLowerCase();
-		return ['token', 'session', 'both'].indexOf(mode) >= 0 ? mode : 'token';
+		var mode = String(window.MYTSA_AUTH_MODE || 'both').toLowerCase();
+		return ['token', 'session', 'both'].indexOf(mode) >= 0 ? mode : 'both';
 	}
 
 	var authMode = getAuthMode();

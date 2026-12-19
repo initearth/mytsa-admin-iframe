@@ -275,9 +275,9 @@ try {
 		/MYTSA_SITE_SCOPE/.test(login.text) && /panel\.html\?mytsa_scope=/.test(login.text)
 	);
 	ok(
-		'页面声明认证模式',
-		[login.text, index.text, website.text].every((html) =>
-			/window\.MYTSA_AUTH_MODE\s*=/.test(html)
+		'页面未覆盖认证模式',
+		[login.text, index.text, website.text].every(
+			(html) => !/window\.MYTSA_AUTH_MODE\s*=/.test(html)
 		)
 	);
 	ok(

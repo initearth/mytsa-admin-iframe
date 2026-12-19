@@ -216,7 +216,7 @@ axios
 | 会话 | `session` | 不读写令牌，开启 `withCredentials: true`，由浏览器携带 Cookie                 | 校验服务端 Session |
 | 两者 | `both`    | 同时携带令牌和 Cookie                                                         | 任一有效即通过     |
 
-模式必须在加载 `request.config.js` 前声明，默认值为 `token`：
+不配置时默认值为 `both`。如需覆盖，必须在加载 `request.config.js` 前声明：
 
 ```html
 <script>
@@ -225,7 +225,7 @@ axios
 <script src="theme/request/js/request.config.js"></script>
 ```
 
-需要设置 `window.MYTSA_AUTH_MODE` 的页面：`login.html`、`panel.html`、`website.html` 与 `iframe/request.html`。
+如需覆盖默认模式，可在 `login.html`、`panel.html`、`website.html` 与 `iframe/request.html` 中设置 `window.MYTSA_AUTH_MODE`。
 
 业务侧仍使用统一接口：
 
