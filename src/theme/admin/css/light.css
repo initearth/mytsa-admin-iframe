@@ -13,12 +13,13 @@
 	/* 配色方案 */
 	--scheme-side: #ffffff;
 	--scheme-header: #ffffff;
-	--scheme-tab: #e8e9ed;
+	--scheme-tab: #ffffff;
 	--scheme-logo: #171922;
 	--scheme-logo-text: #e8e9ed;
 	--scheme-side-text: #1a1a1a;
 	--scheme-header-text: #141414;
-	--scheme-tab-text: #1a1a1a;
+	--scheme-tab-text: #24262f;
+	--scheme-tab-active-text: #24262f;
 	--scheme-tab-border: rgba(0, 0, 0, 0.05);
 	--scheme-body-bg: #f7f7f9;
 	--scheme-card-bg: #ffffff;

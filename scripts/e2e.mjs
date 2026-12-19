@@ -842,7 +842,7 @@ try {
 			/\.mytsa-tabs \.layui-tabs-header \.layui-this\{[^}]*background-color:transparent/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this,\.mytsa-tabs \.layui-tabs-header \.layui-this \.title\{color:var\(--global-selected-color\)\}/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this,\.mytsa-tabs \.layui-tabs-header \.layui-this \.title\{color:var\(--scheme-tab-active-text/.test(
 				mytsaBundle.text
 			) &&
 			/--scheme-tab-border/.test(mytsaBundle.text),
@@ -882,17 +882,17 @@ try {
 		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close\{[^}]*color:var\(--scheme-tab-text\)/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--global-selected-color\)\}/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--scheme-tab-active-text/.test(
 				mytsaBundle.text
 			),
-		'关闭标签图标默认色或激活态主色不符合预期'
+		'关闭标签图标默认色或激活态文字 token 不符合预期'
 	);
 	ok(
-		'关闭标签图标 hover 使用主色淡底与主色图标',
-		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--global-selected-color\) 12%,transparent\)/.test(
+		'关闭标签图标 hover 使用激活态文字淡底与同色图标',
+		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--scheme-tab-active-text/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--global-selected-color\)/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--scheme-tab-active-text/.test(
 				mytsaBundle.text
 			),
 		'关闭标签图标 hover 背景或图标色不符合预期'
@@ -902,10 +902,10 @@ try {
 		/\.mytsa-tabs \.layui-tabs-header \.mytsa-tab-page-active\{[^}]*margin-right:6px/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.mytsa-tab-page-active\{background-color:var\(--global-selected-color\)!important\}/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.mytsa-tab-page-active\{background-color:var\(--scheme-tab-active-text/.test(
 				mytsaBundle.text
 			),
-		'标签页激活圆点间距或主色缺失'
+		'标签页激活圆点间距或激活态文字 token 缺失'
 	);
 	ok(
 		'标签右键菜单参考左侧菜单配色与交互态 token',
@@ -1048,7 +1048,9 @@ try {
 			/--scheme-logo:\s*#171922\b/i.test(adminBundle.text) &&
 			/--scheme-logo-text:\s*#E8E9ED\b/i.test(adminBundle.text) &&
 			/--scheme-header:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-tab:\s*#E8E9ED\b/i.test(adminBundle.text) &&
+			/--scheme-tab:\s*#FFFFFF\b/i.test(adminBundle.text) &&
+			/--scheme-tab-text:\s*#24262F\b/i.test(adminBundle.text) &&
+			/--scheme-tab-active-text:\s*#24262F\b/i.test(adminBundle.text) &&
 			/--scheme-header-text:\s*#141414\b/i.test(adminBundle.text) &&
 			/--scheme-selected-bg:\s*#E8E9ED\b/i.test(adminBundle.text) &&
 			/--scheme-selected-fg:\s*#24262F\b/i.test(adminBundle.text),
@@ -1101,11 +1103,15 @@ try {
 				sideTextThemeSource
 			) &&
 			/var logo = current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
-			/var tab = current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(sideTextThemeSource) &&
+			/var tab = darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(
+				sideTextThemeSource
+			) &&
 			/current\.logoText \|\| getSurfaceTextColor\(logo,\s*shades\)/.test(
 				sideTextThemeSource
 			) &&
-			/getSurfaceTextColor\(tab,\s*shades,\s*forceLightTab\)/.test(sideTextThemeSource) &&
+			/var tabText =\s*selected \|\|/.test(sideTextThemeSource) &&
+			/var tabText =\s*primary \|\|/.test(sideTextThemeSource) &&
+			/var tabActiveText = tabText/.test(sideTextThemeSource) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
 				sideTextThemeSource
@@ -1621,25 +1627,27 @@ try {
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
-		'暗黑模式仅作用于 iframe，后台外壳保持浅色',
+		'暗黑模式作用于 iframe 与标签栏，后台其余外壳保持浅色',
 		!configData.theme?.dark &&
 			!/theme\.dark|getDarkPalette|DARK_SURFACE_FALLBACK|root\.classList\.toggle\(['"]dark['"]/.test(
 				themeSource
 			) &&
 			/root\.classList\.remove\(['"]dark['"]\)/.test(themeSource) &&
+			/darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
 			/payload\.mode = isDarkScheme\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
 			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
 			/:root\.dark/.test(darkCss.text) &&
 			/loadDarkStyles\(\)/.test(iframeSource) &&
 			!/html\.dark/.test(adminBundle.text),
-		'后台外壳仍随暗黑模式变色或 iframe 暗色同步缺失'
+		'标签栏未随暗黑模式切换或 iframe 暗色同步缺失'
 	);
 	ok(
 		'四区文字色由配色方案 token 驱动',
 		/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
 			/color:var\(--scheme-logo-text/.test(adminBundle.text) &&
 			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
-			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text),
+			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text) &&
+			/color:var\(--scheme-tab-active-text/.test(mytsaBundle.text),
 		'侧栏、LOGO、顶栏或标签栏文字未接入配色 token'
 	);
 	ok(
@@ -1650,12 +1658,14 @@ try {
 		'侧栏或顶栏底色仍随 dark 强调色变化或残留自定义配色'
 	);
 	ok(
-		'标签栏底色取配色浅色，暗黑模式仅影响 iframe',
-		/var tab = current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+		'标签栏底色随主题模式切换，文字色取配色主色',
+		/var tab = darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+			/var tabText =\s*selected \|\|/.test(themeSource) &&
+			/var tabText =\s*primary \|\|/.test(themeSource) &&
+			/var tabActiveText = tabText/.test(themeSource) &&
 			/var logo = current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
-			/forceLightTab = false/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),
-		'标签栏或 LOGO 底色仍随主题模式变化'
+		'标签栏底色或文字色未按明暗模式与配色主色拆分'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');

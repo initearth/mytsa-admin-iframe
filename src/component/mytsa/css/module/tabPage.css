@@ -95,7 +95,7 @@
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this .mytsa-tab-page-active {
-	background-color: var(--global-selected-color) !important;
+	background-color: var(--scheme-tab-active-text, var(--global-selected-color)) !important;
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this {
@@ -104,7 +104,7 @@
 
 .mytsa-tabs .layui-tabs-header .layui-this,
 .mytsa-tabs .layui-tabs-header .layui-this .title {
-	color: var(--global-selected-color);
+	color: var(--scheme-tab-active-text, var(--global-selected-color));
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close {
@@ -117,13 +117,17 @@
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this .layui-tabs-close {
-	color: var(--global-selected-color);
+	color: var(--scheme-tab-active-text, var(--global-selected-color));
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:hover,
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:focus-visible {
-	background-color: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
-	color: var(--global-selected-color);
+	background-color: color-mix(
+		in srgb,
+		var(--scheme-tab-active-text, var(--global-selected-color)) 12%,
+		transparent
+	);
+	color: var(--scheme-tab-active-text, var(--global-selected-color));
 	transform: scale(1.1);
 }
 

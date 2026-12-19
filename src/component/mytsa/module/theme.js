@@ -621,7 +621,9 @@ layui.define(
 		function applyScheme(scheme) {
 			var side = scheme.side || DEFAULT_SIDE;
 			var header = scheme.header || DEFAULT_HEADER;
-			var tab = scheme.tab || header;
+			// 标签栏底色由主题模式决定，配色方案只影响文字色
+			var darkTab = isDarkScheme();
+			var tab = darkTab ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
 			var logo = scheme.logoBg || scheme.logo || side;
 			var darkContent = !isLightColor(tab);
 			var darkSide = !isLightColor(side);
@@ -630,9 +632,15 @@ layui.define(
 			var sideText = getSurfaceTextColor(side, shades);
 			var logoText = scheme.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getHeaderTextColor(scheme, header, scheme);
-			var tabText = getContrastText(tab, shades);
 			var selected =
 				scheme.selected || style.getPropertyValue('--global-selected-color').trim();
+			// 标签栏文字固定使用当前方案主色，仅在缺少主色时回退到色阶对比色
+			var tabText =
+				selected ||
+				(darkTab
+					? shades[0] || getContrastText(tab, shades, true)
+					: shades[3] || getContrastText(tab, shades));
+			var tabActiveText = tabText;
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-tab', tab);
@@ -641,6 +649,7 @@ layui.define(
 			style.setProperty('--scheme-side-text', sideText);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab-text', tabText);
+			style.setProperty('--scheme-tab-active-text', tabActiveText);
 			var selectedText = getContrastText(selected, shades);
 			var selectedBg = shades[0] || tab;
 			style.setProperty('--scheme-selected-text', selectedText);
@@ -785,14 +794,22 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = headerValue !== 'light';
 			var header = getLayoutColor('header', headerValue);
-			// LOGO 使用独立分组配置，标签栏使用配色浅色；暗黑模式不改变后台外壳
+			// LOGO 使用独立分组配置；标签栏底色由主题模式决定，配色只改变文字色
 			var logo = current.logoBg || current.logo || side;
-			var tab = current.tab || LIGHT_LAYOUT_COLOR;
-			var forceLightTab = false;
+			var darkTab = isDarkScheme();
+			var tab = darkTab ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
-			var tabText = getSurfaceTextColor(tab, shades, forceLightTab);
+			var primary =
+				current.selected || computed.getPropertyValue('--global-selected-color').trim();
+			// 标签栏文字固定使用当前方案主色，仅在缺少主色时回退到色阶对比色
+			var tabText =
+				primary ||
+				(darkTab
+					? shades[0] || getContrastText(tab, shades, true)
+					: shades[3] || getContrastText(tab, shades));
+			var tabActiveText = tabText;
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || DEFAULT_HEADER, shades);
 			style.setProperty('--scheme-side', side);
@@ -807,13 +824,14 @@ layui.define(
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab', tab);
 			style.setProperty('--scheme-tab-text', tabText);
+			style.setProperty('--scheme-tab-active-text', tabActiveText);
 			style.setProperty(
 				'--scheme-tab-border',
 				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
 			);
 			setTextVars(contentText, headerText, sideText);
 			// 菜单/顶栏交互态按底色明暗分流：亮底用主题色浅底高亮，深底用白色叠加
-			var selected = computed.getPropertyValue('--global-selected-color').trim();
+			var selected = primary || computed.getPropertyValue('--global-selected-color').trim();
 			style.setProperty(
 				'--menu-hover-bg',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
@@ -1218,7 +1236,7 @@ layui.define(
 			store.set('theme-color-color', color.selected);
 			store.set('theme-color-second', color.tab || '');
 			store.set('theme-color-value', JSON.stringify(color));
-			// 后台外壳始终使用所选配色，暗黑模式只同步给 iframe
+			// 后台外壳使用所选配色，暗黑模式同步给 iframe 与标签栏
 			var scheme = buildEffectiveScheme(color);
 			applyRootMode();
 			applyColor(scheme);
