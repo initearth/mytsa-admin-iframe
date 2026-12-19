@@ -11,11 +11,13 @@
 
 深色模式下：
 
-- 左栏/LOGO 为 `#23292e`、顶栏为 `#141414`、标签栏为 `#1e1e1e`、`layui-body` 背景为 `#1c1b22`，均来自 `theme.dark` 固定配置
+- 左栏/LOGO 为 `#23292e`、顶栏为 `#141414`、标签栏为 `#1e1e1e`、`layui-body` 背景为 `#1c1b22`，均来自 `dark.json` 全局暗色基线
 - 右侧弹出面板固定 `#1f1f1f` 背景；左侧菜单、顶栏与标签栏文字及选中色跟随所选配色
 - 仅调整文字色、边框、选中态，以及 Layui 组件的必要暗色样式
 - iframe 子页浅色样式由 `light.css` 提供并并入首屏样式，暗色样式由 `dark.css` 按需加载；样式就绪后再挂 `.dark` 类并移除 `.light`，避免闪烁
 - 配色方案（包括默认的「默认青绿」）不改写入 iframe 的底色与文字，所有方案在 iframe 内保持一致；仅主色、按钮、进度等强调色继续联动
+
+暗色基线配置位于 `src/api/dark.json`，由 `theme.dark.data` 引用；每个配色方案的 `dark` 分组可按需覆盖其中的背景与强调色。
 
 ## 配色方案
 
@@ -35,7 +37,7 @@
 | `body`   | `bg`                 | `--scheme-body-bg`        | 内容区背景色                       |
 | `dark`   | `color/headerBg/...` | —                         | 深色模式下按方案覆盖               |
 
-顶栏文字色优先级：`theme.json[].header.text` > 深色配置中的 `headerText` > 按背景色自动计算（WCAG 相对亮度）。
+顶栏文字色优先级：`colors.json[].header.text` > 深色配置中的 `headerText` > 按背景色自动计算（WCAG 相对亮度）。
 
 ## 背景皮肤
 
@@ -43,23 +45,32 @@
 
 ### 皮肤配置
 
+皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 的 `theme.skins.data` 引用；每项字段如下：
+
 ```json
 {
 	"id": "01",
 	"label": "皮肤 1",
 	"src": "/theme/skins/01/full.webp",
 	"thumb": "/theme/skins/01/thumb.webp",
-	"opacity": 15,
+	"opacity": {
+		"side": 15,
+		"header": 15,
+		"body": 15,
+		"iframe": 15
+	},
 	"mask": "rgba(0, 0, 0, 0.15)"
 }
 ```
 
-| 字段      | 说明                                                         |
-| --------- | ------------------------------------------------------------ |
-| `src`     | 全尺寸原图，作为页面背景                                     |
-| `thumb`   | 缩略图，仅用于设置面板列表，缺省回退到 `src`                 |
-| `opacity` | 默认左侧菜单 / 顶栏标签 / 框架主题 / 内容组件透明度（0-100） |
-| `mask`    | 默认整页蒙层颜色                                             |
+| 字段      | 说明                                             |
+| --------- | ------------------------------------------------ |
+| `src`     | 全尺寸原图，作为页面背景                         |
+| `thumb`   | 缩略图，仅用于设置面板列表，缺省回退到 `src`     |
+| `opacity` | 四区默认透明度对象；旧版数字写法会同时应用到四区 |
+| `mask`    | 默认整页蒙层颜色                                 |
+
+`opacity` 对象支持四个独立字段：`side`（侧栏）、`header`（顶栏标签）、`body`（框架主题）、`iframe`（内容组件），取值均为 0-100。
 
 ### 透明度
 
@@ -72,7 +83,7 @@
 
 透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-tab-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` / 深色 `#17171a` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--scheme-tab` 实底并置于 tab 列表之上，不随顶栏标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
 
-滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
+选中皮肤时按配置中的四个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化四区。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
 
 ### 整页蒙层
 

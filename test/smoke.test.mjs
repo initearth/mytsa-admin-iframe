@@ -9,12 +9,15 @@ import {
 	findMissingReferences,
 	validateThemeConfig,
 	validateColorList,
+	validateDarkConfig,
+	validateSkinList,
 	validateRuntimeConfig,
 	expandColor,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
 	SCHEME_META_FIELDS,
 	SCHEME_DARK_FIELDS,
+	SKIN_OPACITY_KEYS,
 } from '../scripts/lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -77,9 +80,13 @@ describe('主题配置', () => {
 	it('结构合法且主键、label 唯一', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(config.colors.data)).map(expandColor);
+		const dark = await readJson(config.theme.dark.data);
+		const skins = await readJson(config.theme.skins.data);
 		const errors = [];
 		validateThemeConfig(config, 'api/mytsa.config.json', errors);
 		validateColorList(colors, config.colors.data, errors, config.theme.defaultColor);
+		validateDarkConfig(dark, config.theme.dark.data, errors);
+		validateSkinList(skins, config.theme.skins.data, errors);
 		validateRuntimeConfig(config, 'api/mytsa.config.json', errors);
 		assert.deepEqual(errors, [], errors.join('\n'));
 	});
@@ -87,7 +94,7 @@ describe('主题配置', () => {
 	it('主题模式仅 light/dark，配色方案含完整六色', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(config.colors.data)).map(expandColor);
-		assert.equal(config.colors.data, 'api/theme.json', '配色数据源应为 api/theme.json');
+		assert.equal(config.colors.data, 'api/colors.json', '配色数据源应为 api/colors.json');
 		const modes = config.theme.modes;
 		assert.ok(Array.isArray(modes) && modes.length > 0, 'theme.modes 必须是非空数组');
 		const modeIds = new Set(modes.map((mode) => String(mode.id)));
@@ -113,10 +120,59 @@ describe('主题配置', () => {
 		}
 	});
 
-	it('dark 模式使用固定参考配色方案', async () => {
+	it('皮肤数据已拆分为独立文件', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const dark = config.theme.dark;
-		assert.ok(dark && typeof dark === 'object', 'theme.dark 必须是对象');
+		assert.equal(config.theme.skins.data, 'api/skins.json', '皮肤数据源应为 api/skins.json');
+		assert.ok(!Array.isArray(config.theme.skins), '主配置不应内联皮肤数组');
+		const skins = await readJson(config.theme.skins.data);
+		assert.ok(Array.isArray(skins) && skins.length > 0, 'skins.json 必须是非空数组');
+		const errors = [];
+		validateSkinList(skins, config.theme.skins.data, errors);
+		assert.deepEqual(errors, [], errors.join('\n'));
+		assert.ok(
+			skins.every(
+				(skin) =>
+					skin.opacity &&
+					typeof skin.opacity === 'object' &&
+					SKIN_OPACITY_KEYS.every(
+						(key) =>
+							typeof skin.opacity[key] === 'number' &&
+							skin.opacity[key] >= 0 &&
+							skin.opacity[key] <= 100
+					) &&
+					/^rgba\(/.test(skin.mask || '')
+			),
+			'皮肤应携带四区独立透明度与 rgba 蒙层'
+		);
+	});
+
+	it('皮肤透明度兼容旧版数字写法', () => {
+		const errors = [];
+		validateSkinList(
+			[
+				{
+					id: 'legacy',
+					label: '旧皮肤',
+					src: '/theme/skins/legacy/full.webp',
+					opacity: 20,
+					mask: 'rgba(0, 0, 0, 0.2)',
+				},
+			],
+			'api/skins.json',
+			errors
+		);
+		assert.deepEqual(errors, [], errors.join('\n'));
+	});
+
+	it('dark 配置已拆分为独立文件', async () => {
+		const config = await readJson('api/mytsa.config.json');
+		assert.equal(config.theme.dark.data, 'api/dark.json', '暗色数据源应为 api/dark.json');
+		assert.ok(!Array.isArray(config.theme.dark), '主配置不应内联暗色对象');
+		const dark = await readJson(config.theme.dark.data);
+		assert.ok(dark && typeof dark === 'object', 'dark.json 必须是对象');
+		const errors = [];
+		validateDarkConfig(dark, config.theme.dark.data, errors);
+		assert.deepEqual(errors, [], errors.join('\n'));
 		const expected = {
 			side: '#1f1f1f',
 			logo: '#1f1f1f',

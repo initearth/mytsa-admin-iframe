@@ -7,6 +7,8 @@ import {
 	findMissingReferences,
 	validateThemeConfig,
 	validateColorList,
+	validateDarkConfig,
+	validateSkinList,
 	validateRuntimeConfig,
 } from './lib/validate.mjs';
 
@@ -53,7 +55,9 @@ const REQUIRED_FILES = [
 
 	'api/mytsa.config.json',
 	'api/menu.json',
-	'api/theme.json',
+	'api/colors.json',
+	'api/dark.json',
+	'api/skins.json',
 	'api/websites.json',
 	'api/mock/api.json',
 ];
@@ -218,6 +222,38 @@ if (config) {
 				validateColorList(colors, pathLabel(colorFile), errors, config.theme.defaultColor);
 			} catch (error) {
 				errors.push(`${pathLabel(colorFile)} JSON 解析失败：${error.message}`);
+			}
+		}
+	}
+
+	const skinData = config.theme && config.theme.skins && config.theme.skins.data;
+	if (typeof skinData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(skinData)) {
+		const skinPath = skinData.split(/[?#]/)[0];
+		const skinFile = resolve(dist, skinPath.replace(/^\/+/, ''));
+		if (!(await exists(skinFile))) {
+			errors.push(`theme.skins.data 指向的文件不存在：${skinPath}`);
+		} else {
+			try {
+				const skins = JSON.parse(await readFile(skinFile, 'utf8'));
+				validateSkinList(skins, pathLabel(skinFile), errors);
+			} catch (error) {
+				errors.push(`${pathLabel(skinFile)} JSON 解析失败：${error.message}`);
+			}
+		}
+	}
+
+	const darkData = config.theme && config.theme.dark && config.theme.dark.data;
+	if (typeof darkData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(darkData)) {
+		const darkPath = darkData.split(/[?#]/)[0];
+		const darkFile = resolve(dist, darkPath.replace(/^\/+/, ''));
+		if (!(await exists(darkFile))) {
+			errors.push(`theme.dark.data 指向的文件不存在：${darkPath}`);
+		} else {
+			try {
+				const dark = JSON.parse(await readFile(darkFile, 'utf8'));
+				validateDarkConfig(dark, pathLabel(darkFile), errors);
+			} catch (error) {
+				errors.push(`${pathLabel(darkFile)} JSON 解析失败：${error.message}`);
 			}
 		}
 	}

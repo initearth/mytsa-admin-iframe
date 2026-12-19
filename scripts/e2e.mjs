@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expandColor } from './lib/validate.mjs';
+import { expandColor, SKIN_OPACITY_KEYS } from './lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -472,17 +472,64 @@ try {
 	const config = await request(base, '/api/mytsa.config.json');
 	ok('mytsa.config.json 可访问', config.status === 200, `HTTP ${config.status}`);
 	const configData = parseJson('mytsa.config.json', config.text);
-	const themeResponse = await request(base, '/api/theme.json');
-	ok('api/theme.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
-	const rawThemeData = parseJson('api/theme.json', themeResponse.text);
+	const themeResponse = await request(base, '/api/colors.json');
+	ok('api/colors.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
+	const darkResponse = await request(base, '/api/dark.json');
+	ok('api/dark.json 可访问', darkResponse.status === 200, `HTTP ${darkResponse.status}`);
+	const darkData = parseJson('api/dark.json', darkResponse.text);
+	ok(
+		'api/dark.json 配置完整',
+		darkData &&
+			typeof darkData === 'object' &&
+			!Array.isArray(darkData) &&
+			['side', 'header', 'tab', 'logo', 'selected', 'headerText'].every((key) =>
+				/^#[0-9a-f]{3,8}$/i.test(darkData[key] || '')
+			) &&
+			Array.isArray(darkData.shades) &&
+			darkData.shades.length > 0,
+		'dark.json 缺少完整颜色字段或 shades'
+	);
+	const skinsResponse = await request(base, '/api/skins.json');
+	ok('api/skins.json 可访问', skinsResponse.status === 200, `HTTP ${skinsResponse.status}`);
+	const skinData = parseJson('api/skins.json', skinsResponse.text);
+	const hasFourOpacity = (skin) =>
+		skin &&
+		skin.opacity &&
+		typeof skin.opacity === 'object' &&
+		SKIN_OPACITY_KEYS.every(
+			(key) =>
+				typeof skin.opacity[key] === 'number' &&
+				skin.opacity[key] >= 0 &&
+				skin.opacity[key] <= 100
+		);
+	ok(
+		'api/skins.json 是非空数组',
+		Boolean(Array.isArray(skinData) && skinData.length > 0),
+		'皮肤数据不是非空数组'
+	);
+	ok(
+		'api/skins.json 每项配置完整',
+		Array.isArray(skinData) &&
+			skinData.every(
+				(skin) =>
+					skin &&
+					typeof skin.id === 'string' &&
+					typeof skin.label === 'string' &&
+					typeof skin.src === 'string' &&
+					hasFourOpacity(skin) &&
+					/^rgba\(/.test(skin.mask || '')
+			),
+		'皮肤数据缺少 id/label/src、四区 opacity 或 rgba 蒙层'
+	);
+	const rawThemeData = parseJson('api/colors.json', themeResponse.text);
 	const themeData = Array.isArray(rawThemeData) ? rawThemeData.map(expandColor) : rawThemeData;
 	ok(
-		'api/theme.json 是非空数组',
+		'api/colors.json 是非空数组',
 		Boolean(Array.isArray(themeData) && themeData.length > 0),
 		'配色数据不是非空数组'
 	);
 	ok(
-		'api/theme.json 使用分组结构',
+		'api/colors.json 使用分组结构',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every(
@@ -500,19 +547,32 @@ try {
 		'配色方案应按 global/header/tabs/side/body/dark 分组'
 	);
 	ok(
-		'菜单与配色配置均指向数据文件',
+		'菜单、配色、暗色与皮肤配置均指向数据文件',
 		Boolean(configData && configData.menu && typeof configData.menu.data === 'string') &&
 			Boolean(
 				configData.colors &&
 				typeof configData.colors.data === 'string' &&
-				configData.colors.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/theme.json'
+				configData.colors.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/colors.json'
+			) &&
+			Boolean(
+				configData.theme?.dark &&
+				typeof configData.theme.dark.data === 'string' &&
+				configData.theme.dark.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/dark.json'
+			) &&
+			Boolean(
+				configData.theme?.skins &&
+				typeof configData.theme.skins.data === 'string' &&
+				configData.theme.skins.data.split(/[?#]/)[0].replace(/^\/+/, '') ===
+					'api/skins.json'
 			),
-		'menu.data 或 colors.data 缺失'
+		'menu.data、colors.data、theme.dark.data 或 theme.skins.data 缺失'
 	);
 	ok(
-		'配色数据地址带构建戳',
-		/\?t=[\w-]+/.test(configData.colors.data),
-		'colors.data 未注入构建戳'
+		'配色、暗色与皮肤数据地址带构建戳',
+		/\?t=[\w-]+/.test(configData.colors.data) &&
+			/\?t=[\w-]+/.test(configData.theme.dark.data) &&
+			/\?t=[\w-]+/.test(configData.theme.skins.data),
+		'colors.data、theme.dark.data 或 theme.skins.data 未注入构建戳'
 	);
 	const sourceConfig = parseJson(
 		'src/api/mytsa.config.json',
@@ -1246,9 +1306,7 @@ try {
 	);
 	ok(
 		'背景皮肤与透明度/蒙层在配置中联动',
-		configData.theme.skins.every(
-			(skin) => typeof skin.opacity === 'number' && /^rgba\(/.test(skin.mask || '')
-		) &&
+		skinData.every((skin) => hasFourOpacity(skin) && /^rgba\(/.test(skin.mask || '')) &&
 			/\.opacity\b/.test(themeModule.text) &&
 			/\.mask\b/.test(themeModule.text),
 		'皮肤联动配置缺失'
@@ -1460,10 +1518,33 @@ try {
 	ok(
 		'主题模块按 colors.data 加载配色方案',
 		/function loadColors\(/.test(themeSource) &&
-			/colorsConfig\.data/.test(themeSource) &&
+			/function loadDataList\(/.test(themeSource) &&
+			/option && option\.colors/.test(themeSource) &&
 			/layui\.request/.test(themeSource) &&
 			/data-select-color/.test(themeModule.text),
 		'主题模块未从配置的数据源加载配色方案'
+	);
+	ok(
+		'主题模块按 theme.skins.data 加载皮肤',
+		/function loadSkins\(/.test(themeSource) &&
+			/option && option\.theme && option\.theme\.skins/.test(themeSource) &&
+			/config\.theme\.skins = results\[1\]/.test(themeSource),
+		'主题模块未从皮肤数据文件加载皮肤'
+	);
+	ok(
+		'主题模块支持皮肤四区独立透明度',
+		/function getSkinOpacity\(/.test(themeSource) &&
+			/SKIN_ALL_OPACITY_AREAS/.test(themeSource) &&
+			/skin\.opacity\[name\]/.test(themeSource) &&
+			/typeof skin\.opacity !== 'object'/.test(themeSource),
+		'主题模块未按四区读取皮肤透明度或未兼容数字写法'
+	);
+	ok(
+		'主题模块按 theme.dark.data 加载暗色配置',
+		/function loadDark\(/.test(themeSource) &&
+			/option && option\.theme && option\.theme\.dark/.test(themeSource) &&
+			/config\.theme\.dark = results\[2\]/.test(themeSource),
+		'主题模块未从暗色数据文件加载配置'
 	);
 	ok(
 		'标签滚动容器四边无边框',
@@ -1583,12 +1664,12 @@ try {
 	);
 	ok(
 		'dark 固定暗色背景且 light 保留配色联动',
-		configData.theme.dark &&
-			['side', 'logo', 'header'].every((key) => configData.theme.dark[key] === '#1F1F1F') &&
-			configData.theme.dark.tab === '#181818' &&
-			configData.theme.dark.body === '#0F0F0F' &&
-			configData.theme.dark.selected === '#2F54EB' &&
-			configData.theme.dark.headerText === '#E6E6E6' &&
+		darkData &&
+			['side', 'logo', 'header'].every((key) => darkData[key] === '#1F1F1F') &&
+			darkData.tab === '#181818' &&
+			darkData.body === '#0F0F0F' &&
+			darkData.selected === '#2F54EB' &&
+			darkData.headerText === '#E6E6E6' &&
 			/function getDarkPalette\(\)/.test(themeSource) &&
 			/theme\.dark/.test(themeSource) &&
 			/body:\s*dc\.cardBg\s*\|\|\s*d\.body\s*\|\|\s*DARK_SURFACE_FALLBACK\.body/.test(

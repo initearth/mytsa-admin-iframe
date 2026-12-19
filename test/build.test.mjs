@@ -28,7 +28,11 @@ async function createFixture() {
 	await writeFile(
 		join(dir, 'api', 'mytsa.config.json'),
 		JSON.stringify(
-			{ menu: { data: 'api/menu.json' }, colors: { data: 'api/theme.json' } },
+			{
+				menu: { data: 'api/menu.json' },
+				colors: { data: 'api/colors.json' },
+				theme: { dark: { data: 'api/dark.json' } },
+			},
 			null,
 			'\t'
 		),
@@ -165,33 +169,42 @@ describe('构建子步骤', () => {
 		assert.equal(again[0].children[0].href, 'home.html?t=abc', '已带戳的地址不应重复追加');
 	});
 
-	it('stampConfiguration 给本地菜单与配色数据地址追加 ?t=', async () => {
+	it('stampConfiguration 给本地菜单、配色与暗色数据地址追加 ?t=', async () => {
 		fixtureDir = await createFixture();
 		const configPath = join(fixtureDir, 'api', 'mytsa.config.json');
 
 		await stampConfiguration(fixtureDir, 'abc');
 		let config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'api/menu.json?t=abc');
-		assert.equal(config.colors.data, 'api/theme.json?t=abc');
+		assert.equal(config.colors.data, 'api/colors.json?t=abc');
+		assert.equal(config.theme.dark.data, 'api/dark.json?t=abc');
 
 		config.menu.data = 'api/menu.json?t=abc';
-		config.colors.data = 'api/theme.json?t=abc';
+		config.colors.data = 'api/colors.json?t=abc';
+		config.theme.dark.data = 'api/dark.json?t=abc';
 		await writeFile(configPath, JSON.stringify(config), 'utf8');
 		await stampConfiguration(fixtureDir, 'def');
 		config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'api/menu.json?t=abc', '已带戳的地址不应重复追加');
-		assert.equal(config.colors.data, 'api/theme.json?t=abc', '已带戳的地址不应重复追加');
+		assert.equal(config.colors.data, 'api/colors.json?t=abc', '已带戳的地址不应重复追加');
+		assert.equal(config.theme.dark.data, 'api/dark.json?t=abc', '已带戳的地址不应重复追加');
 
 		config.menu.data = 'https://example.com/menu.json';
-		config.colors.data = 'https://example.com/theme.json';
+		config.colors.data = 'https://example.com/colors.json';
+		config.theme.dark.data = 'https://example.com/dark.json';
 		await writeFile(configPath, JSON.stringify(config), 'utf8');
 		await stampConfiguration(fixtureDir, 'ghi');
 		config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'https://example.com/menu.json', '外部接口应交给服务端缓存');
 		assert.equal(
 			config.colors.data,
-			'https://example.com/theme.json',
+			'https://example.com/colors.json',
 			'外部配色接口应交给服务端缓存'
+		);
+		assert.equal(
+			config.theme.dark.data,
+			'https://example.com/dark.json',
+			'外部暗色接口应交给服务端缓存'
 		);
 	});
 

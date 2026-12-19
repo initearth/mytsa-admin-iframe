@@ -1,0 +1,10 @@
+{
+	"side": "#1F1F1F",
+	"header": "#1F1F1F",
+	"tab": "#181818",
+	"logo": "#1F1F1F",
+	"body": "#0F0F0F",
+	"selected": "#2F54EB",
+	"headerText": "#E6E6E6",
+	"shades": ["#ffffff", "#d9d9d9", "#a6a6a6", "#737373", "#404040"]
+}

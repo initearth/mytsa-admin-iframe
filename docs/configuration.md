@@ -1,18 +1,18 @@
 # 配置说明
 
-站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/theme.json`。
+站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，暗色基线位于 `src/api/dark.json`，皮肤清单位于 `src/api/skins.json`。
 
 ## mytsa.config.json 顶层字段
 
-| 字段     | 类型     | 说明                   |
-| -------- | -------- | ---------------------- |
-| `site`   | `Object` | 站点信息               |
-| `logo`   | `Object` | LOGO 与标题            |
-| `menu`   | `Object` | 菜单加载配置           |
-| `tab`    | `Object` | 标签页配置             |
-| `theme`  | `Object` | 主题模式与皮肤配置     |
-| `colors` | `Object` | 配色数据加载配置       |
-| `other`  | `Object` | 首屏等待时间与站点链接 |
+| 字段     | 类型     | 说明                     |
+| -------- | -------- | ------------------------ |
+| `site`   | `Object` | 站点信息                 |
+| `logo`   | `Object` | LOGO 与标题              |
+| `menu`   | `Object` | 菜单加载配置             |
+| `tab`    | `Object` | 标签页配置               |
+| `theme`  | `Object` | 主题模式与皮肤数据源配置 |
+| `colors` | `Object` | 配色数据加载配置         |
+| `other`  | `Object` | 首屏等待时间与站点链接   |
 
 ### site
 
@@ -62,12 +62,13 @@
 
 ### theme
 
-| 字段           | 类型     | 默认    | 说明            |
-| -------------- | -------- | ------- | --------------- |
-| `defaultMode`  | `string` | `light` | 默认主题模式 id |
-| `defaultColor` | `string` | `0`     | 默认配色方案 id |
-| `modes`        | `Array`  | —       | 主题模式列表    |
-| `skins`        | `Array`  | —       | 背景皮肤列表    |
+| 字段           | 类型     | 默认    | 说明             |
+| -------------- | -------- | ------- | ---------------- |
+| `defaultMode`  | `string` | `light` | 默认主题模式 id  |
+| `defaultColor` | `string` | `0`     | 默认配色方案 id  |
+| `modes`        | `Array`  | —       | 主题模式列表     |
+| `dark`         | `Object` | —       | 暗色数据加载配置 |
+| `skins`        | `Object` | —       | 皮肤数据加载配置 |
 
 `theme.modes` 每项：
 
@@ -77,29 +78,71 @@
 | `label` | `string` | 显示名称                     |
 | `mode`  | `string` | 模式类型（`light` / `dark`） |
 
-`theme.skins` 每项：
+`theme.dark` 数据加载配置：
 
-| 字段      | 类型     | 说明                                                         |
-| --------- | -------- | ------------------------------------------------------------ |
-| `id`      | `string` | 皮肤 id                                                      |
-| `label`   | `string` | 皮肤名称                                                     |
-| `src`     | `string` | 全尺寸原图路径，作为页面背景                                 |
-| `thumb`   | `string` | 缩略图路径，用于设置面板（缺省回退到 `src`）                 |
-| `opacity` | `number` | 默认左侧菜单 / 顶栏标签 / 框架主题 / 内容组件透明度（0-100） |
-| `mask`    | `string` | 默认整页蒙层颜色（`rgba(...)`）                              |
+| 字段     | 类型     | 默认            | 说明               |
+| -------- | -------- | --------------- | ------------------ |
+| `data`   | `string` | `api/dark.json` | 暗色配置数据源 URL |
+| `method` | `string` | `GET`           | 请求方法           |
+
+暗色基线位于 `src/api/dark.json`，由主题模块异步加载；仍可直接内联对象以兼容旧配置。`colors.json[].dark` 可为单个配色方案覆盖其中的背景与强调色。
+
+### dark.json 数据结构
+
+| 字段         | 类型            | 说明                                   |
+| ------------ | --------------- | -------------------------------------- |
+| `side`       | `string`        | 深色模式侧栏背景色                     |
+| `header`     | `string`        | 深色模式顶栏背景色                     |
+| `tab`        | `string`        | 深色模式标签栏背景色                   |
+| `logo`       | `string`        | 深色模式 LOGO 背景色                   |
+| `body`       | `string`        | 深色模式内容区背景色                   |
+| `selected`   | `string`        | 深色模式强调色兜底                     |
+| `headerText` | `string`        | 深色模式顶栏文字色兜底                 |
+| `shades`     | `Array<string>` | 深色模式色阶兜底（由浅到深，至少五色） |
+
+`theme.skins` 数据加载配置：
+
+| 字段     | 类型     | 默认             | 说明           |
+| -------- | -------- | ---------------- | -------------- |
+| `data`   | `string` | `api/skins.json` | 皮肤数据源 URL |
+| `method` | `string` | `GET`            | 请求方法       |
+
+皮肤清单位于 `src/api/skins.json`，由主题模块异步加载；仍可直接内联数组以兼容旧配置。
+
+### skins.json 数据结构
+
+皮肤数据为数组，每项字段：
+
+| 字段      | 类型                | 说明                                         |
+| --------- | ------------------- | -------------------------------------------- |
+| `id`      | `string`            | 皮肤 id                                      |
+| `label`   | `string`            | 皮肤名称                                     |
+| `src`     | `string`            | 全尺寸原图路径，作为页面背景                 |
+| `thumb`   | `string`            | 缩略图路径，用于设置面板（缺省回退到 `src`） |
+| `opacity` | `Object` / `number` | 四区默认透明度；旧版数字写法会同时应用到四区 |
+| `mask`    | `string`            | 默认整页蒙层颜色（`rgba(...)`）              |
+
+`opacity` 对象字段：
+
+| 字段     | 类型     | 说明                    |
+| -------- | -------- | ----------------------- |
+| `side`   | `number` | 侧栏透明度（0-100）     |
+| `header` | `number` | 顶栏标签透明度（0-100） |
+| `body`   | `number` | 框架主题透明度（0-100） |
+| `iframe` | `number` | 内容组件透明度（0-100） |
 
 皮肤详情见 [主题与皮肤](./theme.md)。
 
 ### colors
 
-| 字段     | 类型     | 默认             | 说明           |
-| -------- | -------- | ---------------- | -------------- |
-| `data`   | `string` | `api/theme.json` | 配色数据源 URL |
-| `method` | `string` | `GET`            | 请求方法       |
+| 字段     | 类型     | 默认              | 说明           |
+| -------- | -------- | ----------------- | -------------- |
+| `data`   | `string` | `api/colors.json` | 配色数据源 URL |
+| `method` | `string` | `GET`             | 请求方法       |
 
 配色加载优先使用请求模块（`layui.request`），未引入请求模块时回退到 `jQuery.ajax`；数据源加载失败时回退内置默认配色。
 
-### theme.json 数据结构
+### colors.json 数据结构
 
 配色数据为数组，每项字段按使用区域分组：
 

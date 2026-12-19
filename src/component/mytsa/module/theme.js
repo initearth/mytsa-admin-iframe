@@ -229,7 +229,7 @@ layui.define(
 		}
 
 		// 由“主题模式 + 配色方案”合成内部方案：
-		// light 使用所选配色方案；dark 优先使用方案内的 darkConfig，全局 theme.dark 兜底
+		// light 使用所选配色方案；dark 优先使用方案内的 darkConfig，全局 dark.json 兜底
 		function buildEffectiveScheme(color, mode) {
 			var c = normalizeColor(color);
 			var dark = !!(mode && mode.mode === 'dark');
@@ -324,10 +324,34 @@ layui.define(
 		var SKIN_BODY_OPACITY_KEY = 'skin-body-opacity';
 		var IFRAME_SKIN_OPACITY_KEY = 'skin-iframe-opacity';
 		var SKIN_AREA_OPACITIES = [
-			{ key: SKIN_MENU_OPACITY_KEY, label: '左侧菜单' },
-			{ key: SKIN_HEADER_TAB_OPACITY_KEY, label: '顶栏标签' },
-			{ key: SKIN_BODY_OPACITY_KEY, label: '框架主题' },
+			{ key: SKIN_MENU_OPACITY_KEY, label: '左侧菜单', name: 'side' },
+			{ key: SKIN_HEADER_TAB_OPACITY_KEY, label: '顶栏标签', name: 'header' },
+			{ key: SKIN_BODY_OPACITY_KEY, label: '框架主题', name: 'body' },
 		];
+		var SKIN_ALL_OPACITY_AREAS = SKIN_AREA_OPACITIES.concat([
+			{ key: IFRAME_SKIN_OPACITY_KEY, label: '内容组件', name: 'iframe' },
+		]);
+
+		function normalizeOpacity(value, fallback) {
+			var number = Number(value);
+			if (isNaN(number)) {
+				return fallback;
+			}
+			return Math.min(100, Math.max(0, number));
+		}
+
+		function getSkinOpacity(skin, name, fallback) {
+			if (!skin || skin.opacity === undefined || skin.opacity === null) {
+				return fallback;
+			}
+			if (typeof skin.opacity !== 'object') {
+				return normalizeOpacity(skin.opacity, fallback);
+			}
+			var value = skin.opacity[name];
+			return value === undefined || value === null
+				? fallback
+				: normalizeOpacity(value, fallback);
+		}
 
 		function getSkins() {
 			return (config && config.theme && config.theme.skins) || [];
@@ -339,25 +363,29 @@ layui.define(
 			if ((stored === null || stored === '') && storageKey !== SKIN_OPACITY_KEY) {
 				stored = store.get(SKIN_OPACITY_KEY);
 			}
-			var value = stored === null || stored === '' ? fallback : Number(stored);
-			if (isNaN(value)) {
-				value = fallback;
-			}
-			return Math.min(100, Math.max(0, value));
+			return normalizeOpacity(stored === null || stored === '' ? fallback : stored, fallback);
 		}
 
 		function applySkin(syncMode) {
 			var skinId = store.get('skin-background');
 			var skin = skinId ? getItemById(getSkins(), skinId) : null;
-			var fallbackOpacity = skin
-				? skin.opacity === undefined || skin.opacity === null
-					? DEFAULT_SKIN_OPACITY
-					: Number(skin.opacity)
-				: 0;
-			var menuOpacity = readOpacity(SKIN_MENU_OPACITY_KEY, fallbackOpacity);
-			var headerTabOpacity = readOpacity(SKIN_HEADER_TAB_OPACITY_KEY, fallbackOpacity);
-			var bodyOpacity = readOpacity(SKIN_BODY_OPACITY_KEY, fallbackOpacity);
-			var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, fallbackOpacity);
+			var fallbackOpacity = skin ? DEFAULT_SKIN_OPACITY : 0;
+			var menuOpacity = readOpacity(
+				SKIN_MENU_OPACITY_KEY,
+				getSkinOpacity(skin, 'side', fallbackOpacity)
+			);
+			var headerTabOpacity = readOpacity(
+				SKIN_HEADER_TAB_OPACITY_KEY,
+				getSkinOpacity(skin, 'header', fallbackOpacity)
+			);
+			var bodyOpacity = readOpacity(
+				SKIN_BODY_OPACITY_KEY,
+				getSkinOpacity(skin, 'body', fallbackOpacity)
+			);
+			var iframeOpacity = readOpacity(
+				IFRAME_SKIN_OPACITY_KEY,
+				getSkinOpacity(skin, 'iframe', fallbackOpacity)
+			);
 			var style = getThemeStyle();
 			var maskColor = store.get('skin-mask-color');
 			if (!maskColor && skin && skin.mask) {
@@ -425,28 +453,36 @@ layui.define(
 			}
 		}
 
-		// 与菜单一致：colors 可声明 data/method 从独立 JSON 或后端接口加载
-		function loadColors(option) {
-			var source = option && option.colors;
-			if (Array.isArray(source)) {
+		// 与菜单一致：colors / skins / dark 可声明 data/method 从独立 JSON 或后端接口加载，
+		// 也兼容直接内联数组/对象的老配置。
+		function isDataDescriptor(source) {
+			return (
+				source &&
+				typeof source === 'object' &&
+				!Array.isArray(source) &&
+				(typeof source.data === 'string' || typeof source.url === 'string')
+			);
+		}
+
+		function loadJsonData(source, fallback, isValid, isInline) {
+			if (isInline(source) && !isDataDescriptor(source)) {
 				return Promise.resolve(source);
 			}
-			var colorsConfig = source && typeof source === 'object' ? source : {};
-			var url = colorsConfig.data || colorsConfig.url;
-			var fallback = function () {
-				return COLOR_FALLBACK.slice();
-			};
+			var dataConfig = source && typeof source === 'object' ? source : {};
+			var url = dataConfig.data || dataConfig.url;
 			if (typeof url !== 'string' || !url) {
 				return Promise.resolve(fallback());
 			}
-			var method = colorsConfig.method || 'GET';
+			var method = dataConfig.method || 'GET';
+			function accept(data) {
+				return isValid(data) && (!Array.isArray(data) || data.length) ? data : fallback();
+			}
 			var request = layui.request;
 			if (request && typeof request.request === 'function') {
 				return request.request({ url: url, method: method, timeout: 8000 }).then(function (
 					response
 				) {
-					var data = response && response.data;
-					return Array.isArray(data) && data.length ? data : fallback();
+					return accept(response && response.data);
 				}, fallback);
 			}
 			return new Promise(function (resolve) {
@@ -457,10 +493,40 @@ layui.define(
 					timeout: 8000,
 				})
 					.done(function (data) {
-						resolve(Array.isArray(data) && data.length ? data : fallback());
+						resolve(accept(data));
 					})
 					.fail(fallback);
 			});
+		}
+
+		function loadDataList(source, fallback) {
+			return loadJsonData(source, fallback, Array.isArray, Array.isArray);
+		}
+
+		function loadColors(option) {
+			return loadDataList(option && option.colors, function () {
+				return COLOR_FALLBACK.slice();
+			});
+		}
+
+		function loadSkins(option) {
+			return loadDataList(option && option.theme && option.theme.skins, function () {
+				return [];
+			});
+		}
+
+		function loadDark(option) {
+			function isDarkObject(data) {
+				return data && typeof data === 'object' && !Array.isArray(data);
+			}
+			return loadJsonData(
+				option && option.theme && option.theme.dark,
+				function () {
+					return DARK_SURFACE_FALLBACK;
+				},
+				isDarkObject,
+				isDarkObject
+			);
 		}
 
 		function getCurrentScheme() {
@@ -980,15 +1046,20 @@ layui.define(
 				var site = (option && option.site) || {};
 				store = storage.local(site.scope ? 'mytsa:' + site.scope + ':' : '');
 
-				return loadColors(option).then(function (colors) {
-					config.colors = colors;
-					// 应用“主题模式 + 配色方案”：dark 背景固定暗色，文字与强调色由当前配色方案驱动
-					applyActiveTheme();
-					applyLayoutPreset();
-					applySkin();
-					syncThemeModeSwitch(isDarkScheme());
-					return config;
-				});
+				return Promise.all([loadColors(option), loadSkins(option), loadDark(option)]).then(
+					function (results) {
+						config.colors = results[0];
+						config.theme = config.theme || {};
+						config.theme.skins = results[1];
+						config.theme.dark = results[2];
+						// 应用“主题模式 + 配色方案”：dark 背景固定暗色，文字与强调色由当前配色方案驱动
+						applyActiveTheme();
+						applyLayoutPreset();
+						applySkin();
+						syncThemeModeSwitch(isDarkScheme());
+						return config;
+					}
+				);
 			},
 
 			/**
@@ -1072,17 +1143,15 @@ layui.define(
 			} else {
 				store.remove('skin-background');
 			}
-			// 点击皮肤时套用配置中的默认方案（三区 / iframe 透明度 + 背景蒙层）
+			// 点击皮肤时套用配置中的默认方案（四区透明度 + 背景蒙层）
 			if (skin) {
-				var skinOpacity =
-					skin.opacity === undefined || skin.opacity === null
-						? DEFAULT_SKIN_OPACITY
-						: Number(skin.opacity);
-				$.each(SKIN_AREA_OPACITIES, function (i, area) {
-					store.set(area.key, String(skinOpacity));
+				$.each(SKIN_ALL_OPACITY_AREAS, function (i, area) {
+					store.set(
+						area.key,
+						String(getSkinOpacity(skin, area.name, DEFAULT_SKIN_OPACITY))
+					);
 				});
 				store.remove(SKIN_OPACITY_KEY);
-				store.set(IFRAME_SKIN_OPACITY_KEY, String(skinOpacity));
 				if (skin.mask) {
 					store.set('skin-mask-color', skin.mask);
 				}

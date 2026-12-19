@@ -68,6 +68,9 @@ MyTSA
 │   │   ├── mock/api.json           # 随包发布的演示账号、面板与表格数据
 │   │   ├── mytsa.config.json       # 站点、菜单、主题、配色与皮肤配置
 │   │   ├── menu.json               # 菜单数据
+│   │   ├── colors.json             # 配色方案数据
+│   │   ├── dark.json               # 暗色模式基线配置
+│   │   ├── skins.json              # 背景皮肤清单
 │   │   ├── chinese-colors.json     # 中国传统色数据
 │   │   ├── component-color.json    # 请求演示与控制台预设数据
 │   │   ├── component-request.json  # 请求模块演示数据
@@ -119,15 +122,16 @@ MyTSA
 | `theme.defaultMode`  | 默认主题模式（`light` / `dark`）                                 |
 | `theme.defaultColor` | 默认配色方案 id                                                  |
 | `theme.modes`        | 主题模式列表                                                     |
-| `theme.skins`        | 背景皮肤列表，见下文“背景皮肤”                                   |
-| `colors`             | 配色数据源配置，指向 `src/api/theme.json`                        |
+| `theme.dark`         | 暗色配置数据源，指向 `src/api/dark.json`                         |
+| `theme.skins`        | 皮肤数据源配置，指向 `src/api/skins.json`                        |
+| `colors`             | 配色数据源配置，指向 `src/api/colors.json`                       |
 | `other`              | 首屏等待时间与站点链接                                           |
 
-菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/theme.json`，由 `mytsa.config.json` 中的 `menu.data` 与 `colors.data` 引用；修改后重新构建即可生效。
+菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，暗色基线位于 `src/api/dark.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`colors.data`、`theme.dark.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。
 
 ### 配色方案
 
-`src/api/theme.json` 中每个方案按使用区域分组：`global`（主色与色阶）、`header`（顶栏背景/文字）、`tabs`（标签栏）、`side`（侧栏与 LOGO）、`body`（内容区与卡片）、`dark`（深色模式覆盖）。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；`colors.data` 可改为后端接口地址，由主题模块异步加载。
+`src/api/colors.json` 中每个方案按使用区域分组：`global`（主色与色阶）、`header`（顶栏背景/文字）、`tabs`（标签栏）、`side`（侧栏与 LOGO）、`body`（内容区与卡片）、`dark`（深色模式覆盖）。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；`colors.data` 可改为后端接口地址，由主题模块异步加载。
 
 浅色模式下区域颜色全部取自所选配色方案。暗黑模式下顶栏与标签栏背景使用固定深灰基色（`#141414` / `#1e1e1e`），但左侧菜单、顶栏与标签栏文字色及选中色跟随配色方案变化。设置面板支持选择预置配色与调整侧栏/顶栏布局预设。
 
@@ -135,13 +139,14 @@ MyTSA
 
 背景皮肤是独立于主题模式与配色方案的全局能力：
 
+- 皮肤清单独立存放于 `src/api/skins.json`，由 `theme.skins.data` 引用
 - 默认不加载：`--skin-image: none`，配置只提供皮肤清单，不预加载图片
 - 选中皮肤后，左侧菜单、顶栏标签、框架主题与内容组件分别按独立透明度半透明，背景图透出；未选皮肤保持不透明
 - 默认 15%，设置面板提供「左侧菜单」「顶栏标签」「框架主题」「内容组件」四个滑块，分别独立调整与保存
 - 整页蒙层由 `body::after` 实现，蒙层取色器开启 `alpha`，颜色与透明度合并配置
 - `src` 指向全尺寸原图（`full.webp`），作为页面背景使用；`thumb` 指向缩略图（`thumb.webp`），仅用于设置面板列表，缺省时回退到 `src`
 - 图片地址使用相对路径（相对 `panel.html`），部署到子路径（如 GitHub Pages 项目站点）时无需修改
-- 每个皮肤可在配置中携带默认方案，点击时自动套用：
+- 每个皮肤可在配置中携带默认方案，点击时自动套用；`opacity` 支持四区独立配置，旧版数字写法仍兼容并会同时应用到四区：
 
 ```json
 {
@@ -149,12 +154,17 @@ MyTSA
 	"label": "皮肤 1",
 	"src": "theme/skins/01/full.webp",
 	"thumb": "theme/skins/01/thumb.webp",
-	"opacity": 15,
+	"opacity": {
+		"side": 15,
+		"header": 15,
+		"body": 15,
+		"iframe": 15
+	},
 	"mask": "rgba(0, 0, 0, 0.15)"
 }
 ```
 
-皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`skin-background`、`skin-opacity`、`skin-iframe-opacity`、`skin-mask-color`。
+皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`skin-background`、`skin-menu-opacity`、`skin-header-tab-opacity`、`skin-body-opacity`、`skin-iframe-opacity`、`skin-mask-color`。
 
 ## iframe 与主题同步
 

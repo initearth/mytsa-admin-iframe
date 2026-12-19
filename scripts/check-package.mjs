@@ -54,7 +54,9 @@ const required = [
 	'dist/404.html',
 	'dist/api/mytsa.config.json',
 	'dist/api/menu.json',
-	'dist/api/theme.json',
+	'dist/api/colors.json',
+	'dist/api/dark.json',
+	'dist/api/skins.json',
 	'dist/api/mock/api.json',
 ];
 for (const path of required) {

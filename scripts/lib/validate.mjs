@@ -24,8 +24,10 @@ export const SCHEME_META_FIELDS = [
 	'defaultLayout',
 ];
 export const SCHEME_DARK_FIELDS = ['color', 'maskColor', 'headerBg', 'sidebarBg', 'cardBg'];
+export const SKIN_FIELDS = ['id', 'label', 'src'];
+export const SKIN_OPACITY_KEYS = ['side', 'header', 'body', 'iframe'];
 
-// 将分组 theme.json 展开为校验使用的扁平结构，同时兼容旧版扁平配置。
+// 将分组 colors.json 展开为校验使用的扁平结构，同时兼容旧版扁平配置。
 export function expandColor(color) {
 	if (!color) return color;
 	if (typeof color.side === 'string') return color;
@@ -154,6 +156,75 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 	}
 }
 
+function validateSkinOpacity(value, opacityPath, errors) {
+	if (typeof value === 'number') {
+		if (!Number.isFinite(value) || value < 0 || value > 100) {
+			errors.push(`${opacityPath} 应为 0-100 的数字`);
+		}
+		return;
+	}
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		errors.push(`${opacityPath} 应为数字或包含 side/header/body/iframe 的对象`);
+		return;
+	}
+	for (const key of SKIN_OPACITY_KEYS) {
+		const item = value[key];
+		if (typeof item !== 'number' || !Number.isFinite(item) || item < 0 || item > 100) {
+			errors.push(`${opacityPath}.${key} 应为 0-100 的数字`);
+		}
+	}
+}
+
+export function validateSkinList(skins, skinsPath, errors) {
+	if (!Array.isArray(skins) || !skins.length) {
+		errors.push(`${skinsPath} 必须是非空数组`);
+		return;
+	}
+
+	const skinIds = new Set();
+	for (const [index, skin] of skins.entries()) {
+		if (!skin || typeof skin !== 'object') {
+			errors.push(`${skinsPath} 的 skins[${index}] 不是对象`);
+			continue;
+		}
+		for (const field of SKIN_FIELDS) {
+			if (typeof skin[field] !== 'string' || !skin[field]) {
+				errors.push(`${skinsPath} 的 skins[${index}] 缺少 ${field}`);
+			}
+		}
+		if (skin.thumb !== undefined && typeof skin.thumb !== 'string') {
+			errors.push(`${skinsPath} 的 skins[${index}].thumb 不是字符串`);
+		}
+		validateSkinOpacity(skin.opacity, `${skinsPath} 的 skins[${index}].opacity`, errors);
+		if (typeof skin.mask !== 'string' || !/^rgba\(/i.test(skin.mask)) {
+			errors.push(`${skinsPath} 的 skins[${index}].mask 应为 rgba(...) 颜色`);
+		}
+		if (skin.id && skinIds.has(String(skin.id))) {
+			errors.push(`${skinsPath} 的 skins 存在重复 id：${skin.id}`);
+		}
+		skinIds.add(String(skin.id));
+	}
+}
+
+export function validateDarkConfig(dark, darkPath, errors) {
+	if (!dark || typeof dark !== 'object' || Array.isArray(dark)) {
+		errors.push(`${darkPath} 的暗色配置必须是对象`);
+		return;
+	}
+	for (const field of ['side', 'header', 'tab', 'logo', 'selected', 'headerText']) {
+		if (typeof dark[field] !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(dark[field])) {
+			errors.push(`${darkPath}.${field} 不是颜色值`);
+		}
+	}
+	if (
+		!Array.isArray(dark.shades) ||
+		dark.shades.length === 0 ||
+		dark.shades.some((value) => typeof value !== 'string')
+	) {
+		errors.push(`${darkPath}.shades 应为非空颜色字符串数组`);
+	}
+}
+
 export function validateThemeConfig(config, configPath, errors) {
 	if (!config.menu || typeof config.menu !== 'object') {
 		errors.push(`${configPath} 缺少 menu 配置`);
@@ -168,6 +239,11 @@ export function validateThemeConfig(config, configPath, errors) {
 	}
 
 	const theme = config.theme || {};
+	if (Array.isArray(theme.skins)) {
+		validateSkinList(theme.skins, configPath, errors);
+	} else if (!theme.skins || typeof theme.skins.data !== 'string' || !theme.skins.data) {
+		errors.push(`${configPath} 的 theme.skins.data 必须指向皮肤数据文件`);
+	}
 	if (!Array.isArray(theme.modes) || !theme.modes.length) {
 		errors.push(`${configPath} 的 theme.modes 必须是非空数组`);
 		return;
@@ -199,21 +275,13 @@ export function validateThemeConfig(config, configPath, errors) {
 	}
 
 	const dark = theme.dark;
-	if (!dark || typeof dark !== 'object') {
-		errors.push(`${configPath} 的 theme.dark 必须是对象`);
-		return;
-	}
-	for (const field of ['side', 'header', 'tab', 'logo', 'selected', 'headerText']) {
-		if (typeof dark[field] !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(dark[field])) {
-			errors.push(`${configPath} 的 theme.dark.${field} 不是颜色值`);
-		}
-	}
-	if (
-		!Array.isArray(dark.shades) ||
-		dark.shades.length === 0 ||
-		dark.shades.some((value) => typeof value !== 'string')
-	) {
-		errors.push(`${configPath} 的 theme.dark.shades 应为非空颜色字符串数组`);
+	const darkIsSource =
+		dark &&
+		typeof dark === 'object' &&
+		!Array.isArray(dark) &&
+		(typeof dark.data === 'string' || typeof dark.url === 'string');
+	if (!darkIsSource) {
+		validateDarkConfig(dark, `${configPath} 的 theme.dark`, errors);
 	}
 }
 export function validateRuntimeConfig(config, configPath, errors) {
