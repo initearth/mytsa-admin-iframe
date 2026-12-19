@@ -351,6 +351,20 @@ body {
 	color: var(--login-primary);
 }
 
+.login-page.is-logging-in .login-submit:hover,
+.login-page.is-logging-in .login-account-hint:hover {
+	cursor: default;
+}
+
+.login-page.is-logging-in .login-submit:hover {
+	border-color: var(--login-primary) !important;
+	background-color: var(--login-primary) !important;
+}
+
+.login-page.is-logging-in .login-account-hint:hover {
+	color: var(--login-muted);
+}
+
 .login-account-hint:focus-visible {
 	outline: 2px solid var(--login-primary);
 	outline-offset: 2px;

@@ -16,12 +16,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#171922",
+			"text": "#E8E9ED"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#E8E9ED"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -46,12 +49,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#2643BC",
+			"text": "#D6E4FF"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#D6E4FF"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -76,12 +82,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#125FCC",
+			"text": "#DEECFF"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#DEECFF"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -106,12 +115,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#158F76",
+			"text": "#DFF4F0"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#DFF4F0"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -136,12 +148,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#7629BB",
+			"text": "#F0E2FC"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#F0E2FC"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -166,12 +181,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#C45359",
+			"text": "#FEEAEB"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#FEEAEB"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -196,12 +214,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#C47C00",
+			"text": "#FEF1DB"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#FEF1DB"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -226,12 +247,15 @@
 			"text": "#141414",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
+		"logo": {
+			"bg": "#4C669F",
+			"text": "#E9EDF7"
+		},
 		"tabs": {
-			"bg": "#FFFFFF"
+			"bg": "#E9EDF7"
 		},
 		"side": {
 			"bg": "#FFFFFF",
-			"logo": "#FFFFFF",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {

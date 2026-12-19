@@ -355,6 +355,17 @@ try {
 			/--login-muted:color-mix\(\s*in srgb,\s*var\(--scheme-text/.test(loginCss.text)
 	);
 	ok(
+		'登录中取消登录页 hover 效果',
+		/classList\.toggle\(['"]is-logging-in['"],\s*loading\)/.test(login.text) &&
+			/\.login-page\.is-logging-in \.login-account-hint:hover\{[^}]*color:var\(--login-muted\)/.test(
+				loginCss.text
+			) &&
+			/\.login-page\.is-logging-in \.login-submit:hover\{[^}]*background-color:var\(--login-primary\)!important/.test(
+				loginCss.text
+			),
+		'登录中仍保留提交按钮或调试账号的 hover 效果'
+	);
+	ok(
 		'login.html 使用双栏登录卡片',
 		/class="login-shell layui-row"/.test(login.text) &&
 			/class="login-intro layui-col-sm6 layui-hide-xs"/.test(login.text) &&
@@ -586,12 +597,29 @@ try {
 					/^#[0-9a-f]{6}$/i.test(color.side || '') &&
 					/^#[0-9a-f]{6}$/i.test(color.selected || '') &&
 					/^#[0-9a-f]{6}$/i.test(color.logo || '') &&
+					/^#[0-9a-f]{6}$/i.test(color.logoBg || '') &&
+					/^#[0-9a-f]{6}$/i.test(color.logoText || '') &&
 					/^#[0-9a-f]{6}$/i.test(color.header || '') &&
 					/^#[0-9a-f]{6}$/i.test(color.headerText || '') &&
 					/^#[0-9a-f]{6}$/i.test(color.tab || '')
 			)
 		),
 		'theme.modes 或 colors 六色配置缺失'
+	);
+	ok(
+		'LOGO 配置独立为顶层分组',
+		Array.isArray(rawThemeData) &&
+			rawThemeData.length > 0 &&
+			rawThemeData.every(
+				(color) =>
+					color &&
+					color.logo &&
+					/^#[0-9a-f]{6}$/i.test(color.logo.bg || '') &&
+					/^#[0-9a-f]{6}$/i.test(color.logo.text || '') &&
+					!color.side?.logo &&
+					!color.side?.logoBg
+			),
+		'LOGO 仍嵌在 side 分组或缺少独立背景/文字配置'
 	);
 	ok(
 		'主题色提供 header 与扩展色阶',
@@ -1005,19 +1033,22 @@ try {
 					String(color.id) === '0' &&
 					String(color.label) === '高级黑' &&
 					String(color.side).toLowerCase() === '#ffffff' &&
-					String(color.logo).toLowerCase() === '#ffffff' &&
+					String(color.logo).toLowerCase() === '#171922' &&
+					String(color.logoBg).toLowerCase() === '#171922' &&
+					String(color.logoText).toLowerCase() === '#e8e9ed' &&
 					String(color.selected).toLowerCase() === '#24262f' &&
 					String(color.header).toLowerCase() === '#ffffff' &&
 					String(color.headerText).toLowerCase() === '#141414' &&
-					String(color.tab).toLowerCase() === '#ffffff' &&
+					String(color.tab).toLowerCase() === '#e8e9ed' &&
 					String(color.body).toLowerCase() === '#f7f7f9'
 			) &&
 			/--global-selected-color:\s*#24262F\b/i.test(adminBundle.text) &&
 			/--global-color-3:\s*#24262F\b/i.test(adminBundle.text) &&
 			/--scheme-side:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-logo:\s*#FFFFFF\b/i.test(adminBundle.text) &&
+			/--scheme-logo:\s*#171922\b/i.test(adminBundle.text) &&
+			/--scheme-logo-text:\s*#E8E9ED\b/i.test(adminBundle.text) &&
 			/--scheme-header:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-tab:\s*#FFFFFF\b/i.test(adminBundle.text) &&
+			/--scheme-tab:\s*#E8E9ED\b/i.test(adminBundle.text) &&
 			/--scheme-header-text:\s*#141414\b/i.test(adminBundle.text) &&
 			/--scheme-selected-bg:\s*#E8E9ED\b/i.test(adminBundle.text) &&
 			/--scheme-selected-fg:\s*#24262F\b/i.test(adminBundle.text),
@@ -1069,7 +1100,11 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
-			/var tab = LIGHT_LAYOUT_COLOR/.test(sideTextThemeSource) &&
+			/var logo = current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
+			/var tab = current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(sideTextThemeSource) &&
+			/current\.logoText \|\| getSurfaceTextColor\(logo,\s*shades\)/.test(
+				sideTextThemeSource
+			) &&
 			/getSurfaceTextColor\(tab,\s*shades,\s*forceLightTab\)/.test(sideTextThemeSource) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
@@ -1600,11 +1635,12 @@ try {
 		'后台外壳仍随暗黑模式变色或 iframe 暗色同步缺失'
 	);
 	ok(
-		'三区文字色由配色方案 token 驱动',
+		'四区文字色由配色方案 token 驱动',
 		/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-logo-text/.test(adminBundle.text) &&
 			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
 			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text),
-		'左侧菜单、顶栏或标签栏文字未接入配色 token'
+		'侧栏、LOGO、顶栏或标签栏文字未接入配色 token'
 	);
 	ok(
 		'明暗切换时侧栏与顶栏底色固定为配色方案主色',
@@ -1614,11 +1650,12 @@ try {
 		'侧栏或顶栏底色仍随 dark 强调色变化或残留自定义配色'
 	);
 	ok(
-		'标签栏底色固定为白，暗黑模式仅影响 iframe',
-		/var tab = LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+		'标签栏底色取配色浅色，暗黑模式仅影响 iframe',
+		/var tab = current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+			/var logo = current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
 			/forceLightTab = false/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),
-		'标签栏底色仍随主题模式变化'
+		'标签栏或 LOGO 底色仍随主题模式变化'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');

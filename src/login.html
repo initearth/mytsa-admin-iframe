@@ -174,6 +174,9 @@
 					submitButton.disabled = loading;
 					submitButton.classList.toggle('layui-btn-disabled', loading);
 					submitButton.textContent = loading ? '登录中...' : '登 录';
+					document
+						.querySelector('.login-page')
+						.classList.toggle('is-logging-in', loading);
 				}
 
 				// 与 panel.html 共用主题配置和存储前缀，保证明暗模式双向同步

@@ -129,8 +129,9 @@
 | `global`                                                                                          | `selected` / `color` / `maskColor` / `defaultLayout` | `string`        | 主色及全局辅助色                                                |
 | `global`                                                                                          | `shades`                                             | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
 | `header`                                                                                          | `bg` / `text` / `skinBg`                             | `string`        | 顶栏背景、文字与皮肤态背景                                      |
-| `tabs`                                                                                            | `bg`                                                 | `string`        | 标签栏背景色                                                    |
-| `side`                                                                                            | `bg` / `logo` / `skinBg`                             | `string`        | 侧栏背景、LOGO 与皮肤态背景                                     |
+| `logo`                                                                                            | `bg` / `text`                                        | `string`        | LOGO 背景色与文字色                                             |
+| `tabs`                                                                                            | `bg`                                                 | `string`        | 标签栏背景色（主色浅一档）                                      |
+| `side`                                                                                            | `bg` / `skinBg`                                      | `string`        | 侧栏背景与皮肤态背景                                            |
 | `body`                                                                                            | `bg` / `cardBg`                                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
 | 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」。 |
 

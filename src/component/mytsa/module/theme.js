@@ -93,10 +93,12 @@ layui.define(
 				label: '高级黑',
 				side: '#FFFFFF',
 				selected: '#24262F',
-				logo: '#FFFFFF',
+				logo: '#171922',
+				logoBg: '#171922',
+				logoText: '#E8E9ED',
 				header: '#FFFFFF',
 				headerText: '#141414',
-				tab: '#FFFFFF',
+				tab: '#E8E9ED',
 				body: '#F7F7F9',
 				shades: ['#E8E9ED', '#8A8D99', '#24262F', '#171922', '#1A1A1A'],
 			},
@@ -115,10 +117,14 @@ layui.define(
 			var tabs = color.tabs || {};
 			var side = color.side || {};
 			var body = color.body || {};
+			var logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
+			var legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
 			return Object.assign({}, color, {
 				side: side.bg,
 				selected: global.selected,
-				logo: side.logo,
+				logo: logo.bg || legacyLogo,
+				logoBg: logo.bg || side.logoBg || legacyLogo,
+				logoText: logo.text || color.logoText || '',
 				header: header.bg,
 				headerText: header.text,
 				tab: tabs.bg,
@@ -153,6 +159,8 @@ layui.define(
 				headerText: color.headerText || '',
 				tab: color.tab || header,
 				logo: color.logo || color.selected || side,
+				logoBg: color.logoBg || (color.shades || [])[3] || color.logo || side,
+				logoText: color.logoText || '',
 				body: color.body,
 				selected: color.selected,
 				shades: color.shades || [],
@@ -221,6 +229,8 @@ layui.define(
 				headerText: c.headerText,
 				tab: c.tab,
 				logo: c.logo,
+				logoBg: c.logoBg,
+				logoText: c.logoText,
 				body: c.body,
 				selected: c.selected,
 				shades: c.shades,
@@ -612,12 +622,13 @@ layui.define(
 			var side = scheme.side || DEFAULT_SIDE;
 			var header = scheme.header || DEFAULT_HEADER;
 			var tab = scheme.tab || header;
-			var logo = scheme.logo || side;
+			var logo = scheme.logoBg || scheme.logo || side;
 			var darkContent = !isLightColor(tab);
 			var darkSide = !isLightColor(side);
 			var style = getThemeStyle();
 			var shades = scheme.shades || [];
 			var sideText = getSurfaceTextColor(side, shades);
+			var logoText = scheme.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getHeaderTextColor(scheme, header, scheme);
 			var tabText = getContrastText(tab, shades);
 			var selected =
@@ -626,6 +637,7 @@ layui.define(
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-tab', tab);
 			style.setProperty('--scheme-logo', logo);
+			style.setProperty('--scheme-logo-text', logoText);
 			style.setProperty('--scheme-side-text', sideText);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab-text', tabText);
@@ -773,16 +785,19 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = headerValue !== 'light';
 			var header = getLayoutColor('header', headerValue);
-			// 标签栏固定白底，暗黑模式不改变后台外壳
-			var tab = LIGHT_LAYOUT_COLOR;
+			// LOGO 使用独立分组配置，标签栏使用配色浅色；暗黑模式不改变后台外壳
+			var logo = current.logoBg || current.logo || side;
+			var tab = current.tab || LIGHT_LAYOUT_COLOR;
 			var forceLightTab = false;
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
+			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var tabText = getSurfaceTextColor(tab, shades, forceLightTab);
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || DEFAULT_HEADER, shades);
 			style.setProperty('--scheme-side', side);
-			style.setProperty('--scheme-logo', side);
+			style.setProperty('--scheme-logo', logo);
+			style.setProperty('--scheme-logo-text', logoText);
 			style.setProperty('--scheme-side-text', sideText);
 			style.setProperty(
 				'--scheme-side-border',

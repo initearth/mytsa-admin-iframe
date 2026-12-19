@@ -17,7 +17,7 @@
 
 ## 配色方案
 
-配色方案决定后台外壳的侧栏、主色、LOGO、顶栏、顶栏文字、标签栏六处颜色，以及一组色阶。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
+配色方案决定后台外壳的侧栏、主色、LOGO 背景、顶栏、顶栏文字、标签栏七处颜色，以及一组色阶。LOGO 背景与文字色由独立 `logo` 分组配置（背景取主色深一档），文字缺省时按背景自动计算；标签栏取主色浅一档。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
 
 配色方案按使用区域分组：
 
@@ -27,12 +27,14 @@
 | `global` | `shades`   | `--global-color-1` ~ `5`  | 色阶（由浅到深）                   |
 | `header` | `bg`       | `--scheme-header`         | 顶栏背景色                         |
 | `header` | `text`     | `--scheme-header-text`    | 顶栏文字色（缺省按背景色自动计算） |
-| `tabs`   | `bg`       | `--scheme-tab`            | 标签栏背景色                       |
+| `tabs`   | `bg`       | `--scheme-tab`            | 标签栏背景色（主色浅一档）         |
 | `side`   | `bg`       | `--scheme-side`           | 侧栏背景色                         |
-| `side`   | `logo`     | `--scheme-logo`           | LOGO 背景色                        |
+| `logo`   | `bg`       | `--scheme-logo`           | LOGO 背景色（主色深一档）          |
+| `logo`   | `text`     | `--scheme-logo-text`      | LOGO 文字色                        |
 | `body`   | `bg`       | `--scheme-body-bg`        | 内容区背景色                       |
 
 顶栏文字色优先级：`colors.json[].header.text` > 按背景色自动计算（WCAG 相对亮度）。
+LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算，并写入 `--scheme-logo-text`。
 
 ## 背景皮肤
 

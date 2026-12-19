@@ -197,7 +197,9 @@ describe('主题配置', () => {
 
 		assert.equal(flat.side, grouped.side.bg);
 		assert.equal(flat.selected, grouped.global.selected);
-		assert.equal(flat.logo, grouped.side.logo);
+		assert.equal(flat.logo, grouped.logo.bg);
+		assert.equal(flat.logoBg, grouped.logo.bg);
+		assert.equal(flat.logoText, grouped.logo.text);
 		assert.equal(flat.header, grouped.header.bg);
 		assert.equal(flat.headerText, grouped.header.text);
 		assert.equal(flat.tab, grouped.tabs.bg);

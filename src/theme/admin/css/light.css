@@ -2,7 +2,7 @@
 :root {
 	/* 主题颜色 */
 	--global-selected-color: #24262f;
-	--global-tab-color: #ffffff;
+	--global-tab-color: #e8e9ed;
 	--global-header-color: #ffffff;
 	--global-color-1: #e8e9ed;
 	--global-color-2: #8a8d99;
@@ -13,8 +13,9 @@
 	/* 配色方案 */
 	--scheme-side: #ffffff;
 	--scheme-header: #ffffff;
-	--scheme-tab: #ffffff;
-	--scheme-logo: #ffffff;
+	--scheme-tab: #e8e9ed;
+	--scheme-logo: #171922;
+	--scheme-logo-text: #e8e9ed;
 	--scheme-side-text: #1a1a1a;
 	--scheme-header-text: #141414;
 	--scheme-tab-text: #1a1a1a;

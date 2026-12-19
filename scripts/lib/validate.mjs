@@ -36,12 +36,16 @@ export function expandColor(color) {
 	const tabs = color.tabs || {};
 	const side = color.side || {};
 	const body = color.body || {};
+	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
+	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
 
 	return {
 		...color,
 		side: side.bg,
 		selected: global.selected,
-		logo: side.logo,
+		logo: logo.bg || legacyLogo,
+		logoBg: logo.bg || side.logoBg || legacyLogo,
+		logoText: logo.text || color.logoText || '',
 		header: header.bg,
 		headerText: header.text,
 		tab: tabs.bg,
@@ -120,6 +124,15 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
 			}
+		}
+		if (color.logoBg !== undefined && (typeof color.logoBg !== 'string' || !color.logoBg)) {
+			errors.push(`${colorsPath} 的 colors[${index}] 的 logoBg 应为颜色字符串`);
+		}
+		if (
+			color.logoText !== undefined &&
+			(typeof color.logoText !== 'string' || !color.logoText)
+		) {
+			errors.push(`${colorsPath} 的 colors[${index}] 的 logoText 应为颜色字符串`);
 		}
 		for (const field of SCHEME_META_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {

@@ -108,7 +108,7 @@ body::before {
 .mytsa-admin .layui-logo .title {
 	font-size: 21px;
 	font-weight: 550;
-	color: var(--scheme-side-text);
+	color: var(--scheme-logo-text, var(--scheme-side-text));
 
 	margin-left: 5px;
 }
