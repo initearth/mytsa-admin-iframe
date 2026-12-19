@@ -55,7 +55,6 @@ const required = [
 	'dist/api/mytsa.config.json',
 	'dist/api/menu.json',
 	'dist/api/colors.json',
-	'dist/api/dark.json',
 	'dist/api/skins.json',
 	'dist/api/mock/api.json',
 ];

@@ -263,11 +263,3 @@
 .layui-layer.layer-anim-right .skin-content .skin-thumb.skin-empty {
 	color: var(--global-selected-color);
 }
-
-html.dark .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch > i {
-	background-color: rgba(0, 0, 0, 0.88);
-}
-
-html.dark .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch > div {
-	color: rgba(0, 0, 0, 0.88) !important;
-}

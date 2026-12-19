@@ -40,10 +40,6 @@
 				"mode": "dark"
 			}
 		],
-		"dark": {
-			"data": "api/dark.json",
-			"method": "GET"
-		},
 		"skins": {
 			"data": "api/skins.json",
 			"method": "GET"

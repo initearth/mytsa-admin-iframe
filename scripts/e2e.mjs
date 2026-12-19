@@ -474,21 +474,6 @@ try {
 	const configData = parseJson('mytsa.config.json', config.text);
 	const themeResponse = await request(base, '/api/colors.json');
 	ok('api/colors.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
-	const darkResponse = await request(base, '/api/dark.json');
-	ok('api/dark.json 可访问', darkResponse.status === 200, `HTTP ${darkResponse.status}`);
-	const darkData = parseJson('api/dark.json', darkResponse.text);
-	ok(
-		'api/dark.json 配置完整',
-		darkData &&
-			typeof darkData === 'object' &&
-			!Array.isArray(darkData) &&
-			['side', 'header', 'tab', 'logo', 'selected', 'headerText'].every((key) =>
-				/^#[0-9a-f]{3,8}$/i.test(darkData[key] || '')
-			) &&
-			Array.isArray(darkData.shades) &&
-			darkData.shades.length > 0,
-		'dark.json 缺少完整颜色字段或 shades'
-	);
 	const skinsResponse = await request(base, '/api/skins.json');
 	ok('api/skins.json 可访问', skinsResponse.status === 200, `HTTP ${skinsResponse.status}`);
 	const skinData = parseJson('api/skins.json', skinsResponse.text);
@@ -539,15 +524,14 @@ try {
 					typeof color.tabs === 'object' &&
 					typeof color.side === 'object' &&
 					typeof color.body === 'object' &&
-					typeof color.dark === 'object' &&
 					!('headerText' in color) &&
 					!('tab' in color) &&
 					!('darkConfig' in color)
 			),
-		'配色方案应按 global/header/tabs/side/body/dark 分组'
+		'配色方案应按 global/header/tabs/side/body 分组'
 	);
 	ok(
-		'菜单、配色、暗色与皮肤配置均指向数据文件',
+		'菜单、配色与皮肤配置均指向数据文件',
 		Boolean(configData && configData.menu && typeof configData.menu.data === 'string') &&
 			Boolean(
 				configData.colors &&
@@ -555,24 +539,18 @@ try {
 				configData.colors.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/colors.json'
 			) &&
 			Boolean(
-				configData.theme?.dark &&
-				typeof configData.theme.dark.data === 'string' &&
-				configData.theme.dark.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/dark.json'
-			) &&
-			Boolean(
 				configData.theme?.skins &&
 				typeof configData.theme.skins.data === 'string' &&
 				configData.theme.skins.data.split(/[?#]/)[0].replace(/^\/+/, '') ===
 					'api/skins.json'
-			),
-		'menu.data、colors.data、theme.dark.data 或 theme.skins.data 缺失'
+			) &&
+			!configData.theme?.dark,
+		'menu.data、colors.data 或 theme.skins.data 缺失，或 theme.dark 未移除'
 	);
 	ok(
-		'配色、暗色与皮肤数据地址带构建戳',
-		/\?t=[\w-]+/.test(configData.colors.data) &&
-			/\?t=[\w-]+/.test(configData.theme.dark.data) &&
-			/\?t=[\w-]+/.test(configData.theme.skins.data),
-		'colors.data、theme.dark.data 或 theme.skins.data 未注入构建戳'
+		'配色与皮肤数据地址带构建戳',
+		/\?t=[\w-]+/.test(configData.colors.data) && /\?t=[\w-]+/.test(configData.theme.skins.data),
+		'colors.data 或 theme.skins.data 未注入构建戳'
 	);
 	const sourceConfig = parseJson(
 		'src/api/mytsa.config.json',
@@ -945,14 +923,11 @@ try {
 		'菜单文字未取侧栏对比色或顶栏 hover 未接入明暗 token'
 	);
 	ok(
-		'暗色模式选中菜单文字使用明暗分流 token',
-		/html\.dark[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--menu-active-fg\)!important/.test(
-			adminBundle.text
-		) &&
-			!/html\.dark[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--scheme-selected-text\)/.test(
-				adminBundle.text
-			),
-		'暗色模式选中菜单文字未接入 --menu-active-fg'
+		'选中菜单文字使用明暗分流 token',
+		/html:not\(\.dark\)[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--menu-active-fg\)!important/.test(
+			mytsaBundle.text
+		) && !/html\.dark/.test(mytsaBundle.text),
+		'选中菜单文字未接入 --menu-active-fg'
 	);
 	ok(
 		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
@@ -982,10 +957,6 @@ try {
 	const panelSource = await readFile(resolve(root, 'src', 'panel.html'), 'utf8');
 	const adminLightCss = await readFile(
 		resolve(root, 'src', 'theme', 'admin', 'css', 'light.css'),
-		'utf8'
-	);
-	const adminDarkCss = await readFile(
-		resolve(root, 'src', 'theme', 'admin', 'css', 'dark.css'),
 		'utf8'
 	);
 	ok(
@@ -1053,19 +1024,16 @@ try {
 		'默认主色或浅色模式兜底配色未统一'
 	);
 	ok(
-		'默认 light/dark 配色按文件拆分并合并进后台样式',
+		'浅色配色按文件拆分并合并进后台样式',
 		/theme\/admin\/css\/light\.css/.test(panelSource) &&
-			/theme\/admin\/css\/dark\.css/.test(panelSource) &&
+			!/theme\/admin\/css\/dark\.css/.test(panelSource) &&
 			!/theme\/admin\/css\/variables\.css/.test(panelSource) &&
 			/:root\s*\{[\s\S]*--global-selected-color/.test(adminLightCss) &&
 			/--scheme-side/.test(adminLightCss) &&
 			!/html\.dark\s*\{/.test(adminLightCss) &&
-			/html\.dark\s*\{/.test(adminDarkCss) &&
-			/color-scheme:\s*dark/.test(adminDarkCss) &&
-			/--scheme-text/.test(adminDarkCss) &&
 			/:root\{[^}]*--global-selected-color/.test(adminBundle.text) &&
-			/html\.dark/.test(adminBundle.text),
-		'light.css/dark.css 拆分或 admin.bundle.css 合并缺失'
+			!/html\.dark/.test(adminBundle.text),
+		'后台 dark.css 未移除或浅色样式合并缺失'
 	);
 	ok(
 		'语义配色变量与 WCAG 对比度逻辑已构建',
@@ -1084,6 +1052,15 @@ try {
 		'utf8'
 	);
 	ok(
+		'主题模式只由开关写入，不被浅色配色方案覆盖',
+		!/store\.set\('theme-mode',\s*scheme\.id\)/.test(sideTextThemeSource) &&
+			/form\.on\('switch\(header-theme-mode\)'/.test(sideTextThemeSource) &&
+			/payload\.mode\s*=\s*isDarkScheme\(\)\s*\?\s*'dark'\s*:\s*'light'/.test(
+				sideTextThemeSource
+			),
+		'主题模式被配色方案写回 light 或 iframe 明暗推送缺失'
+	);
+	ok(
 		'侧栏与顶栏跟随主色/深色布局时文字强制浅色',
 		/getSurfaceTextColor\(surface,\s*shades,\s*forceLight\)/.test(sideTextThemeSource) &&
 			/sideValue !== 'light'/.test(sideTextThemeSource) &&
@@ -1092,9 +1069,7 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
-			/var tab = isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(
-				sideTextThemeSource
-			) &&
+			/var tab = LIGHT_LAYOUT_COLOR/.test(sideTextThemeSource) &&
 			/getSurfaceTextColor\(tab,\s*shades,\s*forceLightTab\)/.test(sideTextThemeSource) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
@@ -1104,19 +1079,6 @@ try {
 				sideTextColorSource
 			),
 		'侧栏或顶栏文字仍按 WCAG 亮度切换为黑字'
-	);
-	ok(
-		'暗黑模式语义文字色按层级设置',
-		/--scheme-text-muted/.test(adminBundle.text) &&
-			/--scheme-dropdown-text/.test(adminBundle.text) &&
-			/--scheme-subtle-fill/.test(adminBundle.text) &&
-			/--scheme-hover-fill/.test(adminBundle.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.8\)/.test(themeColorModule.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.7\)/.test(themeColorModule.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.65\)/.test(themeColorModule.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.12\)/.test(themeModule.text) &&
-			/rgba\(255,\s*255,\s*255,\s*0\.08\)/.test(themeModule.text),
-		'暗黑语义文字或填充 token 缺失'
 	);
 	ok(
 		'主框架文字色由主题色阶派生且不使用黑白',
@@ -1174,13 +1136,11 @@ try {
 		'顶栏层级未高于页面标签栏，管理员下拉菜单会被遮挡'
 	);
 	ok(
-		'右侧主题面板固定明暗背景、带左侧阴影且不跟随主框架透明度',
+		'右侧主题面板固定浅色背景、带左侧阴影且不跟随主框架透明度',
 		/\.layui-layer\.layer-anim-right\{[^}]*--panel-surface-bg:#ffffff[^}]*background-color:var\(--panel-surface-bg\)/.test(
 			adminBundle.text
 		) &&
-			/html\.dark \.layui-layer\.layer-anim-right\{[^}]*--panel-surface-bg:#1f1f1f/.test(
-				adminBundle.text
-			) &&
+			!/html\.dark \.layui-layer\.layer-anim-right\{/.test(adminBundle.text) &&
 			/\.layui-layer\.layer-anim-right\{[^}]*box-shadow:-2px 0 6px rgba\(0,21,41,\.2\)/.test(
 				adminBundle.text
 			) &&
@@ -1193,7 +1153,7 @@ try {
 			/\.skin-content \.skin-mask-row\{[^}]*color:var\(--scheme-side-text\)/.test(
 				adminBundle.text
 			),
-		'右侧主题面板明暗底色、左侧阴影或透明度隔离不符合预期'
+		'右侧主题面板浅色底色、左侧阴影或透明度隔离不符合预期'
 	);
 	ok(
 		'右侧主题面板分组卡片化并拉开标题层级',
@@ -1265,15 +1225,11 @@ try {
 	ok(
 		'内容区默认底色固定，启用皮肤后按框架透明度联动',
 		/#tsa_app_body\.layui-body\{background-color:#f2f2f2\}/i.test(adminBundle.text) &&
-			/html\.dark #tsa_app_body\.layui-body\{background-color:#17171a\}/i.test(
-				adminBundle.text
-			) &&
+			!/html\.dark/.test(adminBundle.text) &&
 			/html\.skin-active #tsa_app_body\.layui-body\{background-color:color-mix\(in srgb,#f2f2f2 calc\(var\(--skin-body-alpha,1\) \* 100%\),transparent\)\}/i.test(
 				adminBundle.text
 			) &&
-			/html\.dark\.skin-active #tsa_app_body\.layui-body\{background-color:color-mix\(in srgb,#17171a calc\(var\(--skin-body-alpha,1\) \* 100%\),transparent\)\}/i.test(
-				adminBundle.text
-			) &&
+			!/html\.dark\.skin-active/.test(adminBundle.text) &&
 			/classList\.toggle\(["']skin-active/.test(themeModule.text) &&
 			!/#tsa_app_body\.layui-body\{[^}]*var\(--scheme-body-bg/.test(adminBundle.text),
 		'内容区默认底色或皮肤透明度联动不符合预期'
@@ -1294,15 +1250,6 @@ try {
 			!/body::after\{/.test(adminBundle.text) &&
 			/rgba\(222, 242, 249, 0\.4\)/.test(themeModule.text),
 		'背景皮肤未按渐变叠层 + 背景图双层写法输出'
-	);
-	ok(
-		'暗黑模式 body 透明以透出背景皮肤',
-		/html\.dark\s*\{[^}]*background-color:\s*var\(--scheme-body-bg\)/.test(adminDarkCss) &&
-			/html\.dark body\s*\{[^}]*background-color:\s*transparent/.test(adminDarkCss) &&
-			/html\.dark\{[^}]*background-color:var\(--scheme-body-bg\)/.test(adminBundle.text) &&
-			/html\.dark body\{background-color:transparent/.test(adminBundle.text) &&
-			/body::before\{[^}]*z-index:-1/.test(adminBundle.text),
-		'暗黑模式 body 底色仍会遮住背景皮肤'
 	);
 	ok(
 		'背景皮肤与透明度/蒙层在配置中联动',
@@ -1396,23 +1343,6 @@ try {
 				adminBundle.text
 			),
 		'暗色态开关图标、滑块或边框与底色同色'
-	);
-	ok(
-		'暗色模式下主题开关边框不使用黑色',
-		/html\.dark \.mytsa-admin \.layui-header \.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{border-color:var\(--scheme-text-muted\)\}/.test(
-			adminBundle.text
-		),
-		'暗色模式主题开关边框未覆盖为浅色 token'
-	);
-	ok(
-		'暗色模式下主题开关图标与滑块颜色降低为半透明黑',
-		/html\.dark \.mytsa-admin \.layui-header \.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>i\{background-color:rgba\(0,0,0,\.88\)\}/.test(
-			mytsaBundle.text
-		) &&
-			/html\.dark \.mytsa-admin \.layui-header \.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>div\{color:rgba\(0,0,0,\.88\)!important/.test(
-				mytsaBundle.text
-			),
-		'暗色模式主题开关图标或滑块颜色不符合预期'
 	);
 	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
@@ -1540,13 +1470,6 @@ try {
 		'主题模块未按四区读取皮肤透明度或未兼容数字写法'
 	);
 	ok(
-		'主题模块按 theme.dark.data 加载暗色配置',
-		/function loadDark\(/.test(themeSource) &&
-			/option && option\.theme && option\.theme\.dark/.test(themeSource) &&
-			/config\.theme\.dark = results\[2\]/.test(themeSource),
-		'主题模块未从暗色数据文件加载配置'
-	);
-	ok(
 		'标签滚动容器四边无边框',
 		/\.mytsa-tabs>\.layui-tabs-scroll\{[^}]*border:0/.test(mytsaBundle.text),
 		'标签滚动容器仍保留边框'
@@ -1663,41 +1586,25 @@ try {
 		'iframe 强调色未映射到配色方案或未回退默认主色'
 	);
 	ok(
-		'dark 固定暗色背景且 light 保留配色联动',
-		darkData &&
-			['side', 'logo', 'header'].every((key) => darkData[key] === '#1F1F1F') &&
-			darkData.tab === '#181818' &&
-			darkData.body === '#0F0F0F' &&
-			darkData.selected === '#2F54EB' &&
-			darkData.headerText === '#E6E6E6' &&
-			/function getDarkPalette\(\)/.test(themeSource) &&
-			/theme\.dark/.test(themeSource) &&
-			/body:\s*dc\.cardBg\s*\|\|\s*d\.body\s*\|\|\s*DARK_SURFACE_FALLBACK\.body/.test(
+		'暗黑模式仅作用于 iframe，后台外壳保持浅色',
+		!configData.theme?.dark &&
+			!/theme\.dark|getDarkPalette|DARK_SURFACE_FALLBACK|root\.classList\.toggle\(['"]dark['"]/.test(
 				themeSource
 			) &&
-			/scheme\.body\s*\|\|/.test(themeSource) &&
-			/root\.classList\.toggle\(['"]dark['"]/.test(themeSource) &&
-			/isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+			/root\.classList\.remove\(['"]dark['"]\)/.test(themeSource) &&
 			/payload\.mode = isDarkScheme\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
 			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
-			/function applyPresetColor\([\s\S]{0,800}?syncToIframe\('full'\)/.test(themeSource) &&
-			/['"]light['"]\s*===\s*[\w$]+|\.mode\s*===\s*['"]light['"]|\bmode\s*===\s*['"]light['"]/.test(
-				iframeEntry.text
-			) &&
-			/html\.dark/.test(adminBundle.text),
-		'dark 固定配色、body 变量或 light 联动缺失'
+			/:root\.dark/.test(darkCss.text) &&
+			/loadDarkStyles\(\)/.test(iframeSource) &&
+			!/html\.dark/.test(adminBundle.text),
+		'后台外壳仍随暗黑模式变色或 iframe 暗色同步缺失'
 	);
 	ok(
-		'dark 模式三区文字色由配色方案 token 驱动',
-		/selected:\s*dc\.color\s*\|\|\s*c\.selected\s*\|\|\s*d\.selected/.test(themeSource) &&
-			/headerText:\s*c\.headerText\s*\|\|\s*d\.headerText/.test(themeSource) &&
-			/shades:\s*c\.shades\s*&&\s*c\.shades\.length\s*\?\s*c\.shades\s*:\s*d\.shades/.test(
-				themeSource
-			) &&
-			/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
+		'三区文字色由配色方案 token 驱动',
+		/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
 			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
 			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text),
-		'dark 模式左侧菜单、顶栏或标签栏文字未跟随配色方案'
+		'左侧菜单、顶栏或标签栏文字未接入配色 token'
 	);
 	ok(
 		'明暗切换时侧栏与顶栏底色固定为配色方案主色',
@@ -1707,10 +1614,11 @@ try {
 		'侧栏或顶栏底色仍随 dark 强调色变化或残留自定义配色'
 	);
 	ok(
-		'标签栏底色 light 为白、dark 为配置的 #181818',
-		/isDarkScheme\(\) \? getDarkPalette\(\)\.tab : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
-			/forceLightTab = isDarkScheme\(\)/.test(themeSource),
-		'标签栏底色或文字色未按明暗模式切换'
+		'标签栏底色固定为白，暗黑模式仅影响 iframe',
+		/var tab = LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+			/forceLightTab = false/.test(themeSource) &&
+			!/getDarkPalette\(\)/.test(themeSource),
+		'标签栏底色仍随主题模式变化'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');
@@ -1851,16 +1759,10 @@ try {
 					color.headerBg &&
 					color.sidebarBg &&
 					color.cardBg &&
-					color.defaultLayout === 'plainHeader' &&
-					color.darkConfig &&
-					['color', 'maskColor', 'headerBg', 'sidebarBg', 'cardBg'].every(
-						(field) => color.darkConfig[field]
-					)
+					color.defaultLayout === 'plainHeader'
 			) &&
-			/darkConfig/.test(themeSource) &&
-			/dc\.sidebarBg/.test(themeSource) &&
-			/dc\.headerBg/.test(themeSource),
-		'随机入口残留、色块文字缺失、暗色配置缺失或配色方案不是指定的 8 套'
+			!/darkConfig/.test(themeSource),
+		'随机入口残留、色块文字缺失或配色方案不是指定的 8 套'
 	);
 	ok(
 		'配色面板已移除自定义取色入口',
@@ -1916,8 +1818,8 @@ try {
 		'后台主题变量写入独立样式节点',
 		/themeRender=function\([^)]*\)\{return\s+\w+\.render\([^)]*styleTarget:\s*['"]stylesheet['"]/.test(
 			adminModule.text
-		) && /:root,html\.dark\{/.test(themeModule.text),
-		'后台主题仍写入 html style 或样式表选择器未覆盖 html.dark'
+		) && /:root\{/.test(themeModule.text),
+		'后台主题仍写入 html style 或样式表选择器不是 :root'
 	);
 	ok(
 		'刷新图标由锚点内的 i 承载',

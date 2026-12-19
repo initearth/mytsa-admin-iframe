@@ -27,13 +27,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#9AA4BF",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(24, 26, 34, 0.8)",
-			"sidebarBg": "rgba(24, 26, 34, 0.8)",
-			"cardBg": "rgba(24, 26, 34, 0.68)"
 		}
 	},
 	{
@@ -64,13 +57,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#722ED1",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(22, 44, 78, 0.8)",
-			"sidebarBg": "rgba(22, 44, 78, 0.8)",
-			"cardBg": "rgba(22, 44, 78, 0.68)"
 		}
 	},
 	{
@@ -101,13 +87,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#13C2C2",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(22, 44, 78, 0.8)",
-			"sidebarBg": "rgba(22, 44, 78, 0.8)",
-			"cardBg": "rgba(22, 44, 78, 0.68)"
 		}
 	},
 	{
@@ -138,13 +117,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#52C41A",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(20, 52, 45, 0.8)",
-			"sidebarBg": "rgba(20, 52, 45, 0.8)",
-			"cardBg": "rgba(20, 52, 45, 0.68)"
 		}
 	},
 	{
@@ -175,13 +147,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#9254DE",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(43, 27, 63, 0.8)",
-			"sidebarBg": "rgba(43, 27, 63, 0.8)",
-			"cardBg": "rgba(43, 27, 63, 0.68)"
 		}
 	},
 	{
@@ -212,13 +177,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#FF7875",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(70, 26, 32, 0.8)",
-			"sidebarBg": "rgba(70, 26, 32, 0.8)",
-			"cardBg": "rgba(70, 26, 32, 0.68)"
 		}
 	},
 	{
@@ -249,13 +207,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#FAAD14",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(65, 44, 16, 0.8)",
-			"sidebarBg": "rgba(65, 44, 16, 0.8)",
-			"cardBg": "rgba(65, 44, 16, 0.68)"
 		}
 	},
 	{
@@ -286,13 +237,6 @@
 		"body": {
 			"bg": "#F7F7F9",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
-		},
-		"dark": {
-			"color": "#3C6FD1",
-			"maskColor": "rgba(0, 0, 0, 0)",
-			"headerBg": "rgba(26, 42, 68, 0.8)",
-			"sidebarBg": "rgba(26, 42, 68, 0.8)",
-			"cardBg": "rgba(26, 42, 68, 0.68)"
 		}
 	}
 ]

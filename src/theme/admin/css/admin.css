@@ -357,27 +357,15 @@ body::before {
 	left: var(--mytsa-body-left);
 }
 
-/* 内容区默认底色按明暗模式固定；启用皮肤后仅按框架透明度透出背景图，不改用配色方案基色 */
+/* 内容区默认底色固定；启用皮肤后仅按框架透明度透出背景图，不改用配色方案基色 */
 #tsa_app_body.layui-body {
 	background-color: #f2f2f2;
-}
-
-html.dark #tsa_app_body.layui-body {
-	background-color: #17171a;
 }
 
 html.skin-active #tsa_app_body.layui-body {
 	background-color: color-mix(
 		in srgb,
 		#f2f2f2 calc(var(--skin-body-alpha, 1) * 100%),
-		transparent
-	);
-}
-
-html.dark.skin-active #tsa_app_body.layui-body {
-	background-color: color-mix(
-		in srgb,
-		#17171a calc(var(--skin-body-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -586,7 +574,7 @@ html.dark.skin-active #tsa_app_body.layui-body {
 	animation: am-horizontal-roll_show 0.5s ease-out;
 }
 
-/** 右侧主题面板背景固定为明暗底色，不跟随左侧菜单或主框架透明度 */
+/** 右侧主题面板背景固定为浅色底色，不跟随左侧菜单或主框架透明度 */
 .layui-layer.layer-anim-right {
 	--panel-surface-bg: #ffffff;
 	--panel-surface-fg: #1a1a1a;

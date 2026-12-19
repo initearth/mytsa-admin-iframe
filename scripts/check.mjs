@@ -7,7 +7,6 @@ import {
 	findMissingReferences,
 	validateThemeConfig,
 	validateColorList,
-	validateDarkConfig,
 	validateSkinList,
 	validateRuntimeConfig,
 } from './lib/validate.mjs';
@@ -51,12 +50,10 @@ const REQUIRED_FILES = [
 	'theme/website/css/website.css',
 	'theme/admin/css/admin.bundle.css',
 	'theme/admin/css/light.css',
-	'theme/admin/css/dark.css',
 
 	'api/mytsa.config.json',
 	'api/menu.json',
 	'api/colors.json',
-	'api/dark.json',
 	'api/skins.json',
 	'api/websites.json',
 	'api/mock/api.json',
@@ -238,22 +235,6 @@ if (config) {
 				validateSkinList(skins, pathLabel(skinFile), errors);
 			} catch (error) {
 				errors.push(`${pathLabel(skinFile)} JSON 解析失败：${error.message}`);
-			}
-		}
-	}
-
-	const darkData = config.theme && config.theme.dark && config.theme.dark.data;
-	if (typeof darkData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(darkData)) {
-		const darkPath = darkData.split(/[?#]/)[0];
-		const darkFile = resolve(dist, darkPath.replace(/^\/+/, ''));
-		if (!(await exists(darkFile))) {
-			errors.push(`theme.dark.data 指向的文件不存在：${darkPath}`);
-		} else {
-			try {
-				const dark = JSON.parse(await readFile(darkFile, 'utf8'));
-				validateDarkConfig(dark, pathLabel(darkFile), errors);
-			} catch (error) {
-				errors.push(`${pathLabel(darkFile)} JSON 解析失败：${error.message}`);
 			}
 		}
 	}

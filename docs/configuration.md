@@ -1,6 +1,6 @@
 # 配置说明
 
-站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，暗色基线位于 `src/api/dark.json`，皮肤清单位于 `src/api/skins.json`。
+站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，皮肤清单位于 `src/api/skins.json`。
 
 ## mytsa.config.json 顶层字段
 
@@ -67,7 +67,6 @@
 | `defaultMode`  | `string` | `light` | 默认主题模式 id  |
 | `defaultColor` | `string` | `0`     | 默认配色方案 id  |
 | `modes`        | `Array`  | —       | 主题模式列表     |
-| `dark`         | `Object` | —       | 暗色数据加载配置 |
 | `skins`        | `Object` | —       | 皮肤数据加载配置 |
 
 `theme.modes` 每项：
@@ -77,28 +76,6 @@
 | `id`    | `string` | 模式 id（`light` / `dark`）  |
 | `label` | `string` | 显示名称                     |
 | `mode`  | `string` | 模式类型（`light` / `dark`） |
-
-`theme.dark` 数据加载配置：
-
-| 字段     | 类型     | 默认            | 说明               |
-| -------- | -------- | --------------- | ------------------ |
-| `data`   | `string` | `api/dark.json` | 暗色配置数据源 URL |
-| `method` | `string` | `GET`           | 请求方法           |
-
-暗色基线位于 `src/api/dark.json`，由主题模块异步加载；仍可直接内联对象以兼容旧配置。`colors.json[].dark` 可为单个配色方案覆盖其中的背景与强调色。
-
-### dark.json 数据结构
-
-| 字段         | 类型            | 说明                                   |
-| ------------ | --------------- | -------------------------------------- |
-| `side`       | `string`        | 深色模式侧栏背景色                     |
-| `header`     | `string`        | 深色模式顶栏背景色                     |
-| `tab`        | `string`        | 深色模式标签栏背景色                   |
-| `logo`       | `string`        | 深色模式 LOGO 背景色                   |
-| `body`       | `string`        | 深色模式内容区背景色                   |
-| `selected`   | `string`        | 深色模式强调色兜底                     |
-| `headerText` | `string`        | 深色模式顶栏文字色兜底                 |
-| `shades`     | `Array<string>` | 深色模式色阶兜底（由浅到深，至少五色） |
 
 `theme.skins` 数据加载配置：
 
@@ -146,20 +123,18 @@
 
 配色数据为数组，每项字段按使用区域分组：
 
-| 分组     | 字段                                                        | 类型            | 说明                                                            |
-| -------- | ----------------------------------------------------------- | --------------- | --------------------------------------------------------------- |
-| 顶层     | `id` / `label` / `name` / `title`                           | `string`        | 方案 id 与名称                                                  |
-| `global` | `selected` / `color` / `maskColor` / `defaultLayout`        | `string`        | 主色及全局辅助色                                                |
-| `global` | `shades`                                                    | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
-| `header` | `bg` / `text` / `skinBg`                                    | `string`        | 顶栏背景、文字与皮肤态背景                                      |
-| `tabs`   | `bg`                                                        | `string`        | 标签栏背景色                                                    |
-| `side`   | `bg` / `logo` / `skinBg`                                    | `string`        | 侧栏背景、LOGO 与皮肤态背景                                     |
-| `body`   | `bg` / `cardBg`                                             | `string`        | 内容区背景与卡片皮肤态背景                                      |
-| `dark`   | `color` / `maskColor` / `headerBg` / `sidebarBg` / `cardBg` | `string`        | 深色模式下按方案覆盖                                            |
+| 分组                                                                                              | 字段                                                 | 类型            | 说明                                                            |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------- | --------------------------------------------------------------- |
+| 顶层                                                                                              | `id` / `label` / `name` / `title`                    | `string`        | 方案 id 与名称                                                  |
+| `global`                                                                                          | `selected` / `color` / `maskColor` / `defaultLayout` | `string`        | 主色及全局辅助色                                                |
+| `global`                                                                                          | `shades`                                             | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
+| `header`                                                                                          | `bg` / `text` / `skinBg`                             | `string`        | 顶栏背景、文字与皮肤态背景                                      |
+| `tabs`                                                                                            | `bg`                                                 | `string`        | 标签栏背景色                                                    |
+| `side`                                                                                            | `bg` / `logo` / `skinBg`                             | `string`        | 侧栏背景、LOGO 与皮肤态背景                                     |
+| `body`                                                                                            | `bg` / `cardBg`                                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
+| 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」。 |
 
-当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」。
-
-浅色模式区域颜色全部取自所选配色方案；暗黑模式背景使用固定深灰基色（顶栏 `#141414` / 标签栏 `#1e1e1e`），但左侧菜单、顶栏与标签栏文字色及选中色仍跟随所选配色。
+后台外壳区域颜色全部取自所选配色方案；暗黑模式只切换 iframe 子页的明暗样式，不改变后台外壳配色。
 
 ### other
 

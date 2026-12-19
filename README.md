@@ -69,7 +69,6 @@ MyTSA
 │   │   ├── mytsa.config.json       # 站点、菜单、主题、配色与皮肤配置
 │   │   ├── menu.json               # 菜单数据
 │   │   ├── colors.json             # 配色方案数据
-│   │   ├── dark.json               # 暗色模式基线配置
 │   │   ├── skins.json              # 背景皮肤清单
 │   │   ├── chinese-colors.json     # 中国传统色数据
 │   │   ├── component-color.json    # 请求演示与控制台预设数据
@@ -122,18 +121,17 @@ MyTSA
 | `theme.defaultMode`  | 默认主题模式（`light` / `dark`）                                 |
 | `theme.defaultColor` | 默认配色方案 id                                                  |
 | `theme.modes`        | 主题模式列表                                                     |
-| `theme.dark`         | 暗色配置数据源，指向 `src/api/dark.json`                         |
 | `theme.skins`        | 皮肤数据源配置，指向 `src/api/skins.json`                        |
 | `colors`             | 配色数据源配置，指向 `src/api/colors.json`                       |
 | `other`              | 首屏等待时间与站点链接                                           |
 
-菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，暗色基线位于 `src/api/dark.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`colors.data`、`theme.dark.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。
+菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`colors.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。
 
 ### 配色方案
 
-`src/api/colors.json` 中每个方案按使用区域分组：`global`（主色与色阶）、`header`（顶栏背景/文字）、`tabs`（标签栏）、`side`（侧栏与 LOGO）、`body`（内容区与卡片）、`dark`（深色模式覆盖）。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；`colors.data` 可改为后端接口地址，由主题模块异步加载。
+`src/api/colors.json` 中每个方案按使用区域分组：`global`（主色与色阶）、`header`（顶栏背景/文字）、`tabs`（标签栏）、`side`（侧栏与 LOGO）、`body`（内容区与卡片）。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；`colors.data` 可改为后端接口地址，由主题模块异步加载。
 
-浅色模式下区域颜色全部取自所选配色方案。暗黑模式下顶栏与标签栏背景使用固定深灰基色（`#141414` / `#1e1e1e`），但左侧菜单、顶栏与标签栏文字色及选中色跟随配色方案变化。设置面板支持选择预置配色与调整侧栏/顶栏布局预设。
+后台外壳区域颜色始终取自所选配色方案；暗黑模式只切换 iframe 子页的明暗样式，不改变后台外壳颜色。设置面板支持选择预置配色与调整侧栏/顶栏布局预设。
 
 ### 背景皮肤
 
@@ -169,7 +167,7 @@ MyTSA
 ## iframe 与主题同步
 
 - 主框架以 `postMessage`（`mytsa-theme`）向 iframe 推送主题模式、强调色与 iframe 专用透明度，作用域通过 `mytsa_scope` 参数传递
-- 暗黑模式使用 `.dark` 类驱动 layui 组件样式；iframe 背景透明，透出主框架的背景皮肤
+- 暗黑模式仅在 iframe 子页使用 `.dark` 类驱动 layui 组件样式；后台外壳保持所选配色，iframe 背景透明并透出主框架的背景皮肤
 - 水印组件仅在 iframe 子页存在 `.watermark` 容器时绘制，未放置容器的页面不会执行水印逻辑
 - 子页只接受**父窗口**下发的同源消息（同时校验 `event.origin` 与 `event.source`），同源的其他窗口无法伪造主题指令
 

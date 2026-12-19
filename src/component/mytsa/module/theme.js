@@ -35,8 +35,7 @@ layui.define(
 					return name + ':' + themeStyleRules[name] + ';';
 				})
 				.join('');
-			// 追加 html.dark 选择器，使其优先级覆盖 dark.css 中的同名变量。
-			themeStyleElement.textContent = ':root,html.dark{' + content + '}';
+			themeStyleElement.textContent = ':root{' + content + '}';
 		}
 
 		function getThemeStyle() {
@@ -88,16 +87,6 @@ layui.define(
 			getContrastText = themeColor.getContrastText,
 			normalizeDarkText = themeColor.normalizeDarkText,
 			isDarkHeaderText = themeColor.isDarkHeaderText;
-		var DARK_SURFACE_FALLBACK = {
-			side: '#23292e',
-			header: '#141414',
-			tab: '#1e1e1e',
-			logo: '#23292e',
-			body: '#1c1b22',
-			selected: '#ffffff',
-			headerText: '#EBEBEB',
-			shades: ['#ffffff', '#d9d9d9', '#a6a6a6', '#737373', '#404040'],
-		};
 		var COLOR_FALLBACK = [
 			{
 				id: '0',
@@ -126,7 +115,6 @@ layui.define(
 			var tabs = color.tabs || {};
 			var side = color.side || {};
 			var body = color.body || {};
-			var dark = color.dark || color.darkConfig || {};
 			return Object.assign({}, color, {
 				side: side.bg,
 				selected: global.selected,
@@ -141,7 +129,6 @@ layui.define(
 				headerBg: header.skinBg,
 				sidebarBg: side.skinBg,
 				cardBg: body.cardBg,
-				darkConfig: dark,
 				defaultLayout: global.defaultLayout,
 			});
 		}
@@ -174,7 +161,6 @@ layui.define(
 				headerBg: color.headerBg,
 				sidebarBg: color.sidebarBg,
 				cardBg: color.cardBg,
-				darkConfig: color.darkConfig,
 				defaultLayout: color.defaultLayout,
 			};
 		}
@@ -223,38 +209,12 @@ layui.define(
 			return getItemById(getModeList(), id) || getModeList()[0];
 		}
 
-		function getDarkPalette() {
-			var dark = config && config.theme && config.theme.dark;
-			return dark || DARK_SURFACE_FALLBACK;
-		}
-
-		// 由“主题模式 + 配色方案”合成内部方案：
-		// light 使用所选配色方案；dark 优先使用方案内的 darkConfig，全局 dark.json 兜底
-		function buildEffectiveScheme(color, mode) {
+		// 暗黑模式只作用于 iframe；后台外壳始终使用所选配色方案的浅色方案。
+		function buildEffectiveScheme(color) {
 			var c = normalizeColor(color);
-			var dark = !!(mode && mode.mode === 'dark');
-			if (dark) {
-				var d = getDarkPalette();
-				var dc = c.darkConfig || {};
-				var darkSide = dc.sidebarBg || d.side || DARK_SURFACE_FALLBACK.side;
-				return {
-					id: mode ? mode.id : 'dark',
-					label: mode ? mode.label : '深色模式',
-					mode: 'dark',
-					side: darkSide,
-					header: dc.headerBg || d.header || DARK_SURFACE_FALLBACK.header,
-					tab: dc.cardBg || d.tab || DARK_SURFACE_FALLBACK.tab,
-					logo: darkSide,
-					body: dc.cardBg || d.body || DARK_SURFACE_FALLBACK.body,
-					selected:
-						dc.color || c.selected || d.selected || DARK_SURFACE_FALLBACK.selected,
-					headerText: c.headerText || d.headerText || DARK_SURFACE_FALLBACK.headerText,
-					shades: c.shades && c.shades.length ? c.shades : d.shades,
-				};
-			}
 			return {
-				id: mode ? mode.id : 'light',
-				label: mode ? mode.label : c.label,
+				id: 'light',
+				label: c.label,
 				mode: 'light',
 				side: c.side,
 				header: c.header,
@@ -267,12 +227,12 @@ layui.define(
 			};
 		}
 
-		// 应用当前“主题模式 + 配色方案”：dark 背景固定暗色，文字与强调色由配色方案驱动
+		// 应用当前配色方案；暗黑模式仅同步给 iframe，后台外壳保持不变
 		function applyActiveTheme() {
 			var mode = resolveMode(config);
 			var color = resolveColor(config);
-			var scheme = buildEffectiveScheme(color, mode);
-			applyRootMode(scheme.mode === 'dark');
+			var scheme = buildEffectiveScheme(color);
+			applyRootMode();
 			applyColor(scheme);
 			applyScheme(scheme);
 			syncToIframe('full');
@@ -515,22 +475,8 @@ layui.define(
 			});
 		}
 
-		function loadDark(option) {
-			function isDarkObject(data) {
-				return data && typeof data === 'object' && !Array.isArray(data);
-			}
-			return loadJsonData(
-				option && option.theme && option.theme.dark,
-				function () {
-					return DARK_SURFACE_FALLBACK;
-				},
-				isDarkObject,
-				isDarkObject
-			);
-		}
-
 		function getCurrentScheme() {
-			return buildEffectiveScheme(resolveColor(config), getCurrentMode());
+			return buildEffectiveScheme(resolveColor(config));
 		}
 
 		function collectIframeVars(names) {
@@ -619,14 +565,14 @@ layui.define(
 			}
 		}
 
-		// 后台外壳的 dark 类：让 Layui 组件与原生控件进入同一套黑色语义
-		function applyRootMode(dark) {
+		// 后台外壳始终按浅色模式渲染，暗黑状态只由 iframe 自己承载
+		function applyRootMode() {
 			var root = document.documentElement;
-			root.classList.toggle('dark', !!dark);
-			getThemeStyle().setProperty('color-scheme', dark ? 'dark' : 'light');
+			root.classList.remove('dark');
+			getThemeStyle().setProperty('color-scheme', 'light');
 			var schemeMeta = document.querySelector('meta[name="color-scheme"]');
 			if (schemeMeta) {
-				schemeMeta.setAttribute('content', dark ? 'dark' : 'light');
+				schemeMeta.setAttribute('content', 'light');
 			}
 		}
 
@@ -686,14 +632,8 @@ layui.define(
 			var selectedText = getContrastText(selected, shades);
 			var selectedBg = shades[0] || tab;
 			style.setProperty('--scheme-selected-text', selectedText);
-			style.setProperty(
-				'--scheme-selected-bg',
-				scheme.mode === 'dark' ? selected : selectedBg
-			);
-			style.setProperty(
-				'--scheme-selected-fg',
-				scheme.mode === 'dark' ? selectedText : selected
-			);
+			style.setProperty('--scheme-selected-bg', selectedBg);
+			style.setProperty('--scheme-selected-fg', selected);
 			setTextVars(tabText, headerText, sideText);
 			style.setProperty(
 				'--scheme-tab-border',
@@ -710,10 +650,9 @@ layui.define(
 				darkSide ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)'
 			);
 			syncThemeColor(side);
-			store.set('theme-mode', scheme.id);
 		}
 
-		// 是否暗黑模式：仅由“主题模式”决定，用于根类与 iframe 明暗推送
+		// 是否暗黑模式：仅由“主题模式”决定，只用于 iframe 明暗推送
 		function isDarkScheme() {
 			var mode = getCurrentMode();
 			return !!(mode && mode.mode === 'dark');
@@ -804,12 +743,12 @@ layui.define(
 		}
 
 		function getLayoutColor(target, value) {
-			// 取当前模式的有效方案，避免 dark 模式下用浅色方案覆盖暗色背景
+			// 取当前配色方案，用于布局预设取色
 			var current = getCurrentScheme() || {};
 			var base = getStoredColor() || {};
 			var computed = getComputedStyle(document.documentElement);
 			if (value === 'primary' || value === SCHEME_LAYOUT_VALUE) {
-				// 三区底色取稳定的配色方案主色，dark 的 darkConfig.color 只影响强调色
+				// 三区底色取稳定的配色方案主色
 				return (
 					base.selected ||
 					computed.getPropertyValue('--global-selected-color').trim() ||
@@ -834,9 +773,9 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = headerValue !== 'light';
 			var header = getLayoutColor('header', headerValue);
-			// 标签栏 light 固定白底、dark 使用配置暗色
-			var tab = isDarkScheme() ? getDarkPalette().tab : LIGHT_LAYOUT_COLOR;
-			var forceLightTab = isDarkScheme() && headerValue !== 'light';
+			// 标签栏固定白底，暗黑模式不改变后台外壳
+			var tab = LIGHT_LAYOUT_COLOR;
+			var forceLightTab = false;
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var tabText = getSurfaceTextColor(tab, shades, forceLightTab);
@@ -1046,13 +985,12 @@ layui.define(
 				var site = (option && option.site) || {};
 				store = storage.local(site.scope ? 'mytsa:' + site.scope + ':' : '');
 
-				return Promise.all([loadColors(option), loadSkins(option), loadDark(option)]).then(
+				return Promise.all([loadColors(option), loadSkins(option)]).then(
 					function (results) {
 						config.colors = results[0];
 						config.theme = config.theme || {};
 						config.theme.skins = results[1];
-						config.theme.dark = results[2];
-						// 应用“主题模式 + 配色方案”：dark 背景固定暗色，文字与强调色由当前配色方案驱动
+						// 应用配色方案；暗黑模式只影响 iframe
 						applyActiveTheme();
 						applyLayoutPreset();
 						applySkin();
@@ -1265,9 +1203,9 @@ layui.define(
 			store.set('theme-color-color', color.selected);
 			store.set('theme-color-second', color.tab || '');
 			store.set('theme-color-value', JSON.stringify(color));
-			// dark 背景固定暗色，文字与强调色仍由所选配色方案决定；light 完全使用所选配色
-			var scheme = buildEffectiveScheme(color, getCurrentMode());
-			applyRootMode(scheme.mode === 'dark');
+			// 后台外壳始终使用所选配色，暗黑模式只同步给 iframe
+			var scheme = buildEffectiveScheme(color);
+			applyRootMode();
 			applyColor(scheme);
 			applyScheme(scheme);
 			syncToIframe('full');

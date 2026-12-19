@@ -23,7 +23,6 @@ export const SCHEME_META_FIELDS = [
 	'cardBg',
 	'defaultLayout',
 ];
-export const SCHEME_DARK_FIELDS = ['color', 'maskColor', 'headerBg', 'sidebarBg', 'cardBg'];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['side', 'header', 'body', 'iframe'];
 
@@ -37,7 +36,6 @@ export function expandColor(color) {
 	const tabs = color.tabs || {};
 	const side = color.side || {};
 	const body = color.body || {};
-	const dark = color.dark || color.darkConfig || {};
 
 	return {
 		...color,
@@ -54,7 +52,6 @@ export function expandColor(color) {
 		headerBg: header.skinBg,
 		sidebarBg: side.skinBg,
 		cardBg: body.cardBg,
-		darkConfig: dark,
 		defaultLayout: global.defaultLayout,
 	};
 }
@@ -129,15 +126,6 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
 			}
 		}
-		if (!color.darkConfig || typeof color.darkConfig !== 'object') {
-			errors.push(`${colorsPath} 的 colors[${index}] 缺少 darkConfig`);
-		} else {
-			for (const field of SCHEME_DARK_FIELDS) {
-				if (typeof color.darkConfig[field] !== 'string' || !color.darkConfig[field]) {
-					errors.push(`${colorsPath} 的 colors[${index}] 缺少 darkConfig.${field}`);
-				}
-			}
-		}
 		if (
 			color.shades !== undefined &&
 			(!Array.isArray(color.shades) ||
@@ -206,25 +194,6 @@ export function validateSkinList(skins, skinsPath, errors) {
 	}
 }
 
-export function validateDarkConfig(dark, darkPath, errors) {
-	if (!dark || typeof dark !== 'object' || Array.isArray(dark)) {
-		errors.push(`${darkPath} 的暗色配置必须是对象`);
-		return;
-	}
-	for (const field of ['side', 'header', 'tab', 'logo', 'selected', 'headerText']) {
-		if (typeof dark[field] !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(dark[field])) {
-			errors.push(`${darkPath}.${field} 不是颜色值`);
-		}
-	}
-	if (
-		!Array.isArray(dark.shades) ||
-		dark.shades.length === 0 ||
-		dark.shades.some((value) => typeof value !== 'string')
-	) {
-		errors.push(`${darkPath}.shades 应为非空颜色字符串数组`);
-	}
-}
-
 export function validateThemeConfig(config, configPath, errors) {
 	if (!config.menu || typeof config.menu !== 'object') {
 		errors.push(`${configPath} 缺少 menu 配置`);
@@ -272,16 +241,6 @@ export function validateThemeConfig(config, configPath, errors) {
 
 	if (theme.defaultMode !== undefined && !modeIds.has(String(theme.defaultMode))) {
 		errors.push(`${configPath} 的 theme.defaultMode=${theme.defaultMode} 未在 modes 中找到`);
-	}
-
-	const dark = theme.dark;
-	const darkIsSource =
-		dark &&
-		typeof dark === 'object' &&
-		!Array.isArray(dark) &&
-		(typeof dark.data === 'string' || typeof dark.url === 'string');
-	if (!darkIsSource) {
-		validateDarkConfig(dark, `${configPath} 的 theme.dark`, errors);
 	}
 }
 export function validateRuntimeConfig(config, configPath, errors) {

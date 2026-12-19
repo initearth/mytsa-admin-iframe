@@ -9,14 +9,12 @@ import {
 	findMissingReferences,
 	validateThemeConfig,
 	validateColorList,
-	validateDarkConfig,
 	validateSkinList,
 	validateRuntimeConfig,
 	expandColor,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
 	SCHEME_META_FIELDS,
-	SCHEME_DARK_FIELDS,
 	SKIN_OPACITY_KEYS,
 } from '../scripts/lib/validate.mjs';
 
@@ -80,12 +78,10 @@ describe('主题配置', () => {
 	it('结构合法且主键、label 唯一', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(config.colors.data)).map(expandColor);
-		const dark = await readJson(config.theme.dark.data);
 		const skins = await readJson(config.theme.skins.data);
 		const errors = [];
 		validateThemeConfig(config, 'api/mytsa.config.json', errors);
 		validateColorList(colors, config.colors.data, errors, config.theme.defaultColor);
-		validateDarkConfig(dark, config.theme.dark.data, errors);
 		validateSkinList(skins, config.theme.skins.data, errors);
 		validateRuntimeConfig(config, 'api/mytsa.config.json', errors);
 		assert.deepEqual(errors, [], errors.join('\n'));
@@ -164,30 +160,6 @@ describe('主题配置', () => {
 		assert.deepEqual(errors, [], errors.join('\n'));
 	});
 
-	it('dark 配置已拆分为独立文件', async () => {
-		const config = await readJson('api/mytsa.config.json');
-		assert.equal(config.theme.dark.data, 'api/dark.json', '暗色数据源应为 api/dark.json');
-		assert.ok(!Array.isArray(config.theme.dark), '主配置不应内联暗色对象');
-		const dark = await readJson(config.theme.dark.data);
-		assert.ok(dark && typeof dark === 'object', 'dark.json 必须是对象');
-		const errors = [];
-		validateDarkConfig(dark, config.theme.dark.data, errors);
-		assert.deepEqual(errors, [], errors.join('\n'));
-		const expected = {
-			side: '#1f1f1f',
-			logo: '#1f1f1f',
-			header: '#1f1f1f',
-			tab: '#181818',
-			body: '#0f0f0f',
-		};
-		for (const [field, value] of Object.entries(expected)) {
-			assert.match(dark[field], new RegExp(`^${value}$`, 'i'), `${field} 固定配色不正确`);
-		}
-		assert.match(dark.selected, /^#2f54eb$/i, 'selected 必须为 Ele 主色');
-		assert.match(dark.headerText, /^#e6e6e6$/i, 'headerText 必须为浅灰而非纯白');
-		assert.ok(Array.isArray(dark.shades) && dark.shades.length >= 5, 'dark.shades 至少五色');
-	});
-
 	it('主题色提供完整色阶', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(config.colors.data)).map(expandColor);
@@ -214,16 +186,6 @@ describe('主题配置', () => {
 					`${color.id} 缺少 ${field}`
 				);
 			}
-			assert.ok(
-				color.darkConfig && typeof color.darkConfig === 'object',
-				`${color.id} 缺少 darkConfig`
-			);
-			for (const field of SCHEME_DARK_FIELDS) {
-				assert.ok(
-					typeof color.darkConfig[field] === 'string' && color.darkConfig[field],
-					`${color.id} 的 darkConfig.${field} 缺失`
-				);
-			}
 		}
 	});
 
@@ -241,7 +203,6 @@ describe('主题配置', () => {
 		assert.equal(flat.tab, grouped.tabs.bg);
 		assert.equal(flat.body, grouped.body.bg);
 		assert.equal(flat.shades, grouped.global.shades);
-		assert.equal(flat.darkConfig, grouped.dark);
 
 		const legacy = {
 			id: 'legacy',
