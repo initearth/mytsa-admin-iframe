@@ -117,7 +117,7 @@ function loadModule() {
 				return false;
 			}
 		}
-		const className = /^\.([\w-]+)/.exec(selector);
+		const className = /\.([\w-]+)/.exec(selector);
 		if (className && !node.classes.has(className[1])) {
 			return false;
 		}
@@ -478,7 +478,12 @@ function loadModule() {
 			}
 			const index = state.titles.indexOf(title);
 			const wasActive = title.classes.has('layui-this');
-			const next = state.titles[index + 1] || state.titles[index - 1];
+			// 真实 layui 的 next() 会命中 hover 条等非标签节点，最后一个标签关闭时
+			// 不会回退到 prev()；测试桩保留这一行为以覆盖回退逻辑。
+			const next =
+				index < state.titles.length - 1
+					? state.titles[index + 1]
+					: { attrs: {}, classes: new Set() };
 			removeTitle(title);
 			if (wasActive && next) {
 				changeTab(next.attrs['lay-id'], true);
@@ -584,6 +589,9 @@ function loadModule() {
 	vm.runInNewContext(source, sandbox, { filename: modulePath });
 	return {
 		...state,
+		get activeId() {
+			return state.activeId;
+		},
 		get refreshCalls() {
 			return state.refreshCalls;
 		},
@@ -766,6 +774,38 @@ describe('tabPage 官方 tabs API', () => {
 					!key.endsWith('-current')
 			),
 			'关闭后应写回空标签缓存'
+		);
+	});
+
+	it('关闭最后一个可关闭标签后回退到首页', () => {
+		const env = loadModule();
+		const tab = render(env, {
+			session: true,
+			data: [
+				{ id: '10', title: '首页', url: 'iframe/home.html', close: false },
+				{ id: '20', title: '工作台', url: 'iframe/workbench.html', close: true },
+			],
+			index: 1,
+		});
+		assert.equal(env.activeId, '20');
+
+		tab.removeCurrentTab();
+
+		assert.equal(env.titles.length, 1, '应只剩首页标签');
+		assert.equal(env.activeId, '10', '应激活首页标签');
+		assert.equal(tab.state.current, '10', '当前状态应同步为首页');
+		assert.equal(
+			env.panes
+				.find((pane) => String(pane.attrs['lay-id']) === '10')
+				.classes.has('layui-show'),
+			true,
+			'首页内容区应显示'
+		);
+		assert.ok(
+			env.storageWrites.some(
+				([key, value]) => key.endsWith('-mytsa-tab-page-data-current') && value === '10'
+			),
+			'会话中的当前标签应写回首页'
 		);
 	});
 

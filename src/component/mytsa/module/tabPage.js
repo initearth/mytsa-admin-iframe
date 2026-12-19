@@ -192,6 +192,22 @@ layui.define(
 			return $tab.length > 0 && $tab.attr('lay-closable') !== 'false';
 		}
 
+		// layui 关闭最后一个可关闭标签时，next() 可能命中 hover 条等非标签节点，
+		// 此时不会回退到 prev()；这里显式给出首页（不可关闭标签）或首个剩余标签。
+		function findFallbackTabId(option) {
+			var $items = headerRoot(option.elem).children('li[lay-id]');
+			var $home = firstOrEmpty(
+				$items.filter(function () {
+					return $(this).attr('lay-closable') === 'false';
+				})
+			);
+			if ($home.length) {
+				return $home.attr('lay-id');
+			}
+			var $first = firstOrEmpty($items);
+			return $first.length ? $first.attr('lay-id') : null;
+		}
+
 		function decorateHeaderItem($tab) {
 			if (!$tab || !$tab.length) {
 				return;
@@ -430,6 +446,15 @@ layui.define(
 					return;
 				}
 				var current = syncStateAfterClose(context.option, context.state);
+				if (!activeTabItem(elem).length) {
+					var fallback = findFallbackTabId(context.option);
+					if (fallback !== null && fallback !== undefined) {
+						tabs.change(elem, fallback, true);
+						context.state.current = fallback;
+						saveTabSession(context.option, context.state, fallback);
+						current = fallback;
+					}
+				}
 				if (typeof context.option.closeEvent === 'function') {
 					context.option.closeEvent(current);
 				}
