@@ -671,6 +671,13 @@ try {
 			!/(?:theme\/admin|component\/login|theme\/login)\//.test(response.text)
 		);
 		ok(`${page} 引入 iframe 水印组件入口`, /component\/iframe\/iframe\.js/.test(response.text));
+		const bootstrapIndex = response.text.indexOf('theme-bootstrap.js');
+		const bodyIndex = response.text.indexOf('<body');
+		ok(
+			`${page} 在正文前同步预置主题`,
+			bootstrapIndex !== -1 && bodyIndex !== -1 && bootstrapIndex < bodyIndex,
+			'首屏主题预置脚本未在正文前加载'
+		);
 		ok(
 			`${page} 由统一水印默认配置渲染且不内联重复配置`,
 			!/watermark\.render\(\{/.test(response.text)

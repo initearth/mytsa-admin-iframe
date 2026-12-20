@@ -40,6 +40,7 @@ const REQUIRED_FILES = [
 	'component/mytsa/module/themeColor.js',
 	'component/mytsa/module/tabPage.js',
 	'component/iframe/iframe.js',
+	'component/iframe/theme-bootstrap.js',
 	'component/iframe/module/watermark.js',
 	'theme/iframe/js/component-demo.js',
 	'component/request/request.js',

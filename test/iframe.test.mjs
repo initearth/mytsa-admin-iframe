@@ -13,7 +13,8 @@ function loadIframe(options = {}) {
 	const state = {
 		listeners: {},
 		removed: [],
-		classes: [],
+		classes: options.initialClasses || [],
+		linksCreated: [],
 		inlineVars: [],
 		styleElement,
 		styleCreated: false,
@@ -77,7 +78,10 @@ function loadIframe(options = {}) {
 		document: {
 			currentScript: { src: 'http://localhost/component/iframe/iframe.js' },
 			scripts: [],
-			querySelector() {
+			querySelector(selector) {
+				if (selector.indexOf('data-mytsa-dark-style') !== -1 && options.existingDarkLink) {
+					return options.existingDarkLink;
+				}
 				return null;
 			},
 			documentElement,
@@ -89,6 +93,11 @@ function loadIframe(options = {}) {
 				if (tagName === 'style') {
 					state.styleCreated = true;
 					return styleElement;
+				}
+				if (tagName === 'link') {
+					const link = { setAttribute() {}, href: '', rel: '' };
+					state.linksCreated.push(link);
+					return link;
 				}
 				return { setAttribute() {}, href: '', rel: '' };
 			},
@@ -221,5 +230,16 @@ describe('iframe 主题消息', () => {
 		});
 		assert.equal(env.state.storagePrefix, 'mytsa:default:', '应回退父页面 scope 读取缓存');
 		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '应应用缓存主题变量');
+	});
+
+	it('复用预置暗色样式且不再补 light 类', () => {
+		const env = loadIframe({
+			initialClasses: ['dark'],
+			existingDarkLink: { sheet: {}, addEventListener() {} },
+			cachedTheme: { mode: 'dark', vars: { '--brand': 'red' } },
+		});
+		assert.equal(env.state.classes.indexOf('light'), -1, '首屏已暗时不应补 light');
+		assert.equal(env.state.linksCreated.length, 0, '不应重复注入 dark.css');
+		assert.ok(/--brand:red/.test(env.state.styleElement.textContent));
 	});
 });

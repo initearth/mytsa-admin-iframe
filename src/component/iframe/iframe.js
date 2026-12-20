@@ -22,8 +22,9 @@
 		lockedMode = '';
 	}
 
-	// 页面默认带 light 类；HTML 已静态声明，这里兼容未声明的旧页面
-	if (lockedMode !== 'dark') {
+	// 页面默认带 light 类；HTML 已静态声明，这里兼容未声明的旧页面。
+	// 预置脚本已在首屏前挂上 dark 时不再补 light，避免一帧明暗并存。
+	if (lockedMode !== 'dark' && !document.documentElement.classList.contains('dark')) {
 		document.documentElement.classList.add('light');
 	}
 
@@ -99,6 +100,26 @@
 		}
 		darkStyleWaiters.push(callback);
 	}
+
+	// 预置脚本可能在首屏前已插入 dark.css；复用同一份样式，避免重复下载
+	function adoptExistingDarkStyle() {
+		var existing = document.querySelector('link[data-mytsa-dark-style]');
+		if (!existing) {
+			return;
+		}
+		if (existing.sheet) {
+			darkStyleState = 'loaded';
+			return;
+		}
+		darkStyleState = 'loading';
+		var done = function () {
+			darkStyleState = 'loaded';
+			flushDarkStyleWaiters();
+		};
+		existing.addEventListener('load', done);
+		existing.addEventListener('error', done);
+	}
+	adoptExistingDarkStyle();
 
 	function loadDarkStyles() {
 		if (darkStyleState !== 'idle') {
