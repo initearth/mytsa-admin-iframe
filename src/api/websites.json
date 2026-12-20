@@ -1,23 +1,39 @@
 [
 	{
-		"id": "default",
-		"name": "默认站点",
-		"scope": "default",
-		"badge": "主站",
-		"description": "管理后台主站点，包含仪表盘、菜单与组件演示。"
+		"id": "core",
+		"name": "核心站点",
+		"badge": "核心",
+		"description": "后台主入口，包含完整功能与组件演示。",
+		"children": [
+			{
+				"id": "default",
+				"name": "默认站点",
+				"scope": "default",
+				"badge": "主站",
+				"description": "管理后台主站点，包含仪表盘、菜单与组件演示。"
+			}
+		]
 	},
 	{
-		"id": "demo",
-		"name": "演示站点",
-		"scope": "demo",
-		"badge": "演示",
-		"description": "用于向客户演示，登录态与主题设置独立保存。"
-	},
-	{
-		"id": "preview",
-		"name": "预览站点",
-		"scope": "preview",
-		"badge": "预览",
-		"description": "用于上线前验收，和主站点的数据与设置互不干扰。"
+		"id": "testing",
+		"name": "演示与预览",
+		"badge": "测试",
+		"description": "用于客户演示与上线前验收，数据与主题设置相互隔离。",
+		"children": [
+			{
+				"id": "demo",
+				"name": "演示站点",
+				"scope": "demo",
+				"badge": "演示",
+				"description": "用于向客户演示，登录态与主题设置独立保存。"
+			},
+			{
+				"id": "preview",
+				"name": "预览站点",
+				"scope": "preview",
+				"badge": "预览",
+				"description": "用于上线前验收，和主站点的数据与设置互不干扰。"
+			}
+		]
 	}
 ]

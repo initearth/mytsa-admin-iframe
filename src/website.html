@@ -14,6 +14,21 @@
 
 	<body>
 		<div class="website-page">
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<i class="website-float" aria-hidden="true"></i>
+			<span class="website-waves" aria-hidden="true">
+				<i class="website-wave website-wave--back"></i>
+				<i class="website-wave website-wave--middle"></i>
+				<i class="website-wave website-wave--front"></i>
+				<i class="website-wave website-wave--line"></i>
+			</span>
 			<div class="website-theme-toggle" title="主题模式" aria-label="主题模式">
 				<div class="layui-form ws-header-theme" lay-filter="header-theme">
 					<input
@@ -51,7 +66,7 @@
 						</div>
 						<span class="website-count" id="website-count">加载中</span>
 					</div>
-					<div class="website-grid" id="website-list">
+					<div class="website-groups" id="website-list">
 						<div class="website-loading">正在加载站点...</div>
 					</div>
 				</section>
@@ -72,11 +87,19 @@
 				var scope = window.MYTSA_SITE_SCOPE || 'default';
 				var fallbackSites = [
 					{
-						id: 'default',
-						name: '默认站点',
-						scope: 'default',
-						badge: '主站',
-						description: '管理后台主站点，包含仪表盘、菜单与组件演示。',
+						id: 'core',
+						name: '核心站点',
+						badge: '核心',
+						description: '后台主入口，包含完整功能与组件演示。',
+						children: [
+							{
+								id: 'default',
+								name: '默认站点',
+								scope: 'default',
+								badge: '主站',
+								description: '管理后台主站点，包含仪表盘、菜单与组件演示。',
+							},
+						],
 					},
 				];
 				var themeFallback = {
@@ -114,52 +137,100 @@
 					return false;
 				}
 
-				function renderSites(sites) {
+				function createSiteCard(site) {
+					var siteScope = site.scope || site.id || 'default';
+					var online = hasCredential(siteScope);
+					var card = document.createElement('a');
+					card.className = 'website-card';
+					card.href = 'panel.html?mytsa_scope=' + encodeURIComponent(siteScope);
+					card.setAttribute('data-scope', siteScope);
+					card.setAttribute('aria-label', '进入' + site.name);
+
+					var top = document.createElement('div');
+					top.className = 'website-card-top';
+					var badge = document.createElement('span');
+					badge.className = 'website-card-badge';
+					badge.textContent = site.badge || '站点';
+					var status = document.createElement('span');
+					status.className = 'website-status' + (online ? ' is-online' : '');
+					status.textContent = online ? '已登录' : '未登录';
+					top.appendChild(badge);
+					top.appendChild(status);
+
+					var title = document.createElement('h3');
+					title.textContent = site.name;
+					var desc = document.createElement('p');
+					desc.textContent = site.description || '';
+					var foot = document.createElement('div');
+					foot.className = 'website-card-foot';
+					var code = document.createElement('span');
+					code.textContent = siteScope;
+					var enter = document.createElement('span');
+					enter.className = 'website-card-enter';
+					enter.textContent = '进入后台 →';
+					foot.appendChild(code);
+					foot.appendChild(enter);
+
+					card.appendChild(top);
+					card.appendChild(title);
+					card.appendChild(desc);
+					card.appendChild(foot);
+					return card;
+				}
+
+				function renderSites(groups) {
 					var list = document.getElementById('website-list');
 					var count = document.getElementById('website-count');
-					var items = Array.isArray(sites) ? sites : fallbackSites;
+					var items = Array.isArray(groups) ? groups : fallbackSites;
+					var total = 0;
 					list.textContent = '';
-					count.textContent = items.length + ' 个站点';
-					items.forEach(function (site) {
-						var siteScope = site.scope || site.id || 'default';
-						var online = hasCredential(siteScope);
-						var card = document.createElement('a');
-						card.className = 'website-card';
-						card.href = 'panel.html?mytsa_scope=' + encodeURIComponent(siteScope);
-						card.setAttribute('data-scope', siteScope);
-						card.setAttribute('aria-label', '进入' + site.name);
 
-						var top = document.createElement('div');
-						top.className = 'website-card-top';
-						var badge = document.createElement('span');
-						badge.className = 'website-card-badge';
-						badge.textContent = site.badge || '站点';
-						var status = document.createElement('span');
-						status.className = 'website-status' + (online ? ' is-online' : '');
-						status.textContent = online ? '已登录' : '未登录';
-						top.appendChild(badge);
-						top.appendChild(status);
+					items.forEach(function (group) {
+						var children = Array.isArray(group && group.children) ? group.children : [];
+						if (!children.length) {
+							return;
+						}
+						total += children.length;
 
+						var section = document.createElement('section');
+						section.className = 'website-group';
+
+						var head = document.createElement('div');
+						head.className = 'website-group-head';
+						var intro = document.createElement('div');
 						var title = document.createElement('h3');
-						title.textContent = site.name;
+						title.textContent = (group && (group.name || group.title)) || '站点分组';
 						var desc = document.createElement('p');
-						desc.textContent = site.description || '';
-						var foot = document.createElement('div');
-						foot.className = 'website-card-foot';
-						var code = document.createElement('span');
-						code.textContent = siteScope;
-						var enter = document.createElement('span');
-						enter.className = 'website-card-enter';
-						enter.textContent = '进入后台 →';
-						foot.appendChild(code);
-						foot.appendChild(enter);
+						desc.textContent = (group && group.description) || '';
+						intro.appendChild(title);
+						intro.appendChild(desc);
 
-						card.appendChild(top);
-						card.appendChild(title);
-						card.appendChild(desc);
-						card.appendChild(foot);
-						list.appendChild(card);
+						var meta = document.createElement('div');
+						meta.className = 'website-group-meta';
+						var badge = document.createElement('span');
+						badge.className = 'website-group-badge';
+						badge.textContent = (group && group.badge) || '分组';
+						var groupCount = document.createElement('span');
+						groupCount.className = 'website-group-count';
+						groupCount.textContent = children.length + ' 个站点';
+						meta.appendChild(badge);
+						meta.appendChild(groupCount);
+
+						head.appendChild(intro);
+						head.appendChild(meta);
+
+						var grid = document.createElement('div');
+						grid.className = 'website-grid';
+						children.forEach(function (site) {
+							grid.appendChild(createSiteCard(site));
+						});
+
+						section.appendChild(head);
+						section.appendChild(grid);
+						list.appendChild(section);
 					});
+
+					count.textContent = total + ' 个站点';
 				}
 
 				http.get('api/websites.json', { meta: { auth: false } })

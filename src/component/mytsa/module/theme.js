@@ -1224,10 +1224,16 @@ layui.define(
 		}
 
 		function syncThemeModeSwitch(checked) {
+			var changed = false;
 			$.each($('#ID-header-theme-mode-nav'), function (i, elem) {
-				elem.checked = !!checked;
+				if (elem.checked !== !!checked) {
+					elem.checked = !!checked;
+					changed = true;
+				}
 			});
-			form.render('checkbox');
+			if (changed) {
+				form.render('checkbox');
+			}
 		}
 
 		var theme = {

@@ -263,6 +263,7 @@ try {
 
 	const login = await request(base, '/login.html');
 	const website = await request(base, '/website.html');
+	const websiteCssResponse = await request(base, '/theme/website/css/website.css');
 	const websitesResponse = await request(base, '/api/websites.json');
 	const websitesData = parseJson('api/websites.json', websitesResponse.text);
 	ok('login.html 可访问', login.status === 200, `HTTP ${login.status}`);
@@ -330,14 +331,87 @@ try {
 		'站点列表页缺少中转所需结构或资源'
 	);
 	ok(
-		'websites.json 提供可用站点',
+		'website.html 使用正常流式排版',
+		websiteCssResponse.status === 200 &&
+			/\.website-page\{[^}]*min-height:100vh/.test(websiteCssResponse.text) &&
+			!/\.website-page\{[^}]*align-items:center/.test(websiteCssResponse.text) &&
+			!/\.website-page\{[^}]*justify-content:center/.test(websiteCssResponse.text) &&
+			/\.website-shell\{[^}]*margin:0 auto/.test(websiteCssResponse.text),
+		'站点列表页仍垂直居中或内容未水平居中'
+	);
+	ok(
+		'website.css 背景跟随主题主色',
+		websiteCssResponse.status === 200 &&
+			/transparent 1\.5px/.test(websiteCssResponse.text) &&
+			/website-aurora/.test(websiteCssResponse.text) &&
+			/data:image\/svg\+xml/.test(websiteCssResponse.text) &&
+			/website-wave/.test(websiteCssResponse.text) &&
+			/mask-image/.test(websiteCssResponse.text) &&
+			/var\(--site-primary\)/.test(websiteCssResponse.text) &&
+			/transition:background-color/.test(websiteCssResponse.text) &&
+			!/#3b648f|%23bfe3fb|%234f93d0|%237fb2e0/.test(websiteCssResponse.text),
+		'站点列表页背景仍写死颜色或未跟随主题主色'
+	);
+	ok(
+		'website.css 底部最细波浪固定浅色',
+		/--site-bg-wave-line:rgba\(255,\s*255,\s*255,\s*0?\.75\)/.test(websiteCssResponse.text),
+		'底部高光波浪仍跟随主题文字色变化'
+	);
+	ok(
+		'website.html 保留多层滚动波浪',
+		(website.text.match(/class="website-wave website-wave--/g) || []).length >= 4 &&
+			/website-wave-back/.test(websiteCssResponse.text) &&
+			/website-wave-middle/.test(websiteCssResponse.text) &&
+			/website-wave-front/.test(websiteCssResponse.text) &&
+			/website-wave-line/.test(websiteCssResponse.text),
+		'站点列表页缺少独立滚动的多层波浪'
+	);
+	ok(
+		'website.html 添加持续上飘的方块',
+		(website.text.match(/class="website-float"/g) || []).length >= 9 &&
+			/website-float:(?:first-of-type|nth-of-type\(1\))/.test(websiteCssResponse.text) &&
+			/animation-duration:\s*\d+s/.test(websiteCssResponse.text) &&
+			/website-float-up/.test(websiteCssResponse.text),
+		'站点列表页缺少漂浮方块或上飘动画'
+	);
+	ok(
+		'website.html 按分组渲染二级站点卡片',
+		/class="website-groups"/.test(website.text) &&
+			/function\s+createSiteCard\s*\(site\)/.test(website.text) &&
+			/function\s+renderSites\s*\(groups\)/.test(website.text) &&
+			/group\.children/.test(website.text) &&
+			/className\s*=\s*['"]website-group['"]/.test(website.text) &&
+			/className\s*=\s*['"]website-grid['"]/.test(website.text),
+		'站点列表页未实现一级分组与二级站点卡片渲染'
+	);
+	ok(
+		'website.css 支持分组卡片样式',
+		websiteCssResponse.status === 200 &&
+			/\.website-group-head\{/.test(websiteCssResponse.text) &&
+			/\.website-group-meta\{/.test(websiteCssResponse.text) &&
+			/\.website-group-badge\{/.test(websiteCssResponse.text),
+		'分组卡片样式缺失'
+	);
+	ok(
+		'websites.json 提供分组站点数据',
 		websitesResponse.status === 200 &&
 			Array.isArray(websitesData) &&
-			websitesData.length >= 2 &&
+			websitesData.length >= 1 &&
 			websitesData.every(
-				(site) => site && site.name && site.scope && /^[a-z0-9_-]+$/i.test(site.scope)
-			),
-		'站点数据不是有效数组或站点 scope 非法'
+				(group) =>
+					group &&
+					group.id &&
+					/^[a-z0-9_-]+$/i.test(group.id) &&
+					group.name &&
+					Array.isArray(group.children) &&
+					group.children.length >= 1 &&
+					group.children.every(
+						(site) =>
+							site && site.name && site.scope && /^[a-z0-9_-]+$/i.test(site.scope)
+					)
+			) &&
+			websitesData.reduce((total, group) => total + group.children.length, 0) >= 2,
+		'站点数据不是有效分组结构或站点 scope 非法'
 	);
 	ok(
 		'login.html 复用后台主题开关与状态',
@@ -1564,6 +1638,15 @@ try {
 			/color\.tabs/.test(themeSource) &&
 			/typeof color\.side === 'string'/.test(themeSource),
 		'主题模块缺少分组配置展开逻辑'
+	);
+	ok(
+		'主题模块同步开关时避免重复渲染',
+		/function syncThemeModeSwitch\(checked\)/.test(themeSource) &&
+			/var changed = false/.test(themeSource) &&
+			/elem\.checked !== !!checked/.test(themeSource) &&
+			/if \(changed\)/.test(themeSource) &&
+			/form\.render\('checkbox'\)/.test(themeSource),
+		'主题模式开关仍会在状态未变化时重建节点'
 	);
 	ok(
 		'主题模块按 theme.colors.data 加载配色方案',
