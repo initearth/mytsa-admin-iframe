@@ -2,12 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-	expandColor,
-	resolveThemeSource,
-	selectedToSkinBg,
-	SKIN_OPACITY_KEYS,
-} from './lib/validate.mjs';
+import { expandColor, resolveThemeSource, SKIN_OPACITY_KEYS } from './lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -627,27 +622,33 @@ try {
 	const isColorValue = (value) =>
 		typeof value === 'string' && (/^#[0-9a-f]{6}$/i.test(value) || /^rgba?\(/i.test(value));
 	ok(
-		'header/logo/tabs/side 均写全 bg/text/skinBg',
+		'header/logo/tabs/side 只写 bg/text/skinBg',
+		Array.isArray(rawThemeData) &&
+			rawThemeData.length > 0 &&
+			rawThemeData.every(
+				(color) =>
+					isColorValue(color.global?.primary) &&
+					['header', 'logo', 'tabs', 'side'].every(
+						(group) =>
+							color[group] &&
+							!('primary' in color[group]) &&
+							['bg', 'text', 'skinBg'].every((field) =>
+								isColorValue(color[group][field])
+							)
+					)
+			),
+		'配色主色应只在 global.primary，四区只写 bg/text/skinBg'
+	);
+	ok(
+		'四区皮肤背景独立配置',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every((color) =>
-				['header', 'logo', 'tabs', 'side'].every(
-					(group) =>
-						color[group] &&
-						['bg', 'text', 'skinBg'].every((field) => isColorValue(color[group][field]))
+				['header', 'logo', 'tabs', 'side'].every((group) =>
+					isColorValue(color[group]?.skinBg)
 				)
 			),
-		'配色四区缺少完整的 bg/text/skinBg 参数'
-	);
-	ok(
-		'tabs.skinBg 取主色 0.4 透明度',
-		Array.isArray(rawThemeData) &&
-			rawThemeData.length > 0 &&
-			rawThemeData.every((color) => {
-				const expected = selectedToSkinBg(color.global?.selected, 0.4);
-				return Boolean(expected) && color.tabs?.skinBg === expected;
-			}),
-		'tabs.skinBg 未由 global.selected 换算'
+		'四区 skinBg 未独立配置'
 	);
 	const themeColorSource = resolveThemeSource(configData, 'colors');
 	const themeSkinSource = resolveThemeSource(configData, 'skins');
@@ -707,14 +708,14 @@ try {
 			Array.isArray(themeData) &&
 			themeData.every(
 				(color) =>
-					/^#[0-9a-f]{6}$/i.test(color.side || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.selected || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.logo || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.logoBg || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.logoText || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.header || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.headerText || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.tab || '')
+					isColorValue(color.side) &&
+					isColorValue(color.primary) &&
+					isColorValue(color.logo) &&
+					isColorValue(color.logoBg) &&
+					isColorValue(color.logoText) &&
+					isColorValue(color.header) &&
+					isColorValue(color.headerText) &&
+					isColorValue(color.tab)
 			)
 		),
 		'theme.modes 或 colors 六色配置缺失'
@@ -727,8 +728,8 @@ try {
 				(color) =>
 					color &&
 					color.logo &&
-					/^#[0-9a-f]{6}$/i.test(color.logo.bg || '') &&
-					/^#[0-9a-f]{6}$/i.test(color.logo.text || '') &&
+					isColorValue(color.logo.bg) &&
+					isColorValue(color.logo.text) &&
 					!color.side?.logo &&
 					!color.side?.logoBg
 			),
@@ -1158,15 +1159,15 @@ try {
 				(color) =>
 					String(color.id) === '0' &&
 					String(color.label) === '高级黑' &&
-					String(color.side).toLowerCase() === '#ffffff' &&
-					String(color.logo).toLowerCase() === '#171922' &&
-					String(color.logoBg).toLowerCase() === '#171922' &&
-					String(color.logoText).toLowerCase() === '#e8e9ed' &&
-					String(color.selected).toLowerCase() === '#24262f' &&
-					String(color.header).toLowerCase() === '#ffffff' &&
-					String(color.headerText).toLowerCase() === '#141414' &&
+					String(color.side).toLowerCase() === '#17171a' &&
+					String(color.logo).toLowerCase() === '#000000' &&
+					String(color.logoBg).toLowerCase() === '#000000' &&
+					String(color.logoText).toLowerCase() === 'rgba(255, 255, 255, 0.7)' &&
+					String(color.primary).toLowerCase() === '#24262f' &&
+					String(color.header).toLowerCase() === '#17171a' &&
+					String(color.headerText).toLowerCase() === 'rgba(255, 255, 255, 0.7)' &&
 					String(color.tab).toLowerCase() === '#e8e9ed' &&
-					String(color.body).toLowerCase() === '#f7f7f9'
+					String(color.body).toLowerCase() === 'rgba(255, 255, 255, 0.7)'
 			) &&
 			/--global-selected-color:\s*#24262F\b/i.test(adminBundle.text) &&
 			/--global-color-3:\s*#24262F\b/i.test(adminBundle.text) &&
@@ -1223,11 +1224,8 @@ try {
 		'侧栏与顶栏跟随主色/深色布局时文字强制浅色',
 		/getSurfaceTextColor\(surface,\s*shades,\s*forceLight\)/.test(sideTextThemeSource) &&
 			/sideValue !== 'light'/.test(sideTextThemeSource) &&
-			/headerValue !== 'light'/.test(sideTextThemeSource) &&
 			/getSurfaceTextColor\(side,\s*shades,\s*forceLightSide\)/.test(sideTextThemeSource) &&
-			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
-				sideTextThemeSource
-			) &&
+			/getHeaderTextColor\(current, header, current\)/.test(sideTextThemeSource) &&
 			/logoValue/.test(sideTextThemeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
 			/var tab = scheme\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
@@ -1253,7 +1251,7 @@ try {
 		Array.isArray(themeData) &&
 			themeData.every(
 				(color) =>
-					/^#[0-9a-f]{6}$/i.test(color.headerText || '') &&
+					isColorValue(color.headerText) &&
 					!/^#(?:ffffff|000000)$/i.test(color.headerText || '')
 			) &&
 			/getThemeTextColor/.test(themeModule.text) &&
@@ -1640,6 +1638,25 @@ try {
 		'主题模块缺少分组配置展开逻辑'
 	);
 	ok(
+		'主色统一来自 global.primary',
+		/var primary = global\.primary \|\| global\.selected/.test(themeSource) &&
+			!/side\.primary \|\|/.test(themeSource) &&
+			!/header\.primary \|\|/.test(themeSource) &&
+			!/logo\.primary \|\|/.test(themeSource) &&
+			!/tabs\.primary \|\|/.test(themeSource) &&
+			/function getAreaSelected\(target, current, fallback\)/.test(themeSource) &&
+			/current\.sidePrimary/.test(themeSource) &&
+			/current\.headerPrimary/.test(themeSource) &&
+			/current\.logoPrimary/.test(themeSource) &&
+			/current\.tabPrimary/.test(themeSource) &&
+			/AREA_SELECTED_VARS/.test(themeSource) &&
+			/--scheme-side-selected/.test(themeSource) &&
+			/--scheme-header-selected/.test(themeSource) &&
+			/--scheme-logo-selected/.test(themeSource) &&
+			/--scheme-tab-selected/.test(themeSource),
+		'主色未统一来自 global.primary'
+	);
+	ok(
 		'主题模块同步开关时避免重复渲染',
 		/function syncThemeModeSwitch\(checked\)/.test(themeSource) &&
 			/var changed = false/.test(themeSource) &&
@@ -1676,11 +1693,15 @@ try {
 					Array.isArray(layoutData?.[name]) &&
 					layoutData[name].length === 3 &&
 					layoutData[name].every(
-						(item) => item.target === name && item.value && item.label && item.bg
+						(item) => !('target' in item) && item.value && item.label && item.bg
 					)
 			) &&
+			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'scheme-side' &&
+			layoutData.header?.find((item) => item.value === 'primary')?.bg === 'scheme-header' &&
+			layoutData.logo?.find((item) => item.value === 'primary')?.bg === 'scheme-logo' &&
 			/function isLayoutData\(/.test(themeSource) &&
 			/LAYOUT_TARGETS\.forEach/.test(themeSource) &&
+			/Object\.assign\(\{\}, item, \{ target: target \}\)/.test(themeSource) &&
 			/function loadLayouts\(source\)/.test(themeSource) &&
 			/source && source\.data/.test(themeSource) &&
 			/config\.theme\.layouts = normalizeLayouts\(data\.layouts\)/.test(themeSource) &&
@@ -1723,6 +1744,29 @@ try {
 				mytsaBundle.text
 			),
 		'主色标签栏预设色块仍会随当前标签栏预设变化'
+	);
+	const hasSurfaceSwatch = (bundle, target, bgVar, textVar) =>
+		new RegExp(
+			'\\[data-layout-target=?[\'"]?' +
+				target +
+				'[\'"]?\\]\\.layout-preset-primary( \\.layout-swatch)?\\{background-color:var\\(' +
+				bgVar +
+				'\\);color:var\\(' +
+				textVar +
+				'\\)\\}'
+		).test(bundle.text);
+	ok(
+		'主色侧栏顶栏LOGO色块显示各自分组颜色',
+		[
+			['side', '--scheme-side', '--scheme-side-text'],
+			['header', '--scheme-header', '--scheme-header-text'],
+			['logo', '--scheme-logo', '--scheme-logo-text'],
+		].every(
+			([target, bgVar, textVar]) =>
+				hasSurfaceSwatch(adminBundle, target, bgVar, textVar) &&
+				hasSurfaceSwatch(mytsaBundle, target, bgVar, textVar)
+		),
+		'主色侧栏、顶栏或 LOGO 色块仍使用全局主色'
 	);
 	ok(
 		'标签栏默认预设随主题模式切换',
@@ -1916,11 +1960,25 @@ try {
 		'LOGO 图片在展开态仍隐藏或收缩态标题未隐藏'
 	);
 	ok(
-		'明暗切换时侧栏与顶栏底色固定为配色方案主色',
-		/base\.selected\s*\|\|\s*computed\.getPropertyValue\(['"]--global-selected-color/.test(
-			themeSource
-		) && !/theme-custom-selected/.test(themeSource),
-		'侧栏或顶栏底色仍随 dark 强调色变化或残留自定义配色'
+		'四区取色来自各自分组配置',
+		/function getSchemeSurfaceColor\(target, current, fallback\)/.test(themeSource) &&
+			/return current\.side \|\| getAreaSelected\('side', current, fallback\)/.test(
+				themeSource
+			) &&
+			/return current\.header \|\| getAreaSelected\('header', current, fallback\)/.test(
+				themeSource
+			) &&
+			/return current\.logoBg \|\| current\.logo \|\| getAreaSelected\('logo', current, fallback\)/.test(
+				themeSource
+			) &&
+			/return current\.tab \|\| getAreaSelected\('tabs', current, fallback\)/.test(
+				themeSource
+			) &&
+			/var sideText = current\.sideText \|\|/.test(themeSource) &&
+			/var logoText = current\.logoText \|\|/.test(themeSource) &&
+			/var headerText = getHeaderTextColor\(current, header, current\)/.test(themeSource) &&
+			!/theme-custom-selected/.test(themeSource),
+		'侧栏、顶栏、LOGO 或标签栏仍在从 global 取色'
 	);
 	ok(
 		'标签栏底色与文字色取配色方案 tabs 配置',
@@ -2071,21 +2129,26 @@ try {
 				'#F59B00',
 				'#5F80C7',
 			].every(
-				(selected, index) => String(themeData[index].selected).toUpperCase() === selected
+				(primary, index) => String(themeData[index].primary).toUpperCase() === primary
 			) &&
 			themeData.every(
 				(color) =>
 					color.label &&
-					color.selected &&
+					color.primary &&
 					color.body &&
-					color.name &&
-					color.title &&
-					color.color &&
-					color.maskColor &&
+					color.shades &&
 					color.headerBg &&
 					color.sidebarBg &&
-					color.cardBg &&
-					color.defaultLayout === 'plainHeader'
+					color.cardBg
+			) &&
+			rawThemeData.every(
+				(color) =>
+					!('name' in color) &&
+					!('title' in color) &&
+					!('defaultLayout' in color) &&
+					!('selected' in color.global) &&
+					!('color' in color.global) &&
+					!('maskColor' in color.global)
 			) &&
 			!/darkConfig/.test(themeSource),
 		'随机入口残留、色块文字缺失或配色方案不是指定的 8 套'

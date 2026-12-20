@@ -694,6 +694,21 @@ html.skin-active #tsa_app_body.layui-body {
 	color: #fff;
 }
 
+.layout-preset-list li[data-layout-target='side'].layout-preset-primary {
+	background-color: var(--scheme-side);
+	color: var(--scheme-side-text);
+}
+
+.layout-preset-list li[data-layout-target='header'].layout-preset-primary {
+	background-color: var(--scheme-header);
+	color: var(--scheme-header-text);
+}
+
+.layout-preset-list li[data-layout-target='logo'].layout-preset-primary {
+	background-color: var(--scheme-logo);
+	color: var(--scheme-logo-text);
+}
+
 .layout-preset-list li[data-layout-target='tabs'].layout-preset-primary {
 	background-color: var(--scheme-tab-source);
 	color: var(--scheme-tab-source-text);

@@ -119,10 +119,21 @@ layui.define(
 			var body = color.body || {};
 			var logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
 			var legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
+			// 主色统一取 global.primary，四区只提供 bg/text/skinBg。
+			var primary = global.primary || global.selected;
 			return Object.assign({}, color, {
 				side: side.bg,
 				sideText: side.text || color.sideText || '',
-				selected: global.selected,
+				sidePrimary: primary,
+				sideSelected: primary,
+				headerPrimary: primary,
+				headerSelected: primary,
+				logoPrimary: primary,
+				logoSelected: primary,
+				tabPrimary: primary,
+				tabSelected: primary,
+				primary: primary,
+				selected: primary,
 				logo: logo.bg || legacyLogo,
 				logoBg: logo.bg || side.logoBg || legacyLogo,
 				logoText: logo.text || color.logoText || '',
@@ -132,7 +143,7 @@ layui.define(
 				tabText: tabs.text || color.tabText || '',
 				body: body.bg,
 				shades: global.shades,
-				color: global.color,
+				color: global.color || primary,
 				maskColor: global.maskColor,
 				headerBg: header.skinBg,
 				sidebarBg: side.skinBg,
@@ -152,32 +163,38 @@ layui.define(
 		function normalizeColor(color) {
 			color = expandColor(color);
 			var side = color.side || color.base || DEFAULT_SIDE;
-			var header = color.header || color.selected || DEFAULT_HEADER;
+			var header = color.header || DEFAULT_HEADER;
 			return {
 				id: color.id,
 				label: color.label,
-				name: color.name,
-				title: color.title,
 				side: side,
 				sideText: color.sideText || '',
+				sidePrimary:
+					color.sidePrimary || color.sideSelected || color.primary || color.selected,
 				header: header,
 				headerText: color.headerText || '',
+				headerPrimary:
+					color.headerPrimary || color.headerSelected || color.primary || color.selected,
 				tab: color.tab || header,
 				tabText: color.tabText || '',
-				logo: color.logo || color.selected || side,
-				logoBg: color.logoBg || (color.shades || [])[3] || color.logo || side,
+				tabPrimary:
+					color.tabPrimary || color.tabSelected || color.primary || color.selected,
+				logo: color.logo || side,
+				logoBg: color.logoBg || color.logo || side,
 				logoText: color.logoText || '',
+				logoPrimary:
+					color.logoPrimary || color.logoSelected || color.primary || color.selected,
 				body: color.body,
-				selected: color.selected,
+				primary: color.primary || color.selected,
+				selected: color.selected || color.primary,
 				shades: color.shades || [],
-				color: color.color || color.selected,
+				color: color.color || color.primary || color.selected,
 				maskColor: color.maskColor,
 				headerBg: color.headerBg,
 				sidebarBg: color.sidebarBg,
 				logoSkinBg: color.logoSkinBg || '',
 				tabSkinBg: color.tabSkinBg || '',
 				cardBg: color.cardBg,
-				defaultLayout: color.defaultLayout,
 			};
 		}
 
@@ -225,7 +242,7 @@ layui.define(
 			return getItemById(getModeList(), id) || getModeList()[0];
 		}
 
-		// 暗黑模式只作用于 iframe；后台外壳始终使用所选配色方案的浅色方案。
+		// 暗黑模式只作用于 iframe 与默认标签栏；后台外壳始终使用所选配色方案的浅色方案。
 		function buildEffectiveScheme(color) {
 			var c = normalizeColor(color);
 			return {
@@ -233,19 +250,35 @@ layui.define(
 				label: c.label,
 				mode: 'light',
 				side: c.side,
+				sideText: c.sideText,
+				sidePrimary: c.sidePrimary,
+				sideSelected: c.sidePrimary,
 				header: c.header,
 				headerText: c.headerText,
+				headerPrimary: c.headerPrimary,
+				headerSelected: c.headerPrimary,
 				tab: c.tab,
+				tabText: c.tabText,
+				tabPrimary: c.tabPrimary,
+				tabSelected: c.tabPrimary,
 				logo: c.logo,
 				logoBg: c.logoBg,
 				logoText: c.logoText,
+				logoPrimary: c.logoPrimary,
+				logoSelected: c.logoPrimary,
 				body: c.body,
-				selected: c.selected,
+				primary: c.primary,
+				selected: c.primary,
 				shades: c.shades,
+				headerBg: c.headerBg,
+				sidebarBg: c.sidebarBg,
+				logoSkinBg: c.logoSkinBg,
+				tabSkinBg: c.tabSkinBg,
+				cardBg: c.cardBg,
 			};
 		}
 
-		// 应用当前配色方案；暗黑模式仅同步给 iframe，后台外壳保持不变
+		// 应用当前配色方案；暗黑模式同步给 iframe 和未显式选择的标签栏
 		function applyActiveTheme() {
 			var mode = resolveMode(config);
 			var color = resolveColor(config);
@@ -258,7 +291,7 @@ layui.define(
 				'theme-mode': mode.id,
 				'theme-color': color.id,
 				'theme-color-value': JSON.stringify(color),
-				'theme-color-color': color.selected,
+				'theme-color-color': color.primary || color.selected,
 				'theme-color-second': color.tab || '',
 			});
 			return color;
@@ -298,10 +331,10 @@ layui.define(
 		var LAYOUT_FALLBACK = [
 			{ target: 'side', value: 'light', label: '亮色侧栏', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'side', value: 'dark', label: '暗色侧栏', bg: DARK_LAYOUT_COLOR },
-			{ target: 'side', value: 'primary', label: '主色侧栏', bg: 'primary' },
+			{ target: 'side', value: 'primary', label: '主色侧栏', bg: 'scheme-side' },
 			{ target: 'header', value: 'light', label: '亮色顶栏', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'header', value: 'dark', label: '暗色顶栏', bg: DARK_LAYOUT_COLOR },
-			{ target: 'header', value: 'primary', label: '主色顶栏', bg: 'primary' },
+			{ target: 'header', value: 'primary', label: '主色顶栏', bg: 'scheme-header' },
 			{ target: 'tabs', value: 'light', label: '亮色标签栏', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'tabs', value: 'dark', label: '暗色标签栏', bg: DARK_LAYOUT_COLOR },
 			{
@@ -313,7 +346,7 @@ layui.define(
 			},
 			{ target: 'logo', value: 'light', label: '亮色 LOGO', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'logo', value: 'dark', label: '暗色 LOGO', bg: DARK_LAYOUT_COLOR },
-			{ target: 'logo', value: 'primary', label: '主色 LOGO', bg: 'primary' },
+			{ target: 'logo', value: 'primary', label: '主色 LOGO', bg: 'scheme-logo' },
 		];
 
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
@@ -605,6 +638,67 @@ layui.define(
 			return 'primary';
 		}
 
+		// 区域主色字段统一由 global.primary 展开，这里按区域取值并兼容旧配置
+		function getAreaSelected(target, current, fallback) {
+			if (!current) {
+				return fallback;
+			}
+			if (target === 'side') {
+				return (
+					current.sidePrimary ||
+					current.sideSelected ||
+					current.primary ||
+					current.selected ||
+					fallback
+				);
+			}
+			if (target === 'header') {
+				return (
+					current.headerPrimary ||
+					current.headerSelected ||
+					current.primary ||
+					current.selected ||
+					fallback
+				);
+			}
+			if (target === 'logo') {
+				return (
+					current.logoPrimary ||
+					current.logoSelected ||
+					current.primary ||
+					current.selected ||
+					fallback
+				);
+			}
+			if (target === 'tabs') {
+				return (
+					current.tabPrimary ||
+					current.tabSelected ||
+					current.primary ||
+					current.selected ||
+					fallback
+				);
+			}
+			return current.primary || current.selected || fallback;
+		}
+
+		// 主色预设取各区域自己的 bg，global 主色只作旧配置回退
+		function getSchemeSurfaceColor(target, current, fallback) {
+			if (target === 'side') {
+				return current.side || getAreaSelected('side', current, fallback);
+			}
+			if (target === 'header') {
+				return current.header || getAreaSelected('header', current, fallback);
+			}
+			if (target === 'logo') {
+				return current.logoBg || current.logo || getAreaSelected('logo', current, fallback);
+			}
+			if (target === 'tabs') {
+				return current.tab || getAreaSelected('tabs', current, fallback);
+			}
+			return fallback;
+		}
+
 		function flattenLayouts(data) {
 			var normalized = normalizeLayouts(data);
 			return normalized.length ? normalized : fallbackLayouts();
@@ -775,19 +869,37 @@ layui.define(
 			}
 		}
 
+		var AREA_SELECTED_VARS = [
+			['side', '--scheme-side-selected'],
+			['header', '--scheme-header-selected'],
+			['logo', '--scheme-logo-selected'],
+			['tabs', '--scheme-tab-selected'],
+		];
+
+		function applyAreaSelectedVars(style, current, fallback) {
+			$.each(AREA_SELECTED_VARS, function (i, item) {
+				var value = getAreaSelected(item[0], current, fallback);
+				if (value) {
+					style.setProperty(item[1], value);
+				}
+			});
+		}
+
 		// 主题色阶写入 CSS 变量：主色、辅助色、深色，以及任意扩展色阶
 		function applyColor(color) {
 			if (!color) {
 				return;
 			}
 			var style = getThemeStyle();
-			if (color.selected) {
-				style.setProperty('--global-selected-color', color.selected);
+			var colorPrimary = color.primary || color.selected;
+			if (colorPrimary) {
+				style.setProperty('--global-selected-color', colorPrimary);
 				style.setProperty(
 					'--scheme-selected-text',
-					getContrastText(color.selected, color.shades)
+					getContrastText(colorPrimary, color.shades)
 				);
 			}
+			applyAreaSelectedVars(style, color, colorPrimary);
 			if (color.tab) {
 				style.setProperty('--global-tab-color', color.tab);
 			}
@@ -818,15 +930,17 @@ layui.define(
 			var darkSide = !isLightColor(side);
 			var style = getThemeStyle();
 			var shades = scheme.shades || [];
-			var sideText = getSurfaceTextColor(side, shades);
+			var sideText = scheme.sideText || getSurfaceTextColor(side, shades);
 			var logoText = scheme.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getHeaderTextColor(scheme, header, scheme);
 			var selected =
-				scheme.selected || style.getPropertyValue('--global-selected-color').trim();
-			// 标签栏文字优先取配色方案 tabs.text，仅缺少时回退到主色或色阶对比色
+				scheme.primary ||
+				scheme.selected ||
+				style.getPropertyValue('--global-selected-color').trim();
+			applyAreaSelectedVars(style, scheme, selected);
+			// 标签栏文字优先取配色方案 tabs.text，仅缺少时按标签底色派生
 			var tabText =
 				scheme.tabText ||
-				selected ||
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
 					: shades[3] || getContrastText(tab, shades));
@@ -866,7 +980,7 @@ layui.define(
 			syncThemeColor(side);
 		}
 
-		// 是否暗黑模式：仅由“主题模式”决定，只用于 iframe 明暗推送
+		// 是否暗黑模式：只由“主题模式”决定，用于 iframe 明暗与默认标签栏预设
 		function isDarkScheme() {
 			var mode = getCurrentMode();
 			return !!(mode && mode.mode === 'dark');
@@ -928,7 +1042,7 @@ layui.define(
 				(config && config.theme ? config.theme.defaultColor : '');
 			var items = '';
 			$.each(colors, function (i, color) {
-				var label = color.label || color.selected;
+				var label = color.label || color.primary || color.selected;
 				items +=
 					'<li' +
 					(String(color.id) === String(current) ? ' class="layui-this"' : '') +
@@ -938,7 +1052,7 @@ layui.define(
 					label +
 					'">' +
 					'<span class="palette-swatch" style="background: ' +
-					color.selected +
+					(color.primary || color.selected) +
 					';">' +
 					label +
 					'</span>' +
@@ -962,9 +1076,11 @@ layui.define(
 			var base = getStoredColor() || {};
 			var computed = getComputedStyle(document.documentElement);
 			var primary =
+				current.primary ||
+				current.selected ||
+				base.primary ||
 				base.selected ||
 				computed.getPropertyValue('--global-selected-color').trim() ||
-				current.selected ||
 				DEFAULT_HEADER;
 			var colorKey = field || 'bg';
 			if (!field && target === 'tabs' && (!value || value === SCHEME_LAYOUT_VALUE)) {
@@ -979,10 +1095,10 @@ layui.define(
 				return current.tab || LIGHT_LAYOUT_COLOR;
 			}
 			if (color === 'scheme-tabs-text') {
-				return current.tabText || primary;
+				return current.tabText || getReadableTextColor(current.tab || LIGHT_LAYOUT_COLOR);
 			}
 			if (color === 'primary' || color === 'scheme') {
-				return primary;
+				return getSchemeSurfaceColor(target, current, primary);
 			}
 			if (color === 'scheme-side') {
 				return current.side || LIGHT_LAYOUT_COLOR;
@@ -1000,7 +1116,7 @@ layui.define(
 				return null;
 			}
 			if (value === 'primary' || value === SCHEME_LAYOUT_VALUE) {
-				return primary;
+				return getSchemeSurfaceColor(target, current, primary);
 			}
 			if (value === 'dark') {
 				return DARK_LAYOUT_COLOR;
@@ -1017,7 +1133,6 @@ layui.define(
 			var forceLightSide = sideValue !== 'light';
 			var side = getLayoutColor('side', sideValue);
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
-			var forceLightHeader = headerValue !== 'light';
 			var header = getLayoutColor('header', headerValue);
 			// LOGO 背景有独立预设；未选择时沿用当前配色方案
 			var logoValue = store.get(LAYOUT_LOGO_KEY) || SCHEME_LAYOUT_VALUE;
@@ -1025,27 +1140,25 @@ layui.define(
 				logoValue === SCHEME_LAYOUT_VALUE
 					? current.logoBg || current.logo || side
 					: getLayoutColor('logo', logoValue) || current.logoBg || current.logo || side;
-			var logoPreset = getLayoutPreset('logo', logoValue);
 			var darkTab = isDarkScheme();
 			var tabsValue = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
 			var tab = getLayoutColor('tabs', tabsValue);
 			var tabPreset = getLayoutPreset('tabs', tabsValue);
-			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
-			var logoText =
-				logoValue === SCHEME_LAYOUT_VALUE
-					? current.logoText || getSurfaceTextColor(logo, shades)
-					: (logoPreset && (logoPreset.text || logoPreset.logoText)) ||
-						getSurfaceTextColor(logo, shades);
-			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
+			var sideText = current.sideText || getSurfaceTextColor(side, shades, forceLightSide);
+			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
+			var headerText = getHeaderTextColor(current, header, current);
 			var primary =
-				current.selected || computed.getPropertyValue('--global-selected-color').trim();
-			// 标签栏文字优先取配色方案 tabs.text，仅缺少时回退到主色或色阶对比色
+				current.primary ||
+				current.selected ||
+				computed.getPropertyValue('--global-selected-color').trim();
+			applyAreaSelectedVars(style, current, primary);
+			var sideSelected = getAreaSelected('side', current, primary);
+			// 标签栏文字优先取配色方案 tabs.text，仅缺少时按标签底色派生
 			var tabTextFromPreset =
 				tabPreset && tabPreset.text ? getLayoutColor('tabs', tabsValue, 'text') : '';
 			var tabText =
 				tabTextFromPreset ||
 				current.tabText ||
-				primary ||
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
 					: shades[3] || getContrastText(tab, shades));
@@ -1074,7 +1187,10 @@ layui.define(
 			);
 			setTextVars(contentText, headerText, sideText);
 			// 菜单/顶栏交互态按底色明暗分流：亮底用主题色浅底高亮，深底用白色叠加
-			var selected = primary || computed.getPropertyValue('--global-selected-color').trim();
+			var selected =
+				sideSelected ||
+				primary ||
+				computed.getPropertyValue('--global-selected-color').trim();
 			style.setProperty(
 				'--menu-hover-bg',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
@@ -1501,7 +1617,7 @@ layui.define(
 			store.remove(LAYOUT_TABS_KEY);
 			store.remove(LAYOUT_LOGO_KEY);
 			store.set('theme-color', color.id);
-			store.set('theme-color-color', color.selected);
+			store.set('theme-color-color', color.primary || color.selected);
 			store.set('theme-color-second', color.tab || '');
 			store.set('theme-color-value', JSON.stringify(color));
 			// 后台外壳使用所选配色，暗黑模式同步给 iframe 与标签栏

@@ -14,16 +14,7 @@ export const SCHEME_FIELDS = ['id', 'label'];
 
 export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
 export const SCHEME_GROUP_COLOR_FIELDS = ['sideText', 'tabText', 'logoSkinBg', 'tabSkinBg'];
-export const SCHEME_META_FIELDS = [
-	'name',
-	'title',
-	'color',
-	'maskColor',
-	'headerBg',
-	'sidebarBg',
-	'cardBg',
-	'defaultLayout',
-];
+export const SCHEME_META_FIELDS = ['headerBg', 'sidebarBg', 'cardBg'];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['side', 'header', 'tabs', 'body', 'iframe'];
 export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
@@ -40,12 +31,23 @@ export function expandColor(color) {
 	const body = color.body || {};
 	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
+	// 主色统一取 global.primary，四区只提供 bg/text/skinBg。
+	const primary = global.primary || global.selected;
 
 	return {
 		...color,
 		side: side.bg,
 		sideText: side.text || color.sideText || '',
-		selected: global.selected,
+		sidePrimary: primary,
+		sideSelected: primary,
+		headerPrimary: primary,
+		headerSelected: primary,
+		logoPrimary: primary,
+		logoSelected: primary,
+		tabPrimary: primary,
+		tabSelected: primary,
+		primary,
+		selected: primary,
 		logo: logo.bg || legacyLogo,
 		logoBg: logo.bg || side.logoBg || legacyLogo,
 		logoText: logo.text || color.logoText || '',
@@ -55,33 +57,14 @@ export function expandColor(color) {
 		tabText: tabs.text || color.tabText || '',
 		body: body.bg,
 		shades: global.shades,
-		color: global.color,
+		color: global.color || primary,
 		maskColor: global.maskColor,
 		headerBg: header.skinBg,
 		sidebarBg: side.skinBg,
 		logoSkinBg: logo.skinBg || color.logoSkinBg || '',
 		tabSkinBg: tabs.skinBg || color.tabSkinBg || '',
 		cardBg: body.cardBg,
-		defaultLayout: global.defaultLayout,
 	};
-}
-
-// 将十六进制主色转换为指定透明度的 rgba，供 tabs.skinBg 校验
-export function selectedToSkinBg(selected, alpha) {
-	const hex = String(selected || '')
-		.trim()
-		.replace('#', '');
-	const full = /^[0-9a-f]{3}$/i.test(hex)
-		? hex
-				.split('')
-				.map((value) => value + value)
-				.join('')
-		: hex;
-	if (!/^[0-9a-f]{6}$/i.test(full)) {
-		return '';
-	}
-	const channels = [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16));
-	return `rgba(${channels.join(', ')}, ${alpha})`;
 }
 
 const REFERENCE_PATTERN = {
@@ -141,8 +124,8 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 	const colorIds = new Set();
 	for (const [index, rawColor] of colors.entries()) {
 		const color = expandColor(rawColor);
-		if (!color.id || !color.selected) {
-			errors.push(`${colorsPath} 的 colors[${index}] 缺少 id 或 selected`);
+		if (!color.id || !(color.primary || color.selected)) {
+			errors.push(`${colorsPath} 的 colors[${index}] 缺少 id 或 primary`);
 		}
 		const requiredFields =
 			typeof rawColor.side === 'string'
@@ -151,12 +134,6 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		for (const field of requiredFields) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
-			}
-		}
-		if (color.tabSkinBg && color.selected) {
-			const expected = selectedToSkinBg(color.selected, 0.4);
-			if (expected && color.tabSkinBg !== expected) {
-				errors.push(`${colorsPath} 的 colors[${index}].tabs.skinBg 应为 ${expected}`);
 			}
 		}
 		if (color.logoBg !== undefined && (typeof color.logoBg !== 'string' || !color.logoBg)) {

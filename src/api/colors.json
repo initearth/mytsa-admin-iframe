@@ -2,296 +2,256 @@
 	{
 		"id": "0",
 		"label": "高级黑",
-		"name": "premiumBlack",
-		"title": "高级黑",
 		"global": {
-			"selected": "#24262F",
-			"color": "#24262F",
-			"shades": ["#E8E9ED", "#8A8D99", "#24262F", "#171922", "#1A1A1A"],
-			"maskColor": "rgba(36, 38, 47, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#24262F",
+			"shades": ["#E8E9ED", "#8A8D99", "#24262F", "#171922", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#17171A",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#171922",
-			"text": "#E8E9ED",
+			"bg": "#000000",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#E8E9ED",
-			"text": "#24262F",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(36, 38, 47, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#171922",
+			"bg": "#17171A",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "1",
 		"label": "拂晓蓝",
-		"name": "indigo",
-		"title": "拂晓蓝",
 		"global": {
-			"selected": "#2F54EB",
-			"color": "#2F54EB",
-			"shades": ["#D6E4FF", "#97AAF5", "#2F54EB", "#2643BC", "#1A1A1A"],
-			"maskColor": "rgba(214, 228, 255, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#2F54EB",
+			"shades": ["#D6E4FF", "#97AAF5", "#2F54EB", "#2643BC", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#2F54EB",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#2643BC",
-			"text": "#D6E4FF",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#D6E4FF",
-			"text": "#2F54EB",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(47, 84, 235, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#2F54EB",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "2",
 		"label": "极客蓝",
-		"name": "technology",
-		"title": "极客蓝",
 		"global": {
-			"selected": "#1677FF",
-			"color": "#1677FF",
-			"shades": ["#DEECFF", "#8BBBFF", "#1677FF", "#125FCC", "#1A1A1A"],
-			"maskColor": "rgba(214, 227, 250, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#1677FF",
+			"shades": ["#DEECFF", "#8BBBFF", "#1677FF", "#125FCC", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#1677FF",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#125FCC",
-			"text": "#DEECFF",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#DEECFF",
-			"text": "#1677FF",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(22, 119, 255, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#1677FF",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "3",
 		"label": "极光绿",
-		"name": "verdant",
-		"title": "极光绿",
 		"global": {
-			"selected": "#1AB394",
-			"color": "#1AB394",
-			"shades": ["#DFF4F0", "#8DD9CA", "#1AB394", "#158F76", "#1A1A1A"],
-			"maskColor": "rgba(223, 244, 240, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#1AB394",
+			"shades": ["#DFF4F0", "#8DD9CA", "#1AB394", "#158F76", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#1AB394",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#158F76",
-			"text": "#DFF4F0",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#DFF4F0",
-			"text": "#1AB394",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(26, 179, 148, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#1AB394",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "4",
 		"label": "酱紫",
-		"name": "violet",
-		"title": "酱紫",
 		"global": {
-			"selected": "#9333EA",
-			"color": "#9333EA",
-			"shades": ["#F0E2FC", "#C999F5", "#9333EA", "#7629BB", "#1A1A1A"],
-			"maskColor": "rgba(240, 226, 252, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#9333EA",
+			"shades": ["#F0E2FC", "#C999F5", "#9333EA", "#7629BB", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#9333EA",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#7629BB",
-			"text": "#F0E2FC",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#F0E2FC",
-			"text": "#9333EA",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(147, 51, 234, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#9333EA",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "5",
 		"label": "火山",
-		"name": "coral",
-		"title": "火山",
 		"global": {
-			"selected": "#F5686F",
-			"color": "#F5686F",
-			"shades": ["#FEEAEB", "#FAB4B7", "#F5686F", "#C45359", "#1A1A1A"],
-			"maskColor": "rgba(254, 234, 235, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#F5686F",
+			"shades": ["#FEEAEB", "#FAB4B7", "#F5686F", "#C45359", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#F5686F",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#C45359",
-			"text": "#FEEAEB",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#FEEAEB",
-			"text": "#F5686F",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(245, 104, 111, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#F5686F",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "6",
 		"label": "日暮",
-		"name": "amber",
-		"title": "日暮",
 		"global": {
-			"selected": "#F59B00",
-			"color": "#F59B00",
-			"shades": ["#FEF1DB", "#FACD80", "#F59B00", "#C47C00", "#1A1A1A"],
-			"maskColor": "rgba(254, 241, 219, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#F59B00",
+			"shades": ["#FEF1DB", "#FACD80", "#F59B00", "#C47C00", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#F59B00",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#C47C00",
-			"text": "#FEF1DB",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#FEF1DB",
-			"text": "#F59B00",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(245, 155, 0, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#F59B00",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	},
 	{
 		"id": "7",
 		"label": "薄暮",
-		"name": "slate",
-		"title": "薄暮",
 		"global": {
-			"selected": "#5F80C7",
-			"color": "#5F80C7",
-			"shades": ["#E9EDF7", "#AFC0E3", "#5F80C7", "#4C669F", "#1A1A1A"],
-			"maskColor": "rgba(233, 237, 247, 0.4)",
-			"defaultLayout": "plainHeader"
+			"primary": "#5F80C7",
+			"shades": ["#E9EDF7", "#AFC0E3", "#5F80C7", "#4C669F", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#FFFFFF",
-			"text": "#141414",
+			"bg": "#5F80C7",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
 			"bg": "#4C669F",
-			"text": "#E9EDF7",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
 			"bg": "#E9EDF7",
-			"text": "#5F80C7",
+			"text": "rgba(0, 0, 0, 0.7)",
 			"skinBg": "rgba(95, 128, 199, 0.4)"
 		},
 		"side": {
-			"bg": "#FFFFFF",
-			"text": "#1A1A1A",
+			"bg": "#5F80C7",
+			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
-			"bg": "#F7F7F9",
+			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
 		}
 	}

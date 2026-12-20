@@ -13,7 +13,6 @@ import {
 	validateSkinList,
 	validateRuntimeConfig,
 	expandColor,
-	selectedToSkinBg,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
 	SCHEME_META_FIELDS,
@@ -22,6 +21,7 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const src = resolve(__dirname, '..', 'src');
+const COLOR_PATTERN = /^(?:#[0-9a-f]{3,8}|rgba?\([^)]+\))$/i;
 
 async function readJson(relPath) {
 	return JSON.parse(await readFile(join(src, relPath), 'utf8'));
@@ -128,11 +128,7 @@ describe('主题配置', () => {
 		);
 		for (const color of colors) {
 			for (const field of SCHEME_COLOR_FIELDS) {
-				assert.match(
-					color[field],
-					/^#[0-9a-f]{3,8}$/i,
-					`${color.id} 的 ${field} 不是颜色值`
-				);
+				assert.match(color[field], COLOR_PATTERN, `${color.id} 的 ${field} 不是颜色值`);
 			}
 		}
 	});
@@ -203,12 +199,8 @@ describe('主题配置', () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
 		for (const color of colors) {
-			for (const field of ['selected', 'tab', 'header', 'headerText']) {
-				assert.match(
-					color[field],
-					/^#[0-9a-f]{3,8}$/i,
-					`${color.id} 的 ${field} 不是颜色值`
-				);
+			for (const field of ['primary', 'tab', 'header', 'headerText']) {
+				assert.match(color[field], COLOR_PATTERN, `${color.id} 的 ${field} 不是颜色值`);
 			}
 			assert.doesNotMatch(
 				color.headerText,
@@ -236,7 +228,12 @@ describe('主题配置', () => {
 
 		assert.equal(flat.side, grouped.side.bg);
 		assert.equal(flat.sideText, grouped.side.text);
-		assert.equal(flat.selected, grouped.global.selected);
+		assert.equal(flat.primary, grouped.global.primary);
+		assert.equal(flat.selected, grouped.global.primary);
+		assert.equal(flat.sidePrimary, grouped.global.primary);
+		assert.equal(flat.headerPrimary, grouped.global.primary);
+		assert.equal(flat.logoPrimary, grouped.global.primary);
+		assert.equal(flat.tabPrimary, grouped.global.primary);
 		assert.equal(flat.logo, grouped.logo.bg);
 		assert.equal(flat.logoBg, grouped.logo.bg);
 		assert.equal(flat.logoText, grouped.logo.text);
@@ -257,11 +254,25 @@ describe('主题配置', () => {
 			'scheme-tabs-text',
 			'主色标签栏预设未沿用配色方案 tabs.text'
 		);
+		assert.ok(
+			Object.values(layouts).every((items) => items.every((item) => !('target' in item))),
+			'布局预设仍重复写 target，应由分组键提供'
+		);
+		assert.equal(
+			layouts.side.find((item) => item.value === 'primary').bg,
+			'scheme-side',
+			'主色侧栏预设未使用 scheme-side token'
+		);
 
 		for (const color of colors) {
-			const expected = selectedToSkinBg(color.global.selected, 0.4);
-			assert.ok(expected, `${color.id} 的 global.selected 不是有效颜色`);
-			assert.equal(color.tabs.skinBg, expected, `${color.id} 的 tabs.skinBg 未取主色透明度`);
+			assert.ok(color.global.primary, `${color.id} 的 global.primary 缺失`);
+			for (const area of ['header', 'logo', 'tabs', 'side']) {
+				const group = color[area];
+				assert.ok(!('primary' in group), `${color.id} 的 ${area} 不应再写 primary`);
+				assert.ok(group.bg, `${color.id} 的 ${area}.bg 缺失`);
+				assert.ok(group.text, `${color.id} 的 ${area}.text 缺失`);
+				assert.ok(group.skinBg, `${color.id} 的 ${area}.skinBg 缺失`);
+			}
 		}
 
 		const legacy = {
@@ -276,6 +287,25 @@ describe('主题配置', () => {
 			shades: [],
 		};
 		assert.strictEqual(expandColor(legacy), legacy, '旧扁平配置应原样返回');
+	});
+
+	it('主色统一来自 global.primary', async () => {
+		const config = await readJson('api/mytsa.config.json');
+		const colors = await readJson(resolveThemeSource(config, 'colors').data);
+		const grouped = JSON.parse(JSON.stringify(colors[0]));
+		grouped.global.primary = '#000000';
+
+		const flat = expandColor(grouped);
+		assert.equal(flat.primary, '#000000');
+		assert.equal(flat.selected, '#000000');
+		assert.equal(flat.sidePrimary, '#000000');
+		assert.equal(flat.headerPrimary, '#000000');
+		assert.equal(flat.logoPrimary, '#000000');
+		assert.equal(flat.tabPrimary, '#000000');
+
+		delete grouped.global.primary;
+		grouped.global.selected = '#123456';
+		assert.equal(expandColor(grouped).primary, '#123456', '旧配置应回退到 global.selected');
 	});
 
 	it('首页标签指向存在的页面', async () => {
