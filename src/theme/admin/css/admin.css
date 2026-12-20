@@ -694,6 +694,11 @@ html.skin-active #tsa_app_body.layui-body {
 	color: #fff;
 }
 
+.layout-preset-list li[data-layout-target='tabs'].layout-preset-primary {
+	background-color: var(--scheme-tab-source);
+	color: var(--scheme-tab-source-text);
+}
+
 /** 背景皮肤设置（独立于主题模式与配色方案） */
 .skin-content {
 	padding: 15px 10px 0 20px;

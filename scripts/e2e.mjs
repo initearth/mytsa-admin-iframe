@@ -1230,14 +1230,14 @@ try {
 			) &&
 			/logoValue/.test(sideTextThemeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
-			/var tab = darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(
+			/var tab = scheme\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
 				sideTextThemeSource
 			) &&
 			/current\.logoText \|\| getSurfaceTextColor\(logo,\s*shades\)/.test(
 				sideTextThemeSource
 			) &&
-			/var tabText =\s*selected \|\|/.test(sideTextThemeSource) &&
-			/var tabText =\s*primary \|\|/.test(sideTextThemeSource) &&
+			/var tabText =\s*scheme\.tabText \|\|/.test(sideTextThemeSource) &&
+			/var tabText =\s*tabTextFromPreset \|\|/.test(sideTextThemeSource) &&
 			/var tabActiveText = tabText/.test(sideTextThemeSource) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
@@ -1694,6 +1694,51 @@ try {
 		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
+		'主色标签栏预设取配色方案 tabs 配置',
+		layoutData.tabs?.some(
+			(item) =>
+				item.value === 'primary' &&
+				item.bg === 'scheme-tabs' &&
+				item.text === 'scheme-tabs-text'
+		) &&
+			/bg: 'scheme-tabs'/.test(themeSource) &&
+			/text: 'scheme-tabs-text'/.test(themeSource) &&
+			/color === 'scheme-tabs'/.test(themeSource) &&
+			/color === 'scheme-tabs-text'/.test(themeSource),
+		'主色标签栏预设仍在写死全局主色'
+	);
+	ok(
+		'主色标签栏色块固定显示配色方案标签色',
+		/--scheme-tab-source/.test(themeSource) &&
+			/style\.setProperty\('--scheme-tab-source', current\.tab \|\| tab\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-tab-source-text', current\.tabText \|\| tabText\)/.test(
+				themeSource
+			) &&
+			/\[data-layout-target=?['"]?tabs['"]?\]\.layout-preset-primary\{background-color:var\(--scheme-tab-source\);color:var\(--scheme-tab-source-text\)\}/.test(
+				adminBundle.text
+			) &&
+			/\[data-layout-target=?['"]?tabs['"]?\]\.layout-preset-primary \.layout-swatch\{background-color:var\(--scheme-tab-source\);color:var\(--scheme-tab-source-text\)\}/.test(
+				mytsaBundle.text
+			),
+		'主色标签栏预设色块仍会随当前标签栏预设变化'
+	);
+	ok(
+		'标签栏默认预设随主题模式切换',
+		/function resolveLayoutValue\(target, value\)/.test(themeSource) &&
+			/if \(target === 'tabs' && isDarkScheme\(\)\)/.test(themeSource) &&
+			/return isDarkScheme\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
+				themeSource
+			) &&
+			/String\(item\.value\) === String\(resolveLayoutValue\(item\.target, currentValue\)\)/.test(
+				themeSource
+			) &&
+			/tabs = isDarkScheme\(\) \? 'dark' : 'primary'/.test(themeSource) &&
+			/applyLayoutPreset\(\);[\s\S]{0,80}syncLayoutPresets\(\);/.test(themeSource),
+		'暗黑模式或浅色模式下的标签栏默认预设未同步'
+	);
+	ok(
 		'切换配色方案时 LOGO 预设同步为跟随方案',
 		/function syncLayoutPresets\(\)/.test(themeSource) &&
 			/if \(side === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
@@ -1878,15 +1923,19 @@ try {
 		'侧栏或顶栏底色仍随 dark 强调色变化或残留自定义配色'
 	);
 	ok(
-		'标签栏底色随主题模式切换，文字色取配色主色',
-		/var tab = darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
-			/var tabText =\s*selected \|\|/.test(themeSource) &&
-			/var tabText =\s*primary \|\|/.test(themeSource) &&
+		'标签栏底色与文字色取配色方案 tabs 配置',
+		/var tab = scheme\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
+			themeSource
+		) &&
+			/var tabText =\s*scheme\.tabText \|\|/.test(themeSource) &&
+			/var tabText =\s*tabTextFromPreset \|\|/.test(themeSource) &&
+			/color === 'scheme-tabs'/.test(themeSource) &&
+			/color === 'scheme-tabs-text'/.test(themeSource) &&
 			/var tabActiveText = tabText/.test(themeSource) &&
 			/logoValue/.test(themeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),
-		'标签栏底色或文字色未按明暗模式与配色主色拆分'
+		'标签栏底色或文字色仍未取配色方案 tabs 配置'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');
@@ -1940,7 +1989,7 @@ try {
 		'右侧面板标题、关闭图标或关闭事件缺失'
 	);
 	ok(
-		'侧栏顶栏与标签栏预设合并显示白/黑/主色块且默认跟随主色或明暗模式',
+		'侧栏顶栏与标签栏预设合并显示白/黑/主色块且默认跟随配色方案或明暗模式',
 		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
 			/var LAYOUT_TABS_KEY = 'theme-layout-tabs'/.test(themeSource) &&

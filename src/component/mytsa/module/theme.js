@@ -304,7 +304,13 @@ layui.define(
 			{ target: 'header', value: 'primary', label: '主色顶栏', bg: 'primary' },
 			{ target: 'tabs', value: 'light', label: '亮色标签栏', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'tabs', value: 'dark', label: '暗色标签栏', bg: DARK_LAYOUT_COLOR },
-			{ target: 'tabs', value: 'primary', label: '主色标签栏', bg: 'primary' },
+			{
+				target: 'tabs',
+				value: 'primary',
+				label: '主色标签栏',
+				bg: 'scheme-tabs',
+				text: 'scheme-tabs-text',
+			},
 			{ target: 'logo', value: 'light', label: '亮色 LOGO', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'logo', value: 'dark', label: '暗色 LOGO', bg: DARK_LAYOUT_COLOR },
 			{ target: 'logo', value: 'primary', label: '主色 LOGO', bg: 'primary' },
@@ -588,6 +594,17 @@ layui.define(
 			return found;
 		}
 
+		// 未显式选择预设时：标签栏按明暗模式默认暗色/主色，其余区域默认主色
+		function resolveLayoutValue(target, value) {
+			if (value !== SCHEME_LAYOUT_VALUE) {
+				return value;
+			}
+			if (target === 'tabs' && isDarkScheme()) {
+				return 'dark';
+			}
+			return 'primary';
+		}
+
 		function flattenLayouts(data) {
 			var normalized = normalizeLayouts(data);
 			return normalized.length ? normalized : fallbackLayouts();
@@ -793,9 +810,9 @@ layui.define(
 		function applyScheme(scheme) {
 			var side = scheme.side || DEFAULT_SIDE;
 			var header = scheme.header || DEFAULT_HEADER;
-			// 标签栏底色由主题模式决定，配色方案只影响文字色
+			// 标签栏底色与文字色均取当前配色方案的 tabs 配置
 			var darkTab = isDarkScheme();
-			var tab = darkTab ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
+			var tab = scheme.tab || (darkTab ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR);
 			var logo = scheme.logoBg || scheme.logo || side;
 			var darkContent = !isLightColor(tab);
 			var darkSide = !isLightColor(side);
@@ -806,8 +823,9 @@ layui.define(
 			var headerText = getHeaderTextColor(scheme, header, scheme);
 			var selected =
 				scheme.selected || style.getPropertyValue('--global-selected-color').trim();
-			// 标签栏文字固定使用当前方案主色，仅在缺少主色时回退到色阶对比色
+			// 标签栏文字优先取配色方案 tabs.text，仅缺少时回退到主色或色阶对比色
 			var tabText =
+				scheme.tabText ||
 				selected ||
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
@@ -816,6 +834,9 @@ layui.define(
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-tab', tab);
+			// 预设色块专用：始终显示配色方案配置的标签色，不随当前标签栏预设变化
+			style.setProperty('--scheme-tab-source', scheme.tab || tab);
+			style.setProperty('--scheme-tab-source-text', scheme.tabText || tabText);
 			style.setProperty('--scheme-logo', logo);
 			style.setProperty('--scheme-logo-text', logoText);
 			style.setProperty('--scheme-side-text', sideText);
@@ -947,12 +968,18 @@ layui.define(
 				DEFAULT_HEADER;
 			var colorKey = field || 'bg';
 			if (!field && target === 'tabs' && (!value || value === SCHEME_LAYOUT_VALUE)) {
-				return isDarkScheme() ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
+				return isDarkScheme() ? DARK_LAYOUT_COLOR : current.tab || LIGHT_LAYOUT_COLOR;
 			}
 			var preset = getLayoutPreset(target, value);
 			var color = preset && preset[colorKey];
 			if (!color && colorKey === 'bg' && preset) {
 				color = preset.color;
+			}
+			if (color === 'scheme-tabs') {
+				return current.tab || LIGHT_LAYOUT_COLOR;
+			}
+			if (color === 'scheme-tabs-text') {
+				return current.tabText || primary;
 			}
 			if (color === 'primary' || color === 'scheme') {
 				return primary;
@@ -1001,12 +1028,8 @@ layui.define(
 			var logoPreset = getLayoutPreset('logo', logoValue);
 			var darkTab = isDarkScheme();
 			var tabsValue = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
-			var tab =
-				tabsValue === SCHEME_LAYOUT_VALUE
-					? darkTab
-						? DARK_LAYOUT_COLOR
-						: LIGHT_LAYOUT_COLOR
-					: getLayoutColor('tabs', tabsValue);
+			var tab = getLayoutColor('tabs', tabsValue);
+			var tabPreset = getLayoutPreset('tabs', tabsValue);
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var logoText =
 				logoValue === SCHEME_LAYOUT_VALUE
@@ -1016,8 +1039,12 @@ layui.define(
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var primary =
 				current.selected || computed.getPropertyValue('--global-selected-color').trim();
-			// 标签栏文字固定使用当前方案主色，仅在缺少主色时回退到色阶对比色
+			// 标签栏文字优先取配色方案 tabs.text，仅缺少时回退到主色或色阶对比色
+			var tabTextFromPreset =
+				tabPreset && tabPreset.text ? getLayoutColor('tabs', tabsValue, 'text') : '';
 			var tabText =
+				tabTextFromPreset ||
+				current.tabText ||
 				primary ||
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
@@ -1036,6 +1063,9 @@ layui.define(
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab', tab);
+			// 预设色块专用：始终显示配色方案配置的标签色，不随当前标签栏预设变化
+			style.setProperty('--scheme-tab-source', current.tab || tab);
+			style.setProperty('--scheme-tab-source-text', current.tabText || tabText);
 			style.setProperty('--scheme-tab-text', tabText);
 			style.setProperty('--scheme-tab-active-text', tabActiveText);
 			style.setProperty(
@@ -1098,10 +1128,7 @@ layui.define(
 								? logo
 								: tabs;
 				var active =
-					String(item.value) === String(currentValue) ||
-					(item.target !== 'logo' &&
-						item.value === 'primary' &&
-						currentValue === SCHEME_LAYOUT_VALUE);
+					String(item.value) === String(resolveLayoutValue(item.target, currentValue));
 				var className = 'layout-preset-' + item.value + (active ? ' layui-this' : '');
 				list +=
 					'<li class="' +
@@ -1131,7 +1158,7 @@ layui.define(
 				header = 'primary';
 			}
 			if (tabs === SCHEME_LAYOUT_VALUE) {
-				tabs = 'primary';
+				tabs = isDarkScheme() ? 'dark' : 'primary';
 			}
 			if (logo === SCHEME_LAYOUT_VALUE) {
 				logo = 'primary';
@@ -1262,7 +1289,7 @@ layui.define(
 					config.theme = config.theme || {};
 					config.theme.skins = data.skins;
 					config.theme.layouts = normalizeLayouts(data.layouts);
-					// 应用配色方案；暗黑模式只影响 iframe
+					// 应用配色方案；暗黑模式同时影响 iframe 与未显式选择的标签栏预设
 					applyActiveTheme();
 					applyLayoutPreset();
 					applySkin();
@@ -1338,6 +1365,7 @@ layui.define(
 			store.set('theme-mode', mode.id);
 			applyActiveTheme();
 			applyLayoutPreset();
+			syncLayoutPresets();
 			renderMaskPicker();
 			syncThemeModeSwitch(data.elem.checked);
 		});

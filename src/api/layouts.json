@@ -56,7 +56,8 @@
 			"target": "tabs",
 			"value": "primary",
 			"label": "主色标签栏",
-			"bg": "primary"
+			"bg": "scheme-tabs",
+			"text": "scheme-tabs-text"
 		}
 	],
 	"logo": [

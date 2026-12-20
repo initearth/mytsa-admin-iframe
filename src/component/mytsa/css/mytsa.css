@@ -213,6 +213,14 @@
 	color: #fff;
 }
 
+.layui-layer.layer-anim-right
+	.layout-preset-list
+	li[data-layout-target='tabs'].layout-preset-primary
+	.layout-swatch {
+	background-color: var(--scheme-tab-source);
+	color: var(--scheme-tab-source-text);
+}
+
 .layui-layer.layer-anim-right .skin-content .skin-list li {
 	box-sizing: content-box;
 	display: flex;

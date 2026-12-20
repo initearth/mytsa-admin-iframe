@@ -86,7 +86,7 @@
 | `data`   | `string` | `api/layouts.json` | 侧栏、顶栏、标签栏与 LOGO预设数据源 URL |
 | `method` | `string` | `GET`              | 请求方法                                |
 
-布局预设统一位于 `src/api/layouts.json`，文件内部按 `side` / `header` / `tabs` / `logo` 四个分组存放。主题模块异步加载后合并，也兼容旧的扁平数组；加载失败时按区域回退到内置预设。设置面板合并为一个“侧栏、顶栏、标签栏与 LOGO”区块展示全部预设。标签栏默认跟随暗黑模式，LOGO 默认跟随配色方案，显式选择预设后覆盖；切换配色方案会清除四个区域的显式预设并恢复跟随，面板同步将 LOGO 显示为“主色 LOGO”选中态。
+布局预设统一位于 `src/api/layouts.json`，文件内部按 `side` / `header` / `tabs` / `logo` 四个分组存放。主题模块异步加载后合并，也兼容旧的扁平数组；加载失败时按区域回退到内置预设。设置面板合并为一个“侧栏、顶栏、标签栏与 LOGO”区块展示全部预设。标签栏未显式选择预设时，暗黑模式默认“暗色标签栏”，浅色模式默认“主色标签栏”（取配色方案的 `tabs` 配置）；显式选择后覆盖，切换主题模式会同步面板选中态。LOGO 默认跟随配色方案；切换配色方案会清除四个区域的显式预设并恢复跟随，面板同步将 LOGO 显示为“主色 LOGO”选中态。
 
 ### layouts.json 数据结构
 
@@ -172,7 +172,7 @@
 | `body`                                                                                            | `bg` / `cardBg`                                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
 | 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」。 |
 
-`header` / `logo` / `tabs` / `side` 四个区域均写全 `bg` / `text` / `skinBg`；`tabs.text` 与当前方案主色 `global.selected` 保持一致，`tabs.skinBg` 由 `global.selected` 转成 0.4 透明度 rgba（如 `#24262F` → `rgba(36, 38, 47, 0.4)`），`side.text` 为当前侧栏底色的对比文字色。后台外壳区域颜色取自所选配色方案；暗黑模式切换 iframe 子页与标签栏的明暗，配色方案只改变标签栏文字色，不改变其底色。
+`header` / `logo` / `tabs` / `side` 四个区域均写全 `bg` / `text` / `skinBg`；`tabs.text` 与当前方案主色 `global.selected` 保持一致，`tabs.skinBg` 由 `global.selected` 转成 0.4 透明度 rgba（如 `#24262F` → `rgba(36, 38, 47, 0.4)`），`side.text` 为当前侧栏底色的对比文字色。后台外壳区域颜色取自所选配色方案；标签栏底色与文字色均取当前方案的 `tabs.bg` / `tabs.text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗。
 
 ### other
 

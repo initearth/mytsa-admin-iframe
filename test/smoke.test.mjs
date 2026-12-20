@@ -249,6 +249,15 @@ describe('主题配置', () => {
 		assert.equal(flat.body, grouped.body.bg);
 		assert.equal(flat.shades, grouped.global.shades);
 
+		const layouts = await readJson(resolveThemeSource(config, 'layouts').data);
+		const primaryTabs = layouts.tabs.find((item) => item.value === 'primary');
+		assert.equal(primaryTabs.bg, 'scheme-tabs', '主色标签栏预设未沿用配色方案 tabs.bg');
+		assert.equal(
+			primaryTabs.text,
+			'scheme-tabs-text',
+			'主色标签栏预设未沿用配色方案 tabs.text'
+		);
+
 		for (const color of colors) {
 			const expected = selectedToSkinBg(color.global.selected, 0.4);
 			assert.ok(expected, `${color.id} 的 global.selected 不是有效颜色`);
