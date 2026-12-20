@@ -1442,6 +1442,27 @@ try {
 			readFile(resolve(root, 'src', 'iframe', file), 'utf8')
 		)
 	);
+	const workbenchPage = iframePages[3];
+	ok(
+		'工作台页以 Workbench 为核心并包含仪表盘数据',
+		/data-component="workbench"/.test(workbenchPage) &&
+			/WORKBENCH/.test(workbenchPage) &&
+			[
+				'今日访问',
+				'本周订单',
+				'待办任务',
+				'系统消息',
+				'待办事项',
+				'项目进度',
+				'快捷入口',
+				'最近动态',
+				'通知公告',
+			].every((label) => workbenchPage.includes(label)) &&
+			workbenchPage.includes('data-tab-id="10"') &&
+			workbenchPage.includes('data-tab-url="request.html?group=normal-request"') &&
+			!/data-tab-url="table\.html"/.test(workbenchPage),
+		'工作台页核心数据或快捷入口缺失'
+	);
 	const galleryScript = await request(base, '/theme/iframe/js/component-gallery.js');
 	const galleryLightPage = pageSources.find((item) => /iframe\/light\.html/.test(item.page));
 	const galleryDarkPage = pageSources.find((item) => /iframe\/dark\.html/.test(item.page));

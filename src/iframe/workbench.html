@@ -16,78 +16,231 @@
 		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
 	</head>
 
-	<body class="iframe-container">
-		<div class="layui-card">
-			<div class="layui-card-header">待办事项</div>
-			<div class="layui-card-body">
-				<table class="layui-table" lay-skin="line">
-					<thead>
-						<tr>
-							<th style="width: 90px">状态</th>
-							<th>事项</th>
-							<th style="width: 140px">负责人</th>
-							<th style="width: 120px">截止时间</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td><span class="layui-badge layui-bg-red">待处理</span></td>
-							<td>整理本周迭代需求清单</td>
-							<td>张三</td>
-							<td>今天</td>
-						</tr>
-						<tr>
-							<td><span class="layui-badge layui-bg-orange">进行中</span></td>
-							<td>补充首页统计接口</td>
-							<td>李四</td>
-							<td>明天</td>
-						</tr>
-						<tr>
-							<td><span class="layui-badge layui-bg-green">已完成</span></td>
-							<td>修复标签页关闭后会话丢失</td>
-							<td>王五</td>
-							<td>昨天</td>
-						</tr>
-					</tbody>
-				</table>
+	<body class="iframe-container" data-component="workbench">
+		<div class="workbench-hero">
+			<div>
+				<span class="layui-badge layui-bg-blue">WORKBENCH</span>
+				<h1>工作台</h1>
+				<p>早上好，管理员。今天有 12 项待办、4 个项目需要跟进。</p>
+			</div>
+			<div class="workbench-hero-actions">
+				<a
+					class="layui-btn layui-btn-sm"
+					data-tab-id="10"
+					data-tab-url="home.html"
+					data-tab-title="首页"
+					>数据概览</a
+				>
+				<a
+					class="layui-btn layui-btn-sm layui-btn-primary"
+					data-tab-id="request-api"
+					data-tab-url="request.html?group=api"
+					data-tab-title="请求调试"
+					>请求调试</a
+				>
+				<a class="layui-btn layui-btn-sm layui-btn-primary" href="workbench2.html"
+					>工作套件</a
+				>
 			</div>
 		</div>
 
-		<div class="layui-card">
-			<div class="layui-card-header">快捷入口</div>
-			<div class="layui-card-body">
-				<div class="layui-row layui-col-space15">
-					<div class="layui-col-md4">
-						<a
-							class="layui-btn layui-btn-fluid"
-							href="javascript:;"
-							data-tab-id="91"
-							data-tab-url="table.html"
-							data-tab-title="查询表格"
-							>查询表格</a
-						>
+		<div class="layui-row layui-col-space15">
+			<div class="layui-col-md3 layui-col-xs6">
+				<div class="layui-card workbench-stat">
+					<div class="layui-card-body">
+						<div class="workbench-stat-top">
+							<span>今日访问</span><i class="layui-icon layui-icon-chart"></i>
+						</div>
+						<div class="workbench-stat-value">12,846</div>
+						<div class="workbench-stat-trend">
+							<i class="layui-icon layui-icon-up"></i> 12.5% 较昨日
+						</div>
 					</div>
-					<div class="layui-col-md4">
+				</div>
+			</div>
+			<div class="layui-col-md3 layui-col-xs6">
+				<div class="layui-card workbench-stat">
+					<div class="layui-card-body">
+						<div class="workbench-stat-top">
+							<span>本周订单</span><i class="layui-icon layui-icon-form"></i>
+						</div>
+						<div class="workbench-stat-value">3,240</div>
+						<div class="workbench-stat-trend">
+							<i class="layui-icon layui-icon-up"></i> 8.2% 较上周
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="layui-col-md3 layui-col-xs6">
+				<div class="layui-card workbench-stat">
+					<div class="layui-card-body">
+						<div class="workbench-stat-top">
+							<span>待办任务</span><i class="layui-icon layui-icon-survey"></i>
+						</div>
+						<div class="workbench-stat-value">12</div>
+						<div class="workbench-stat-trend">今日到期 4 项</div>
+					</div>
+				</div>
+			</div>
+			<div class="layui-col-md3 layui-col-xs6">
+				<div class="layui-card workbench-stat">
+					<div class="layui-card-body">
+						<div class="workbench-stat-top">
+							<span>系统消息</span><i class="layui-icon layui-icon-notice"></i>
+						</div>
+						<div class="workbench-stat-value">8</div>
+						<div class="workbench-stat-trend workbench-trend-down">
+							<i class="layui-icon layui-icon-down"></i> 3 条未读
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="layui-row layui-col-space15">
+			<div class="layui-col-md8">
+				<div class="layui-card">
+					<div class="layui-card-header workbench-card-header">
+						<span>待办事项</span><span>共 12 项</span>
+					</div>
+					<div class="layui-card-body">
+						<table class="layui-table workbench-table" lay-skin="line">
+							<thead>
+								<tr>
+									<th style="width: 90px">状态</th>
+									<th>事项</th>
+									<th style="width: 110px">项目</th>
+									<th style="width: 80px">负责人</th>
+									<th style="width: 90px">截止</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><span class="layui-badge layui-bg-red">待处理</span></td>
+									<td class="workbench-strong">整理本周需求清单</td>
+									<td>版本迭代</td>
+									<td>张三</td>
+									<td>今天</td>
+								</tr>
+								<tr>
+									<td><span class="layui-badge layui-bg-orange">进行中</span></td>
+									<td class="workbench-strong">补充首页统计接口</td>
+									<td>数据看板</td>
+									<td>李四</td>
+									<td>明天</td>
+								</tr>
+								<tr>
+									<td><span class="layui-badge layui-bg-green">已完成</span></td>
+									<td class="workbench-strong">修复标签会话丢失</td>
+									<td>后台框架</td>
+									<td>赵六</td>
+									<td>昨天</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="layui-card">
+					<div class="layui-card-header workbench-card-header">
+						<span>项目进度</span><span>4 个进行中</span>
+					</div>
+					<div class="layui-card-body">
+						<div class="workbench-progress-row">
+							<span class="workbench-progress-label">权限中心升级</span>
+							<div class="layui-progress">
+								<div
+									class="layui-progress-bar layui-bg-blue"
+									style="width: 78%"
+								></div>
+							</div>
+							<span class="workbench-progress-percent">78%</span>
+						</div>
+						<div class="workbench-progress-row">
+							<span class="workbench-progress-label">数据看板改版</span>
+							<div class="layui-progress">
+								<div
+									class="layui-progress-bar layui-bg-green"
+									style="width: 62%"
+								></div>
+							</div>
+							<span class="workbench-progress-percent">62%</span>
+						</div>
+						<div class="workbench-progress-row">
+							<span class="workbench-progress-label">请求模块文档</span>
+							<div class="layui-progress">
+								<div
+									class="layui-progress-bar layui-bg-orange"
+									style="width: 45%"
+								></div>
+							</div>
+							<span class="workbench-progress-percent">45%</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="layui-col-md4">
+				<div class="layui-card">
+					<div class="layui-card-header">快捷入口</div>
+					<div class="layui-card-body workbench-shortcuts">
 						<a
 							class="layui-btn layui-btn-fluid layui-btn-primary"
-							href="javascript:;"
-							data-tab-id="21"
-							data-tab-url="layui.html"
-							data-tab-title="消息中心"
-							>消息中心</a
-						>
-					</div>
-					<div class="layui-col-md4">
-						<a
-							class="layui-btn layui-btn-fluid layui-btn-normal"
-							href="javascript:;"
 							data-tab-id="10"
 							data-tab-url="home.html"
 							data-tab-title="首页"
 							>数据概览</a
 						>
+						<a
+							class="layui-btn layui-btn-fluid layui-btn-primary"
+							data-tab-id="11"
+							data-tab-url="workbench.html"
+							data-tab-title="工作台"
+							>工作台</a
+						>
+						<a
+							class="layui-btn layui-btn-fluid layui-btn-primary"
+							data-tab-id="color-traditional"
+							data-tab-url="color.html"
+							data-tab-title="中国传统色"
+							>配色参考</a
+						>
+						<a
+							class="layui-btn layui-btn-fluid layui-btn-primary"
+							data-tab-id="request-example-normal"
+							data-tab-url="request.html?group=normal-request"
+							data-tab-title="普通请求"
+							>普通请求</a
+						>
 					</div>
 				</div>
+				<div class="layui-card">
+					<div class="layui-card-header">最近动态</div>
+					<div class="layui-card-body">
+						<ul class="layui-timeline workbench-timeline">
+							<li class="layui-timeline-item">
+								<i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+								<div class="layui-timeline-content layui-text">
+									<div class="workbench-strong">李四 提交了首页统计接口</div>
+									<div class="workbench-time">10 分钟前 · 数据看板</div>
+								</div>
+							</li>
+							<li class="layui-timeline-item">
+								<i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+								<div class="layui-timeline-content layui-text">
+									<div class="workbench-strong">王五 更新了权限矩阵</div>
+									<div class="workbench-time">1 小时前 · 权限中心</div>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="layui-card">
+			<div class="layui-card-header">通知公告</div>
+			<div class="layui-card-body workbench-notices">
+				<div class="workbench-notice">本周五 16:00 进行版本评审，请提前更新进度。</div>
+				<div class="workbench-notice">请求模块已补充鉴权插件示例，可在标签页直接打开。</div>
 			</div>
 		</div>
 

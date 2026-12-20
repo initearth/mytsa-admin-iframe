@@ -231,3 +231,173 @@ body[data-component='request'] .request-pg-history-item {
 	border-top: 1px dashed;
 	font-size: 12px;
 }
+
+/* 工作台：以 Workbench 为核心的仪表盘 */
+body[data-component='workbench'] .workbench-hero {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 15px;
+	padding: 20px 22px;
+	border: 1px solid var(--iframe-border-muted);
+	border-radius: 4px;
+	background: linear-gradient(
+		120deg,
+		color-mix(in srgb, var(--iframe-primary) 14%, var(--iframe-card-bg)),
+		var(--iframe-card-bg)
+	);
+}
+
+body[data-component='workbench'] .workbench-hero h1 {
+	margin: 10px 0 4px;
+	font-size: 24px;
+	font-weight: 600;
+}
+
+body[data-component='workbench'] .workbench-hero p {
+	margin: 0;
+	color: var(--iframe-muted-text);
+	font-size: 13px;
+}
+
+body[data-component='workbench'] .workbench-hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+body[data-component='workbench'] .workbench-stat .layui-card-body {
+	padding: 18px;
+}
+
+body[data-component='workbench'] .workbench-stat-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+}
+
+body[data-component='workbench'] .workbench-stat-top .layui-icon {
+	color: var(--iframe-primary);
+	font-size: 18px;
+}
+
+body[data-component='workbench'] .workbench-stat-value {
+	margin-top: 8px;
+	font-size: 26px;
+	font-weight: 600;
+}
+
+body[data-component='workbench'] .workbench-stat-trend {
+	margin-top: 6px;
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+}
+
+body[data-component='workbench'] .workbench-stat-trend .layui-icon {
+	color: var(--iframe-primary);
+}
+
+body[data-component='workbench'] .workbench-trend-down .layui-icon {
+	color: var(--iframe-danger);
+}
+
+body[data-component='workbench'] .workbench-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+body[data-component='workbench'] .workbench-card-header span:last-child {
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+body[data-component='workbench'] .workbench-table td {
+	vertical-align: middle;
+}
+
+body[data-component='workbench'] .workbench-strong {
+	font-weight: 600;
+}
+
+body[data-component='workbench'] .workbench-progress-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+body[data-component='workbench'] .workbench-progress-row:last-child {
+	margin-bottom: 0;
+}
+
+body[data-component='workbench'] .workbench-progress-label {
+	width: 110px;
+	flex: none;
+	font-size: 13px;
+}
+
+body[data-component='workbench'] .workbench-progress-row .layui-progress {
+	flex: 1;
+	margin: 0;
+}
+
+body[data-component='workbench'] .workbench-progress-percent {
+	width: 40px;
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+	text-align: right;
+}
+
+body[data-component='workbench'] .workbench-shortcuts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+body[data-component='workbench'] .workbench-shortcuts .layui-btn {
+	margin: 0;
+}
+
+body[data-component='workbench'] .workbench-timeline .layui-timeline-item {
+	padding-top: 12px;
+}
+
+body[data-component='workbench'] .workbench-timeline .layui-timeline-axis {
+	color: var(--iframe-primary);
+}
+
+body[data-component='workbench'] .workbench-time {
+	margin-top: 4px;
+	color: var(--iframe-faint-text);
+	font-size: 12px;
+}
+
+body[data-component='workbench'] .workbench-notices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+body[data-component='workbench'] .workbench-notice {
+	padding: 10px 12px;
+	border-radius: 4px;
+	background: var(--iframe-fill);
+	font-size: 13px;
+}
+
+@media (max-width: 768px) {
+	body[data-component='workbench'] .workbench-hero {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	body[data-component='workbench'] .workbench-shortcuts,
+	body[data-component='workbench'] .workbench-notices {
+		grid-template-columns: 1fr;
+	}
+}
