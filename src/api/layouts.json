@@ -4,22 +4,19 @@
 			"target": "side",
 			"value": "light",
 			"label": "亮色侧栏",
-			"color": "#FFFFFF",
-			"logoBg": "scheme-logo"
+			"bg": "#FFFFFF"
 		},
 		{
 			"target": "side",
 			"value": "dark",
 			"label": "暗色侧栏",
-			"color": "#1F1F1F",
-			"logoBg": "scheme-logo"
+			"bg": "#1F1F1F"
 		},
 		{
 			"target": "side",
 			"value": "primary",
 			"label": "主色侧栏",
-			"color": "primary",
-			"logoBg": "scheme-logo"
+			"bg": "primary"
 		}
 	],
 	"header": [
@@ -27,19 +24,19 @@
 			"target": "header",
 			"value": "light",
 			"label": "亮色顶栏",
-			"color": "#FFFFFF"
+			"bg": "#FFFFFF"
 		},
 		{
 			"target": "header",
 			"value": "dark",
 			"label": "暗色顶栏",
-			"color": "#1F1F1F"
+			"bg": "#1F1F1F"
 		},
 		{
 			"target": "header",
 			"value": "primary",
 			"label": "主色顶栏",
-			"color": "primary"
+			"bg": "primary"
 		}
 	],
 	"tabs": [
@@ -47,19 +44,39 @@
 			"target": "tabs",
 			"value": "light",
 			"label": "亮色标签栏",
-			"color": "#FFFFFF"
+			"bg": "#FFFFFF"
 		},
 		{
 			"target": "tabs",
 			"value": "dark",
 			"label": "暗色标签栏",
-			"color": "#1F1F1F"
+			"bg": "#1F1F1F"
 		},
 		{
 			"target": "tabs",
 			"value": "primary",
 			"label": "主色标签栏",
-			"color": "primary"
+			"bg": "primary"
+		}
+	],
+	"logo": [
+		{
+			"target": "logo",
+			"value": "light",
+			"label": "亮色 LOGO",
+			"bg": "#FFFFFF"
+		},
+		{
+			"target": "logo",
+			"value": "dark",
+			"label": "暗色 LOGO",
+			"bg": "#1F1F1F"
+		},
+		{
+			"target": "logo",
+			"value": "primary",
+			"label": "主色 LOGO",
+			"bg": "primary"
 		}
 	]
 }

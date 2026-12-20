@@ -13,6 +13,7 @@ import {
 	validateSkinList,
 	validateRuntimeConfig,
 	expandColor,
+	selectedToSkinBg,
 	collectLeafMenus,
 	SCHEME_COLOR_FIELDS,
 	SCHEME_META_FIELDS,
@@ -158,7 +159,7 @@ describe('主题配置', () => {
 					) &&
 					/^rgba\(/.test(skin.mask || '')
 			),
-			'皮肤应携带四区独立透明度与 rgba 蒙层'
+			'皮肤应携带五区独立透明度与 rgba 蒙层'
 		);
 	});
 
@@ -172,6 +173,24 @@ describe('主题配置', () => {
 					src: '/theme/skins/legacy/full.webp',
 					opacity: 20,
 					mask: 'rgba(0, 0, 0, 0.2)',
+				},
+			],
+			'api/skins.json',
+			errors
+		);
+		assert.deepEqual(errors, [], errors.join('\n'));
+	});
+
+	it('皮肤透明度兼容旧版四区对象写法', () => {
+		const errors = [];
+		validateSkinList(
+			[
+				{
+					id: 'legacy',
+					label: '旧皮肤',
+					src: '/theme/skins/legacy/full.webp',
+					opacity: { side: 15, header: 15, body: 15, iframe: 15 },
+					mask: 'rgba(0, 0, 0, 0.15)',
 				},
 			],
 			'api/skins.json',
@@ -216,6 +235,7 @@ describe('主题配置', () => {
 		const flat = expandColor(grouped);
 
 		assert.equal(flat.side, grouped.side.bg);
+		assert.equal(flat.sideText, grouped.side.text);
 		assert.equal(flat.selected, grouped.global.selected);
 		assert.equal(flat.logo, grouped.logo.bg);
 		assert.equal(flat.logoBg, grouped.logo.bg);
@@ -223,8 +243,17 @@ describe('主题配置', () => {
 		assert.equal(flat.header, grouped.header.bg);
 		assert.equal(flat.headerText, grouped.header.text);
 		assert.equal(flat.tab, grouped.tabs.bg);
+		assert.equal(flat.tabText, grouped.tabs.text);
+		assert.equal(flat.logoSkinBg, grouped.logo.skinBg);
+		assert.equal(flat.tabSkinBg, grouped.tabs.skinBg);
 		assert.equal(flat.body, grouped.body.bg);
 		assert.equal(flat.shades, grouped.global.shades);
+
+		for (const color of colors) {
+			const expected = selectedToSkinBg(color.global.selected, 0.4);
+			assert.ok(expected, `${color.id} 的 global.selected 不是有效颜色`);
+			assert.equal(color.tabs.skinBg, expected, `${color.id} 的 tabs.skinBg 未取主色透明度`);
+		}
 
 		const legacy = {
 			id: 'legacy',

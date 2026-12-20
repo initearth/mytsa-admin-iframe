@@ -2,7 +2,12 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expandColor, resolveThemeSource, SKIN_OPACITY_KEYS } from './lib/validate.mjs';
+import {
+	expandColor,
+	resolveThemeSource,
+	selectedToSkinBg,
+	SKIN_OPACITY_KEYS,
+} from './lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -491,7 +496,7 @@ try {
 	const layoutsResponse = await request(base, '/api/layouts.json');
 	ok('api/layouts.json 可访问', layoutsResponse.status === 200, `HTTP ${layoutsResponse.status}`);
 	const layoutData = parseJson('api/layouts.json', layoutsResponse.text);
-	const hasFourOpacity = (skin) =>
+	const hasOpacity = (skin) =>
 		skin &&
 		skin.opacity &&
 		typeof skin.opacity === 'object' &&
@@ -515,7 +520,7 @@ try {
 					typeof skin.id === 'string' &&
 					typeof skin.label === 'string' &&
 					typeof skin.src === 'string' &&
-					hasFourOpacity(skin) &&
+					hasOpacity(skin) &&
 					/^rgba\(/.test(skin.mask || '')
 			),
 		'皮肤数据缺少 id/label/src、四区 opacity 或 rgba 蒙层'
@@ -535,6 +540,7 @@ try {
 				(color) =>
 					color.global &&
 					typeof color.header === 'object' &&
+					typeof color.logo === 'object' &&
 					typeof color.tabs === 'object' &&
 					typeof color.side === 'object' &&
 					typeof color.body === 'object' &&
@@ -542,7 +548,32 @@ try {
 					!('tab' in color) &&
 					!('darkConfig' in color)
 			),
-		'配色方案应按 global/header/tabs/side/body 分组'
+		'配色方案应按 global/header/logo/tabs/side/body 分组'
+	);
+	const isColorValue = (value) =>
+		typeof value === 'string' && (/^#[0-9a-f]{6}$/i.test(value) || /^rgba?\(/i.test(value));
+	ok(
+		'header/logo/tabs/side 均写全 bg/text/skinBg',
+		Array.isArray(rawThemeData) &&
+			rawThemeData.length > 0 &&
+			rawThemeData.every((color) =>
+				['header', 'logo', 'tabs', 'side'].every(
+					(group) =>
+						color[group] &&
+						['bg', 'text', 'skinBg'].every((field) => isColorValue(color[group][field]))
+				)
+			),
+		'配色四区缺少完整的 bg/text/skinBg 参数'
+	);
+	ok(
+		'tabs.skinBg 取主色 0.4 透明度',
+		Array.isArray(rawThemeData) &&
+			rawThemeData.length > 0 &&
+			rawThemeData.every((color) => {
+				const expected = selectedToSkinBg(color.global?.selected, 0.4);
+				return Boolean(expected) && color.tabs?.skinBg === expected;
+			}),
+		'tabs.skinBg 未由 global.selected 换算'
 	);
 	const themeColorSource = resolveThemeSource(configData, 'colors');
 	const themeSkinSource = resolveThemeSource(configData, 'skins');
@@ -1123,7 +1154,7 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
-			/logoField/.test(sideTextThemeSource) &&
+			/logoValue/.test(sideTextThemeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
 			/var tab = darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(
 				sideTextThemeSource
@@ -1252,20 +1283,25 @@ try {
 		'皮肤背景未独立或存在默认加载'
 	);
 	ok(
-		'背景透明度按左侧菜单、顶栏标签与主框架三部分独立控制',
+		'背景透明度按侧栏、右侧顶栏、右上标签、框架与内容组件独立控制',
 		/skin-menu-opacity/.test(themeModule.text) &&
-			/skin-header-tab-opacity/.test(themeModule.text) &&
+			/skin-header-opacity/.test(themeModule.text) &&
+			/skin-tabs-opacity/.test(themeModule.text) &&
 			/skin-body-opacity/.test(themeModule.text) &&
+			/skin-header-tab-opacity/.test(themeModule.text) &&
 			/左侧菜单/.test(themeModule.text) &&
-			/顶栏标签/.test(themeModule.text) &&
+			/右侧顶栏/.test(themeModule.text) &&
+			/右上标签/.test(themeModule.text) &&
 			/框架主题/.test(themeModule.text) &&
 			/内容组件/.test(themeModule.text) &&
 			/var\(--skin-menu-alpha/.test(adminBundle.text) &&
-			/var\(--skin-header-tab-alpha/.test(adminBundle.text) &&
+			/var\(--skin-header-alpha/.test(adminBundle.text) &&
+			/var\(--skin-tabs-alpha/.test(mytsaBundle.text) &&
 			/var\(--skin-body-alpha/.test(adminBundle.text) &&
 			/var\(--skin-menu-alpha/.test(mytsaBundle.text) &&
-			/var\(--skin-header-tab-alpha/.test(mytsaBundle.text),
-		'三区背景透明度未独立配置或样式未按区域消费'
+			!/var\(--skin-header-tab-alpha/.test(adminBundle.text) &&
+			!/var\(--skin-header-tab-alpha/.test(mytsaBundle.text),
+		'五区背景透明度未独立配置或样式未按区域消费'
 	);
 	ok(
 		'左侧子菜单透明度跟随左侧菜单滑块',
@@ -1275,15 +1311,15 @@ try {
 		'左侧子菜单背景未按左侧菜单透明度缩放'
 	);
 	ok(
-		'标签滚动箭头使用实底遮挡且不随顶栏透明度透出',
+		'标签滚动箭头使用实底遮挡且不随右上标签透明度透出',
 		/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*background-color:var\(--scheme-tab\)/.test(
 			mytsaBundle.text
 		) &&
 			/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*z-index:1/.test(mytsaBundle.text) &&
-			!/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*var\(--skin-header-tab-alpha/.test(
+			!/\.mytsa-tabs \.layui-tabs-bar \.layui-icon\{[^}]*var\(--skin-tabs-alpha/.test(
 				mytsaBundle.text
 			),
-		'标签滚动箭头未使用实底或仍随顶栏透明度透出'
+		'标签滚动箭头未使用实底或仍随右上标签透明度透出'
 	);
 	ok(
 		'内容区默认底色固定，启用皮肤后按框架透明度联动',
@@ -1316,7 +1352,7 @@ try {
 	);
 	ok(
 		'背景皮肤与透明度/蒙层在配置中联动',
-		skinData.every((skin) => hasFourOpacity(skin) && /^rgba\(/.test(skin.mask || '')) &&
+		skinData.every((skin) => hasOpacity(skin) && /^rgba\(/.test(skin.mask || '')) &&
 			/\.opacity\b/.test(themeModule.text) &&
 			/\.mask\b/.test(themeModule.text),
 		'皮肤联动配置缺失'
@@ -1549,20 +1585,15 @@ try {
 		'主题模块未从皮肤数据文件加载皮肤'
 	);
 	ok(
-		'layouts.json 按 side/header/tabs 分组提供预设',
+		'layouts.json 按 side/header/tabs/logo 分组提供预设',
 		configData.theme?.layouts?.data?.startsWith('api/layouts.json') &&
 			!Array.isArray(layoutData) &&
-			['side', 'header', 'tabs'].every(
+			['side', 'header', 'tabs', 'logo'].every(
 				(name) =>
 					Array.isArray(layoutData?.[name]) &&
 					layoutData[name].length === 3 &&
 					layoutData[name].every(
-						(item) =>
-							item.target === name &&
-							item.value &&
-							item.label &&
-							item.color &&
-							(name !== 'side' || item.logoBg)
+						(item) => item.target === name && item.value && item.label && item.bg
 					)
 			) &&
 			/function isLayoutData\(/.test(themeSource) &&
@@ -1572,17 +1603,34 @@ try {
 			/config\.theme\.layouts = normalizeLayouts\(data\.layouts\)/.test(themeSource) &&
 			/function getLayoutPresets\(/.test(themeSource) &&
 			/getLayoutPresets\(\)/.test(themeSource) &&
-			/logoBg/.test(themeSource) &&
+			/LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
+			/LAYOUT_TARGETS = \['side', 'header', 'tabs', 'logo'\]/.test(themeSource) &&
+			/colorKey = field \|\| 'bg'/.test(themeSource) &&
+			/preset\.color/.test(themeSource) &&
 			/scheme-logo/.test(themeSource),
 		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
-		'主题模块支持皮肤四区独立透明度',
+		'切换配色方案时 LOGO 预设同步为跟随方案',
+		/function syncLayoutPresets\(\)/.test(themeSource) &&
+			/if \(side === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(header === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(tabs === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(logo === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
+			/logo = 'primary'/.test(themeSource) &&
+			/store\.remove\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
+			/applyLayoutPreset\(\);/.test(themeSource),
+		'切换配色未清除 LOGO 预设或未同步选中态'
+	);
+	ok(
+		'主题模块支持皮肤五区独立透明度',
 		/function getSkinOpacity\(/.test(themeSource) &&
 			/SKIN_ALL_OPACITY_AREAS/.test(themeSource) &&
 			/skin\.opacity\[name\]/.test(themeSource) &&
+			/name === 'tabs'/.test(themeSource) &&
+			/skin\.opacity\.header/.test(themeSource) &&
 			/typeof skin\.opacity !== 'object'/.test(themeSource),
-		'主题模块未按四区读取皮肤透明度或未兼容数字写法'
+		'主题模块未按五区读取皮肤透明度或未兼容数字写法'
 	);
 	ok(
 		'标签滚动容器四边无边框',
@@ -1752,7 +1800,7 @@ try {
 			/var tabText =\s*selected \|\|/.test(themeSource) &&
 			/var tabText =\s*primary \|\|/.test(themeSource) &&
 			/var tabActiveText = tabText/.test(themeSource) &&
-			/logoField/.test(themeSource) &&
+			/logoValue/.test(themeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),
 		'标签栏底色或文字色未按明暗模式与配色主色拆分'
@@ -1813,15 +1861,16 @@ try {
 		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
 			/var LAYOUT_TABS_KEY = 'theme-layout-tabs'/.test(themeSource) &&
+			/var LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
 			/var SCHEME_LAYOUT_VALUE = 'scheme'/.test(themeSource) &&
 			/value === 'primary' \|\| value === SCHEME_LAYOUT_VALUE/.test(themeSource) &&
 			/target === 'tabs' && \(!value \|\| value === SCHEME_LAYOUT_VALUE\)/.test(
 				themeSource
 			) &&
 			/function buildLayoutHtml\(\)/.test(themeSource) &&
-			/buildLayoutSection\('侧栏、顶栏与标签栏'/.test(themeSource) &&
+			/buildLayoutSection\('侧栏、顶栏、标签栏与 LOGO'/.test(themeSource) &&
 			!/buildLayoutSection\('标签栏'/.test(themeSource) &&
-			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏[\s\S]*亮色标签栏[\s\S]*暗色标签栏[\s\S]*主色标签栏/.test(
+			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏[\s\S]*亮色标签栏[\s\S]*暗色标签栏[\s\S]*主色标签栏[\s\S]*亮色 LOGO[\s\S]*暗色 LOGO[\s\S]*主色 LOGO/.test(
 				themeSource
 			) &&
 			/'layout-preset-' \+ item\.value/.test(themeSource) &&
@@ -1832,6 +1881,7 @@ try {
 			/store\.remove\(LAYOUT_SIDE_KEY\)/.test(themeSource) &&
 			/store\.remove\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
 			/store\.remove\(LAYOUT_TABS_KEY\)/.test(themeSource) &&
+			/store\.remove\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
 			/\.layout-preset-list/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
 			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:var\(--global-selected-color\)\}/.test(

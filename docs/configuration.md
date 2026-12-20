@@ -1,6 +1,6 @@
 # 配置说明
 
-站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏与标签栏预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
+站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏、标签栏与 LOGO预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
 
 ## mytsa.config.json 顶层字段
 
@@ -62,14 +62,14 @@
 
 ### theme
 
-| 字段           | 类型     | 默认    | 说明                           |
-| -------------- | -------- | ------- | ------------------------------ |
-| `defaultMode`  | `string` | `light` | 默认主题模式 id                |
-| `defaultColor` | `string` | `0`     | 默认配色方案 id                |
-| `modes`        | `Array`  | —       | 主题模式列表                   |
-| `colors`       | `Object` | —       | 配色数据加载配置               |
-| `layouts`      | `Object` | —       | 侧栏、顶栏与标签栏预设加载配置 |
-| `skins`        | `Object` | —       | 皮肤数据加载配置               |
+| 字段           | 类型     | 默认    | 说明                                  |
+| -------------- | -------- | ------- | ------------------------------------- |
+| `defaultMode`  | `string` | `light` | 默认主题模式 id                       |
+| `defaultColor` | `string` | `0`     | 默认配色方案 id                       |
+| `modes`        | `Array`  | —       | 主题模式列表                          |
+| `colors`       | `Object` | —       | 配色数据加载配置                      |
+| `layouts`      | `Object` | —       | 侧栏、顶栏、标签栏与 LOGO预设加载配置 |
+| `skins`        | `Object` | —       | 皮肤数据加载配置                      |
 
 `theme.modes` 每项：
 
@@ -81,42 +81,37 @@
 
 `theme.layouts` 数据加载配置：
 
-| 字段     | 类型     | 默认               | 说明                             |
-| -------- | -------- | ------------------ | -------------------------------- |
-| `data`   | `string` | `api/layouts.json` | 侧栏、顶栏与标签栏预设数据源 URL |
-| `method` | `string` | `GET`              | 请求方法                         |
+| 字段     | 类型     | 默认               | 说明                                    |
+| -------- | -------- | ------------------ | --------------------------------------- |
+| `data`   | `string` | `api/layouts.json` | 侧栏、顶栏、标签栏与 LOGO预设数据源 URL |
+| `method` | `string` | `GET`              | 请求方法                                |
 
-布局预设统一位于 `src/api/layouts.json`，文件内部按 `side` / `header` / `tabs` 三个分组存放。主题模块异步加载后合并，也兼容旧的扁平数组；加载失败时按区域回退到内置预设。设置面板合并为一个“侧栏、顶栏与标签栏”区块展示全部预设。标签栏默认跟随暗黑模式，显式选择预设后覆盖。
+布局预设统一位于 `src/api/layouts.json`，文件内部按 `side` / `header` / `tabs` / `logo` 四个分组存放。主题模块异步加载后合并，也兼容旧的扁平数组；加载失败时按区域回退到内置预设。设置面板合并为一个“侧栏、顶栏、标签栏与 LOGO”区块展示全部预设。标签栏默认跟随暗黑模式，LOGO 默认跟随配色方案，显式选择预设后覆盖；切换配色方案会清除四个区域的显式预设并恢复跟随，面板同步将 LOGO 显示为“主色 LOGO”选中态。
 
 ### layouts.json 数据结构
 
-布局预设为对象，包含 `side` / `header` / `tabs` 三个数组：
+布局预设为对象，包含 `side` / `header` / `tabs` / `logo` 四个数组：
 
 ```json
 {
-	"side": [
-		{
-			"target": "side",
-			"value": "light",
-			"label": "亮色侧栏",
-			"color": "#FFFFFF",
-			"logoBg": "scheme-logo"
-		}
-	],
-	"header": [{ "target": "header", "value": "light", "label": "亮色顶栏", "color": "#FFFFFF" }],
-	"tabs": [{ "target": "tabs", "value": "light", "label": "亮色标签栏", "color": "#FFFFFF" }]
+	"side": [{ "target": "side", "value": "light", "label": "亮色侧栏", "bg": "#FFFFFF" }],
+	"header": [{ "target": "header", "value": "light", "label": "亮色顶栏", "bg": "#FFFFFF" }],
+	"tabs": [{ "target": "tabs", "value": "light", "label": "亮色标签栏", "bg": "#FFFFFF" }],
+	"logo": [{ "target": "logo", "value": "light", "label": "亮色 LOGO", "bg": "#FFFFFF" }]
 }
 ```
 
-每项字段：
+每项字段与 `colors.json` 的 `bg` / `text` 命名对齐：
 
-| 字段     | 类型     | 说明                                                                                                                                                   |
-| -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `target` | `string` | 作用区域（`side` / `header` / `tabs`），加载时按所在分组键规范化                                                                                       |
-| `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                 |
-| `label`  | `string` | 设置面板显示名称                                                                                                                                       |
-| `color`  | `string` | 实际底色；`primary` / `scheme` 取主色，`scheme-side` / `scheme-header` 取当前方案色                                                                    |
-| `logoBg` | `string` | 仅 `side` 预设：`.layui-logo` 背景色；`scheme-logo` 沿用当前配色方案 LOGO 色，也支持 `primary` / `scheme` / `scheme-side` / `scheme-header` 或具体颜色 |
+| 字段     | 类型     | 说明                                                                                                                                             |
+| -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `target` | `string` | 作用区域（`side` / `header` / `tabs` / `logo`），加载时按所在分组键规范化                                                                        |
+| `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                           |
+| `label`  | `string` | 设置面板显示名称                                                                                                                                 |
+| `bg`     | `string` | 实际底色；`primary` / `scheme` 取主色，`scheme-side` / `scheme-header` 取当前方案色，`scheme-logo` 取当前配色方案 LOGO 色；旧字段 `color` 仍兼容 |
+| `text`   | `string` | 可选文字色；`logo` 预设用于覆盖 `--scheme-logo-text`，缺省按背景对比度计算                                                                       |
+
+`logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--scheme-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
 
 `theme.skins` 数据加载配置：
 
@@ -142,12 +137,13 @@
 
 `opacity` 对象字段：
 
-| 字段     | 类型     | 说明                    |
-| -------- | -------- | ----------------------- |
-| `side`   | `number` | 侧栏透明度（0-100）     |
-| `header` | `number` | 顶栏标签透明度（0-100） |
-| `body`   | `number` | 框架主题透明度（0-100） |
-| `iframe` | `number` | 内容组件透明度（0-100） |
+| 字段     | 类型     | 说明                                  |
+| -------- | -------- | ------------------------------------- |
+| `side`   | `number` | 侧栏透明度（0-100）                   |
+| `header` | `number` | 右侧顶栏透明度（0-100）               |
+| `tabs`   | `number` | 右上标签透明度（0-100），旧配置可缺省 |
+| `body`   | `number` | 框架主题透明度（0-100）               |
+| `iframe` | `number` | 内容组件透明度（0-100）               |
 
 皮肤详情见 [主题与皮肤](./theme.md)。
 
@@ -170,13 +166,13 @@
 | `global`                                                                                          | `selected` / `color` / `maskColor` / `defaultLayout` | `string`        | 主色及全局辅助色                                                |
 | `global`                                                                                          | `shades`                                             | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
 | `header`                                                                                          | `bg` / `text` / `skinBg`                             | `string`        | 顶栏背景、文字与皮肤态背景                                      |
-| `logo`                                                                                            | `bg` / `text`                                        | `string`        | LOGO 背景色与文字色                                             |
-| `tabs`                                                                                            | `bg`                                                 | `string`        | iframe 强调色（旧版标签背景兼容）                               |
-| `side`                                                                                            | `bg` / `skinBg`                                      | `string`        | 侧栏背景与皮肤态背景                                            |
+| `logo`                                                                                            | `bg` / `text` / `skinBg`                             | `string`        | LOGO 背景、文字与皮肤态背景                                     |
+| `tabs`                                                                                            | `bg` / `text` / `skinBg`                             | `string`        | 标签栏背景、文字与皮肤态背景                                    |
+| `side`                                                                                            | `bg` / `text` / `skinBg`                             | `string`        | 侧栏背景、文字与皮肤态背景                                      |
 | `body`                                                                                            | `bg` / `cardBg`                                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
 | 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」。 |
 
-后台外壳区域颜色取自所选配色方案；暗黑模式切换 iframe 子页与标签栏的明暗，配色方案只改变标签栏文字色（取当前方案主色 `global.selected`），不改变其底色。
+`header` / `logo` / `tabs` / `side` 四个区域均写全 `bg` / `text` / `skinBg`；`tabs.text` 与当前方案主色 `global.selected` 保持一致，`tabs.skinBg` 由 `global.selected` 转成 0.4 透明度 rgba（如 `#24262F` → `rgba(36, 38, 47, 0.4)`），`side.text` 为当前侧栏底色的对比文字色。后台外壳区域颜色取自所选配色方案；暗黑模式切换 iframe 子页与标签栏的明暗，配色方案只改变标签栏文字色，不改变其底色。
 
 ### other
 

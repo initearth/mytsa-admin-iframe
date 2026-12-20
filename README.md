@@ -69,7 +69,7 @@ MyTSA
 │   │   ├── mytsa.config.json       # 站点、菜单、主题、配色与皮肤配置
 │   │   ├── menu.json               # 菜单数据
 │   │   ├── colors.json             # 配色方案数据
-│   │   ├── layouts.json            # 侧栏、顶栏与标签栏布局预设
+│   │   ├── layouts.json            # 侧栏、顶栏、标签栏与 LOGO布局预设
 │   │   ├── skins.json              # 背景皮肤清单
 │   │   ├── chinese-colors.json     # 中国传统色数据
 │   │   ├── component-color.json    # 请求演示与控制台预设数据
@@ -113,21 +113,21 @@ MyTSA
 
 站点、菜单、标签页、主题、配色与皮肤配置集中在 `src/api/mytsa.config.json`：
 
-| 字段                 | 说明                                                             |
-| -------------------- | ---------------------------------------------------------------- |
-| `site.scope`         | 站点标识，用于同源多站点间的本地存储与主题隔离（默认 `default`） |
-| `logo`               | 站点标题与 LOGO 图片                                             |
-| `menu`               | 菜单数据源、请求方式、手风琴与默认选中项                         |
-| `tab`                | 标签页上限、状态保留、会话恢复与首页配置                         |
-| `theme.defaultMode`  | 默认主题模式（`light` / `dark`）                                 |
-| `theme.defaultColor` | 默认配色方案 id                                                  |
-| `theme.modes`        | 主题模式列表                                                     |
-| `theme.colors`       | 配色数据源配置，指向 `src/api/colors.json`                       |
-| `theme.layouts`      | 侧栏、顶栏与标签栏预设数据源配置，指向 `src/api/layouts.json`    |
-| `theme.skins`        | 皮肤数据源配置，指向 `src/api/skins.json`                        |
-| `other`              | 首屏等待时间与站点链接                                           |
+| 字段                 | 说明                                                                 |
+| -------------------- | -------------------------------------------------------------------- |
+| `site.scope`         | 站点标识，用于同源多站点间的本地存储与主题隔离（默认 `default`）     |
+| `logo`               | 站点标题与 LOGO 图片                                                 |
+| `menu`               | 菜单数据源、请求方式、手风琴与默认选中项                             |
+| `tab`                | 标签页上限、状态保留、会话恢复与首页配置                             |
+| `theme.defaultMode`  | 默认主题模式（`light` / `dark`）                                     |
+| `theme.defaultColor` | 默认配色方案 id                                                      |
+| `theme.modes`        | 主题模式列表                                                         |
+| `theme.colors`       | 配色数据源配置，指向 `src/api/colors.json`                           |
+| `theme.layouts`      | 侧栏、顶栏、标签栏与 LOGO预设数据源配置，指向 `src/api/layouts.json` |
+| `theme.skins`        | 皮肤数据源配置，指向 `src/api/skins.json`                            |
+| `other`              | 首屏等待时间与站点链接                                               |
 
-菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏与标签栏预设统一位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`theme.colors.data`、`theme.layouts.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。旧的顶层 `colors.data` 仍兼容，但新配置统一使用 `theme.colors.data`。
+菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏、标签栏与 LOGO预设统一位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`theme.colors.data`、`theme.layouts.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。旧的顶层 `colors.data` 仍兼容，但新配置统一使用 `theme.colors.data`。
 
 ### 配色方案
 
@@ -141,12 +141,12 @@ MyTSA
 
 - 皮肤清单独立存放于 `src/api/skins.json`，由 `theme.skins.data` 引用
 - 默认不加载：`--skin-image: none`，配置只提供皮肤清单，不预加载图片
-- 选中皮肤后，左侧菜单、顶栏标签、框架主题与内容组件分别按独立透明度半透明，背景图透出；未选皮肤保持不透明
-- 默认 15%，设置面板提供「左侧菜单」「顶栏标签」「框架主题」「内容组件」四个滑块，分别独立调整与保存
+- 选中皮肤后，左侧菜单、右侧顶栏、右上标签、框架主题与内容组件分别按独立透明度半透明，背景图透出；未选皮肤保持不透明
+- 默认 15%，设置面板提供「左侧菜单」「右侧顶栏」「右上标签」「框架主题」「内容组件」五个滑块，分别独立调整与保存
 - 整页蒙层由 `body::after` 实现，蒙层取色器开启 `alpha`，颜色与透明度合并配置
 - `src` 指向全尺寸原图（`full.webp`），作为页面背景使用；`thumb` 指向缩略图（`thumb.webp`），仅用于设置面板列表，缺省时回退到 `src`
 - 图片地址使用相对路径（相对 `panel.html`），部署到子路径（如 GitHub Pages 项目站点）时无需修改
-- 每个皮肤可在配置中携带默认方案，点击时自动套用；`opacity` 支持四区独立配置，旧版数字写法仍兼容并会同时应用到四区：
+- 每个皮肤可在配置中携带默认方案，点击时自动套用；`opacity` 支持五区独立配置，旧版数字写法仍兼容并会同时应用到五区，旧版四区对象中的 `tabs` 缺省时沿用 `header`：
 
 ```json
 {
@@ -157,6 +157,7 @@ MyTSA
 	"opacity": {
 		"side": 15,
 		"header": 15,
+		"tabs": 15,
 		"body": 15,
 		"iframe": 15
 	},
@@ -164,7 +165,7 @@ MyTSA
 }
 ```
 
-皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`skin-background`、`skin-menu-opacity`、`skin-header-tab-opacity`、`skin-body-opacity`、`skin-iframe-opacity`、`skin-mask-color`。
+皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`skin-background`、`skin-menu-opacity`、`skin-header-opacity`、`skin-tabs-opacity`、`skin-body-opacity`、`skin-iframe-opacity`、`skin-mask-color`；旧键 `skin-header-tab-opacity` 仍兼容读取并会在重置时清理。
 
 ## iframe 与主题同步
 

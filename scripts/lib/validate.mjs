@@ -13,6 +13,7 @@ export const SKIP_URL_PATTERN = /^(?:var\(|\$\{)/i;
 export const SCHEME_FIELDS = ['id', 'label'];
 
 export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
+export const SCHEME_GROUP_COLOR_FIELDS = ['sideText', 'tabText', 'logoSkinBg', 'tabSkinBg'];
 export const SCHEME_META_FIELDS = [
 	'name',
 	'title',
@@ -24,7 +25,8 @@ export const SCHEME_META_FIELDS = [
 	'defaultLayout',
 ];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
-export const SKIN_OPACITY_KEYS = ['side', 'header', 'body', 'iframe'];
+export const SKIN_OPACITY_KEYS = ['side', 'header', 'tabs', 'body', 'iframe'];
+export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
 
 // 将分组 colors.json 展开为校验使用的扁平结构，同时兼容旧版扁平配置。
 export function expandColor(color) {
@@ -42,6 +44,7 @@ export function expandColor(color) {
 	return {
 		...color,
 		side: side.bg,
+		sideText: side.text || color.sideText || '',
 		selected: global.selected,
 		logo: logo.bg || legacyLogo,
 		logoBg: logo.bg || side.logoBg || legacyLogo,
@@ -49,15 +52,36 @@ export function expandColor(color) {
 		header: header.bg,
 		headerText: header.text,
 		tab: tabs.bg,
+		tabText: tabs.text || color.tabText || '',
 		body: body.bg,
 		shades: global.shades,
 		color: global.color,
 		maskColor: global.maskColor,
 		headerBg: header.skinBg,
 		sidebarBg: side.skinBg,
+		logoSkinBg: logo.skinBg || color.logoSkinBg || '',
+		tabSkinBg: tabs.skinBg || color.tabSkinBg || '',
 		cardBg: body.cardBg,
 		defaultLayout: global.defaultLayout,
 	};
+}
+
+// 将十六进制主色转换为指定透明度的 rgba，供 tabs.skinBg 校验
+export function selectedToSkinBg(selected, alpha) {
+	const hex = String(selected || '')
+		.trim()
+		.replace('#', '');
+	const full = /^[0-9a-f]{3}$/i.test(hex)
+		? hex
+				.split('')
+				.map((value) => value + value)
+				.join('')
+		: hex;
+	if (!/^[0-9a-f]{6}$/i.test(full)) {
+		return '';
+	}
+	const channels = [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16));
+	return `rgba(${channels.join(', ')}, ${alpha})`;
 }
 
 const REFERENCE_PATTERN = {
@@ -120,9 +144,19 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		if (!color.id || !color.selected) {
 			errors.push(`${colorsPath} 的 colors[${index}] 缺少 id 或 selected`);
 		}
-		for (const field of SCHEME_COLOR_FIELDS) {
+		const requiredFields =
+			typeof rawColor.side === 'string'
+				? SCHEME_COLOR_FIELDS
+				: SCHEME_COLOR_FIELDS.concat(SCHEME_GROUP_COLOR_FIELDS);
+		for (const field of requiredFields) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
+			}
+		}
+		if (color.tabSkinBg && color.selected) {
+			const expected = selectedToSkinBg(color.selected, 0.4);
+			if (expected && color.tabSkinBg !== expected) {
+				errors.push(`${colorsPath} 的 colors[${index}].tabs.skinBg 应为 ${expected}`);
 			}
 		}
 		if (color.logoBg !== undefined && (typeof color.logoBg !== 'string' || !color.logoBg)) {
@@ -165,11 +199,15 @@ function validateSkinOpacity(value, opacityPath, errors) {
 		return;
 	}
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		errors.push(`${opacityPath} 应为数字或包含 side/header/body/iframe 的对象`);
+		errors.push(`${opacityPath} 应为数字或包含 side/header/tabs/body/iframe 的对象`);
 		return;
 	}
 	for (const key of SKIN_OPACITY_KEYS) {
 		const item = value[key];
+		// tabs 为拆分后的新字段，旧配置可缺省并沿用 header
+		if (item === undefined && !SKIN_OPACITY_REQUIRED_KEYS.includes(key)) {
+			continue;
+		}
 		if (typeof item !== 'number' || !Number.isFinite(item) || item < 0 || item > 100) {
 			errors.push(`${opacityPath}.${key} 应为 0-100 的数字`);
 		}

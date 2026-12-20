@@ -7,6 +7,7 @@
 		"opacity": {
 			"side": 15,
 			"header": 15,
+			"tabs": 15,
 			"body": 15,
 			"iframe": 15
 		},
@@ -20,6 +21,7 @@
 		"opacity": {
 			"side": 20,
 			"header": 20,
+			"tabs": 20,
 			"body": 20,
 			"iframe": 20
 		},
@@ -33,6 +35,7 @@
 		"opacity": {
 			"side": 15,
 			"header": 15,
+			"tabs": 15,
 			"body": 15,
 			"iframe": 15
 		},
@@ -46,6 +49,7 @@
 		"opacity": {
 			"side": 25,
 			"header": 25,
+			"tabs": 25,
 			"body": 25,
 			"iframe": 25
 		},

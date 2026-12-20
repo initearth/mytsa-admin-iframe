@@ -81,7 +81,7 @@ body::before {
 	width: calc(100% - 230px);
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-header) calc(var(--skin-header-tab-alpha, 1) * 100%),
+		var(--scheme-header) calc(var(--skin-header-alpha, 1) * 100%),
 		transparent
 	);
 }

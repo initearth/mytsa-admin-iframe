@@ -65,23 +65,24 @@ LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算�
 | --------- | ------------------------------------------------ |
 | `src`     | 全尺寸原图，作为页面背景                         |
 | `thumb`   | 缩略图，仅用于设置面板列表，缺省回退到 `src`     |
-| `opacity` | 四区默认透明度对象；旧版数字写法会同时应用到四区 |
+| `opacity` | 五区默认透明度对象；旧版数字写法会同时应用到五区 |
 | `mask`    | 默认整页蒙层颜色                                 |
 
-`opacity` 对象支持四个独立字段：`side`（侧栏）、`header`（顶栏标签）、`body`（框架主题）、`iframe`（内容组件），取值均为 0-100。
+`opacity` 对象支持五个独立字段：`side`（侧栏）、`header`（顶栏）、`tabs`（标签）、`body`（框架主题）、`iframe`（内容组件），取值均为 0-100。旧配置缺少 `tabs` 时沿用 `header`。
 
 ### 透明度
 
-设置面板提供四个独立滑块：
+设置面板提供五个独立滑块：
 
 - **左侧菜单**（`skin-menu-opacity`）— 控制 logo、侧栏与菜单树背景的不透明度
-- **顶栏标签**（`skin-header-tab-opacity`）— 控制顶栏与标签栏背景的不透明度
+- **右侧顶栏**（`skin-header-opacity`）— 控制右侧顶栏背景的不透明度
+- **右上标签**（`skin-tabs-opacity`）— 控制右上标签栏背景的不透明度
 - **框架主题**（`skin-body-opacity`）— 控制 `layui-body` 背景的不透明度
 - **内容组件**（`skin-iframe-opacity`）— 控制 iframe 背景的不透明度
 
-透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-tab-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--scheme-tab` 实底并置于 tab 列表之上，不随顶栏标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
+透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-alpha`、`--skin-tabs-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。`--skin-header-tab-alpha` 保留为旧版兼容变量，继续跟随右侧顶栏透明度。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--scheme-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
 
-选中皮肤时按配置中的四个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化四区。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
+选中皮肤时按配置中的五个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化五区，旧版四区对象缺少的 `tabs` 沿用 `header`。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
 
 ### 整页蒙层
 
@@ -122,19 +123,20 @@ iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars`
 
 所有主题与皮肤偏好按 `site.scope` 前缀隔离（`mytsa:<scope>:`）：
 
-| 键                        | 说明              |
-| ------------------------- | ----------------- |
-| `theme-mode`              | 当前主题模式 id   |
-| `theme-color`             | 当前配色方案 id   |
-| `theme-color-value`       | 当前配色方案 JSON |
-| `theme-color-color`       | 当前主色          |
-| `theme-color-second`      | 当前标签栏色      |
-| `theme-iframe-vars`       | iframe 主题缓存   |
-| `skin-background`         | 当前皮肤 id       |
-| `skin-menu-opacity`       | 左侧菜单透明度    |
-| `skin-header-tab-opacity` | 顶栏标签透明度    |
-| `skin-body-opacity`       | 框架主题透明度    |
-| `skin-iframe-opacity`     | 内容组件透明度    |
-| `skin-mask-color`         | 整页蒙层颜色      |
+| 键                    | 说明              |
+| --------------------- | ----------------- |
+| `theme-mode`          | 当前主题模式 id   |
+| `theme-color`         | 当前配色方案 id   |
+| `theme-color-value`   | 当前配色方案 JSON |
+| `theme-color-color`   | 当前主色          |
+| `theme-color-second`  | 当前标签栏色      |
+| `theme-iframe-vars`   | iframe 主题缓存   |
+| `skin-background`     | 当前皮肤 id       |
+| `skin-menu-opacity`   | 左侧菜单透明度    |
+| `skin-header-opacity` | 右侧顶栏透明度    |
+| `skin-tabs-opacity`   | 右上标签透明度    |
+| `skin-body-opacity`   | 框架主题透明度    |
+| `skin-iframe-opacity` | 内容组件透明度    |
+| `skin-mask-color`     | 整页蒙层颜色      |
 
 面板底部的“主题重置”会清除以上全部键并刷新页面，恢复配置中的默认模式、配色与皮肤；iframe 主题缓存会一并清除。
