@@ -488,6 +488,9 @@ try {
 	const skinsResponse = await request(base, '/api/skins.json');
 	ok('api/skins.json 可访问', skinsResponse.status === 200, `HTTP ${skinsResponse.status}`);
 	const skinData = parseJson('api/skins.json', skinsResponse.text);
+	const layoutsResponse = await request(base, '/api/layouts.json');
+	ok('api/layouts.json 可访问', layoutsResponse.status === 200, `HTTP ${layoutsResponse.status}`);
+	const layoutData = parseJson('api/layouts.json', layoutsResponse.text);
 	const hasFourOpacity = (skin) =>
 		skin &&
 		skin.opacity &&
@@ -1528,6 +1531,25 @@ try {
 			/option && option\.theme && option\.theme\.skins/.test(themeSource) &&
 			/config\.theme\.skins = results\[1\]/.test(themeSource),
 		'主题模块未从皮肤数据文件加载皮肤'
+	);
+	ok(
+		'侧栏与顶栏预设由 layouts.json 配置',
+		configData.theme?.layouts?.data === 'api/layouts.json' &&
+			Array.isArray(layoutData) &&
+			layoutData.length === 6 &&
+			layoutData.every(
+				(item) =>
+					(item.target === 'side' || item.target === 'header') &&
+					item.value &&
+					item.label &&
+					item.color
+			) &&
+			/function loadLayouts\(/.test(themeSource) &&
+			/option && option\.theme && option\.theme\.layouts/.test(themeSource) &&
+			/config\.theme\.layouts = normalizeLayouts\(results\[2\]\)/.test(themeSource) &&
+			/function getLayoutPresets\(/.test(themeSource) &&
+			/getLayoutPresets\(\)/.test(themeSource),
+		'侧栏与顶栏预设数据源或主题模块加载逻辑缺失'
 	);
 	ok(
 		'主题模块支持皮肤四区独立透明度',

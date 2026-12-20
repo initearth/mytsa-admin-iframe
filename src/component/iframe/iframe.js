@@ -229,13 +229,31 @@
 	}
 
 	// 站点标识随父页面下发的 mytsa_scope 参数传递，子页据此读取本站点的主题缓存
-	function getThemeScope() {
+	function getScopeFromUrl(url) {
 		try {
-			var match = /[?&]mytsa_scope=([^&]*)/.exec(window.location.search || '');
+			var match = /[?&]mytsa_scope=([^&]*)/.exec(String(url || ''));
 			return match ? decodeURIComponent(match[1]) : '';
 		} catch (error) {
 			return '';
 		}
+	}
+
+	function getThemeScope() {
+		var ownScope = getScopeFromUrl(window.location.search || window.location.href);
+		if (ownScope) {
+			return ownScope;
+		}
+		// iframe 内部跳转可能丢掉查询参数，回退读取父页面 scope 以复用同一份主题缓存
+		try {
+			if (window.parent && window.parent !== window && window.parent.location) {
+				return getScopeFromUrl(
+					window.parent.location.search || window.parent.location.href
+				);
+			}
+		} catch (error) {
+			// 跨域父页面无法读取，忽略
+		}
+		return '';
 	}
 
 	var themeScope = getThemeScope();

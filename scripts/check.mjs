@@ -54,6 +54,7 @@ const REQUIRED_FILES = [
 	'api/mytsa.config.json',
 	'api/menu.json',
 	'api/colors.json',
+	'api/layouts.json',
 	'api/skins.json',
 	'api/websites.json',
 	'api/mock/api.json',

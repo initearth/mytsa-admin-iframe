@@ -1,6 +1,6 @@
 # 配置说明
 
-站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，皮肤清单位于 `src/api/skins.json`。
+站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏与顶栏预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
 
 ## mytsa.config.json 顶层字段
 
@@ -62,12 +62,13 @@
 
 ### theme
 
-| 字段           | 类型     | 默认    | 说明             |
-| -------------- | -------- | ------- | ---------------- |
-| `defaultMode`  | `string` | `light` | 默认主题模式 id  |
-| `defaultColor` | `string` | `0`     | 默认配色方案 id  |
-| `modes`        | `Array`  | —       | 主题模式列表     |
-| `skins`        | `Object` | —       | 皮肤数据加载配置 |
+| 字段           | 类型     | 默认    | 说明                   |
+| -------------- | -------- | ------- | ---------------------- |
+| `defaultMode`  | `string` | `light` | 默认主题模式 id        |
+| `defaultColor` | `string` | `0`     | 默认配色方案 id        |
+| `modes`        | `Array`  | —       | 主题模式列表           |
+| `layouts`      | `Object` | —       | 侧栏与顶栏预设加载配置 |
+| `skins`        | `Object` | —       | 皮肤数据加载配置       |
 
 `theme.modes` 每项：
 
@@ -76,6 +77,26 @@
 | `id`    | `string` | 模式 id（`light` / `dark`）  |
 | `label` | `string` | 显示名称                     |
 | `mode`  | `string` | 模式类型（`light` / `dark`） |
+
+`theme.layouts` 数据加载配置：
+
+| 字段     | 类型     | 默认               | 说明                     |
+| -------- | -------- | ------------------ | ------------------------ |
+| `data`   | `string` | `api/layouts.json` | 侧栏与顶栏预设数据源 URL |
+| `method` | `string` | `GET`              | 请求方法                 |
+
+布局预设位于 `src/api/layouts.json`，由主题模块异步加载；仍可直接内联数组，加载失败时回退到内置预设。
+
+### layouts.json 数据结构
+
+布局预设为数组，每项字段：
+
+| 字段     | 类型     | 说明                                                                                   |
+| -------- | -------- | -------------------------------------------------------------------------------------- |
+| `target` | `string` | 作用区域（`side` / `header`）                                                          |
+| `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式） |
+| `label`  | `string` | 设置面板显示名称                                                                       |
+| `color`  | `string` | 实际底色；`primary` / `scheme` 取主色，`scheme-side` / `scheme-header` 取当前方案色    |
 
 `theme.skins` 数据加载配置：
 

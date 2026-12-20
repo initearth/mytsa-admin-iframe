@@ -40,6 +40,10 @@
 				"mode": "dark"
 			}
 		],
+		"layouts": {
+			"data": "api/layouts.json",
+			"method": "GET"
+		},
 		"skins": {
 			"data": "api/skins.json",
 			"method": "GET"
