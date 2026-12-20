@@ -902,7 +902,7 @@ layui.define(
 			);
 		}
 
-		function getLayoutColor(target, value) {
+		function getLayoutColor(target, value, field) {
 			// 取当前配色方案，用于布局预设取色
 			var current = getCurrentScheme() || {};
 			var base = getStoredColor() || {};
@@ -912,11 +912,12 @@ layui.define(
 				computed.getPropertyValue('--global-selected-color').trim() ||
 				current.selected ||
 				DEFAULT_HEADER;
-			if (target === 'tabs' && (!value || value === SCHEME_LAYOUT_VALUE)) {
+			var colorKey = field || 'color';
+			if (!field && target === 'tabs' && (!value || value === SCHEME_LAYOUT_VALUE)) {
 				return isDarkScheme() ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
 			}
 			var preset = getLayoutPreset(target, value);
-			var color = preset && preset.color;
+			var color = preset && preset[colorKey];
 			if (color === 'primary' || color === 'scheme') {
 				return primary;
 			}
@@ -926,8 +927,14 @@ layui.define(
 			if (color === 'scheme-header') {
 				return current.header || LIGHT_LAYOUT_COLOR;
 			}
+			if (color === 'scheme-logo') {
+				return current.logoBg || current.logo || LIGHT_LAYOUT_COLOR;
+			}
 			if (color) {
 				return color;
+			}
+			if (field) {
+				return null;
 			}
 			if (value === 'primary' || value === SCHEME_LAYOUT_VALUE) {
 				return primary;
@@ -949,8 +956,20 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = headerValue !== 'light';
 			var header = getLayoutColor('header', headerValue);
-			// LOGO 使用独立分组配置；标签栏默认跟随明暗模式，也可由标签栏预设覆盖
-			var logo = current.logoBg || current.logo || side;
+			// LOGO 背景可由侧栏预设的 logoBg 覆盖；未配置时沿用配色方案
+			var sidePreset = getLayoutPreset('side', sideValue);
+			var logoField =
+				sidePreset && (sidePreset.logoBg || sidePreset.logoColor)
+					? sidePreset.logoBg
+						? 'logoBg'
+						: 'logoColor'
+					: null;
+			var logo = logoField
+				? getLayoutColor('side', sideValue, logoField) ||
+					current.logoBg ||
+					current.logo ||
+					side
+				: current.logoBg || current.logo || side;
 			var darkTab = isDarkScheme();
 			var tabsValue = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
 			var tab =
@@ -960,7 +979,9 @@ layui.define(
 						: LIGHT_LAYOUT_COLOR
 					: getLayoutColor('tabs', tabsValue);
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
-			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
+			var logoText = logoField
+				? sidePreset.logoText || getSurfaceTextColor(logo, shades)
+				: current.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
 			var primary =
 				current.selected || computed.getPropertyValue('--global-selected-color').trim();

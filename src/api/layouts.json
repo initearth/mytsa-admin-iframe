@@ -4,19 +4,22 @@
 			"target": "side",
 			"value": "light",
 			"label": "亮色侧栏",
-			"color": "#FFFFFF"
+			"color": "#FFFFFF",
+			"logoBg": "scheme-logo"
 		},
 		{
 			"target": "side",
 			"value": "dark",
 			"label": "暗色侧栏",
-			"color": "#1F1F1F"
+			"color": "#1F1F1F",
+			"logoBg": "scheme-logo"
 		},
 		{
 			"target": "side",
 			"value": "primary",
 			"label": "主色侧栏",
-			"color": "primary"
+			"color": "primary",
+			"logoBg": "scheme-logo"
 		}
 	],
 	"header": [

@@ -1123,7 +1123,8 @@ try {
 			/getSurfaceTextColor\(header,\s*shades,\s*forceLightHeader\)/.test(
 				sideTextThemeSource
 			) &&
-			/var logo = current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
+			/logoField/.test(sideTextThemeSource) &&
+			/current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
 			/var tab = darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(
 				sideTextThemeSource
 			) &&
@@ -1556,7 +1557,12 @@ try {
 					Array.isArray(layoutData?.[name]) &&
 					layoutData[name].length === 3 &&
 					layoutData[name].every(
-						(item) => item.target === name && item.value && item.label && item.color
+						(item) =>
+							item.target === name &&
+							item.value &&
+							item.label &&
+							item.color &&
+							(name !== 'side' || item.logoBg)
 					)
 			) &&
 			/function isLayoutData\(/.test(themeSource) &&
@@ -1565,7 +1571,9 @@ try {
 			/source && source\.data/.test(themeSource) &&
 			/config\.theme\.layouts = normalizeLayouts\(data\.layouts\)/.test(themeSource) &&
 			/function getLayoutPresets\(/.test(themeSource) &&
-			/getLayoutPresets\(\)/.test(themeSource),
+			/getLayoutPresets\(\)/.test(themeSource) &&
+			/logoBg/.test(themeSource) &&
+			/scheme-logo/.test(themeSource),
 		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
@@ -1724,6 +1732,14 @@ try {
 		'侧栏、LOGO、顶栏或标签栏文字未接入配色 token'
 	);
 	ok(
+		'展开态 LOGO 图片与标题同时显示',
+		/\.mytsa-admin \.layui-logo \.logo\{[^}]*display:inline-block/.test(adminBundle.text) &&
+			/\.mytsa-mini \.layui-side \.layui-logo \.title\{[^}]*display:none/.test(
+				adminBundle.text
+			),
+		'LOGO 图片在展开态仍隐藏或收缩态标题未隐藏'
+	);
+	ok(
 		'明暗切换时侧栏与顶栏底色固定为配色方案主色',
 		/base\.selected\s*\|\|\s*computed\.getPropertyValue\(['"]--global-selected-color/.test(
 			themeSource
@@ -1736,7 +1752,8 @@ try {
 			/var tabText =\s*selected \|\|/.test(themeSource) &&
 			/var tabText =\s*primary \|\|/.test(themeSource) &&
 			/var tabActiveText = tabText/.test(themeSource) &&
-			/var logo = current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
+			/logoField/.test(themeSource) &&
+			/current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),
 		'标签栏底色或文字色未按明暗模式与配色主色拆分'
 	);

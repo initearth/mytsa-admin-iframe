@@ -94,7 +94,15 @@
 
 ```json
 {
-	"side": [{ "target": "side", "value": "light", "label": "亮色侧栏", "color": "#FFFFFF" }],
+	"side": [
+		{
+			"target": "side",
+			"value": "light",
+			"label": "亮色侧栏",
+			"color": "#FFFFFF",
+			"logoBg": "scheme-logo"
+		}
+	],
 	"header": [{ "target": "header", "value": "light", "label": "亮色顶栏", "color": "#FFFFFF" }],
 	"tabs": [{ "target": "tabs", "value": "light", "label": "亮色标签栏", "color": "#FFFFFF" }]
 }
@@ -102,12 +110,13 @@
 
 每项字段：
 
-| 字段     | 类型     | 说明                                                                                   |
-| -------- | -------- | -------------------------------------------------------------------------------------- |
-| `target` | `string` | 作用区域（`side` / `header` / `tabs`），加载时按所在分组键规范化                       |
-| `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式） |
-| `label`  | `string` | 设置面板显示名称                                                                       |
-| `color`  | `string` | 实际底色；`primary` / `scheme` 取主色，`scheme-side` / `scheme-header` 取当前方案色    |
+| 字段     | 类型     | 说明                                                                                                                                                   |
+| -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `target` | `string` | 作用区域（`side` / `header` / `tabs`），加载时按所在分组键规范化                                                                                       |
+| `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                 |
+| `label`  | `string` | 设置面板显示名称                                                                                                                                       |
+| `color`  | `string` | 实际底色；`primary` / `scheme` 取主色，`scheme-side` / `scheme-header` 取当前方案色                                                                    |
+| `logoBg` | `string` | 仅 `side` 预设：`.layui-logo` 背景色；`scheme-logo` 沿用当前配色方案 LOGO 色，也支持 `primary` / `scheme` / `scheme-side` / `scheme-header` 或具体颜色 |
 
 `theme.skins` 数据加载配置：
 

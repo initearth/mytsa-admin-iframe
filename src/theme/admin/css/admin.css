@@ -114,7 +114,9 @@ body::before {
 }
 
 .mytsa-admin .layui-logo .logo {
-	display: none;
+	display: inline-block;
+	vertical-align: middle;
+	margin-left: 13px;
 }
 
 .mytsa-admin .layui-side {
