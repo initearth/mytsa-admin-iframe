@@ -162,7 +162,25 @@ export async function getMenuDataUrl(distDir) {
 	return typeof data === 'string' ? data : null;
 }
 
-// 给 mytsa.config.json 中指向本地静态 JSON 的菜单、配色与皮肤地址追加标记；
+function collectConfigurationSources(config) {
+	const sources = [config.menu];
+	const theme = config.theme && typeof config.theme === 'object' ? config.theme : {};
+
+	['colors', 'layouts', 'skins'].forEach((key) => {
+		if (theme[key]) {
+			sources.push(theme[key]);
+		}
+	});
+
+	// 兼容旧配置：顶层 colors 仍是合法的数据源入口
+	if (config.colors && !theme.colors) {
+		sources.push(config.colors);
+	}
+
+	return sources;
+}
+
+// 给 mytsa.config.json 中指向本地静态 JSON 的菜单与主题数据源地址追加标记；
 // 后端接口地址保持原样，缓存交给服务端 ETag 控制。
 // 返回原始菜单地址（未加戳），供后续处理菜单数据本身。
 export async function stampConfiguration(distDir, stampOrMap) {
@@ -172,7 +190,7 @@ export async function stampConfiguration(distDir, stampOrMap) {
 	let menuData = null;
 	let changed = false;
 
-	[config.menu, config.colors, config.theme && config.theme.skins].forEach((source) => {
+	collectConfigurationSources(config).forEach((source) => {
 		if (!source || typeof source !== 'object') {
 			return;
 		}

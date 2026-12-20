@@ -40,6 +40,10 @@
 				"mode": "dark"
 			}
 		],
+		"colors": {
+			"data": "api/colors.json",
+			"method": "GET"
+		},
 		"layouts": {
 			"data": "api/layouts.json",
 			"method": "GET"
@@ -48,10 +52,6 @@
 			"data": "api/skins.json",
 			"method": "GET"
 		}
-	},
-	"colors": {
-		"data": "api/colors.json",
-		"method": "GET"
 	},
 	"other": {
 		"keepLoad": 3000,

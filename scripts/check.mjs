@@ -5,6 +5,7 @@ import {
 	exists,
 	walk,
 	findMissingReferences,
+	resolveThemeSource,
 	validateThemeConfig,
 	validateColorList,
 	validateSkinList,
@@ -209,12 +210,13 @@ if (config) {
 	validateThemeConfig(config, CONFIG_PATH, errors);
 	validateRuntimeConfig(config, CONFIG_PATH, errors);
 
-	const colorData = config.colors && config.colors.data;
+	const colorSource = resolveThemeSource(config, 'colors');
+	const colorData = colorSource && colorSource.data;
 	if (typeof colorData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(colorData)) {
 		const colorPath = colorData.split(/[?#]/)[0];
 		const colorFile = resolve(dist, colorPath.replace(/^\/+/, ''));
 		if (!(await exists(colorFile))) {
-			errors.push(`colors.data 指向的文件不存在：${colorPath}`);
+			errors.push(`theme.colors.data 指向的文件不存在：${colorPath}`);
 		} else {
 			try {
 				const colors = JSON.parse(await readFile(colorFile, 'utf8'));
@@ -225,7 +227,8 @@ if (config) {
 		}
 	}
 
-	const skinData = config.theme && config.theme.skins && config.theme.skins.data;
+	const skinSource = resolveThemeSource(config, 'skins');
+	const skinData = skinSource && skinSource.data;
 	if (typeof skinData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(skinData)) {
 		const skinPath = skinData.split(/[?#]/)[0];
 		const skinFile = resolve(dist, skinPath.replace(/^\/+/, ''));

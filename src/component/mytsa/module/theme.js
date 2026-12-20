@@ -279,9 +279,10 @@ layui.define(
 		];
 		var IFRAME_VARS = IFRAME_LEGACY_SURFACE_VARS.concat(IFRAME_ACCENT_VARS);
 
-		// 侧栏/顶栏布局预设：亮色、暗色、主色；无记录时跟随配色方案主色
+		// 侧栏/顶栏/标签栏预设：亮色、暗色、主色；侧栏与顶栏默认跟随主色，标签栏默认跟随明暗模式
 		var LAYOUT_SIDE_KEY = 'theme-layout-side';
 		var LAYOUT_HEADER_KEY = 'theme-layout-header';
+		var LAYOUT_TABS_KEY = 'theme-layout-tabs';
 		var SCHEME_LAYOUT_VALUE = 'scheme';
 		var LIGHT_LAYOUT_COLOR = '#FFFFFF';
 		var DARK_LAYOUT_COLOR = '#1F1F1F';
@@ -292,6 +293,9 @@ layui.define(
 			{ target: 'header', value: 'light', label: '亮色顶栏', color: LIGHT_LAYOUT_COLOR },
 			{ target: 'header', value: 'dark', label: '暗色顶栏', color: DARK_LAYOUT_COLOR },
 			{ target: 'header', value: 'primary', label: '主色顶栏', color: 'primary' },
+			{ target: 'tabs', value: 'light', label: '亮色标签栏', color: LIGHT_LAYOUT_COLOR },
+			{ target: 'tabs', value: 'dark', label: '暗色标签栏', color: DARK_LAYOUT_COLOR },
+			{ target: 'tabs', value: 'primary', label: '主色标签栏', color: 'primary' },
 		];
 
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
@@ -431,7 +435,7 @@ layui.define(
 			}
 		}
 
-		// 与菜单一致：colors / skins / dark 可声明 data/method 从独立 JSON 或后端接口加载，
+		// 与菜单一致：主题数据源可声明 data/method 从独立 JSON 或后端接口加载，
 		// 也兼容直接内联数组/对象的老配置。
 		function isDataDescriptor(source) {
 			return (
@@ -481,29 +485,57 @@ layui.define(
 			return loadJsonData(source, fallback, Array.isArray, Array.isArray);
 		}
 
-		function loadColors(option) {
-			return loadDataList(option && option.colors, function () {
+		function loadColors(source) {
+			return loadDataList(source, function () {
 				return COLOR_FALLBACK.slice();
 			});
 		}
 
-		function loadSkins(option) {
-			return loadDataList(option && option.theme && option.theme.skins, function () {
+		function loadSkins(source) {
+			return loadDataList(source, function () {
 				return [];
 			});
 		}
 
-		function normalizeLayouts(list) {
-			if (!Array.isArray(list)) {
-				return [];
+		var LAYOUT_TARGETS = ['side', 'header', 'tabs'];
+
+		function isLayoutData(data) {
+			return (
+				Array.isArray(data) ||
+				(data &&
+					typeof data === 'object' &&
+					LAYOUT_TARGETS.some(function (target) {
+						return Array.isArray(data[target]);
+					}))
+			);
+		}
+
+		function normalizeLayouts(data) {
+			var list = [];
+			if (Array.isArray(data)) {
+				list = data;
+			} else if (data && typeof data === 'object') {
+				LAYOUT_TARGETS.forEach(function (target) {
+					if (!Array.isArray(data[target])) {
+						return;
+					}
+					data[target].forEach(function (item) {
+						if (item && typeof item === 'object') {
+							list.push(Object.assign({}, item, { target: target }));
+						}
+					});
+				});
 			}
 			return list.filter(function (item) {
 				return (
-					item &&
-					(item.target === 'side' || item.target === 'header') &&
-					item.value &&
-					item.label
+					item && LAYOUT_TARGETS.indexOf(item.target) !== -1 && item.value && item.label
 				);
+			});
+		}
+
+		function fallbackLayouts(target) {
+			return LAYOUT_FALLBACK.filter(function (item) {
+				return !target || item.target === target;
 			});
 		}
 
@@ -523,9 +555,72 @@ layui.define(
 			return found;
 		}
 
-		function loadLayouts(option) {
-			return loadDataList(option && option.theme && option.theme.layouts, function () {
-				return LAYOUT_FALLBACK.slice();
+		function flattenLayouts(data) {
+			var normalized = normalizeLayouts(data);
+			return normalized.length ? normalized : fallbackLayouts();
+		}
+
+		function loadLayouts(source) {
+			if (isLayoutData(source)) {
+				return Promise.resolve(flattenLayouts(source));
+			}
+			if (source && source.data) {
+				return loadJsonData(
+					source,
+					function () {
+						return fallbackLayouts();
+					},
+					isLayoutData,
+					isLayoutData
+				).then(flattenLayouts);
+			}
+			return Promise.all([
+				loadDataList(source && source.side, function () {
+					return fallbackLayouts('side');
+				}),
+				loadDataList(source && source.header, function () {
+					return fallbackLayouts('header');
+				}),
+				loadDataList(source && source.tabs, function () {
+					return fallbackLayouts('tabs');
+				}),
+			]).then(function (results) {
+				return normalizeLayouts(results[0].concat(results[1], results[2]));
+			});
+		}
+
+		// 三类主题数据统一从 theme.colors / theme.layouts / theme.skins 读取，
+		// 旧配置中的顶层 colors 仍作为兼容入口。
+		var THEME_SOURCE_KEYS = ['colors', 'layouts', 'skins'];
+
+		function resolveThemeSource(option, key) {
+			var theme = option && option.theme;
+			if (theme && theme[key]) {
+				return theme[key];
+			}
+			if (key === 'colors' && option && option.colors) {
+				return option.colors;
+			}
+			return null;
+		}
+
+		var THEME_LOADERS = {
+			colors: loadColors,
+			layouts: loadLayouts,
+			skins: loadSkins,
+		};
+
+		function loadThemeData(option) {
+			return Promise.all(
+				THEME_SOURCE_KEYS.map(function (key) {
+					return THEME_LOADERS[key](resolveThemeSource(option, key));
+				})
+			).then(function (results) {
+				return {
+					colors: results[0],
+					layouts: results[1],
+					skins: results[2],
+				};
 			});
 		}
 
@@ -817,6 +912,9 @@ layui.define(
 				computed.getPropertyValue('--global-selected-color').trim() ||
 				current.selected ||
 				DEFAULT_HEADER;
+			if (target === 'tabs' && (!value || value === SCHEME_LAYOUT_VALUE)) {
+				return isDarkScheme() ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
+			}
 			var preset = getLayoutPreset(target, value);
 			var color = preset && preset.color;
 			if (color === 'primary' || color === 'scheme') {
@@ -851,10 +949,16 @@ layui.define(
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightHeader = headerValue !== 'light';
 			var header = getLayoutColor('header', headerValue);
-			// LOGO 使用独立分组配置；标签栏底色由主题模式决定，配色只改变文字色
+			// LOGO 使用独立分组配置；标签栏默认跟随明暗模式，也可由标签栏预设覆盖
 			var logo = current.logoBg || current.logo || side;
 			var darkTab = isDarkScheme();
-			var tab = darkTab ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR;
+			var tabsValue = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
+			var tab =
+				tabsValue === SCHEME_LAYOUT_VALUE
+					? darkTab
+						? DARK_LAYOUT_COLOR
+						: LIGHT_LAYOUT_COLOR
+					: getLayoutColor('tabs', tabsValue);
 			var sideText = getSurfaceTextColor(side, shades, forceLightSide);
 			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getSurfaceTextColor(header, shades, forceLightHeader);
@@ -910,13 +1014,30 @@ layui.define(
 			syncThemeColor(side);
 		}
 
+		function buildLayoutSection(title, list) {
+			return (
+				'<div class="mytsaone-color layout-content">\n' +
+				'<div class="color-title">' +
+				title +
+				'</div>\n' +
+				'<div class="scheme-content palette-content">\n' +
+				'<ul class="layout-preset-list">' +
+				list +
+				'</ul>\n' +
+				'</div>\n' +
+				'</div>'
+			);
+		}
+
 		function buildLayoutHtml() {
 			var side = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
 			var header = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			var tabs = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
 			var items = getLayoutPresets();
 			var list = '';
 			$.each(items, function (i, item) {
-				var currentValue = item.target === 'side' ? side : header;
+				var currentValue =
+					item.target === 'side' ? side : item.target === 'header' ? header : tabs;
 				var active =
 					String(item.value) === String(currentValue) ||
 					(item.value === 'primary' && currentValue === SCHEME_LAYOUT_VALUE);
@@ -934,32 +1055,28 @@ layui.define(
 					'</span>' +
 					'</li>';
 			});
-			return (
-				'<div class="mytsaone-color layout-content">\n' +
-				'<div class="color-title">侧栏与顶栏</div>\n' +
-				'<div class="scheme-content palette-content">\n' +
-				'<ul class="layout-preset-list">' +
-				list +
-				'</ul>\n' +
-				'</div>\n' +
-				'</div>'
-			);
+			return buildLayoutSection('侧栏、顶栏与标签栏', list);
 		}
 
 		function syncLayoutPresets() {
 			var side = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
 			var header = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
+			var tabs = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
 			if (side === SCHEME_LAYOUT_VALUE) {
 				side = 'primary';
 			}
 			if (header === SCHEME_LAYOUT_VALUE) {
 				header = 'primary';
 			}
+			if (tabs === SCHEME_LAYOUT_VALUE) {
+				tabs = 'primary';
+			}
 			$('.layout-preset-list li').each(function () {
 				var target = $(this).attr('data-layout-target');
+				var currentValue = target === 'side' ? side : target === 'header' ? header : tabs;
 				$(this).toggleClass(
 					'layui-this',
-					(target === 'side' ? side : header) === $(this).attr('data-layout-value')
+					currentValue === $(this).attr('data-layout-value')
 				);
 			});
 		}
@@ -1062,15 +1179,11 @@ layui.define(
 				var site = (option && option.site) || {};
 				store = storage.local(site.scope ? 'mytsa:' + site.scope + ':' : '');
 
-				return Promise.all([
-					loadColors(option),
-					loadSkins(option),
-					loadLayouts(option),
-				]).then(function (results) {
-					config.colors = results[0];
+				return loadThemeData(option).then(function (data) {
+					config.colors = data.colors;
 					config.theme = config.theme || {};
-					config.theme.skins = results[1];
-					config.theme.layouts = normalizeLayouts(results[2]);
+					config.theme.skins = data.skins;
+					config.theme.layouts = normalizeLayouts(data.layouts);
 					// 应用配色方案；暗黑模式只影响 iframe
 					applyActiveTheme();
 					applyLayoutPreset();
@@ -1276,9 +1389,10 @@ layui.define(
 			if (active) {
 				active.addClass('layui-this');
 			}
-			// 选择配色方案时侧栏与顶栏回到方案配色，不保留单独的布局预设
+			// 选择配色方案时侧栏、顶栏与标签栏回到默认跟随，不保留单独的布局预设
 			store.remove(LAYOUT_SIDE_KEY);
 			store.remove(LAYOUT_HEADER_KEY);
+			store.remove(LAYOUT_TABS_KEY);
 			store.set('theme-color', color.id);
 			store.set('theme-color-color', color.selected);
 			store.set('theme-color-second', color.tab || '');
@@ -1304,10 +1418,16 @@ layui.define(
 		body.on('click', '[data-layout-target]', function () {
 			var target = $(this).attr('data-layout-target');
 			var value = $(this).attr('data-layout-value');
-			if (target !== 'side' && target !== 'header') {
+			if (target !== 'side' && target !== 'header' && target !== 'tabs') {
 				return;
 			}
-			store.set(target === 'side' ? LAYOUT_SIDE_KEY : LAYOUT_HEADER_KEY, value);
+			var storageKey =
+				target === 'side'
+					? LAYOUT_SIDE_KEY
+					: target === 'header'
+						? LAYOUT_HEADER_KEY
+						: LAYOUT_TABS_KEY;
+			store.set(storageKey, value);
 			$(this)
 				.closest('.layout-preset-list')
 				.find('li[data-layout-target="' + target + '"]')
@@ -1329,6 +1449,7 @@ layui.define(
 					'theme-palette-areas',
 					'theme-layout-side',
 					'theme-layout-header',
+					'theme-layout-tabs',
 					'theme-iframe-vars',
 					'skin-background',
 					'skin-opacity',

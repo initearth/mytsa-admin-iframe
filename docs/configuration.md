@@ -1,6 +1,6 @@
 # 配置说明
 
-站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏与顶栏预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
+站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏与标签栏预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
 
 ## mytsa.config.json 顶层字段
 
@@ -62,13 +62,14 @@
 
 ### theme
 
-| 字段           | 类型     | 默认    | 说明                   |
-| -------------- | -------- | ------- | ---------------------- |
-| `defaultMode`  | `string` | `light` | 默认主题模式 id        |
-| `defaultColor` | `string` | `0`     | 默认配色方案 id        |
-| `modes`        | `Array`  | —       | 主题模式列表           |
-| `layouts`      | `Object` | —       | 侧栏与顶栏预设加载配置 |
-| `skins`        | `Object` | —       | 皮肤数据加载配置       |
+| 字段           | 类型     | 默认    | 说明                           |
+| -------------- | -------- | ------- | ------------------------------ |
+| `defaultMode`  | `string` | `light` | 默认主题模式 id                |
+| `defaultColor` | `string` | `0`     | 默认配色方案 id                |
+| `modes`        | `Array`  | —       | 主题模式列表                   |
+| `colors`       | `Object` | —       | 配色数据加载配置               |
+| `layouts`      | `Object` | —       | 侧栏、顶栏与标签栏预设加载配置 |
+| `skins`        | `Object` | —       | 皮肤数据加载配置               |
 
 `theme.modes` 每项：
 
@@ -80,20 +81,30 @@
 
 `theme.layouts` 数据加载配置：
 
-| 字段     | 类型     | 默认               | 说明                     |
-| -------- | -------- | ------------------ | ------------------------ |
-| `data`   | `string` | `api/layouts.json` | 侧栏与顶栏预设数据源 URL |
-| `method` | `string` | `GET`              | 请求方法                 |
+| 字段     | 类型     | 默认               | 说明                             |
+| -------- | -------- | ------------------ | -------------------------------- |
+| `data`   | `string` | `api/layouts.json` | 侧栏、顶栏与标签栏预设数据源 URL |
+| `method` | `string` | `GET`              | 请求方法                         |
 
-布局预设位于 `src/api/layouts.json`，由主题模块异步加载；仍可直接内联数组，加载失败时回退到内置预设。
+布局预设统一位于 `src/api/layouts.json`，文件内部按 `side` / `header` / `tabs` 三个分组存放。主题模块异步加载后合并，也兼容旧的扁平数组；加载失败时按区域回退到内置预设。设置面板合并为一个“侧栏、顶栏与标签栏”区块展示全部预设。标签栏默认跟随暗黑模式，显式选择预设后覆盖。
 
 ### layouts.json 数据结构
 
-布局预设为数组，每项字段：
+布局预设为对象，包含 `side` / `header` / `tabs` 三个数组：
+
+```json
+{
+	"side": [{ "target": "side", "value": "light", "label": "亮色侧栏", "color": "#FFFFFF" }],
+	"header": [{ "target": "header", "value": "light", "label": "亮色顶栏", "color": "#FFFFFF" }],
+	"tabs": [{ "target": "tabs", "value": "light", "label": "亮色标签栏", "color": "#FFFFFF" }]
+}
+```
+
+每项字段：
 
 | 字段     | 类型     | 说明                                                                                   |
 | -------- | -------- | -------------------------------------------------------------------------------------- |
-| `target` | `string` | 作用区域（`side` / `header`）                                                          |
+| `target` | `string` | 作用区域（`side` / `header` / `tabs`），加载时按所在分组键规范化                       |
 | `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式） |
 | `label`  | `string` | 设置面板显示名称                                                                       |
 | `color`  | `string` | 实际底色；`primary` / `scheme` 取主色，`scheme-side` / `scheme-header` 取当前方案色    |
@@ -131,14 +142,14 @@
 
 皮肤详情见 [主题与皮肤](./theme.md)。
 
-### colors
+### theme.colors
 
 | 字段     | 类型     | 默认              | 说明           |
 | -------- | -------- | ----------------- | -------------- |
 | `data`   | `string` | `api/colors.json` | 配色数据源 URL |
 | `method` | `string` | `GET`             | 请求方法       |
 
-配色加载优先使用请求模块（`layui.request`），未引入请求模块时回退到 `jQuery.ajax`；数据源加载失败时回退内置默认配色。
+配色加载优先使用请求模块（`layui.request`），未引入请求模块时回退到 `jQuery.ajax`；数据源加载失败时回退内置默认配色。旧配置中的顶层 `colors` 仍可加载，但新配置统一放在 `theme.colors`。
 
 ### colors.json 数据结构
 

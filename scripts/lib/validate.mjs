@@ -207,6 +207,17 @@ export function validateSkinList(skins, skinsPath, errors) {
 	}
 }
 
+export function resolveThemeSource(config, key) {
+	const theme = config && config.theme && typeof config.theme === 'object' ? config.theme : {};
+	if (theme[key] !== undefined) {
+		return theme[key];
+	}
+	if (key === 'colors' && config && config.colors !== undefined) {
+		return config.colors;
+	}
+	return null;
+}
+
 export function validateThemeConfig(config, configPath, errors) {
 	if (!config.menu || typeof config.menu !== 'object') {
 		errors.push(`${configPath} 缺少 menu 配置`);
@@ -214,16 +225,18 @@ export function validateThemeConfig(config, configPath, errors) {
 	if (!config.theme || typeof config.theme !== 'object') {
 		errors.push(`${configPath} 缺少 theme 配置`);
 	}
-	if (Array.isArray(config.colors)) {
-		validateColorList(config.colors, configPath, errors, config.theme.defaultColor);
-	} else if (!config.colors || typeof config.colors.data !== 'string' || !config.colors.data) {
-		errors.push(`${configPath} 的 colors.data 必须指向配色数据文件`);
+	const colors = resolveThemeSource(config, 'colors');
+	if (Array.isArray(colors)) {
+		validateColorList(colors, configPath, errors, config.theme.defaultColor);
+	} else if (!colors || typeof colors.data !== 'string' || !colors.data) {
+		errors.push(`${configPath} 的 theme.colors.data（旧版 colors.data）必须指向配色数据文件`);
 	}
 
 	const theme = config.theme || {};
-	if (Array.isArray(theme.skins)) {
-		validateSkinList(theme.skins, configPath, errors);
-	} else if (!theme.skins || typeof theme.skins.data !== 'string' || !theme.skins.data) {
+	const skins = resolveThemeSource(config, 'skins');
+	if (Array.isArray(skins)) {
+		validateSkinList(skins, configPath, errors);
+	} else if (!skins || typeof skins.data !== 'string' || !skins.data) {
 		errors.push(`${configPath} 的 theme.skins.data 必须指向皮肤数据文件`);
 	}
 	if (!Array.isArray(theme.modes) || !theme.modes.length) {

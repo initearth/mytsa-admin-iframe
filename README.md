@@ -69,7 +69,7 @@ MyTSA
 │   │   ├── mytsa.config.json       # 站点、菜单、主题、配色与皮肤配置
 │   │   ├── menu.json               # 菜单数据
 │   │   ├── colors.json             # 配色方案数据
-│   │   ├── layouts.json            # 侧栏与顶栏布局预设
+│   │   ├── layouts.json            # 侧栏、顶栏与标签栏布局预设
 │   │   ├── skins.json              # 背景皮肤清单
 │   │   ├── chinese-colors.json     # 中国传统色数据
 │   │   ├── component-color.json    # 请求演示与控制台预设数据
@@ -122,18 +122,18 @@ MyTSA
 | `theme.defaultMode`  | 默认主题模式（`light` / `dark`）                                 |
 | `theme.defaultColor` | 默认配色方案 id                                                  |
 | `theme.modes`        | 主题模式列表                                                     |
-| `theme.layouts`      | 侧栏与顶栏预设数据源配置，指向 `src/api/layouts.json`            |
+| `theme.colors`       | 配色数据源配置，指向 `src/api/colors.json`                       |
+| `theme.layouts`      | 侧栏、顶栏与标签栏预设数据源配置，指向 `src/api/layouts.json`    |
 | `theme.skins`        | 皮肤数据源配置，指向 `src/api/skins.json`                        |
-| `colors`             | 配色数据源配置，指向 `src/api/colors.json`                       |
 | `other`              | 首屏等待时间与站点链接                                           |
 
-菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏与顶栏预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`colors.data`、`theme.layouts.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。
+菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏与标签栏预设统一位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`theme.colors.data`、`theme.layouts.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。旧的顶层 `colors.data` 仍兼容，但新配置统一使用 `theme.colors.data`。
 
 ### 配色方案
 
-`src/api/colors.json` 中每个方案按使用区域分组：`global`（主色与色阶）、`header`（顶栏背景/文字）、`tabs`（标签栏）、`side`（侧栏与 LOGO）、`body`（内容区与卡片）。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；`colors.data` 可改为后端接口地址，由主题模块异步加载。
+`src/api/colors.json` 中每个方案按使用区域分组：`global`（主色与色阶）、`header`（顶栏背景/文字）、`tabs`（标签栏）、`side`（侧栏与 LOGO）、`body`（内容区与卡片）。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；`theme.colors.data` 可改为后端接口地址，由主题模块异步加载。
 
-后台外壳区域颜色始终取自所选配色方案；暗黑模式只切换 iframe 子页的明暗样式，不改变后台外壳颜色。设置面板支持选择预置配色与调整侧栏/顶栏布局预设。
+后台外壳区域颜色始终取自所选配色方案；暗黑模式只切换 iframe 子页与标签栏的明暗样式，不改变后台外壳颜色。设置面板支持选择预置配色与调整侧栏、顶栏、标签栏布局预设。
 
 ### 背景皮肤
 

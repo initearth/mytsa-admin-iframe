@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expandColor, SKIN_OPACITY_KEYS } from './lib/validate.mjs';
+import { expandColor, resolveThemeSource, SKIN_OPACITY_KEYS } from './lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -544,27 +544,32 @@ try {
 			),
 		'配色方案应按 global/header/tabs/side/body 分组'
 	);
+	const themeColorSource = resolveThemeSource(configData, 'colors');
+	const themeSkinSource = resolveThemeSource(configData, 'skins');
 	ok(
 		'菜单、配色与皮肤配置均指向数据文件',
 		Boolean(configData && configData.menu && typeof configData.menu.data === 'string') &&
 			Boolean(
-				configData.colors &&
-				typeof configData.colors.data === 'string' &&
-				configData.colors.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/colors.json'
+				themeColorSource &&
+				typeof themeColorSource.data === 'string' &&
+				themeColorSource.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/colors.json'
 			) &&
 			Boolean(
-				configData.theme?.skins &&
-				typeof configData.theme.skins.data === 'string' &&
-				configData.theme.skins.data.split(/[?#]/)[0].replace(/^\/+/, '') ===
-					'api/skins.json'
+				themeSkinSource &&
+				typeof themeSkinSource.data === 'string' &&
+				themeSkinSource.data.split(/[?#]/)[0].replace(/^\/+/, '') === 'api/skins.json'
 			) &&
 			!configData.theme?.dark,
-		'menu.data、colors.data 或 theme.skins.data 缺失，或 theme.dark 未移除'
+		'menu.data、theme.colors.data 或 theme.skins.data 缺失，或 theme.dark 未移除'
 	);
 	ok(
-		'配色与皮肤数据地址带构建戳',
-		/\?t=[\w-]+/.test(configData.colors.data) && /\?t=[\w-]+/.test(configData.theme.skins.data),
-		'colors.data 或 theme.skins.data 未注入构建戳'
+		'主题数据地址带构建戳',
+		Boolean(themeColorSource && /\?t=[\w-]+/.test(themeColorSource.data)) &&
+			Boolean(
+				configData.theme?.layouts?.data && /\?t=[\w-]+/.test(configData.theme.layouts.data)
+			) &&
+			Boolean(themeSkinSource && /\?t=[\w-]+/.test(themeSkinSource.data)),
+		'theme.colors.data、theme.layouts.data 或 theme.skins.data 未注入构建戳'
 	);
 	const sourceConfig = parseJson(
 		'src/api/mytsa.config.json',
@@ -1524,10 +1529,13 @@ try {
 		'主题模块缺少分组配置展开逻辑'
 	);
 	ok(
-		'主题模块按 colors.data 加载配色方案',
+		'主题模块按 theme.colors.data 加载配色方案',
 		/function loadColors\(/.test(themeSource) &&
 			/function loadDataList\(/.test(themeSource) &&
-			/option && option\.colors/.test(themeSource) &&
+			/function resolveThemeSource\(/.test(themeSource) &&
+			/function loadThemeData\(/.test(themeSource) &&
+			/THEME_SOURCE_KEYS/.test(themeSource) &&
+			/THEME_LOADERS/.test(themeSource) &&
 			/layui\.request/.test(themeSource) &&
 			/data-select-color/.test(themeModule.text),
 		'主题模块未从配置的数据源加载配色方案'
@@ -1535,28 +1543,30 @@ try {
 	ok(
 		'主题模块按 theme.skins.data 加载皮肤',
 		/function loadSkins\(/.test(themeSource) &&
-			/option && option\.theme && option\.theme\.skins/.test(themeSource) &&
-			/config\.theme\.skins = results\[1\]/.test(themeSource),
+			/function resolveThemeSource\(/.test(themeSource) &&
+			/config\.theme\.skins = data\.skins/.test(themeSource),
 		'主题模块未从皮肤数据文件加载皮肤'
 	);
 	ok(
-		'侧栏与顶栏预设由 layouts.json 配置',
-		configData.theme?.layouts?.data === 'api/layouts.json' &&
-			Array.isArray(layoutData) &&
-			layoutData.length === 6 &&
-			layoutData.every(
-				(item) =>
-					(item.target === 'side' || item.target === 'header') &&
-					item.value &&
-					item.label &&
-					item.color
+		'layouts.json 按 side/header/tabs 分组提供预设',
+		configData.theme?.layouts?.data?.startsWith('api/layouts.json') &&
+			!Array.isArray(layoutData) &&
+			['side', 'header', 'tabs'].every(
+				(name) =>
+					Array.isArray(layoutData?.[name]) &&
+					layoutData[name].length === 3 &&
+					layoutData[name].every(
+						(item) => item.target === name && item.value && item.label && item.color
+					)
 			) &&
-			/function loadLayouts\(/.test(themeSource) &&
-			/option && option\.theme && option\.theme\.layouts/.test(themeSource) &&
-			/config\.theme\.layouts = normalizeLayouts\(results\[2\]\)/.test(themeSource) &&
+			/function isLayoutData\(/.test(themeSource) &&
+			/LAYOUT_TARGETS\.forEach/.test(themeSource) &&
+			/function loadLayouts\(source\)/.test(themeSource) &&
+			/source && source\.data/.test(themeSource) &&
+			/config\.theme\.layouts = normalizeLayouts\(data\.layouts\)/.test(themeSource) &&
 			/function getLayoutPresets\(/.test(themeSource) &&
 			/getLayoutPresets\(\)/.test(themeSource),
-		'侧栏与顶栏预设数据源或主题模块加载逻辑缺失'
+		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
 		'主题模块支持皮肤四区独立透明度',
@@ -1782,13 +1792,19 @@ try {
 		'右侧面板标题、关闭图标或关闭事件缺失'
 	);
 	ok(
-		'侧栏与顶栏布局预设按两行三列显示白/黑/主色色块且默认跟随主色',
+		'侧栏顶栏与标签栏预设合并显示白/黑/主色块且默认跟随主色或明暗模式',
 		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
+			/var LAYOUT_TABS_KEY = 'theme-layout-tabs'/.test(themeSource) &&
 			/var SCHEME_LAYOUT_VALUE = 'scheme'/.test(themeSource) &&
 			/value === 'primary' \|\| value === SCHEME_LAYOUT_VALUE/.test(themeSource) &&
+			/target === 'tabs' && \(!value \|\| value === SCHEME_LAYOUT_VALUE\)/.test(
+				themeSource
+			) &&
 			/function buildLayoutHtml\(\)/.test(themeSource) &&
-			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏/.test(
+			/buildLayoutSection\('侧栏、顶栏与标签栏'/.test(themeSource) &&
+			!/buildLayoutSection\('标签栏'/.test(themeSource) &&
+			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏[\s\S]*亮色标签栏[\s\S]*暗色标签栏[\s\S]*主色标签栏/.test(
 				themeSource
 			) &&
 			/'layout-preset-' \+ item\.value/.test(themeSource) &&
@@ -1798,6 +1814,7 @@ try {
 			/var layoutHtml = buildLayoutHtml\(\);/.test(themeSource) &&
 			/store\.remove\(LAYOUT_SIDE_KEY\)/.test(themeSource) &&
 			/store\.remove\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
+			/store\.remove\(LAYOUT_TABS_KEY\)/.test(themeSource) &&
 			/\.layout-preset-list/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
 			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:var\(--global-selected-color\)\}/.test(
@@ -1809,7 +1826,7 @@ try {
 			/\.layout-preset-list li\.layout-preset-primary\{background-color:var\(--global-selected-color\);color:#fff\}/.test(
 				adminBundle.text
 			),
-		'布局预设缺失、色块颜色不符、未置于配色方案下方、默认未跟随主色、切换配色未清除预设或样式未生效'
+		'布局预设分组、色块颜色、默认跟随、切换配色清除预设或样式未生效'
 	);
 	ok(
 		'布局预设与背景皮肤可见色块与配色方案同尺寸并保留 5px 选中留白',

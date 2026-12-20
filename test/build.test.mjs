@@ -30,8 +30,7 @@ async function createFixture() {
 		JSON.stringify(
 			{
 				menu: { data: 'api/menu.json' },
-				colors: { data: 'api/colors.json' },
-				theme: {},
+				theme: { colors: { data: 'api/colors.json' } },
 			},
 			null,
 			'\t'
@@ -174,27 +173,40 @@ describe('构建子步骤', () => {
 		await stampConfiguration(fixtureDir, 'abc');
 		let config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'api/menu.json?t=abc');
-		assert.equal(config.colors.data, 'api/colors.json?t=abc');
+		assert.equal(config.theme.colors.data, 'api/colors.json?t=abc');
 
 		config.menu.data = 'api/menu.json?t=abc';
-		config.colors.data = 'api/colors.json?t=abc';
+		config.theme.colors.data = 'api/colors.json?t=abc';
 		await writeFile(configPath, JSON.stringify(config), 'utf8');
 		await stampConfiguration(fixtureDir, 'def');
 		config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'api/menu.json?t=abc', '已带戳的地址不应重复追加');
-		assert.equal(config.colors.data, 'api/colors.json?t=abc', '已带戳的地址不应重复追加');
+		assert.equal(config.theme.colors.data, 'api/colors.json?t=abc', '已带戳的地址不应重复追加');
 
 		config.menu.data = 'https://example.com/menu.json';
-		config.colors.data = 'https://example.com/colors.json';
+		config.theme.colors.data = 'https://example.com/colors.json';
 		await writeFile(configPath, JSON.stringify(config), 'utf8');
 		await stampConfiguration(fixtureDir, 'ghi');
 		config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'https://example.com/menu.json', '外部接口应交给服务端缓存');
 		assert.equal(
-			config.colors.data,
+			config.theme.colors.data,
 			'https://example.com/colors.json',
 			'外部配色接口应交给服务端缓存'
 		);
+	});
+
+	it('stampConfiguration 兼容旧版顶层 colors 数据源', async () => {
+		fixtureDir = await createFixture();
+		const configPath = join(fixtureDir, 'api', 'mytsa.config.json');
+		const config = JSON.parse(await readFile(configPath, 'utf8'));
+		config.colors = config.theme.colors;
+		delete config.theme.colors;
+		await writeFile(configPath, JSON.stringify(config), 'utf8');
+
+		await stampConfiguration(fixtureDir, 'abc');
+		const stamped = JSON.parse(await readFile(configPath, 'utf8'));
+		assert.equal(stamped.colors.data, 'api/colors.json?t=abc');
 	});
 
 	it('withStamp 只给本地资源加戳，外链/锚点/已带戳保持原样', () => {

@@ -7,6 +7,7 @@ import {
 	exists,
 	walk,
 	findMissingReferences,
+	resolveThemeSource,
 	validateThemeConfig,
 	validateColorList,
 	validateSkinList,
@@ -77,20 +78,39 @@ describe('菜单数据', () => {
 describe('主题配置', () => {
 	it('结构合法且主键、label 唯一', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = (await readJson(config.colors.data)).map(expandColor);
+		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
 		const skins = await readJson(config.theme.skins.data);
 		const errors = [];
 		validateThemeConfig(config, 'api/mytsa.config.json', errors);
-		validateColorList(colors, config.colors.data, errors, config.theme.defaultColor);
+		validateColorList(
+			colors,
+			resolveThemeSource(config, 'colors').data,
+			errors,
+			config.theme.defaultColor
+		);
 		validateSkinList(skins, config.theme.skins.data, errors);
 		validateRuntimeConfig(config, 'api/mytsa.config.json', errors);
 		assert.deepEqual(errors, [], errors.join('\n'));
 	});
 
+	it('兼容旧版顶层 colors 配置', () => {
+		const config = {
+			menu: {},
+			theme: {
+				skins: { data: 'api/skins.json' },
+				modes: [{ id: 'light', label: '浅色模式', mode: 'light' }],
+			},
+			colors: { data: 'api/colors.json' },
+		};
+		const errors = [];
+		validateThemeConfig(config, 'api/mytsa.config.json', errors);
+		assert.deepEqual(errors, [], errors.join('\n'));
+	});
+
 	it('主题模式仅 light/dark，配色方案含完整六色', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = (await readJson(config.colors.data)).map(expandColor);
-		assert.equal(config.colors.data, 'api/colors.json', '配色数据源应为 api/colors.json');
+		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
+		assert.equal(config.theme.colors.data, 'api/colors.json', '配色数据源应为 api/colors.json');
 		const modes = config.theme.modes;
 		assert.ok(Array.isArray(modes) && modes.length > 0, 'theme.modes 必须是非空数组');
 		const modeIds = new Set(modes.map((mode) => String(mode.id)));
@@ -162,7 +182,7 @@ describe('主题配置', () => {
 
 	it('主题色提供完整色阶', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = (await readJson(config.colors.data)).map(expandColor);
+		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
 		for (const color of colors) {
 			for (const field of ['selected', 'tab', 'header', 'headerText']) {
 				assert.match(
@@ -191,7 +211,7 @@ describe('主题配置', () => {
 
 	it('分组配色可展开为旧版扁平结构', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = await readJson(config.colors.data);
+		const colors = await readJson(resolveThemeSource(config, 'colors').data);
 		const grouped = colors[0];
 		const flat = expandColor(grouped);
 
