@@ -17,27 +17,29 @@
 
 ## 配色方案
 
-配色方案决定后台外壳的侧栏、LOGO、顶栏、标签栏的背景、文字、主色与皮肤态颜色，以及一组色阶。`header` / `logo` / `tabs` / `side` 四区均独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；四区不再写 `primary`，主色统一取 `global.primary`（旧版 `global.selected` 兼容回退）。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
+配色方案决定后台外壳的侧栏、LOGO、顶栏、标签栏的背景、文字、主色与皮肤态颜色，以及一组色阶。`header` / `logo` / `tabs` / `side` 四区均独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`tabs` 另写 `checked` 表示选中标签文字色；四区不再写 `primary`，主色统一取 `global.primary`（旧版 `global.selected` 兼容回退）。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
 
 配色方案按使用区域分组：
 
-| 分组     | 字段      | CSS 变量                  | 说明                                        |
-| -------- | --------- | ------------------------- | ------------------------------------------- |
-| `global` | `primary` | `--global-selected-color` | 统一主色（旧版 `global.selected` 兼容回退） |
-| `global` | `shades`  | `--global-color-1` ~ `5`  | 色阶（由浅到深）                            |
-| `header` | `bg`      | `--scheme-header`         | 顶栏背景色                                  |
-| `header` | `text`    | `--scheme-header-text`    | 顶栏文字色（缺省按背景色自动计算）          |
-| `tabs`   | `bg`      | `--global-tab-color`      | 标签栏背景色（主色标签栏预设沿用）          |
-| `side`   | `bg`      | `--scheme-side`           | 侧栏背景色                                  |
-| `logo`   | `bg`      | `--scheme-logo`           | LOGO 背景色（主色深一档）                   |
-| `logo`   | `text`    | `--scheme-logo-text`      | LOGO 文字色                                 |
-| `body`   | `bg`      | `--scheme-body-bg`        | 内容区背景色                                |
+| 分组     | 字段      | CSS 变量                   | 说明                                        |
+| -------- | --------- | -------------------------- | ------------------------------------------- |
+| `global` | `primary` | `--global-selected-color`  | 统一主色（旧版 `global.selected` 兼容回退） |
+| `global` | `shades`  | `--global-color-1` ~ `5`   | 色阶（由浅到深）                            |
+| `header` | `bg`      | `--scheme-header`          | 顶栏背景色                                  |
+| `header` | `text`    | `--scheme-header-text`     | 顶栏文字色（缺省按背景色自动计算）          |
+| `tabs`   | `bg`      | `--global-tab-color`       | 标签栏背景色（主色标签栏预设沿用）          |
+| `tabs`   | `text`    | `--scheme-tab-text`        | 标签栏文字色                                |
+| `tabs`   | `checked` | `--scheme-tab-active-text` | 选中标签文字色（缺省沿用 `tabs.text`）      |
+| `side`   | `bg`      | `--scheme-side`            | 侧栏背景色                                  |
+| `logo`   | `bg`      | `--scheme-logo`            | LOGO 背景色（主色深一档）                   |
+| `logo`   | `text`    | `--scheme-logo-text`       | LOGO 文字色                                 |
+| `body`   | `bg`      | `--scheme-body-bg`         | 内容区背景色                                |
 
-顶栏文字色优先级：`colors.json[].header.text` > 按背景色自动计算（WCAG 相对亮度）。
+顶栏文字色以 `colors.json[].header.text` 为准，配置值原样写入 `--scheme-header-text`，不再按背景亮度归一化或派生；仅当方案未配置 `header.text` 时才由色阶派生。因此不同方案若配置相同的 `header.text`，显示结果一致。
 LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算，并写入 `--scheme-logo-text`。
 主色统一取 `global.primary`（旧配置回退 `global.selected`），四区 `bg` 只表示各区域背景色、不参与主色取值；统一主色展开为 `--scheme-side-selected` / `--scheme-header-selected` / `--scheme-logo-selected` / `--scheme-tab-selected`，菜单激活色取侧栏主色。
-`layouts.json` 的预设按分组键提供作用区域，不再重复写 `target`；主色预设统一使用 `scheme-side` / `scheme-header` / `scheme-tabs` / `scheme-logo` 语义 token，旧值 `primary` 仍兼容。
-标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，并写入 `--scheme-tab`、`--scheme-tab-text` 与 `--scheme-tab-active-text`；“主色标签栏”预设同样取这两个字段，保证与配色方案配置一致。该预设色块使用独立的 `--scheme-tab-source` / `--scheme-tab-source-text`，点击“亮色标签栏”或“暗色标签栏”时不会跟着改变。未显式选择标签栏预设时，暗黑模式默认“暗色标签栏”，浅色模式默认“主色标签栏”，切换主题模式会同步面板选中态。
+`layouts.json` 的预设按分组键提供作用区域，不再重复写 `target`；每项写全与 `colors.json` 区域一致的 `bg` / `text` / `skinBg` 三个字段。主色预设的 `bg` 使用 `scheme-side` / `scheme-header` / `scheme-tabs` / `scheme-logo` 语义 token，`text` 与 `skinBg` 分别使用 `scheme-{area}-text` / `scheme-{area}-skinBg` 引用当前配色方案对应区域的文字色与皮肤态背景，旧值 `primary` 仍兼容。
+标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`），分别写入 `--scheme-tab`、`--scheme-tab-text` 与 `--scheme-tab-active-text`；“主色标签栏”预设同样取底色与文字色，保证与配色方案配置一致。该预设色块使用独立的 `--scheme-tab-source` / `--scheme-tab-source-text`，点击“亮色标签栏”或“暗色标签栏”时不会跟着改变。未显式选择标签栏预设时，暗黑模式默认“暗色标签栏”，浅色模式默认“主色标签栏”，切换主题模式会同步面板选中态。
 
 ## 背景皮肤
 

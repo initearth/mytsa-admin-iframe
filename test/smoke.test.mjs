@@ -199,7 +199,7 @@ describe('主题配置', () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
 		for (const color of colors) {
-			for (const field of ['primary', 'tab', 'header', 'headerText']) {
+			for (const field of ['primary', 'tab', 'header', 'headerText', 'tabChecked']) {
 				assert.match(color[field], COLOR_PATTERN, `${color.id} 的 ${field} 不是颜色值`);
 			}
 			assert.doesNotMatch(
@@ -241,6 +241,7 @@ describe('主题配置', () => {
 		assert.equal(flat.headerText, grouped.header.text);
 		assert.equal(flat.tab, grouped.tabs.bg);
 		assert.equal(flat.tabText, grouped.tabs.text);
+		assert.equal(flat.tabChecked, grouped.tabs.checked);
 		assert.equal(flat.logoSkinBg, grouped.logo.skinBg);
 		assert.equal(flat.tabSkinBg, grouped.tabs.skinBg);
 		assert.equal(flat.body, grouped.body.bg);
@@ -255,8 +256,10 @@ describe('主题配置', () => {
 			'主色标签栏预设未沿用配色方案 tabs.text'
 		);
 		assert.ok(
-			Object.values(layouts).every((items) => items.every((item) => !('target' in item))),
-			'布局预设仍重复写 target，应由分组键提供'
+			Object.values(layouts).every((items) =>
+				items.every((item) => !('target' in item) && item.bg && item.text && item.skinBg)
+			),
+			'布局预设应写全 bg/text/skinBg，不重复写 target'
 		);
 		assert.equal(
 			layouts.side.find((item) => item.value === 'primary').bg,
@@ -273,6 +276,12 @@ describe('主题配置', () => {
 				assert.ok(group.text, `${color.id} 的 ${area}.text 缺失`);
 				assert.ok(group.skinBg, `${color.id} 的 ${area}.skinBg 缺失`);
 			}
+			assert.ok(color.tabs.checked, `${color.id} 的 tabs.checked 缺失`);
+			assert.match(
+				color.tabs.checked,
+				COLOR_PATTERN,
+				`${color.id} 的 tabs.checked 不是颜色值`
+			);
 		}
 
 		const legacy = {

@@ -622,22 +622,27 @@ try {
 	const isColorValue = (value) =>
 		typeof value === 'string' && (/^#[0-9a-f]{6}$/i.test(value) || /^rgba?\(/i.test(value));
 	ok(
-		'header/logo/tabs/side 只写 bg/text/skinBg',
+		'header/logo/side 只写 bg/text/skinBg，tabs 另写 checked',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every(
 				(color) =>
 					isColorValue(color.global?.primary) &&
-					['header', 'logo', 'tabs', 'side'].every(
+					['header', 'logo', 'side'].every(
 						(group) =>
 							color[group] &&
 							!('primary' in color[group]) &&
 							['bg', 'text', 'skinBg'].every((field) =>
 								isColorValue(color[group][field])
 							)
+					) &&
+					color.tabs &&
+					!('primary' in color.tabs) &&
+					['bg', 'text', 'checked', 'skinBg'].every((field) =>
+						isColorValue(color.tabs[field])
 					)
 			),
-		'配色主色应只在 global.primary，四区只写 bg/text/skinBg'
+		'配色主色应只在 global.primary，tabs 还须写 checked'
 	);
 	ok(
 		'四区皮肤背景独立配置',
@@ -1236,7 +1241,8 @@ try {
 			) &&
 			/var tabText =\s*scheme\.tabText \|\|/.test(sideTextThemeSource) &&
 			/var tabText =\s*tabTextFromPreset \|\|/.test(sideTextThemeSource) &&
-			/var tabActiveText = tabText/.test(sideTextThemeSource) &&
+			/var tabActiveText = scheme\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
+			/var tabActiveText = current\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
 				sideTextThemeSource
@@ -1245,6 +1251,19 @@ try {
 				sideTextColorSource
 			),
 		'侧栏或顶栏文字仍按 WCAG 亮度切换为黑字'
+	);
+	ok(
+		'顶栏文字色直接使用 colors.json 配置',
+		/function getHeaderTextColor\(scheme, header, color\)/.test(sideTextThemeSource) &&
+			/var value = \(color && color\.headerText\) \|\| \(scheme && scheme\.headerText\)/.test(
+				sideTextThemeSource
+			) &&
+			/if \(value\) \{\s*return value;\s*\}/.test(sideTextThemeSource) &&
+			!/normalizeDarkText/.test(sideTextThemeSource) &&
+			Array.isArray(rawThemeData) &&
+			String(rawThemeData.find((color) => color.id === '1')?.header?.text) ===
+				String(rawThemeData.find((color) => color.id === '2')?.header?.text),
+		'顶栏文字色仍被对比度归一化或派生逻辑改写'
 	);
 	ok(
 		'主框架文字色由主题色阶派生且不使用黑白',
@@ -1469,7 +1488,7 @@ try {
 		'设置图标仍保留背景或内边距'
 	);
 	ok(
-		'顶栏主题开关位于用户导航项之后并可切换明暗',
+		'顶栏主题开关位于用户导航项之后并固定浅色外观',
 		/class="layui-nav-item user"[\s\S]*?<\/li>\s*<li class="layui-nav-item layui-hide-xs theme-mode-nav"/.test(
 			index.text
 		) &&
@@ -1490,30 +1509,39 @@ try {
 			/\.theme-mode-nav>a\.theme-mode-toggle:hover\{[^}]*background-color:transparent/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{/.test(adminBundle.text) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{[^}]*border-color:var\(--scheme-text-muted\)/.test(
+			/\.theme-mode-nav \.ws-header-theme\{[^}]*--header-switch-fg:/.test(adminBundle.text) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{[^}]*border-color:var\(--header-switch-border\)/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch>i\{[^}]*background-color:var\(--scheme-text-muted\)/.test(
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch>i\{[^}]*background-color:var\(--header-switch-thumb\)/.test(
+				adminBundle.text
+			) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch>div\{[^}]*color:var\(--header-switch-fg\)!important/.test(
 				adminBundle.text
 			),
-		'顶栏开关缺失、未紧跟用户项或浅色态配色不正确'
+		'顶栏开关缺失、未紧跟用户项或固定浅色外观不正确'
 	);
 	ok(
-		'顶栏主题开关暗色态图标、滑块与边框颜色跟随后台开关底色',
-		/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*border-color:var\(--scheme-selected-text,#073b26\)/.test(
-			adminBundle.text
-		) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*background-color:var\(--global-selected-color\)/.test(
+		'顶栏主题开关开态固定浅色，不跟随配色或模式',
+		/\.theme-mode-nav \.ws-header-theme\{[^}]*--header-switch-on-bg:/.test(adminBundle.text) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*border-color:var\(--header-switch-fg\)/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>i\{[^}]*background-color:var\(--scheme-selected-text,#073b26\)/.test(
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*background-color:var\(--header-switch-on-bg\)/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>div\{[^}]*color:var\(--scheme-selected-text,#073b26\)!important/.test(
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>i\{[^}]*background-color:var\(--header-switch-thumb\)/.test(
 				adminBundle.text
+			) &&
+			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch>div\{[^}]*color:var\(--header-switch-fg\)!important/.test(
+				adminBundle.text
+			) &&
+			!/var\(--scheme-selected-text\)|var\(--global-selected-color\)/.test(
+				(adminBundle.text.match(
+					/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*\}/
+				) || [''])[0]
 			),
-		'暗色态开关图标、滑块或边框与底色同色'
+		'暗色态开关仍跟随主题 token 或底色'
 	);
 	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
@@ -1693,7 +1721,13 @@ try {
 					Array.isArray(layoutData?.[name]) &&
 					layoutData[name].length === 3 &&
 					layoutData[name].every(
-						(item) => !('target' in item) && item.value && item.label && item.bg
+						(item) =>
+							!('target' in item) &&
+							item.value &&
+							item.label &&
+							item.bg &&
+							item.text &&
+							item.skinBg
 					)
 			) &&
 			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'scheme-side' &&
@@ -1728,23 +1762,6 @@ try {
 			/color === 'scheme-tabs-text'/.test(themeSource),
 		'主色标签栏预设仍在写死全局主色'
 	);
-	ok(
-		'主色标签栏色块固定显示配色方案标签色',
-		/--scheme-tab-source/.test(themeSource) &&
-			/style\.setProperty\('--scheme-tab-source', current\.tab \|\| tab\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--scheme-tab-source-text', current\.tabText \|\| tabText\)/.test(
-				themeSource
-			) &&
-			/\[data-layout-target=?['"]?tabs['"]?\]\.layout-preset-primary\{background-color:var\(--scheme-tab-source\);color:var\(--scheme-tab-source-text\)\}/.test(
-				adminBundle.text
-			) &&
-			/\[data-layout-target=?['"]?tabs['"]?\]\.layout-preset-primary \.layout-swatch\{background-color:var\(--scheme-tab-source\);color:var\(--scheme-tab-source-text\)\}/.test(
-				mytsaBundle.text
-			),
-		'主色标签栏预设色块仍会随当前标签栏预设变化'
-	);
 	const hasSurfaceSwatch = (bundle, target, bgVar, textVar) =>
 		new RegExp(
 			'\\[data-layout-target=?[\'"]?' +
@@ -1756,17 +1773,42 @@ try {
 				'\\)\\}'
 		).test(bundle.text);
 	ok(
-		'主色侧栏顶栏LOGO色块显示各自分组颜色',
+		'主色预设色块固定显示配色方案区域色',
 		[
-			['side', '--scheme-side', '--scheme-side-text'],
-			['header', '--scheme-header', '--scheme-header-text'],
-			['logo', '--scheme-logo', '--scheme-logo-text'],
+			['side', '--scheme-side-source', '--scheme-side-source-text'],
+			['header', '--scheme-header-source', '--scheme-header-source-text'],
+			['tabs', '--scheme-tab-source', '--scheme-tab-source-text'],
+			['logo', '--scheme-logo-source', '--scheme-logo-source-text'],
 		].every(
 			([target, bgVar, textVar]) =>
 				hasSurfaceSwatch(adminBundle, target, bgVar, textVar) &&
 				hasSurfaceSwatch(mytsaBundle, target, bgVar, textVar)
-		),
-		'主色侧栏、顶栏或 LOGO 色块仍使用全局主色'
+		) &&
+			/style\.setProperty\('--scheme-side-source', (?:current|scheme)\.side \|\| side\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-side-source-text', (?:current|scheme)\.sideText \|\| sideText\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-header-source', (?:current|scheme)\.header \|\| header\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-header-source-text', (?:current|scheme)\.headerText \|\| headerText\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-tab-source', (?:current|scheme)\.tab \|\| tab\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-tab-source-text', (?:current|scheme)\.tabText \|\| tabText\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-logo-source', (?:current|scheme)\.logoBg \|\| (?:current|scheme)\.logo \|\| logo\)/.test(
+				themeSource
+			) &&
+			/style\.setProperty\('--scheme-logo-source-text', (?:current|scheme)\.logoText \|\| logoText\)/.test(
+				themeSource
+			),
+		'主色侧栏、顶栏、标签栏或 LOGO 色块仍会随当前布局预设变化'
 	);
 	ok(
 		'标签栏默认预设随主题模式切换',
@@ -1981,7 +2023,7 @@ try {
 		'侧栏、顶栏、LOGO 或标签栏仍在从 global 取色'
 	);
 	ok(
-		'标签栏底色与文字色取配色方案 tabs 配置',
+		'标签栏底色与文字色取配色方案 tabs 配置，选中态取 tabs.checked',
 		/var tab = scheme\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
 			themeSource
 		) &&
@@ -1989,11 +2031,17 @@ try {
 			/var tabText =\s*tabTextFromPreset \|\|/.test(themeSource) &&
 			/color === 'scheme-tabs'/.test(themeSource) &&
 			/color === 'scheme-tabs-text'/.test(themeSource) &&
-			/var tabActiveText = tabText/.test(themeSource) &&
+			rawThemeData.every((color) => isColorValue(color.tabs?.checked)) &&
+			/tabChecked: tabs\.checked \|\| tabs\.text \|\| color\.tabChecked \|\| ''/.test(
+				themeSource
+			) &&
+			/tabChecked: color\.tabChecked \|\| color\.tabText \|\| ''/.test(themeSource) &&
+			/var tabActiveText = scheme\.tabChecked \|\| tabText/.test(themeSource) &&
+			/var tabActiveText = current\.tabChecked \|\| tabText/.test(themeSource) &&
 			/logoValue/.test(themeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),
-		'标签栏底色或文字色仍未取配色方案 tabs 配置'
+		'标签栏底色、文字色或选中态仍未取配色方案 tabs 配置'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
 	const hljsLight = await request(base, '/theme/plugin/highlight/styles/github.min.css');

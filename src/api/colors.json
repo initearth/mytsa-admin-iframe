@@ -18,7 +18,8 @@
 		},
 		"tabs": {
 			"bg": "#E8E9ED",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(36, 38, 47, 0.5)",
+			"checked": "rgba(36, 38, 47, 0.7)",
 			"skinBg": "rgba(36, 38, 47, 0.4)"
 		},
 		"side": {
@@ -50,7 +51,8 @@
 		},
 		"tabs": {
 			"bg": "#D6E4FF",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(47, 84, 235, 0.5)",
+			"checked": "rgba(47, 84, 235, 0.7)",
 			"skinBg": "rgba(47, 84, 235, 0.4)"
 		},
 		"side": {
@@ -82,7 +84,8 @@
 		},
 		"tabs": {
 			"bg": "#DEECFF",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(22, 119, 255, 0.5)",
+			"checked": "rgba(22, 119, 255, 0.7)",
 			"skinBg": "rgba(22, 119, 255, 0.4)"
 		},
 		"side": {
@@ -114,7 +117,8 @@
 		},
 		"tabs": {
 			"bg": "#DFF4F0",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(26, 179, 148, 0.5)",
+			"checked": "rgba(26, 179, 148, 0.7)",
 			"skinBg": "rgba(26, 179, 148, 0.4)"
 		},
 		"side": {
@@ -146,7 +150,8 @@
 		},
 		"tabs": {
 			"bg": "#F0E2FC",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(147, 51, 234, 0.5)",
+			"checked": "rgba(147, 51, 234, 0.7)",
 			"skinBg": "rgba(147, 51, 234, 0.4)"
 		},
 		"side": {
@@ -178,7 +183,8 @@
 		},
 		"tabs": {
 			"bg": "#FEEAEB",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(245, 104, 111, 0.5)",
+			"checked": "rgba(245, 104, 111, 0.7)",
 			"skinBg": "rgba(245, 104, 111, 0.4)"
 		},
 		"side": {
@@ -210,7 +216,8 @@
 		},
 		"tabs": {
 			"bg": "#FEF1DB",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(245, 155, 0, 0.5)",
+			"checked": "rgba(245, 155, 0, 0.7)",
 			"skinBg": "rgba(245, 155, 0, 0.4)"
 		},
 		"side": {
@@ -242,7 +249,8 @@
 		},
 		"tabs": {
 			"bg": "#E9EDF7",
-			"text": "rgba(0, 0, 0, 0.7)",
+			"text": "rgba(95, 128, 199, 0.5)",
+			"checked": "rgba(95, 128, 199, 0.7)",
 			"skinBg": "rgba(95, 128, 199, 0.4)"
 		},
 		"side": {

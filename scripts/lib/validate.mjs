@@ -13,7 +13,13 @@ export const SKIP_URL_PATTERN = /^(?:var\(|\$\{)/i;
 export const SCHEME_FIELDS = ['id', 'label'];
 
 export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
-export const SCHEME_GROUP_COLOR_FIELDS = ['sideText', 'tabText', 'logoSkinBg', 'tabSkinBg'];
+export const SCHEME_GROUP_COLOR_FIELDS = [
+	'sideText',
+	'tabText',
+	'tabChecked',
+	'logoSkinBg',
+	'tabSkinBg',
+];
 export const SCHEME_META_FIELDS = ['headerBg', 'sidebarBg', 'cardBg'];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['side', 'header', 'tabs', 'body', 'iframe'];
@@ -31,7 +37,7 @@ export function expandColor(color) {
 	const body = color.body || {};
 	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
-	// 主色统一取 global.primary，四区只提供 bg/text/skinBg。
+	// 主色统一取 global.primary，四区只提供 bg/text/skinBg，tabs 另提供 checked。
 	const primary = global.primary || global.selected;
 
 	return {
@@ -55,6 +61,7 @@ export function expandColor(color) {
 		headerText: header.text,
 		tab: tabs.bg,
 		tabText: tabs.text || color.tabText || '',
+		tabChecked: tabs.checked || tabs.text || color.tabChecked || '',
 		body: body.bg,
 		shades: global.shades,
 		color: global.color || primary,

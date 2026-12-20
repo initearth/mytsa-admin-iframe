@@ -3,69 +3,92 @@
 		{
 			"value": "light",
 			"label": "亮色侧栏",
-			"bg": "#FFFFFF"
+			"bg": "#FFFFFF",
+			"text": "scheme-side-text",
+			"skinBg": "scheme-side-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色侧栏",
-			"bg": "#1F1F1F"
+			"bg": "#1F1F1F",
+			"text": "scheme-side-text",
+			"skinBg": "scheme-side-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色侧栏",
-			"bg": "scheme-side"
+			"bg": "scheme-side",
+			"text": "scheme-side-text",
+			"skinBg": "scheme-side-skinBg"
 		}
 	],
 	"header": [
 		{
 			"value": "light",
 			"label": "亮色顶栏",
-			"bg": "#FFFFFF"
+			"bg": "#FFFFFF",
+			"text": "scheme-header-text",
+			"skinBg": "scheme-header-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
-			"bg": "#1F1F1F"
+			"bg": "#1F1F1F",
+			"text": "scheme-header-text",
+			"skinBg": "scheme-header-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色顶栏",
-			"bg": "scheme-header"
+			"bg": "scheme-header",
+			"text": "scheme-header-text",
+			"skinBg": "scheme-header-skinBg"
 		}
 	],
 	"tabs": [
 		{
 			"value": "light",
 			"label": "亮色标签栏",
-			"bg": "#FFFFFF"
+			"bg": "#FFFFFF",
+			"text": "scheme-tabs-text",
+			"skinBg": "scheme-tabs-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
-			"bg": "#1F1F1F"
+			"bg": "#1F1F1F",
+			"text": "scheme-tabs-text",
+			"skinBg": "scheme-tabs-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色标签栏",
 			"bg": "scheme-tabs",
-			"text": "scheme-tabs-text"
+			"text": "scheme-tabs-text",
+			"skinBg": "scheme-tabs-skinBg"
 		}
 	],
 	"logo": [
 		{
 			"value": "light",
 			"label": "亮色 LOGO",
-			"bg": "#FFFFFF"
+			"bg": "#FFFFFF",
+			"text": "scheme-logo-text",
+			"skinBg": "scheme-logo-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色 LOGO",
-			"bg": "#1F1F1F"
+			"bg": "#1F1F1F",
+			"text": "scheme-logo-text",
+			"skinBg": "scheme-logo-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色 LOGO",
-			"bg": "scheme-logo"
+			"bg": "scheme-logo",
+			"text": "scheme-logo-text",
+			"skinBg": "scheme-logo-skinBg"
 		}
 	]
 }

@@ -78,14 +78,11 @@ layui.define(
 		var DEFAULT_SIDE = '#23292E';
 		var DEFAULT_HEADER = '#FAFAFA';
 		// 配色纯函数由 themeColor 模块提供，这里保留同名引用减少调用处改动
-		var parseRgb = themeColor.parseRgb,
-			isLightColor = themeColor.isLightColor,
-			contrastRatio = themeColor.contrastRatio,
+		var isLightColor = themeColor.isLightColor,
 			getReadableTextColor = themeColor.getReadableTextColor,
 			getThemeTextColor = themeColor.getThemeTextColor,
 			withAlpha = themeColor.withAlpha,
 			getContrastText = themeColor.getContrastText,
-			normalizeDarkText = themeColor.normalizeDarkText,
 			isDarkHeaderText = themeColor.isDarkHeaderText;
 		var COLOR_FALLBACK = [
 			{
@@ -141,6 +138,8 @@ layui.define(
 				headerText: header.text,
 				tab: tabs.bg,
 				tabText: tabs.text || color.tabText || '',
+				// 选中标签文字色独立配置，缺省沿用 tabs.text
+				tabChecked: tabs.checked || tabs.text || color.tabChecked || '',
 				body: body.bg,
 				shades: global.shades,
 				color: global.color || primary,
@@ -177,6 +176,7 @@ layui.define(
 					color.headerPrimary || color.headerSelected || color.primary || color.selected,
 				tab: color.tab || header,
 				tabText: color.tabText || '',
+				tabChecked: color.tabChecked || color.tabText || '',
 				tabPrimary:
 					color.tabPrimary || color.tabSelected || color.primary || color.selected,
 				logo: color.logo || side,
@@ -259,6 +259,7 @@ layui.define(
 				headerSelected: c.headerPrimary,
 				tab: c.tab,
 				tabText: c.tabText,
+				tabChecked: c.tabChecked,
 				tabPrimary: c.tabPrimary,
 				tabSelected: c.tabPrimary,
 				logo: c.logo,
@@ -484,14 +485,13 @@ layui.define(
 			);
 		}
 
-		// 顶栏文字优先使用对比度达标的配置色，否则按当前色阶派生
+		// 顶栏文字色以 colors.json 配置为准，仅缺少配置时按色阶派生
 		function getHeaderTextColor(scheme, header, color) {
-			var shades = (color && color.shades) || (scheme && scheme.shades) || [];
 			var value = (color && color.headerText) || (scheme && scheme.headerText);
-			var normalized = normalizeDarkText(value, header, shades);
-			if (normalized && parseRgb(normalized) && contrastRatio(normalized, header) >= 4.5) {
-				return normalized;
+			if (value) {
+				return value;
 			}
+			var shades = (color && color.shades) || (scheme && scheme.shades) || [];
 			return getThemeTextColor(header, shades) || getReadableTextColor(header);
 		}
 
@@ -944,15 +944,22 @@ layui.define(
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
 					: shades[3] || getContrastText(tab, shades));
-			var tabActiveText = tabText;
+			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
+			var tabActiveText = scheme.tabChecked || tabText;
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-tab', tab);
-			// 预设色块专用：始终显示配色方案配置的标签色，不随当前标签栏预设变化
-			style.setProperty('--scheme-tab-source', scheme.tab || tab);
-			style.setProperty('--scheme-tab-source-text', scheme.tabText || tabText);
 			style.setProperty('--scheme-logo', logo);
 			style.setProperty('--scheme-logo-text', logoText);
+			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
+			style.setProperty('--scheme-side-source', scheme.side || side);
+			style.setProperty('--scheme-side-source-text', scheme.sideText || sideText);
+			style.setProperty('--scheme-header-source', scheme.header || header);
+			style.setProperty('--scheme-header-source-text', scheme.headerText || headerText);
+			style.setProperty('--scheme-tab-source', scheme.tab || tab);
+			style.setProperty('--scheme-tab-source-text', scheme.tabText || tabText);
+			style.setProperty('--scheme-logo-source', scheme.logoBg || scheme.logo || logo);
+			style.setProperty('--scheme-logo-source-text', scheme.logoText || logoText);
 			style.setProperty('--scheme-side-text', sideText);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab-text', tabText);
@@ -1097,17 +1104,43 @@ layui.define(
 			if (color === 'scheme-tabs-text') {
 				return current.tabText || getReadableTextColor(current.tab || LIGHT_LAYOUT_COLOR);
 			}
+			if (color === 'scheme-tabs-skinBg') {
+				return current.tabSkinBg || current.tab || LIGHT_LAYOUT_COLOR;
+			}
 			if (color === 'primary' || color === 'scheme') {
 				return getSchemeSurfaceColor(target, current, primary);
 			}
 			if (color === 'scheme-side') {
 				return current.side || LIGHT_LAYOUT_COLOR;
 			}
+			if (color === 'scheme-side-text') {
+				return current.sideText || getReadableTextColor(current.side || LIGHT_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-side-skinBg') {
+				return current.sidebarBg || current.side || LIGHT_LAYOUT_COLOR;
+			}
 			if (color === 'scheme-header') {
 				return current.header || LIGHT_LAYOUT_COLOR;
 			}
+			if (color === 'scheme-header-text') {
+				return (
+					current.headerText || getReadableTextColor(current.header || LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-header-skinBg') {
+				return current.headerBg || current.header || LIGHT_LAYOUT_COLOR;
+			}
 			if (color === 'scheme-logo') {
 				return current.logoBg || current.logo || LIGHT_LAYOUT_COLOR;
+			}
+			if (color === 'scheme-logo-text') {
+				return (
+					current.logoText ||
+					getReadableTextColor(current.logoBg || current.logo || LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-logo-skinBg') {
+				return current.logoSkinBg || current.logoBg || current.logo || LIGHT_LAYOUT_COLOR;
 			}
 			if (color) {
 				return color;
@@ -1162,7 +1195,8 @@ layui.define(
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
 					: shades[3] || getContrastText(tab, shades));
-			var tabActiveText = tabText;
+			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
+			var tabActiveText = current.tabChecked || tabText;
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || DEFAULT_HEADER, shades);
 			style.setProperty('--scheme-side', side);
@@ -1176,9 +1210,15 @@ layui.define(
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-tab', tab);
-			// 预设色块专用：始终显示配色方案配置的标签色，不随当前标签栏预设变化
+			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
+			style.setProperty('--scheme-side-source', current.side || side);
+			style.setProperty('--scheme-side-source-text', current.sideText || sideText);
+			style.setProperty('--scheme-header-source', current.header || header);
+			style.setProperty('--scheme-header-source-text', current.headerText || headerText);
 			style.setProperty('--scheme-tab-source', current.tab || tab);
 			style.setProperty('--scheme-tab-source-text', current.tabText || tabText);
+			style.setProperty('--scheme-logo-source', current.logoBg || current.logo || logo);
+			style.setProperty('--scheme-logo-source-text', current.logoText || logoText);
 			style.setProperty('--scheme-tab-text', tabText);
 			style.setProperty('--scheme-tab-active-text', tabActiveText);
 			style.setProperty(

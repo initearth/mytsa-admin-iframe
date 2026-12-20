@@ -217,24 +217,24 @@
 	.layout-preset-list
 	li[data-layout-target='side'].layout-preset-primary
 	.layout-swatch {
-	background-color: var(--scheme-side);
-	color: var(--scheme-side-text);
+	background-color: var(--scheme-side-source);
+	color: var(--scheme-side-source-text);
 }
 
 .layui-layer.layer-anim-right
 	.layout-preset-list
 	li[data-layout-target='header'].layout-preset-primary
 	.layout-swatch {
-	background-color: var(--scheme-header);
-	color: var(--scheme-header-text);
+	background-color: var(--scheme-header-source);
+	color: var(--scheme-header-source-text);
 }
 
 .layui-layer.layer-anim-right
 	.layout-preset-list
 	li[data-layout-target='logo'].layout-preset-primary
 	.layout-swatch {
-	background-color: var(--scheme-logo);
-	color: var(--scheme-logo-text);
+	background-color: var(--scheme-logo-source);
+	color: var(--scheme-logo-source-text);
 }
 
 .layui-layer.layer-anim-right
