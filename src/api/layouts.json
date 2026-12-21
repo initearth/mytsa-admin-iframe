@@ -3,15 +3,19 @@
 		{
 			"value": "light",
 			"label": "亮色侧栏",
-			"bg": "#FFFFFF",
+			"bg": "#FAFAFA",
 			"text": "scheme-side-text",
+			"menuText": "scheme-menu-text",
+			"hrefText": "scheme-href-text",
 			"skinBg": "scheme-side-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色侧栏",
-			"bg": "#1F1F1F",
+			"bg": "#17171A",
 			"text": "scheme-side-text",
+			"menuText": "scheme-menu-text",
+			"hrefText": "scheme-href-text",
 			"skinBg": "scheme-side-skinBg"
 		},
 		{
@@ -19,6 +23,8 @@
 			"label": "主色侧栏",
 			"bg": "scheme-side",
 			"text": "scheme-side-text",
+			"menuText": "scheme-menu-text",
+			"hrefText": "scheme-href-text",
 			"skinBg": "scheme-side-skinBg"
 		}
 	],
@@ -26,15 +32,17 @@
 		{
 			"value": "light",
 			"label": "亮色顶栏",
-			"bg": "#FFFFFF",
+			"bg": "#FAFAFA",
 			"text": "scheme-header-text",
+			"hrefText": "scheme-header-href-text",
 			"skinBg": "scheme-header-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
-			"bg": "#1F1F1F",
+			"bg": "#17171A",
 			"text": "scheme-header-text",
+			"hrefText": "scheme-header-href-text",
 			"skinBg": "scheme-header-skinBg"
 		},
 		{
@@ -42,6 +50,7 @@
 			"label": "主色顶栏",
 			"bg": "scheme-header",
 			"text": "scheme-header-text",
+			"hrefText": "scheme-header-href-text",
 			"skinBg": "scheme-header-skinBg"
 		}
 	],
@@ -49,14 +58,14 @@
 		{
 			"value": "light",
 			"label": "亮色标签栏",
-			"bg": "#FFFFFF",
+			"bg": "#FAFAFA",
 			"text": "scheme-tabs-text",
 			"skinBg": "scheme-tabs-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
-			"bg": "#1F1F1F",
+			"bg": "#17171A",
 			"text": "scheme-tabs-text",
 			"skinBg": "scheme-tabs-skinBg"
 		},
@@ -72,14 +81,14 @@
 		{
 			"value": "light",
 			"label": "亮色 LOGO",
-			"bg": "#FFFFFF",
+			"bg": "#FAFAFA",
 			"text": "scheme-logo-text",
 			"skinBg": "scheme-logo-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色 LOGO",
-			"bg": "#1F1F1F",
+			"bg": "#17171A",
 			"text": "scheme-logo-text",
 			"skinBg": "scheme-logo-skinBg"
 		},

@@ -131,7 +131,7 @@ MyTSA
 
 ### 配色方案
 
-`src/api/colors.json` 中每个方案按使用区域分组：`header`（顶栏）、`logo`（LOGO）、`tabs`（标签栏）、`side`（侧栏）四区各自独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`tabs` 另写 `checked` 表示选中标签文字色，缺省时沿用 `tabs.text`；主色统一由 `global.primary` 提供，`global` 另保存色阶，`body` 保存内容区与卡片。四区不再写 `primary`，旧版 `global.selected` 仅作兼容回退。字段已精简为 `id` / `label` 与区域分组，旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 不再写入。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」；色值参考 `src/theme/admin/css/light.css` 的“基础主题色”，分别对应 black/gray、lightblue、blue、layuigreen、purple、red、orange、cyan 色阶；`theme.colors.data` 可改为后端接口地址，由主题模块异步加载。
+`src/api/colors.json` 中每个方案按使用区域分组：`header`（顶栏）、`logo`（LOGO）、`tabs`（标签栏）、`side`（侧栏）四区各自独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`header` 另写 `hrefText` 表示顶栏链接文字色，缺省沿用 `header.text`；`side` 另写 `menuText` 表示左侧菜单文字色、`hrefText` 表示侧栏链接文字色，缺省时均沿用 `side.text`；`tabs` 另写 `checked` 表示选中标签文字色，缺省时沿用 `tabs.text`；主色统一由 `global.primary` 提供，`global` 另保存色阶，`body` 保存内容区与卡片。四区不再写 `primary`，旧版 `global.selected` 仅作兼容回退。字段已精简为 `id` / `label` 与区域分组，旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 不再写入。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」；色值参考 `src/theme/admin/css/light.css` 的“基础主题色”，分别对应 black/gray、lightblue、blue、layuigreen、purple、red、orange、cyan 色阶；`theme.colors.data` 可改为后端接口地址，由主题模块异步加载。
 
 后台外壳区域颜色始终取自所选配色方案；暗黑模式只切换 iframe 子页与标签栏的明暗样式，不改变后台外壳颜色。设置面板支持选择预置配色与调整侧栏、顶栏、标签栏布局预设。
 

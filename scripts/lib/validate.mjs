@@ -15,6 +15,9 @@ export const SCHEME_FIELDS = ['id', 'label'];
 export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
 export const SCHEME_GROUP_COLOR_FIELDS = [
 	'sideText',
+	'menuText',
+	'hrefText',
+	'headerHrefText',
 	'tabText',
 	'tabChecked',
 	'logoSkinBg',
@@ -44,6 +47,8 @@ export function expandColor(color) {
 		...color,
 		side: side.bg,
 		sideText: side.text || color.sideText || '',
+		menuText: side.menuText || color.menuText || side.text || '',
+		hrefText: side.hrefText || color.hrefText || side.text || '',
 		sidePrimary: primary,
 		sideSelected: primary,
 		headerPrimary: primary,
@@ -59,6 +64,7 @@ export function expandColor(color) {
 		logoText: logo.text || color.logoText || '',
 		header: header.bg,
 		headerText: header.text,
+		headerHrefText: header.hrefText || header.text || '',
 		tab: tabs.bg,
 		tabText: tabs.text || color.tabText || '',
 		tabChecked: tabs.checked || tabs.text || color.tabChecked || '',

@@ -9,6 +9,7 @@
 		"header": {
 			"bg": "#2F363C",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -25,6 +26,8 @@
 		"side": {
 			"bg": "#2F363C",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -42,6 +45,7 @@
 		"header": {
 			"bg": "#31BDEC",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -58,6 +62,8 @@
 		"side": {
 			"bg": "#31BDEC",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(0, 0, 0, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -75,6 +81,7 @@
 		"header": {
 			"bg": "#1E9FFF",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -91,6 +98,8 @@
 		"side": {
 			"bg": "#1E9FFF",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -108,6 +117,7 @@
 		"header": {
 			"bg": "#16BAAA",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -124,6 +134,8 @@
 		"side": {
 			"bg": "#16BAAA",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -141,6 +153,7 @@
 		"header": {
 			"bg": "#A233C6",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -157,6 +170,8 @@
 		"side": {
 			"bg": "#A233C6",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -174,6 +189,7 @@
 		"header": {
 			"bg": "#FF5722",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -190,6 +206,8 @@
 		"side": {
 			"bg": "#FF5722",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -207,6 +225,7 @@
 		"header": {
 			"bg": "#FFB800",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -223,6 +242,8 @@
 		"side": {
 			"bg": "#FFB800",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {
@@ -240,6 +261,7 @@
 		"header": {
 			"bg": "#2F4056",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
@@ -256,6 +278,8 @@
 		"side": {
 			"bg": "#2F4056",
 			"text": "rgba(255, 255, 255, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
+			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"body": {

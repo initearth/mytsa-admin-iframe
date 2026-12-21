@@ -95,6 +95,7 @@ layui.define(
 				logoText: 'rgba(255, 255, 255, 0.7)',
 				header: '#2F363C',
 				headerText: 'rgba(255, 255, 255, 0.7)',
+				headerHrefText: 'rgba(255, 255, 255, 0.7)',
 				tab: '#FAFAFA',
 				body: 'rgba(255, 255, 255, 0.7)',
 				shades: ['#FAFAFA', '#AAAAAA', '#2F363C', '#18293C', '#1A1A1A'],
@@ -121,6 +122,8 @@ layui.define(
 			return Object.assign({}, color, {
 				side: side.bg,
 				sideText: side.text || color.sideText || '',
+				menuText: side.menuText || color.menuText || side.text || '',
+				hrefText: side.hrefText || color.hrefText || side.text || '',
 				sidePrimary: primary,
 				sideSelected: primary,
 				headerPrimary: primary,
@@ -136,6 +139,7 @@ layui.define(
 				logoText: logo.text || color.logoText || '',
 				header: header.bg,
 				headerText: header.text,
+				headerHrefText: header.hrefText || header.text || color.headerHrefText || '',
 				tab: tabs.bg,
 				tabText: tabs.text || color.tabText || '',
 				// 选中标签文字色独立配置，缺省沿用 tabs.text
@@ -168,10 +172,13 @@ layui.define(
 				label: color.label,
 				side: side,
 				sideText: color.sideText || '',
+				menuText: color.menuText || color.sideText || '',
+				hrefText: color.hrefText || color.sideText || '',
 				sidePrimary:
 					color.sidePrimary || color.sideSelected || color.primary || color.selected,
 				header: header,
 				headerText: color.headerText || '',
+				headerHrefText: color.headerHrefText || color.headerText || '',
 				headerPrimary:
 					color.headerPrimary || color.headerSelected || color.primary || color.selected,
 				tab: color.tab || header,
@@ -251,10 +258,13 @@ layui.define(
 				mode: 'light',
 				side: c.side,
 				sideText: c.sideText,
+				menuText: c.menuText,
+				hrefText: c.hrefText,
 				sidePrimary: c.sidePrimary,
 				sideSelected: c.sidePrimary,
 				header: c.header,
 				headerText: c.headerText,
+				headerHrefText: c.headerHrefText,
 				headerPrimary: c.headerPrimary,
 				headerSelected: c.headerPrimary,
 				tab: c.tab,
@@ -327,15 +337,54 @@ layui.define(
 		var LAYOUT_TABS_KEY = 'theme-layout-tabs';
 		var LAYOUT_LOGO_KEY = 'theme-layout-logo';
 		var SCHEME_LAYOUT_VALUE = 'scheme';
-		var LIGHT_LAYOUT_COLOR = '#FFFFFF';
-		var DARK_LAYOUT_COLOR = '#1F1F1F';
+		var LIGHT_LAYOUT_COLOR = '#FAFAFA';
+		var DARK_LAYOUT_COLOR = '#17171A';
 		var LAYOUT_FALLBACK = [
-			{ target: 'side', value: 'light', label: '亮色侧栏', bg: LIGHT_LAYOUT_COLOR },
-			{ target: 'side', value: 'dark', label: '暗色侧栏', bg: DARK_LAYOUT_COLOR },
-			{ target: 'side', value: 'primary', label: '主色侧栏', bg: 'scheme-side' },
-			{ target: 'header', value: 'light', label: '亮色顶栏', bg: LIGHT_LAYOUT_COLOR },
-			{ target: 'header', value: 'dark', label: '暗色顶栏', bg: DARK_LAYOUT_COLOR },
-			{ target: 'header', value: 'primary', label: '主色顶栏', bg: 'scheme-header' },
+			{
+				target: 'side',
+				value: 'light',
+				label: '亮色侧栏',
+				bg: LIGHT_LAYOUT_COLOR,
+				menuText: 'scheme-menu-text',
+				hrefText: 'scheme-href-text',
+			},
+			{
+				target: 'side',
+				value: 'dark',
+				label: '暗色侧栏',
+				bg: DARK_LAYOUT_COLOR,
+				menuText: 'scheme-menu-text',
+				hrefText: 'scheme-href-text',
+			},
+			{
+				target: 'side',
+				value: 'primary',
+				label: '主色侧栏',
+				bg: 'scheme-side',
+				menuText: 'scheme-menu-text',
+				hrefText: 'scheme-href-text',
+			},
+			{
+				target: 'header',
+				value: 'light',
+				label: '亮色顶栏',
+				bg: LIGHT_LAYOUT_COLOR,
+				hrefText: 'scheme-header-href-text',
+			},
+			{
+				target: 'header',
+				value: 'dark',
+				label: '暗色顶栏',
+				bg: DARK_LAYOUT_COLOR,
+				hrefText: 'scheme-header-href-text',
+			},
+			{
+				target: 'header',
+				value: 'primary',
+				label: '主色顶栏',
+				bg: 'scheme-header',
+				hrefText: 'scheme-header-href-text',
+			},
 			{ target: 'tabs', value: 'light', label: '亮色标签栏', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'tabs', value: 'dark', label: '暗色标签栏', bg: DARK_LAYOUT_COLOR },
 			{
@@ -931,8 +980,11 @@ layui.define(
 			var style = getThemeStyle();
 			var shades = scheme.shades || [];
 			var sideText = scheme.sideText || getSurfaceTextColor(side, shades);
+			var menuText = scheme.menuText || sideText;
+			var hrefText = scheme.hrefText || sideText;
 			var logoText = scheme.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getHeaderTextColor(scheme, header, scheme);
+			var headerHrefText = scheme.headerHrefText || headerText;
 			var selected =
 				scheme.primary ||
 				scheme.selected ||
@@ -961,7 +1013,10 @@ layui.define(
 			style.setProperty('--scheme-logo-source', scheme.logoBg || scheme.logo || logo);
 			style.setProperty('--scheme-logo-source-text', scheme.logoText || logoText);
 			style.setProperty('--scheme-side-text', sideText);
+			style.setProperty('--scheme-menu-text', menuText);
+			style.setProperty('--scheme-href-text', hrefText);
 			style.setProperty('--scheme-header-text', headerText);
+			style.setProperty('--scheme-header-href-text', headerHrefText);
 			style.setProperty('--scheme-tab-text', tabText);
 			style.setProperty('--scheme-tab-active-text', tabActiveText);
 			var selectedText = getContrastText(selected, shades);
@@ -1116,6 +1171,12 @@ layui.define(
 			if (color === 'scheme-side-text') {
 				return current.sideText || getReadableTextColor(current.side || LIGHT_LAYOUT_COLOR);
 			}
+			if (color === 'scheme-menu-text') {
+				return current.menuText || current.sideText || LIGHT_LAYOUT_COLOR;
+			}
+			if (color === 'scheme-href-text') {
+				return current.hrefText || current.sideText || LIGHT_LAYOUT_COLOR;
+			}
 			if (color === 'scheme-side-skinBg') {
 				return current.sidebarBg || current.side || LIGHT_LAYOUT_COLOR;
 			}
@@ -1125,6 +1186,13 @@ layui.define(
 			if (color === 'scheme-header-text') {
 				return (
 					current.headerText || getReadableTextColor(current.header || LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-header-href-text') {
+				return (
+					current.headerHrefText ||
+					current.headerText ||
+					getReadableTextColor(current.header || LIGHT_LAYOUT_COLOR)
 				);
 			}
 			if (color === 'scheme-header-skinBg') {
@@ -1165,8 +1233,10 @@ layui.define(
 			var sideValue = store.get(LAYOUT_SIDE_KEY) || SCHEME_LAYOUT_VALUE;
 			var forceLightSide = sideValue !== 'light';
 			var side = getLayoutColor('side', sideValue);
+			var sidePreset = getLayoutPreset('side', sideValue);
 			var headerValue = store.get(LAYOUT_HEADER_KEY) || SCHEME_LAYOUT_VALUE;
 			var header = getLayoutColor('header', headerValue);
+			var headerPreset = getLayoutPreset('header', headerValue);
 			// LOGO 背景有独立预设；未选择时沿用当前配色方案
 			var logoValue = store.get(LAYOUT_LOGO_KEY) || SCHEME_LAYOUT_VALUE;
 			var logo =
@@ -1178,8 +1248,23 @@ layui.define(
 			var tab = getLayoutColor('tabs', tabsValue);
 			var tabPreset = getLayoutPreset('tabs', tabsValue);
 			var sideText = current.sideText || getSurfaceTextColor(side, shades, forceLightSide);
+			var menuTextFromPreset =
+				sidePreset && sidePreset.menuText
+					? getLayoutColor('side', sideValue, 'menuText')
+					: '';
+			var menuText = menuTextFromPreset || current.menuText || sideText;
+			var hrefTextFromPreset =
+				sidePreset && sidePreset.hrefText
+					? getLayoutColor('side', sideValue, 'hrefText')
+					: '';
+			var hrefText = hrefTextFromPreset || current.hrefText || sideText;
 			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
 			var headerText = getHeaderTextColor(current, header, current);
+			var headerHrefTextFromPreset =
+				headerPreset && headerPreset.hrefText
+					? getLayoutColor('header', headerValue, 'hrefText')
+					: '';
+			var headerHrefText = headerHrefTextFromPreset || current.headerHrefText || headerText;
 			var primary =
 				current.primary ||
 				current.selected ||
@@ -1203,12 +1288,15 @@ layui.define(
 			style.setProperty('--scheme-logo', logo);
 			style.setProperty('--scheme-logo-text', logoText);
 			style.setProperty('--scheme-side-text', sideText);
+			style.setProperty('--scheme-menu-text', menuText);
+			style.setProperty('--scheme-href-text', hrefText);
 			style.setProperty(
 				'--scheme-side-border',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
 			);
 			style.setProperty('--scheme-header', header);
 			style.setProperty('--scheme-header-text', headerText);
+			style.setProperty('--scheme-header-href-text', headerHrefText);
 			style.setProperty('--scheme-tab', tab);
 			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
 			style.setProperty('--scheme-side-source', current.side || side);

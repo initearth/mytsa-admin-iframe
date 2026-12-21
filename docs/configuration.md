@@ -98,7 +98,7 @@
 		{
 			"value": "light",
 			"label": "亮色侧栏",
-			"bg": "#FFFFFF",
+			"bg": "#FAFAFA",
 			"text": "scheme-side-text",
 			"skinBg": "scheme-side-skinBg"
 		}
@@ -107,7 +107,7 @@
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
-			"bg": "#1F1F1F",
+			"bg": "#17171A",
 			"text": "scheme-header-text",
 			"skinBg": "scheme-header-skinBg"
 		}
@@ -135,13 +135,15 @@
 
 每项字段与 `colors.json` 的区域字段命名对齐，作用区域由所在分组键提供，不再重复写 `target`：
 
-| 字段     | 类型     | 说明                                                                                                                                     |
-| -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`  | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                   |
-| `label`  | `string` | 设置面板显示名称                                                                                                                         |
-| `bg`     | `string` | 实际底色；主色预设统一使用 `scheme-side` / `scheme-header` / `scheme-tabs` / `scheme-logo` 语义 token；旧字段 `primary` / `color` 仍兼容 |
-| `text`   | `string` | 文字色，取对应区域的 `scheme-{area}-text` token，缺省按背景对比度计算                                                                    |
-| `skinBg` | `string` | 皮肤态背景，取对应区域的 `scheme-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                             |
+| 字段       | 类型     | 说明                                                                                                                                                     |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                   |
+| `label`    | `string` | 设置面板显示名称                                                                                                                                         |
+| `bg`       | `string` | 实际底色；主色预设统一使用 `scheme-side` / `scheme-header` / `scheme-tabs` / `scheme-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                 |
+| `text`     | `string` | 文字色，取对应区域的 `scheme-{area}-text` token，缺省按背景对比度计算                                                                                    |
+| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用，固定取 `scheme-menu-text`，解析到 `colors.json` 的 `side.menuText`                                                   |
+| `hrefText` | `string` | 链接文字色：`side` 预设取 `scheme-href-text`，`header` 预设取 `scheme-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `header.hrefText` |
+| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `scheme-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                             |
 
 `logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--scheme-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
 
@@ -192,16 +194,16 @@
 
 配色数据为数组，每项字段按使用区域分组：
 
-| 分组                                                                                                      | 字段                                 | 类型            | 说明                                                            |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------- | --------------------------------------------------------------- |
-| 顶层                                                                                                      | `id` / `label`                       | `string`        | 方案 id 与名称                                                  |
-| `global`                                                                                                  | `primary`                            | `string`        | 统一主色；旧版 `global.selected` 仅作兼容回退                   |
-| `global`                                                                                                  | `shades`                             | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
-| `header`                                                                                                  | `bg` / `text` / `skinBg`             | `string`        | 顶栏背景、文字与皮肤态背景                                      |
-| `logo`                                                                                                    | `bg` / `text` / `skinBg`             | `string`        | LOGO 背景、文字与皮肤态背景                                     |
-| `tabs`                                                                                                    | `bg` / `text` / `checked` / `skinBg` | `string`        | 标签栏背景、文字、选中标签文字与皮肤态背景                      |
-| `side`                                                                                                    | `bg` / `text` / `skinBg`             | `string`        | 侧栏背景、文字与皮肤态背景                                      |
-| `body`                                                                                                    | `bg` / `cardBg`                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
+| 分组                                                                                                      | 字段                                               | 类型            | 说明                                                            |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------- | --------------------------------------------------------------- |
+| 顶层                                                                                                      | `id` / `label`                                     | `string`        | 方案 id 与名称                                                  |
+| `global`                                                                                                  | `primary`                                          | `string`        | 统一主色；旧版 `global.selected` 仅作兼容回退                   |
+| `global`                                                                                                  | `shades`                                           | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
+| `header`                                                                                                  | `bg` / `text` / `hrefText` / `skinBg`              | `string`        | 顶栏背景、文字、链接文字与皮肤态背景                            |
+| `logo`                                                                                                    | `bg` / `text` / `skinBg`                           | `string`        | LOGO 背景、文字与皮肤态背景                                     |
+| `tabs`                                                                                                    | `bg` / `text` / `checked` / `skinBg`               | `string`        | 标签栏背景、文字、选中标签文字与皮肤态背景                      |
+| `side`                                                                                                    | `bg` / `text` / `menuText` / `hrefText` / `skinBg` | `string`        | 侧栏背景、文字、左侧菜单文字、侧栏链接文字与皮肤态背景          |
+| `body`                                                                                                    | `bg` / `cardBg`                                    | `string`        | 内容区背景与卡片皮肤态背景                                      |
 | 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」。 |
 
 `header` / `logo` / `tabs` / `side` 四个区域均独立写全 `bg` / `text` / `skinBg`，`bg` 表示该区域背景色，运行时直接取各自分组配置；四区不再写 `primary`，主色统一取 `global.primary`，并由其展开出 `--scheme-side-selected` / `--scheme-header-selected` / `--scheme-logo-selected` / `--scheme-tab-selected`，`global` 另保留色阶。旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 已移除，主题模块仍兼容旧配置读取。标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`）并写入 `--scheme-tab-active-text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗与未显式选择时的标签栏预设。

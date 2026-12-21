@@ -188,7 +188,10 @@
 	--scheme-logo: #171922;
 	--scheme-logo-text: #e8e9ed;
 	--scheme-side-text: #1a1a1a;
+	--scheme-menu-text: #1a1a1a;
+	--scheme-href-text: #1a1a1a;
 	--scheme-header-text: #141414;
+	--scheme-header-href-text: #141414;
 	--scheme-tab-text: #24262f;
 	--scheme-tab-active-text: #24262f;
 	--scheme-tab-border: rgba(0, 0, 0, 0.05);

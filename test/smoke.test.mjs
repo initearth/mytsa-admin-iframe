@@ -228,6 +228,8 @@ describe('主题配置', () => {
 
 		assert.equal(flat.side, grouped.side.bg);
 		assert.equal(flat.sideText, grouped.side.text);
+		assert.equal(flat.menuText, grouped.side.menuText);
+		assert.equal(flat.hrefText, grouped.side.hrefText);
 		assert.equal(flat.primary, grouped.global.primary);
 		assert.equal(flat.selected, grouped.global.primary);
 		assert.equal(flat.sidePrimary, grouped.global.primary);
@@ -239,6 +241,7 @@ describe('主题配置', () => {
 		assert.equal(flat.logoText, grouped.logo.text);
 		assert.equal(flat.header, grouped.header.bg);
 		assert.equal(flat.headerText, grouped.header.text);
+		assert.equal(flat.headerHrefText, grouped.header.hrefText);
 		assert.equal(flat.tab, grouped.tabs.bg);
 		assert.equal(flat.tabText, grouped.tabs.text);
 		assert.equal(flat.tabChecked, grouped.tabs.checked);
@@ -261,6 +264,18 @@ describe('主题配置', () => {
 			),
 			'布局预设应写全 bg/text/skinBg，不重复写 target'
 		);
+		assert.ok(
+			layouts.side.every((item) => item.menuText === 'scheme-menu-text'),
+			'侧栏预设应写 menuText token'
+		);
+		assert.ok(
+			layouts.side.every((item) => item.hrefText === 'scheme-href-text'),
+			'侧栏预设应写 hrefText token'
+		);
+		assert.ok(
+			layouts.header.every((item) => item.hrefText === 'scheme-header-href-text'),
+			'顶栏预设应写 hrefText token'
+		);
 		assert.equal(
 			layouts.side.find((item) => item.value === 'primary').bg,
 			'scheme-side',
@@ -276,6 +291,7 @@ describe('主题配置', () => {
 				assert.ok(group.text, `${color.id} 的 ${area}.text 缺失`);
 				assert.ok(group.skinBg, `${color.id} 的 ${area}.skinBg 缺失`);
 			}
+			assert.ok(color.header.hrefText, `${color.id} 的 header.hrefText 缺失`);
 			assert.ok(color.tabs.checked, `${color.id} 的 tabs.checked 缺失`);
 			assert.match(
 				color.tabs.checked,

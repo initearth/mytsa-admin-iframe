@@ -622,13 +622,21 @@ try {
 	const isColorValue = (value) =>
 		typeof value === 'string' && (/^#[0-9a-f]{6}$/i.test(value) || /^rgba?\(/i.test(value));
 	ok(
-		'header/logo/side 只写 bg/text/skinBg，tabs 另写 checked',
+		'header 另写 hrefText，logo 只写 bg/text/skinBg，side 另写 menuText/hrefText，tabs 另写 checked',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every(
 				(color) =>
 					isColorValue(color.global?.primary) &&
-					['header', 'logo', 'side'].every(
+					['header'].every(
+						(group) =>
+							color[group] &&
+							!('primary' in color[group]) &&
+							['bg', 'text', 'hrefText', 'skinBg'].every((field) =>
+								isColorValue(color[group][field])
+							)
+					) &&
+					['logo'].every(
 						(group) =>
 							color[group] &&
 							!('primary' in color[group]) &&
@@ -636,13 +644,18 @@ try {
 								isColorValue(color[group][field])
 							)
 					) &&
+					color.side &&
+					!('primary' in color.side) &&
+					['bg', 'text', 'menuText', 'hrefText', 'skinBg'].every((field) =>
+						isColorValue(color.side[field])
+					) &&
 					color.tabs &&
 					!('primary' in color.tabs) &&
 					['bg', 'text', 'checked', 'skinBg'].every((field) =>
 						isColorValue(color.tabs[field])
 					)
 			),
-		'配色主色应只在 global.primary，tabs 还须写 checked'
+		'配色主色应只在 global.primary，header/side 还须写 hrefText，side 还须写 menuText，tabs 还须写 checked'
 	);
 	ok(
 		'四区皮肤背景独立配置',
@@ -1070,8 +1083,8 @@ try {
 	);
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
-		'侧栏菜单文字使用侧栏对比色且顶栏 hover 接入明暗 token',
-		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--scheme-side-text\)!important\}/.test(
+		'侧栏菜单文字使用独立 menuText 且顶栏 hover 接入明暗 token',
+		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--scheme-menu-text,\s*var\(--scheme-side-text\)\)!important\}/.test(
 			adminBundle.text
 		) &&
 			/\.mytsa-admin \.layui-header[^{]*:hover\{background-color:var\(--header-hover-bg\)\}/.test(
@@ -1080,7 +1093,7 @@ try {
 			!/nav-tree \.layui-nav-item a:hover\{background-color:transparent;color:var\(--global-selected-color\)/.test(
 				adminBundle.text
 			),
-		'菜单文字未取侧栏对比色或顶栏 hover 未接入明暗 token'
+		'菜单文字未取 side.menuText 或顶栏 hover 未接入明暗 token'
 	);
 	ok(
 		'选中菜单文字使用明暗分流 token',
@@ -1126,14 +1139,26 @@ try {
 		'侧栏滚动容器宽度与侧栏不一致'
 	);
 	ok(
-		'侧边栏 GitHub 链接具备圆角 hover 背景',
+		'侧边栏 GitHub 链接使用 hrefText 且具备圆角 hover 背景',
 		/\.mytsa-side-links a\{[^}]*height:32px[^}]*margin:7px 8px[^}]*border-radius:6px/.test(
 			adminBundle.text
 		) &&
+			/\.mytsa-side-links a\{[^}]*color:var\(--scheme-href-text,\s*var\(--scheme-side-text\)\)/.test(
+				adminBundle.text
+			) &&
 			/\.mytsa-side-links a:hover\{background-color:var\(--scheme-hover-fill\)/.test(
 				adminBundle.text
 			),
-		'侧边栏 GitHub 链接缺少圆角 hover 背景'
+		'侧边栏 GitHub 链接未使用 hrefText 或缺少圆角 hover 背景'
+	);
+	ok(
+		'顶栏链接使用 header hrefText token',
+		/\.mytsa-admin \.layui-header \.layui-nav \.layui-nav-item>a\{[^}]*color:var\(--scheme-header-href-text,\s*var\(--scheme-header-text\)\)/.test(
+			adminBundle.text
+		) &&
+			/--scheme-header-href-text/.test(themeModule.text) &&
+			/headerHrefText/.test(themeModule.text),
+		'顶栏链接未接入 header.hrefText'
 	);
 	ok(
 		'折叠菜单悬浮色条与面板背景内缩一致',
@@ -1291,10 +1316,17 @@ try {
 			/getThemeTextColor/.test(themeModule.text) &&
 			/withAlpha/.test(themeModule.text) &&
 			/--scheme-side-text/.test(themeModule.text) &&
+			/--scheme-menu-text/.test(themeModule.text) &&
+			/--scheme-href-text/.test(themeModule.text) &&
+			/--scheme-header-href-text/.test(themeModule.text) &&
 			/--scheme-tab-text/.test(themeModule.text) &&
 			/--scheme-selected-text/.test(themeModule.text) &&
-			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-header-href-text,\s*var\(--scheme-header-text\)\)/.test(
+				adminBundle.text
+			) &&
 			/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-menu-text/.test(adminBundle.text) &&
+			/color:var\(--scheme-href-text/.test(adminBundle.text) &&
 			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text) &&
 			/color:var\(--scheme-selected-text/.test(adminBundle.text) &&
 			!/--scheme-selected-text,\s*#(?:fff(?:fff)?|000(?:000)?)(?![0-9a-f])/i.test(
@@ -1748,6 +1780,16 @@ try {
 			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'scheme-side' &&
 			layoutData.header?.find((item) => item.value === 'primary')?.bg === 'scheme-header' &&
 			layoutData.logo?.find((item) => item.value === 'primary')?.bg === 'scheme-logo' &&
+			layoutData.side?.every((item) => item.menuText === 'scheme-menu-text') &&
+			layoutData.side?.every((item) => item.hrefText === 'scheme-href-text') &&
+			layoutData.header?.every((item) => item.hrefText === 'scheme-header-href-text') &&
+			['side', 'header', 'tabs', 'logo'].every(
+				(name) =>
+					layoutData[name].find((item) => item.value === 'light')?.bg === '#FAFAFA' &&
+					layoutData[name].find((item) => item.value === 'dark')?.bg === '#17171A'
+			) &&
+			/--global-color-white:\s*#FAFAFA\b/i.test(adminLightCss) &&
+			/--global-color-bg-1:\s*#17171A\b/i.test(adminLightCss) &&
 			/function isLayoutData\(/.test(themeSource) &&
 			/LAYOUT_TARGETS\.forEach/.test(themeSource) &&
 			/Object\.assign\(\{\}, item, \{ target: target \}\)/.test(themeSource) &&
@@ -1759,6 +1801,12 @@ try {
 			/LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
 			/LAYOUT_TARGETS = \['side', 'header', 'tabs', 'logo'\]/.test(themeSource) &&
 			/colorKey = field \|\| 'bg'/.test(themeSource) &&
+			/color === 'scheme-menu-text'/.test(themeSource) &&
+			/color === 'scheme-href-text'/.test(themeSource) &&
+			/color === 'scheme-header-href-text'/.test(themeSource) &&
+			/sidePreset && sidePreset\.menuText/.test(themeSource) &&
+			/sidePreset && sidePreset\.hrefText/.test(themeSource) &&
+			/headerPreset && headerPreset\.hrefText/.test(themeSource) &&
 			/preset\.color/.test(themeSource) &&
 			/scheme-logo/.test(themeSource),
 		'布局预设分组结构或主题模块加载逻辑缺失'
@@ -2003,7 +2051,9 @@ try {
 		'四区文字色由配色方案 token 驱动',
 		/color:var\(--scheme-side-text\)/.test(adminBundle.text) &&
 			/color:var\(--scheme-logo-text/.test(adminBundle.text) &&
-			/color:var\(--scheme-header-text\)/.test(adminBundle.text) &&
+			/color:var\(--scheme-header-href-text,\s*var\(--scheme-header-text\)\)/.test(
+				adminBundle.text
+			) &&
 			/color:var\(--scheme-tab-text\)/.test(mytsaBundle.text) &&
 			/color:var\(--scheme-tab-active-text/.test(mytsaBundle.text),
 		'侧栏、LOGO、顶栏或标签栏文字未接入配色 token'
