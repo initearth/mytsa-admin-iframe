@@ -66,8 +66,8 @@ export function expandColor(color) {
 	const logoLight = logo.light || {};
 	const logoDark = logo.dark || {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
-	// 主色统一取 global.primary，四区只提供 bg/text/skinBg，tabs 另提供 checked。
-	const primary = global.primary || global.selected;
+	// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text/skinBg，tabs 另提供 checked。
+	const primary = color.primary || global.primary || global.selected;
 
 	return {
 		...color,

@@ -649,7 +649,8 @@ try {
 			rawThemeData.length > 0 &&
 			rawThemeData.every(
 				(color) =>
-					isColorValue(color.global?.primary) &&
+					isColorValue(color.primary) &&
+					!('primary' in color.global) &&
 					isColorValue(color.global?.bg) &&
 					isColorValue(color.global?.text) &&
 					['header'].every(
@@ -692,7 +693,7 @@ try {
 							)
 					)
 			),
-		'配色主色应只在 global.primary，四区均须写 light/dark 文字色，header/side 还须写 hrefText，tabs 还须写 checked'
+		'配色主色应只在顶层 primary，四区均须写 light/dark 文字色，header/side 还须写 hrefText，tabs 还须写 checked'
 	);
 	ok(
 		'四区皮肤背景独立配置',
@@ -1253,7 +1254,7 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #24262F（知予白，取基础主题色 selected-color）',
+		'默认主色为 #FAFAFA（知予白）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
@@ -1262,8 +1263,8 @@ try {
 					String(color.side).toLowerCase() === '#ffffff' &&
 					String(color.logo).toLowerCase() === '#fafafa' &&
 					String(color.logoBg).toLowerCase() === '#fafafa' &&
-					String(color.logoText).toLowerCase() === 'rgba(255, 255, 255, 0.8)' &&
-					String(color.primary).toLowerCase() === '#24262f' &&
+					String(color.logoText).toLowerCase() === 'rgba(0, 0, 0, 0.8)' &&
+					String(color.primary).toLowerCase() === '#fafafa' &&
 					String(color.header).toLowerCase() === '#ffffff' &&
 					String(color.headerText).toLowerCase() === 'rgba(26, 26, 26, 0.8)' &&
 					String(color.tab).toLowerCase() === '#fafafa' &&
@@ -1786,8 +1787,10 @@ try {
 		'主题模块缺少分组配置展开逻辑'
 	);
 	ok(
-		'主色统一来自 global.primary',
-		/var primary = global\.primary \|\| global\.selected/.test(themeSource) &&
+		'主色统一来自顶层 primary',
+		/var primary = color\.primary \|\| global\.primary \|\| global\.selected/.test(
+			themeSource
+		) &&
 			!/side\.primary \|\|/.test(themeSource) &&
 			!/header\.primary \|\|/.test(themeSource) &&
 			!/logo\.primary \|\|/.test(themeSource) &&
@@ -1802,7 +1805,7 @@ try {
 			/--tsa-header-selected/.test(themeSource) &&
 			/--tsa-logo-selected/.test(themeSource) &&
 			/--tsa-tab-selected/.test(themeSource),
-		'主色未统一来自 global.primary'
+		'主色未统一来自顶层 primary'
 	);
 	ok(
 		'主题模块同步开关时避免重复渲染',
@@ -2417,7 +2420,7 @@ try {
 				'薄暮蓝',
 			].every((label, index) => themeData[index].label === label) &&
 			[
-				'#24262F',
+				'#FAFAFA',
 				'#2F363C',
 				'#31BDEC',
 				'#1E9FFF',

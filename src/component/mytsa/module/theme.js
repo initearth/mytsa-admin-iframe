@@ -110,8 +110,8 @@ layui.define(
 			var logoLight = logo.light || {};
 			var logoDark = logo.dark || {};
 			var legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
-			// 主色统一取 global.primary，四区只提供 bg/text/skinBg。
-			var primary = global.primary || global.selected;
+			// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text/skinBg。
+			var primary = color.primary || global.primary || global.selected;
 			return Object.assign({}, color, {
 				side: side.bg,
 				sideText: side.text || color.sideText || '',
@@ -801,7 +801,7 @@ layui.define(
 			return 'primary';
 		}
 
-		// 区域主色字段统一由 global.primary 展开，这里按区域取值并兼容旧配置
+		// 区域主色字段统一由顶层 primary 展开，这里按区域取值并兼容旧配置
 		function getAreaSelected(target, current, fallback) {
 			if (!current) {
 				return fallback;

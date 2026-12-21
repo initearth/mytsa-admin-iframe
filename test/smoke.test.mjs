@@ -261,14 +261,14 @@ describe('主题配置', () => {
 		assert.equal(flat.tabLightChecked, grouped.tabs.light.checked);
 		assert.equal(flat.tabDarkText, grouped.tabs.dark.text);
 		assert.equal(flat.tabDarkChecked, grouped.tabs.dark.checked);
-		assert.equal(flat.primary, grouped.global.primary);
-		assert.equal(flat.selected, grouped.global.primary);
+		assert.equal(flat.primary, grouped.primary);
+		assert.equal(flat.selected, grouped.primary);
 		assert.equal(flat.paletteBg, grouped.global.bg);
 		assert.equal(flat.paletteText, grouped.global.text);
-		assert.equal(flat.sidePrimary, grouped.global.primary);
-		assert.equal(flat.headerPrimary, grouped.global.primary);
-		assert.equal(flat.logoPrimary, grouped.global.primary);
-		assert.equal(flat.tabPrimary, grouped.global.primary);
+		assert.equal(flat.sidePrimary, grouped.primary);
+		assert.equal(flat.headerPrimary, grouped.primary);
+		assert.equal(flat.logoPrimary, grouped.primary);
+		assert.equal(flat.tabPrimary, grouped.primary);
 		assert.equal(flat.logo, grouped.logo.bg);
 		assert.equal(flat.logoBg, grouped.logo.bg);
 		assert.equal(flat.logoText, grouped.logo.text);
@@ -383,7 +383,8 @@ describe('主题配置', () => {
 		);
 
 		for (const color of colors) {
-			assert.ok(color.global.primary, `${color.id} 的 global.primary 缺失`);
+			assert.ok(color.primary, `${color.id} 的 primary 缺失`);
+			assert.ok(!('primary' in color.global), `${color.id} 的 global 不应再写 primary`);
 			assert.match(color.global.bg, COLOR_PATTERN, `${color.id} 的 global.bg 不是颜色值`);
 			assert.match(color.global.text, COLOR_PATTERN, `${color.id} 的 global.text 不是颜色值`);
 			for (const area of ['header', 'logo', 'tabs', 'side']) {
@@ -498,11 +499,11 @@ describe('主题配置', () => {
 		assert.deepStrictEqual(errors, [], `兜底配色校验失败：${errors.join('；')}`);
 	});
 
-	it('主色统一来自 global.primary', async () => {
+	it('主色统一来自顶层 primary', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = await readJson(resolveThemeSource(config, 'colors').data);
 		const grouped = JSON.parse(JSON.stringify(colors[0]));
-		grouped.global.primary = '#000000';
+		grouped.primary = '#000000';
 
 		const flat = expandColor(grouped);
 		assert.equal(flat.primary, '#000000');
@@ -512,9 +513,13 @@ describe('主题配置', () => {
 		assert.equal(flat.logoPrimary, '#000000');
 		assert.equal(flat.tabPrimary, '#000000');
 
+		delete grouped.primary;
+		grouped.global.primary = '#123456';
+		assert.equal(expandColor(grouped).primary, '#123456', '旧配置应回退到 global.primary');
+
 		delete grouped.global.primary;
-		grouped.global.selected = '#123456';
-		assert.equal(expandColor(grouped).primary, '#123456', '旧配置应回退到 global.selected');
+		grouped.global.selected = '#654321';
+		assert.equal(expandColor(grouped).primary, '#654321', '旧配置应回退到 global.selected');
 	});
 
 	it('首页标签指向存在的页面', async () => {

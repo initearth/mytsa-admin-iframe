@@ -7,8 +7,8 @@
 		{
 			"id": "0",
 			"label": "知予白",
+			"primary": "#FAFAFA",
 			"global": {
-				"primary": "#24262F",
 				"bg": "#FFFFFF",
 				"text": "#24262F",
 				"shades": ["#FAFAFA", "#E8E9ED", "#24262F", "#171922", "#1A1A1A"]
@@ -29,7 +29,7 @@
 			},
 			"logo": {
 				"bg": "#FAFAFA",
-				"text": "rgba(255, 255, 255, 0.8)",
+				"text": "rgba(0, 0, 0, 0.8)",
 				"skinBg": "rgba(255, 255, 255, 0.4)",
 				"light": {
 					"text": "rgba(26, 26, 26, 0.8)"

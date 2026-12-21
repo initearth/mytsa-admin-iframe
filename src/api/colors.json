@@ -2,8 +2,8 @@
 	{
 		"id": "0",
 		"label": "知予白",
+		"primary": "#FAFAFA",
 		"global": {
-			"primary": "#24262F",
 			"bg": "#FFFFFF",
 			"text": "#24262F",
 			"shades": ["#FAFAFA", "#E8E9ED", "#24262F", "#171922", "#1A1A1A"]
@@ -24,7 +24,7 @@
 		},
 		"logo": {
 			"bg": "#FAFAFA",
-			"text": "rgba(255, 255, 255, 0.8)",
+			"text": "rgba(0, 0, 0, 0.8)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
@@ -72,8 +72,8 @@
 	{
 		"id": "1",
 		"label": "高级黑",
+		"primary": "#2F363C",
 		"global": {
-			"primary": "#2F363C",
 			"bg": "#2F363C",
 			"text": "#FFFFFF",
 			"shades": ["#FAFAFA", "#AAAAAA", "#2F363C", "#18293C", "#1A1A1A"]
@@ -142,8 +142,8 @@
 	{
 		"id": "2",
 		"label": "拂晓蓝",
+		"primary": "#31BDEC",
 		"global": {
-			"primary": "#31BDEC",
 			"bg": "#31BDEC",
 			"text": "#FFFFFF",
 			"shades": ["#E8FDFF", "#9CEAF7", "#31BDEC", "#1F95C4", "#1A1A1A"]
@@ -212,8 +212,8 @@
 	{
 		"id": "3",
 		"label": "极客蓝",
+		"primary": "#1E9FFF",
 		"global": {
-			"primary": "#1E9FFF",
 			"bg": "#1E9FFF",
 			"text": "#FFFFFF",
 			"shades": ["#E8F9FF", "#97DCFF", "#1E9FFF", "#1379D2", "#1A1A1A"]
@@ -282,8 +282,8 @@
 	{
 		"id": "4",
 		"label": "极光绿",
+		"primary": "#16BAAA",
 		"global": {
-			"primary": "#16BAAA",
 			"bg": "#16BAAA",
 			"text": "#FFFFFF",
 			"shades": ["#E8FFF9", "#87E3D1", "#16BAAA", "#0E9F95", "#1A1A1A"]
@@ -352,8 +352,8 @@
 	{
 		"id": "5",
 		"label": "酱紫色",
+		"primary": "#A233C6",
 		"global": {
-			"primary": "#A233C6",
 			"bg": "#A233C6",
 			"text": "#FFFFFF",
 			"shades": ["#FDE8FF", "#DC97E8", "#A233C6", "#8120A8", "#1A1A1A"]
@@ -422,8 +422,8 @@
 	{
 		"id": "6",
 		"label": "火山红",
+		"primary": "#FF5722",
 		"global": {
-			"primary": "#FF5722",
 			"bg": "#FF5722",
 			"text": "#FFFFFF",
 			"shades": ["#FFF1E8", "#FFBB99", "#FF5722", "#D23B15", "#1A1A1A"]
@@ -492,8 +492,8 @@
 	{
 		"id": "7",
 		"label": "日暮橙",
+		"primary": "#FFB800",
 		"global": {
-			"primary": "#FFB800",
 			"bg": "#FFB800",
 			"text": "#FFFFFF",
 			"shades": ["#FFFCE8", "#FFEA8B", "#FFB800", "#D29000", "#1A1A1A"]
@@ -562,8 +562,8 @@
 	{
 		"id": "8",
 		"label": "薄暮蓝",
+		"primary": "#2F4056",
 		"global": {
-			"primary": "#2F4056",
 			"bg": "#2F4056",
 			"text": "#FFFFFF",
 			"shades": ["#E8F6FF", "#8FA7BB", "#2F4056", "#223654", "#1A1A1A"]
