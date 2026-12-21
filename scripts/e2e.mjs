@@ -826,6 +826,27 @@ try {
 			),
 		'colors[] 缺少具名十色'
 	);
+	ok(
+		'每套配色 accent 为 primary 的 RGB 反色',
+		Array.isArray(themeData) &&
+			themeData.length > 0 &&
+			themeData.every((color) => {
+				const inverted =
+					'#' +
+					[0, 2, 4]
+						.map((i) =>
+							(255 - parseInt(color.primary.slice(i + 1, i + 3), 16))
+								.toString(16)
+								.padStart(2, '0')
+						)
+						.join('');
+				return (
+					/^#[0-9a-f]{6}$/i.test(color.accent || '') &&
+					color.accent.toLowerCase() === inverted
+				);
+			}),
+		'colors[] 的 accent 不是 primary 的 RGB 反色'
+	);
 	const collectMenuHrefs = (items) =>
 		items.flatMap((item) => {
 			if (Array.isArray(item.children)) {
@@ -1261,6 +1282,8 @@ try {
 			/--global-color-1/.test(adminBundle.text) &&
 			/--global-color-1:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
 			/--global-color-10:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
+			/--global-accent-color:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
+			/--global-accent-color/.test(themeModule.text) &&
 			/--global-selected-color/.test(themeModule.text) &&
 			/--global-tab-color/.test(themeModule.text) &&
 			/--global-header-color/.test(themeModule.text) &&
@@ -2314,6 +2337,7 @@ try {
 			/IFRAME_LEGACY_SURFACE_VARS/.test(themeSource) &&
 			!/IFRAME_BACKGROUND_VARS/.test(themeSource) &&
 			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
+			/IFRAME_ACCENT_VARS\s*=\s*\[[\s\S]*?'--global-accent-color'/.test(themeSource) &&
 			/legacySurfaceVars/.test(iframeSource) &&
 			/legacySurfaceVars\.indexOf\(name\)/.test(iframeSource),
 		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'

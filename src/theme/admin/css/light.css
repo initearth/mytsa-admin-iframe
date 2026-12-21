@@ -2,6 +2,7 @@
 :root {
 	/* 全局主题色 */
 	--global-selected-color: #24262f;
+	--global-accent-color: #050505;
 	--palette-bg: var(--global-selected-color);
 	--palette-fg: #ffffff;
 	--global-tab-color: #e8e9ed;

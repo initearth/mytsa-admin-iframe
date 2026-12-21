@@ -19,13 +19,14 @@
 
 配色方案决定后台外壳的侧栏、LOGO、顶栏、标签栏的背景、文字与主色，以及一组色阶。`header` / `logo` / `tabs` / `side` 四区均独立写全 `bg` / `text`，其中 `bg` 表示该区域背景色；`header` 另写 `hrefText` 表示顶栏链接文字色，缺省沿用 `header.text`；`side` 另写 `menuText` 表示左侧菜单文字色、`hrefText` 表示侧栏链接文字色，缺省时均沿用 `side.text`；`tabs` 另写 `checked` 表示选中标签文字色。四区均再分 `light` / `dark` 两组文字色，分别供亮色与暗色布局预设使用，避免亮底白字或暗底黑字：`header` 提供 `text` / `hrefText`，`logo` 提供 `text`，`tabs` 提供 `text` / `checked`，`side` 提供 `text` / `menuText` / `hrefText`；主色预设仍取区域本身的文字色。四区不再写 `primary`，主色取顶层 `primary`（旧版 `global.primary` / `global.selected` 兼容回退）。当前提供 9 组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「知予白」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
 
-色值参考 `src/theme/admin/css/light.css` 的“基础主题色”：知予白对应 gray，高级黑对应 black，拂晓蓝对应 lightblue，极客蓝对应 blue，极光绿对应 layuigreen，酱紫色对应 purple，火山红对应 red，日暮橙对应 orange，薄暮蓝对应 cyan。每套方案在顶层提供 `first` ~ `tenth` 十个具名色，依次取对应色阶族的第 1 ~ 10 档，运行时写入 `--global-color-1` ~ `--global-color-10`（`first` 对应 `-1`、`tenth` 对应 `-10`）；`primary` 仍是独立主色，不参与十色取值。旧版 `global.shades`（依次取对应色阶的 1/3/6/7 档与固定深灰 `#1A1A1A`）保留作兼容回退：未配置具名十色时仍按 `shades` 顺序写入。`tabs.text` / `tabs.checked` 按主色 RGB 的 0.5 / 0.7 透明度生成。
+色值参考 `src/theme/admin/css/light.css` 的“基础主题色”：知予白对应 gray，高级黑对应 black，拂晓蓝对应 lightblue，极客蓝对应 blue，极光绿对应 layuigreen，酱紫色对应 purple，火山红对应 red，日暮橙对应 orange，薄暮蓝对应 cyan。每套方案在顶层提供 `first` ~ `tenth` 十个具名色，依次取对应色阶族的第 1 ~ 10 档，运行时写入 `--global-color-1` ~ `--global-color-10`（`first` 对应 `-1`、`tenth` 对应 `-10`）；`primary` 仍是独立主色，不参与十色取值；顶层另提供 `accent`，取 `primary` 的 RGB 反色（每个通道 `255 - 原值`），写入 `--global-accent-color` 并随强调变量同步到 iframe。旧版 `global.shades`（依次取对应色阶的 1/3/6/7 档与固定深灰 `#1A1A1A`）保留作兼容回退：未配置具名十色时仍按 `shades` 顺序写入。`tabs.text` / `tabs.checked` 按主色 RGB 的 0.5 / 0.7 透明度生成。
 
 配色方案按使用区域分组：
 
 | 分组            | 字段                               | CSS 变量                                                                                                            | 说明                                                                    |
 | --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `global`        | `primary`                          | `--global-selected-color`                                                                                           | 统一主色（旧版 `global.selected` 兼容回退）                             |
+| 顶层            | `primary`                          | `--global-selected-color`                                                                                           | 统一主色（旧版 `global.selected` 兼容回退）                             |
+| 顶层            | `accent`                           | `--global-accent-color`                                                                                             | 强调色（primary 的 RGB 反色，随强调变量同步 iframe）                    |
 | `global`        | `bg` / `text`                      | 设置面板配色方案色块内联 `background` / `color`                                                                     | 色块背景与文字色（缺省取主色与白字）                                    |
 | 顶层            | `first` ~ `tenth`                  | `--global-color-1` ~ `10`                                                                                           | 具名十色（由浅到深，优先写入；`global.shades` 作兼容回退）              |
 | `global`        | `shades`                           | `--global-color-1` ~ `5`（回退）                                                                                    | 旧版色阶（由浅到深，仅未配置具名十色时生效）                            |
@@ -128,7 +129,7 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 **强调变量**（每次都同步）：
 
 - `--skin-alpha`（取 iframe 专用的 `--iframe-skin-alpha`）、`--tsa-side-border`、`--tsa-selected-text`
-- `--global-selected-color`、`--global-tab-color`、`--global-header-color`
+- `--global-selected-color`、`--global-accent-color`、`--global-tab-color`、`--global-header-color`
 - `--global-color-1` ~ `--global-color-10`
 
 ### 同步模式

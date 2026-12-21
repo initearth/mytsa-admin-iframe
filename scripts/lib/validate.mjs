@@ -230,6 +230,9 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		) {
 			errors.push(`${colorsPath} 的 colors[${index}] 的 shades 应为颜色字符串数组`);
 		}
+		if (typeof color.accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(color.accent)) {
+			errors.push(`${colorsPath} 的 colors[${index}] 的 accent 应为六位十六进制颜色`);
+		}
 		for (const field of TSA_SHADE_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field} 颜色配置`);

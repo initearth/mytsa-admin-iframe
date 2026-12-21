@@ -254,6 +254,7 @@ layui.define(
 					color.logoPrimary || color.logoSelected || color.primary || color.selected,
 				body: color.body,
 				primary: color.primary || color.selected,
+				accent: color.accent || '',
 				selected: color.selected || color.primary,
 				paletteBg: color.paletteBg || color.primary || color.selected,
 				paletteText: color.paletteText || '#FFFFFF',
@@ -357,6 +358,7 @@ layui.define(
 				logoSelected: c.logoPrimary,
 				body: c.body,
 				primary: c.primary,
+				accent: c.accent,
 				selected: c.primary,
 				paletteBg: c.paletteBg,
 				paletteText: c.paletteText,
@@ -398,6 +400,7 @@ layui.define(
 			'--tsa-side-border',
 			'--tsa-selected-text',
 			'--global-selected-color',
+			'--global-accent-color',
 			'--global-tab-color',
 			'--global-header-color',
 			'--global-color-1',
@@ -1120,6 +1123,9 @@ layui.define(
 			}
 			if (color.header) {
 				style.setProperty('--global-header-color', color.header);
+			}
+			if (color.accent) {
+				style.setProperty('--global-accent-color', color.accent);
 			}
 			// 具名十色优先写入 --global-color-1~10，旧配置仍按 shades 顺序回退
 			var shadeVars =

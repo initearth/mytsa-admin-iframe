@@ -234,6 +234,21 @@ describe('主题配置', () => {
 					`${color.id} 的 ${field} 不是六位色值`
 				);
 			}
+			assert.match(color.accent, /^#[0-9a-f]{6}$/i, `${color.id} 的 accent 不是六位色值`);
+			const inverted =
+				'#' +
+				[0, 2, 4]
+					.map((i) =>
+						(255 - parseInt(color.primary.slice(i + 1, i + 3), 16))
+							.toString(16)
+							.padStart(2, '0')
+					)
+					.join('');
+			assert.equal(
+				color.accent.toLowerCase(),
+				inverted,
+				`${color.id} 的 accent 不是 primary 的 RGB 反色`
+			);
 			for (const field of TSA_META_FIELDS) {
 				assert.ok(
 					typeof color[field] === 'string' && color[field],
