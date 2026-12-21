@@ -1456,20 +1456,30 @@ try {
 		'右侧主题面板浅灰底色、左侧阴影或透明度隔离不符合预期'
 	);
 	ok(
-		'右侧主题面板分组卡片化且标题文字取主色',
-		/\.layui-layer\.layer-anim-right \.mytsaone-color\{[^}]*border:1px solid var\(--tsa-side-border\)/.test(
+		'右侧面板隐藏缩放手柄与滚动条箭头',
+		/\.layui-layer\.layer-anim-right \.layui-layer-resize\{display:none\}/.test(
+			adminBundle.text
+		) && /::-webkit-scrollbar-button\{display:none\}/.test(adminBundle.text),
+		'右侧面板仍显示缩放手柄或滚动条箭头'
+	);
+	ok(
+		'右侧主题面板分组扁平化且标题文字取主色',
+		/\.layui-layer\.layer-anim-right \.mytsaone-color\{[^}]*border:0;border-radius:0;background-color:transparent;box-shadow:none\}/.test(
 			mytsaBundle.text
 		) &&
-			/\.layui-layer\.layer-anim-right \.theme-panel-header\+\.mytsaone-color\{margin-top:10px\}/.test(
+			/\.layui-layer\.layer-anim-right \.theme-panel-header\+\.mytsaone-color\{margin-top:12px\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.mytsaone-color\+\.mytsaone-color\{[^}]*border-top:1px solid var\(--tsa-side-border\)\}/.test(
 				mytsaBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{color:var\(--global-selected-color\)\}/.test(
 				adminBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{[^}]*font-size:14px/.test(
+			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{[^}]*font-size:13px[^}]*font-weight:300/.test(
 				mytsaBundle.text
 			),
-		'主题面板分组未卡片化、首个分组上边距不符或标题文字未取主色'
+		'主题面板未扁平化、首个分组上边距不符或标题文字未取主色'
 	);
 	ok(
 		'右侧主题面板滚动条不进入标题区域',
@@ -2080,7 +2090,7 @@ try {
 			/return isDarkTsa\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
 				themeSource
 			) &&
-			/String\(item\.value\) === String\(resolveLayoutValue\(item\.target, currentValue\)\)/.test(
+			/String\(item\.value\) ===[\s\S]{0,40}String\(resolveLayoutValue\(item\.target, currentValue\)\)/.test(
 				themeSource
 			) &&
 			/tabs = isDarkTsa\(\) \? 'dark' : 'primary'/.test(themeSource) &&
@@ -2410,8 +2420,10 @@ try {
 			/value === 'primary' \|\| value === TSA_LAYOUT_VALUE/.test(themeSource) &&
 			/target === 'tabs' && \(!value \|\| value === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
 			/function buildLayoutHtml\(\)/.test(themeSource) &&
-			/buildLayoutSection\('侧栏、顶栏、标签栏与 LOGO'/.test(themeSource) &&
-			!/buildLayoutSection\('标签栏'/.test(themeSource) &&
+			/buildLayoutSection\('界面布局'/.test(themeSource) &&
+			/\['side', 'header', 'tabs', 'logo'\]/.test(themeSource) &&
+			/side: '侧栏', header: '顶栏', tabs: '标签栏', logo: 'LOGO'/.test(themeSource) &&
+			/layout-group-title/.test(themeSource) &&
 			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏[\s\S]*亮色标签栏[\s\S]*暗色标签栏[\s\S]*主色标签栏[\s\S]*亮色 LOGO[\s\S]*暗色 LOGO[\s\S]*主色 LOGO/.test(
 				themeSource
 			) &&
@@ -2441,7 +2453,13 @@ try {
 		'布局预设与背景皮肤可见色块与配色方案同尺寸并保留 5px 选中留白',
 		/layout-swatch/.test(themeModule.text) &&
 			/<span class="skin-thumb skin-empty">无背景<\/span>/.test(themeModule.text) &&
-			/\.layui-layer\.layer-anim-right \.layout-preset-list,\.layui-layer\.layer-anim-right \.skin-content \.skin-list\{grid-template-columns:repeat\(3,1fr\);gap:10px\}/.test(
+			/\.layui-layer\.layer-anim-right \.layout-preset-list,\.layui-layer\.layer-anim-right \.skin-content \.skin-list\{[^}]*grid-template-columns:repeat\(3,1fr\)[^}]*gap:10px/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.layout-groups\{padding:6px 10px 0 16px\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.layout-preset-list li\{height:48px;padding:5px/.test(
 				mytsaBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.layout-swatch,\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb\{[^}]*position:relative[^}]*width:100%[^}]*height:100%[^}]*border-radius:3px[^}]*box-shadow:inset 0 0 0 1px var\(--tsa-side-border\)/.test(
@@ -2524,7 +2542,7 @@ try {
 			!/tsa-preview/.test(adminBundle.text) &&
 			!/tsa-group-title/.test(themeModule.text) &&
 			/function buildResetHtml\(\)/.test(themeSource) &&
-			/主题重置/.test(themeSource) &&
+			/theme-panel-footer/.test(themeSource) &&
 			/清除全部主题偏好并恢复默认/.test(themeSource) &&
 			/body\.on\(['"]click['"], ['"]\.reset-theme['"]/.test(themeSource) &&
 			/'theme-mode'/.test(themeSource) &&
@@ -2533,9 +2551,9 @@ try {
 			/'theme-iframe-vars'/.test(themeSource) &&
 			/'skin-mask-color'/.test(themeSource) &&
 			/window\.location\.reload\(\)/.test(themeSource) &&
-			/主题重置/.test(themeModule.text) &&
+			/theme-panel-footer/.test(themeModule.text) &&
 			/reset-theme/.test(themeModule.text) &&
-			/\.theme-reset \.reset-theme/.test(adminBundle.text),
+			/\.theme-panel-footer \.reset-theme/.test(adminBundle.text),
 		'主题重置入口缺失、位置不在末尾或清理键不完整'
 	);
 	ok(
@@ -2554,7 +2572,7 @@ try {
 			/\.skin-thumb\.skin-empty\{color:var\(--global-selected-color\)\}/.test(
 				mytsaBundle.text
 			) &&
-			/\.theme-reset \.reset-theme \.layui-icon-refresh-1\{[^}]*color:var\(--tsa-selected-text\)/.test(
+			/\.theme-panel-footer \.reset-theme \.layui-icon-refresh-1\{[^}]*color:var\(--tsa-selected-text\)/.test(
 				adminBundle.text
 			),
 		'主题面板色块文字、亮色预设对比度或重置图标颜色不符合预期'

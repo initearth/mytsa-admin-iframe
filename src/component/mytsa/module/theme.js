@@ -1232,12 +1232,9 @@ layui.define(
 
 		function buildResetHtml() {
 			return (
-				'<div class="mytsaone-color theme-reset">\n' +
-				'<div class="color-title">主题重置</div>\n' +
-				'<div class="theme-reset-row">\n' +
+				'<div class="theme-panel-footer">\n' +
 				'<span>清除全部主题偏好并恢复默认</span>\n' +
 				'<button type="button" class="layui-btn layui-btn-primary reset-theme" title="恢复默认设置"><i class="layui-icon layui-icon-refresh-1"></i></button>\n' +
-				'</div>\n' +
 				'</div>'
 			);
 		}
@@ -1587,16 +1584,14 @@ layui.define(
 			syncThemeColor(side);
 		}
 
-		function buildLayoutSection(title, list) {
+		function buildLayoutSection(title, groups) {
 			return (
 				'<div class="mytsaone-color layout-content">\n' +
 				'<div class="color-title">' +
 				title +
 				'</div>\n' +
-				'<div class="tsa-content palette-content">\n' +
-				'<ul class="layout-preset-list">' +
-				list +
-				'</ul>\n' +
+				'<div class="layout-groups">\n' +
+				groups +
 				'</div>\n' +
 				'</div>'
 			);
@@ -1608,33 +1603,50 @@ layui.define(
 			var tabs = store.get(LAYOUT_TABS_KEY) || TSA_LAYOUT_VALUE;
 			var logo = store.get(LAYOUT_LOGO_KEY) || TSA_LAYOUT_VALUE;
 			var items = getLayoutPresets();
-			var list = '';
-			$.each(items, function (i, item) {
+			var groupLabels = { side: '侧栏', header: '顶栏', tabs: '标签栏', logo: 'LOGO' };
+			var groups = '';
+			$.each(['side', 'header', 'tabs', 'logo'], function (i, target) {
 				var currentValue =
-					item.target === 'side'
+					target === 'side'
 						? side
-						: item.target === 'header'
+						: target === 'header'
 							? header
-							: item.target === 'logo'
+							: target === 'logo'
 								? logo
 								: tabs;
-				var active =
-					String(item.value) === String(resolveLayoutValue(item.target, currentValue));
-				var className = 'layout-preset-' + item.value + (active ? ' layui-this' : '');
-				list +=
-					'<li class="' +
-					className +
-					'" data-layout-target="' +
-					item.target +
-					'" data-layout-value="' +
-					item.value +
-					'">' +
-					'<span class="layout-swatch">' +
-					item.label +
-					'</span>' +
-					'</li>';
+				var list = '';
+				$.each(items, function (j, item) {
+					if (item.target !== target) {
+						return;
+					}
+					var active =
+						String(item.value) ===
+						String(resolveLayoutValue(item.target, currentValue));
+					var className = 'layout-preset-' + item.value + (active ? ' layui-this' : '');
+					list +=
+						'<li class="' +
+						className +
+						'" data-layout-target="' +
+						item.target +
+						'" data-layout-value="' +
+						item.value +
+						'">' +
+						'<span class="layout-swatch">' +
+						item.label +
+						'</span>' +
+						'</li>';
+				});
+				groups +=
+					'<div class="layout-group">\n' +
+					'<div class="layout-group-title">' +
+					groupLabels[target] +
+					'</div>\n' +
+					'<ul class="layout-preset-list">' +
+					list +
+					'</ul>\n' +
+					'</div>\n';
 			});
-			return buildLayoutSection('侧栏、顶栏、标签栏与 LOGO', list);
+			return buildLayoutSection('界面布局', groups);
 		}
 
 		function syncLayoutPresets() {

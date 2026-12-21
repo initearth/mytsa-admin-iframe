@@ -136,32 +136,38 @@
 	transform: scale(1.1);
 }
 
-/** 右侧主题面板：分组卡片化，拉开标题与内容的层级 */
+/** 右侧主题面板：扁平化分组，去掉卡片边框与底色，仅用细线分隔 */
 .layui-layer.layer-anim-right .mytsaone-color {
-	margin: 0 10px 12px;
-	padding: 2px 0 12px;
-	border: 1px solid var(--tsa-side-border);
-	border-radius: 8px;
-	background-color: var(--tsa-subtle-fill);
+	margin: 0;
+	padding: 0 0 16px;
+	border: 0;
+	border-radius: 0;
+	background-color: transparent;
+	box-shadow: none;
 }
 
 .layui-layer.layer-anim-right .theme-panel-header + .mytsaone-color {
-	margin-top: 10px;
+	margin-top: 12px;
 }
 
 .layui-layer.layer-anim-right .mytsaone-color + .mytsaone-color {
 	margin-top: 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--tsa-side-border);
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .color-title {
-	padding: 14px 14px 10px 16px;
-	font-size: 14px;
+	padding: 14px 16px 10px 18px;
+	font-size: 13px;
+	font-weight: 300;
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .color-title:before {
-	left: 9px;
+	left: 11px;
 	top: 17px;
+	width: 3px;
 	height: 14px;
+	border-radius: 2px;
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .tsa-content,
@@ -174,11 +180,32 @@
 	margin-top: 12px;
 }
 
+.layui-layer.layer-anim-right .layout-groups {
+	padding: 6px 10px 0 16px;
+}
+
+.layui-layer.layer-anim-right .layout-group + .layout-group {
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px dashed var(--tsa-side-border);
+}
+
+.layui-layer.layer-anim-right .layout-group-title {
+	margin-bottom: 8px;
+	color: var(--tsa-side-text);
+	font-size: 12px;
+	opacity: 0.7;
+}
+
 /** 布局预设与背景皮肤可见色块复用配色方案尺寸与外描边 */
 .layui-layer.layer-anim-right .layout-preset-list,
 .layui-layer.layer-anim-right .skin-content .skin-list {
+	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 .layui-layer.layer-anim-right .layout-preset-list li,
@@ -187,6 +214,8 @@
 }
 
 .layui-layer.layer-anim-right .layout-preset-list li {
+	height: 48px;
+	padding: 5px;
 	box-shadow: none;
 }
 
