@@ -201,7 +201,6 @@
 	width: 100%;
 	height: 100%;
 	border-radius: 3px;
-	box-shadow: inset 0 0 0 1px var(--tsa-side-border);
 	font-size: 12px;
 	line-height: 1;
 	white-space: nowrap;
@@ -268,17 +267,20 @@
 	height: 48px;
 	border: 0;
 	line-height: normal;
-	overflow: visible;
+	overflow: hidden;
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-thumb {
+	box-sizing: border-box;
+	border: 1px solid var(--tsa-side-border);
+	background-clip: padding-box;
 	background-size: cover;
 	background-position: center;
+	overflow: hidden;
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-list li.layui-this .skin-thumb {
-	outline: 1px solid var(--global-selected-color);
-	outline-offset: 2px;
+	border-color: var(--global-selected-color);
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-list li.layui-this .skin-thumb:after {
