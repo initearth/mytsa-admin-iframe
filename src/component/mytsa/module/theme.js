@@ -75,8 +75,10 @@ layui.define(
 			return result;
 		}
 
-		var DEFAULT_SIDE = '#23292E';
-		var DEFAULT_HEADER = '#FAFAFA';
+		// 兜底数据地址与默认区域色：默认色在加载 colors.fallback.json 后填充
+		var COLOR_FALLBACK_URL = 'api/colors.fallback.json';
+		var areaDefaults = { side: '', header: '' };
+
 		// 配色纯函数由 themeColor 模块提供，这里保留同名引用减少调用处改动
 		var isLightColor = themeColor.isLightColor,
 			getReadableTextColor = themeColor.getReadableTextColor,
@@ -84,23 +86,6 @@ layui.define(
 			withAlpha = themeColor.withAlpha,
 			getContrastText = themeColor.getContrastText,
 			isDarkHeaderText = themeColor.isDarkHeaderText;
-		var COLOR_FALLBACK = [
-			{
-				id: '0',
-				label: '高级黑',
-				side: '#2F363C',
-				selected: '#2F363C',
-				logo: '#18293C',
-				logoBg: '#18293C',
-				logoText: 'rgba(255, 255, 255, 0.7)',
-				header: '#2F363C',
-				headerText: 'rgba(255, 255, 255, 0.7)',
-				headerHrefText: 'rgba(255, 255, 255, 0.7)',
-				tab: '#FAFAFA',
-				body: 'rgba(255, 255, 255, 0.7)',
-				shades: ['#FAFAFA', '#AAAAAA', '#2F363C', '#18293C', '#1A1A1A'],
-			},
-		];
 
 		// 将分组配置展开为运行时字段，同时兼容旧版扁平配置。
 		function expandColor(color) {
@@ -164,9 +149,9 @@ layui.define(
 
 		// 归一化一套配色方案（colors 每项即完整六位置配色）
 		function normalizeColor(color) {
-			color = expandColor(color);
-			var side = color.side || color.base || DEFAULT_SIDE;
-			var header = color.header || DEFAULT_HEADER;
+			color = expandColor(color) || {};
+			var side = color.side || color.base || areaDefaults.side;
+			var header = color.header || areaDefaults.header;
 			return {
 				id: color.id,
 				label: color.label,
@@ -207,11 +192,9 @@ layui.define(
 
 		function getColorById(id) {
 			var colors = getColorList();
+			var defaultColor = config && config.theme && config.theme.defaultColor;
 			return (
-				getItemById(colors, id) ||
-				getItemById(colors, config.theme.defaultColor) ||
-				colors[0] ||
-				COLOR_FALLBACK[0]
+				getItemById(colors, id) || getItemById(colors, defaultColor) || colors[0] || null
 			);
 		}
 
@@ -238,7 +221,7 @@ layui.define(
 		}
 
 		function resolveColor(option) {
-			var fallback = getColorById(option.theme.defaultColor) || COLOR_FALLBACK[0];
+			var fallback = getColorById(option.theme.defaultColor);
 			var byId = getItemById(getColorList(), store.get('theme-color'));
 			return byId || getStoredColor() || fallback;
 		}
@@ -598,7 +581,9 @@ layui.define(
 					.done(function (data) {
 						resolve(accept(data));
 					})
-					.fail(fallback);
+					.fail(function () {
+						resolve(fallback());
+					});
 			});
 		}
 
@@ -606,10 +591,33 @@ layui.define(
 			return loadJsonData(source, fallback, Array.isArray, Array.isArray);
 		}
 
+		var colorFallbackPromise = null;
+
+		function loadColorFallback() {
+			if (!colorFallbackPromise) {
+				colorFallbackPromise = loadJsonData(
+					{ data: COLOR_FALLBACK_URL, method: 'GET' },
+					function () {
+						return { defaults: {}, colors: [] };
+					},
+					function (data) {
+						return data && Array.isArray(data.colors);
+					},
+					function (data) {
+						return data && typeof data === 'object';
+					}
+				).then(function (data) {
+					var defaults = (data && data.defaults) || {};
+					areaDefaults.side = defaults.side || areaDefaults.side;
+					areaDefaults.header = defaults.header || areaDefaults.header;
+					return data && Array.isArray(data.colors) ? data.colors : [];
+				});
+			}
+			return colorFallbackPromise;
+		}
+
 		function loadColors(source) {
-			return loadDataList(source, function () {
-				return COLOR_FALLBACK.slice();
-			});
+			return loadDataList(source, loadColorFallback);
 		}
 
 		function loadSkins(source) {
@@ -782,9 +790,9 @@ layui.define(
 			});
 		}
 
-		// 三类主题数据统一从 theme.colors / theme.layouts / theme.skins 读取，
+		// 主题数据统一从 theme.colors / theme.layouts / theme.skins 读取，默认区域色取兜底配置的 defaults，
 		// 旧配置中的顶层 colors 仍作为兼容入口。
-		var THEME_SOURCE_KEYS = ['colors', 'layouts', 'skins'];
+		var THEME_SOURCE_KEYS = ['colors', 'layouts', 'skins', 'defaults'];
 
 		function resolveThemeSource(option, key) {
 			var theme = option && option.theme;
@@ -801,6 +809,7 @@ layui.define(
 			colors: loadColors,
 			layouts: loadLayouts,
 			skins: loadSkins,
+			defaults: loadColorFallback,
 		};
 
 		function loadThemeData(option) {
@@ -813,6 +822,7 @@ layui.define(
 					colors: results[0],
 					layouts: results[1],
 					skins: results[2],
+					defaults: results[3],
 				};
 			});
 		}
@@ -969,8 +979,8 @@ layui.define(
 		}
 
 		function applyScheme(scheme) {
-			var side = scheme.side || DEFAULT_SIDE;
-			var header = scheme.header || DEFAULT_HEADER;
+			var side = scheme.side || areaDefaults.side;
+			var header = scheme.header || areaDefaults.header;
 			// 标签栏底色与文字色均取当前配色方案的 tabs 配置
 			var darkTab = isDarkScheme();
 			var tab = scheme.tab || (darkTab ? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR);
@@ -1143,7 +1153,7 @@ layui.define(
 				base.primary ||
 				base.selected ||
 				computed.getPropertyValue('--global-selected-color').trim() ||
-				DEFAULT_HEADER;
+				areaDefaults.header;
 			var colorKey = field || 'bg';
 			if (!field && target === 'tabs' && (!value || value === SCHEME_LAYOUT_VALUE)) {
 				return isDarkScheme() ? DARK_LAYOUT_COLOR : current.tab || LIGHT_LAYOUT_COLOR;
@@ -1152,6 +1162,10 @@ layui.define(
 			var color = preset && preset[colorKey];
 			if (!color && colorKey === 'bg' && preset) {
 				color = preset.color;
+			}
+			// layouts.json 使用 tsa-* token，运行时沿用原有 scheme-* 解析链路
+			if (color && color.indexOf('tsa-') === 0) {
+				color = 'scheme-' + color.slice(4);
 			}
 			if (color === 'scheme-tabs') {
 				return current.tab || LIGHT_LAYOUT_COLOR;
@@ -1283,7 +1297,7 @@ layui.define(
 			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
 			var tabActiveText = current.tabChecked || tabText;
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
-			var contentText = getContrastText(current.tab || DEFAULT_HEADER, shades);
+			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-logo', logo);
 			style.setProperty('--scheme-logo-text', logoText);

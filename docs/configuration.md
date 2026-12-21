@@ -1,6 +1,6 @@
 # 配置说明
 
-站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏、标签栏与 LOGO预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
+站点、菜单、标签页、主题与皮肤配置集中在 `src/api/mytsa.config.json`，菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，兜底配色与默认区域色位于 `src/api/colors.fallback.json`，侧栏、顶栏、标签栏与 LOGO预设位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`。
 
 ## mytsa.config.json 顶层字段
 
@@ -99,8 +99,8 @@
 			"value": "light",
 			"label": "亮色侧栏",
 			"bg": "#FAFAFA",
-			"text": "scheme-side-text",
-			"skinBg": "scheme-side-skinBg"
+			"text": "tsa-side-text",
+			"skinBg": "tsa-side-skinBg"
 		}
 	],
 	"header": [
@@ -108,26 +108,26 @@
 			"value": "dark",
 			"label": "暗色顶栏",
 			"bg": "#17171A",
-			"text": "scheme-header-text",
-			"skinBg": "scheme-header-skinBg"
+			"text": "tsa-header-text",
+			"skinBg": "tsa-header-skinBg"
 		}
 	],
 	"tabs": [
 		{
 			"value": "primary",
 			"label": "主色标签栏",
-			"bg": "scheme-tabs",
-			"text": "scheme-tabs-text",
-			"skinBg": "scheme-tabs-skinBg"
+			"bg": "tsa-tabs",
+			"text": "tsa-tabs-text",
+			"skinBg": "tsa-tabs-skinBg"
 		}
 	],
 	"logo": [
 		{
 			"value": "primary",
 			"label": "主色 LOGO",
-			"bg": "scheme-logo",
-			"text": "scheme-logo-text",
-			"skinBg": "scheme-logo-skinBg"
+			"bg": "tsa-logo",
+			"text": "tsa-logo-text",
+			"skinBg": "tsa-logo-skinBg"
 		}
 	]
 }
@@ -135,15 +135,15 @@
 
 每项字段与 `colors.json` 的区域字段命名对齐，作用区域由所在分组键提供，不再重复写 `target`：
 
-| 字段       | 类型     | 说明                                                                                                                                                     |
-| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                   |
-| `label`    | `string` | 设置面板显示名称                                                                                                                                         |
-| `bg`       | `string` | 实际底色；主色预设统一使用 `scheme-side` / `scheme-header` / `scheme-tabs` / `scheme-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                 |
-| `text`     | `string` | 文字色，取对应区域的 `scheme-{area}-text` token，缺省按背景对比度计算                                                                                    |
-| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用，固定取 `scheme-menu-text`，解析到 `colors.json` 的 `side.menuText`                                                   |
-| `hrefText` | `string` | 链接文字色：`side` 预设取 `scheme-href-text`，`header` 预设取 `scheme-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `header.hrefText` |
-| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `scheme-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                             |
+| 字段       | 类型     | 说明                                                                                                                                               |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                             |
+| `label`    | `string` | 设置面板显示名称                                                                                                                                   |
+| `bg`       | `string` | 实际底色；主色预设统一使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                       |
+| `text`     | `string` | 文字色，取对应区域的 `tsa-{area}-text` token，缺省按背景对比度计算                                                                                 |
+| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用，固定取 `tsa-menu-text`，解析到 `colors.json` 的 `side.menuText`                                                |
+| `hrefText` | `string` | 链接文字色：`side` 预设取 `tsa-href-text`，`header` 预设取 `tsa-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `header.hrefText` |
+| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `tsa-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                          |
 
 `logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--scheme-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
 
@@ -188,7 +188,7 @@
 | `data`   | `string` | `api/colors.json` | 配色数据源 URL |
 | `method` | `string` | `GET`             | 请求方法       |
 
-配色加载优先使用请求模块（`layui.request`），未引入请求模块时回退到 `jQuery.ajax`；数据源加载失败时回退内置默认配色。旧配置中的顶层 `colors` 仍可加载，但新配置统一放在 `theme.colors`。
+配色加载优先使用请求模块（`layui.request`），未引入请求模块时回退到 `jQuery.ajax`；数据源加载失败时回退 `api/colors.fallback.json`，默认侧栏色与顶栏色同样取自该文件的 `defaults`。旧配置中的顶层 `colors` 仍可加载，但新配置统一放在 `theme.colors`。
 
 ### colors.json 数据结构
 

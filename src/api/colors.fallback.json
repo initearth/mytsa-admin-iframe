@@ -1,0 +1,44 @@
+{
+	"defaults": {
+		"side": "#23292E",
+		"header": "#FAFAFA"
+	},
+	"colors": [
+		{
+			"id": "0",
+			"label": "高级黑",
+			"global": {
+				"primary": "#2F363C",
+				"shades": ["#FAFAFA", "#AAAAAA", "#2F363C", "#18293C", "#1A1A1A"]
+			},
+			"header": {
+				"bg": "#2F363C",
+				"text": "rgba(255, 255, 255, 0.7)",
+				"hrefText": "rgba(255, 255, 255, 0.7)",
+				"skinBg": "rgba(255, 255, 255, 0.4)"
+			},
+			"logo": {
+				"bg": "#18293C",
+				"text": "rgba(255, 255, 255, 0.7)",
+				"skinBg": "rgba(255, 255, 255, 0.4)"
+			},
+			"tabs": {
+				"bg": "#FAFAFA",
+				"text": "rgba(47, 54, 60, 0.5)",
+				"checked": "rgba(47, 54, 60, 0.7)",
+				"skinBg": "rgba(47, 54, 60, 0.4)"
+			},
+			"side": {
+				"bg": "#2F363C",
+				"text": "rgba(255, 255, 255, 0.7)",
+				"menuText": "rgba(255, 255, 255, 0.7)",
+				"hrefText": "rgba(255, 255, 255, 0.7)",
+				"skinBg": "rgba(255, 255, 255, 0.4)"
+			},
+			"body": {
+				"bg": "rgba(255, 255, 255, 0.7)",
+				"cardBg": "rgba(255, 255, 255, 0.8)"
+			}
+		}
+	]
+}

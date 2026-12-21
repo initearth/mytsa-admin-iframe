@@ -4,28 +4,28 @@
 			"value": "light",
 			"label": "亮色侧栏",
 			"bg": "#FAFAFA",
-			"text": "scheme-side-text",
-			"menuText": "scheme-menu-text",
-			"hrefText": "scheme-href-text",
-			"skinBg": "scheme-side-skinBg"
+			"text": "tsa-side-text",
+			"menuText": "tsa-menu-text",
+			"hrefText": "tsa-href-text",
+			"skinBg": "tsa-side-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色侧栏",
 			"bg": "#17171A",
-			"text": "scheme-side-text",
-			"menuText": "scheme-menu-text",
-			"hrefText": "scheme-href-text",
-			"skinBg": "scheme-side-skinBg"
+			"text": "tsa-side-text",
+			"menuText": "tsa-menu-text",
+			"hrefText": "tsa-href-text",
+			"skinBg": "tsa-side-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色侧栏",
-			"bg": "scheme-side",
-			"text": "scheme-side-text",
-			"menuText": "scheme-menu-text",
-			"hrefText": "scheme-href-text",
-			"skinBg": "scheme-side-skinBg"
+			"bg": "tsa-side",
+			"text": "tsa-side-text",
+			"menuText": "tsa-menu-text",
+			"hrefText": "tsa-href-text",
+			"skinBg": "tsa-side-skinBg"
 		}
 	],
 	"header": [
@@ -33,25 +33,25 @@
 			"value": "light",
 			"label": "亮色顶栏",
 			"bg": "#FAFAFA",
-			"text": "scheme-header-text",
-			"hrefText": "scheme-header-href-text",
-			"skinBg": "scheme-header-skinBg"
+			"text": "tsa-header-text",
+			"hrefText": "tsa-header-href-text",
+			"skinBg": "tsa-header-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
 			"bg": "#17171A",
-			"text": "scheme-header-text",
-			"hrefText": "scheme-header-href-text",
-			"skinBg": "scheme-header-skinBg"
+			"text": "tsa-header-text",
+			"hrefText": "tsa-header-href-text",
+			"skinBg": "tsa-header-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色顶栏",
-			"bg": "scheme-header",
-			"text": "scheme-header-text",
-			"hrefText": "scheme-header-href-text",
-			"skinBg": "scheme-header-skinBg"
+			"bg": "tsa-header",
+			"text": "tsa-header-text",
+			"hrefText": "tsa-header-href-text",
+			"skinBg": "tsa-header-skinBg"
 		}
 	],
 	"tabs": [
@@ -59,22 +59,22 @@
 			"value": "light",
 			"label": "亮色标签栏",
 			"bg": "#FAFAFA",
-			"text": "scheme-tabs-text",
-			"skinBg": "scheme-tabs-skinBg"
+			"text": "tsa-tabs-text",
+			"skinBg": "tsa-tabs-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
 			"bg": "#17171A",
-			"text": "scheme-tabs-text",
-			"skinBg": "scheme-tabs-skinBg"
+			"text": "tsa-tabs-text",
+			"skinBg": "tsa-tabs-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色标签栏",
-			"bg": "scheme-tabs",
-			"text": "scheme-tabs-text",
-			"skinBg": "scheme-tabs-skinBg"
+			"bg": "tsa-tabs",
+			"text": "tsa-tabs-text",
+			"skinBg": "tsa-tabs-skinBg"
 		}
 	],
 	"logo": [
@@ -82,22 +82,22 @@
 			"value": "light",
 			"label": "亮色 LOGO",
 			"bg": "#FAFAFA",
-			"text": "scheme-logo-text",
-			"skinBg": "scheme-logo-skinBg"
+			"text": "tsa-logo-text",
+			"skinBg": "tsa-logo-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色 LOGO",
 			"bg": "#17171A",
-			"text": "scheme-logo-text",
-			"skinBg": "scheme-logo-skinBg"
+			"text": "tsa-logo-text",
+			"skinBg": "tsa-logo-skinBg"
 		},
 		{
 			"value": "primary",
 			"label": "主色 LOGO",
-			"bg": "scheme-logo",
-			"text": "scheme-logo-text",
-			"skinBg": "scheme-logo-skinBg"
+			"bg": "tsa-logo",
+			"text": "tsa-logo-text",
+			"skinBg": "tsa-logo-skinBg"
 		}
 	]
 }

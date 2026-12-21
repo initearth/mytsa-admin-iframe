@@ -252,12 +252,8 @@ describe('主题配置', () => {
 
 		const layouts = await readJson(resolveThemeSource(config, 'layouts').data);
 		const primaryTabs = layouts.tabs.find((item) => item.value === 'primary');
-		assert.equal(primaryTabs.bg, 'scheme-tabs', '主色标签栏预设未沿用配色方案 tabs.bg');
-		assert.equal(
-			primaryTabs.text,
-			'scheme-tabs-text',
-			'主色标签栏预设未沿用配色方案 tabs.text'
-		);
+		assert.equal(primaryTabs.bg, 'tsa-tabs', '主色标签栏预设未沿用配色方案 tabs.bg');
+		assert.equal(primaryTabs.text, 'tsa-tabs-text', '主色标签栏预设未沿用配色方案 tabs.text');
 		assert.ok(
 			Object.values(layouts).every((items) =>
 				items.every((item) => !('target' in item) && item.bg && item.text && item.skinBg)
@@ -265,21 +261,21 @@ describe('主题配置', () => {
 			'布局预设应写全 bg/text/skinBg，不重复写 target'
 		);
 		assert.ok(
-			layouts.side.every((item) => item.menuText === 'scheme-menu-text'),
+			layouts.side.every((item) => item.menuText === 'tsa-menu-text'),
 			'侧栏预设应写 menuText token'
 		);
 		assert.ok(
-			layouts.side.every((item) => item.hrefText === 'scheme-href-text'),
+			layouts.side.every((item) => item.hrefText === 'tsa-href-text'),
 			'侧栏预设应写 hrefText token'
 		);
 		assert.ok(
-			layouts.header.every((item) => item.hrefText === 'scheme-header-href-text'),
+			layouts.header.every((item) => item.hrefText === 'tsa-header-href-text'),
 			'顶栏预设应写 hrefText token'
 		);
 		assert.equal(
 			layouts.side.find((item) => item.value === 'primary').bg,
-			'scheme-side',
-			'主色侧栏预设未使用 scheme-side token'
+			'tsa-side',
+			'主色侧栏预设未使用 tsa-side token'
 		);
 
 		for (const color of colors) {
@@ -312,6 +308,28 @@ describe('主题配置', () => {
 			shades: [],
 		};
 		assert.strictEqual(expandColor(legacy), legacy, '旧扁平配置应原样返回');
+	});
+
+	it('兜底配色与默认方案一致', async () => {
+		const config = await readJson('api/mytsa.config.json');
+		const colors = await readJson(resolveThemeSource(config, 'colors').data);
+		const fallback = await readJson('api/colors.fallback.json');
+
+		assert.deepStrictEqual(
+			fallback.colors,
+			[colors[0]],
+			'兜底配色应与 colors.json 默认方案一致'
+		);
+		assert.equal(fallback.defaults.side, '#23292E', '默认侧栏色应写入兜底配置');
+		assert.equal(fallback.defaults.header, '#FAFAFA', '默认顶栏色应写入兜底配置');
+		const errors = [];
+		validateColorList(
+			fallback.colors,
+			'api/colors.fallback.json',
+			errors,
+			config.theme.defaultColor
+		);
+		assert.deepStrictEqual(errors, [], `兜底配色校验失败：${errors.join('；')}`);
 	});
 
 	it('主色统一来自 global.primary', async () => {

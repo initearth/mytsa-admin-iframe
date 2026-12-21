@@ -69,6 +69,7 @@ MyTSA
 │   │   ├── mytsa.config.json       # 站点、菜单、主题、配色与皮肤配置
 │   │   ├── menu.json               # 菜单数据
 │   │   ├── colors.json             # 配色方案数据
+│   │   ├── colors.fallback.json    # 配色兜底方案与默认区域色
 │   │   ├── layouts.json            # 侧栏、顶栏、标签栏与 LOGO布局预设
 │   │   ├── skins.json              # 背景皮肤清单
 │   │   ├── chinese-colors.json     # 中国传统色数据
@@ -127,7 +128,7 @@ MyTSA
 | `theme.skins`        | 皮肤数据源配置，指向 `src/api/skins.json`                            |
 | `other`              | 首屏等待时间与站点链接                                               |
 
-菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，侧栏、顶栏、标签栏与 LOGO预设统一位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`theme.colors.data`、`theme.layouts.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。旧的顶层 `colors.data` 仍兼容，但新配置统一使用 `theme.colors.data`。
+菜单数据位于 `src/api/menu.json`，配色方案位于 `src/api/colors.json`，兜底配色与默认区域色位于 `src/api/colors.fallback.json`，侧栏、顶栏、标签栏与 LOGO预设统一位于 `src/api/layouts.json`，皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 中的 `menu.data`、`theme.colors.data`、`theme.layouts.data` 与 `theme.skins.data` 引用；修改后重新构建即可生效。旧的顶层 `colors.data` 仍兼容，但新配置统一使用 `theme.colors.data`。
 
 ### 配色方案
 

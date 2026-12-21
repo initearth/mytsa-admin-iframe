@@ -559,6 +559,12 @@ try {
 	const configData = parseJson('mytsa.config.json', config.text);
 	const themeResponse = await request(base, '/api/colors.json');
 	ok('api/colors.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
+	const fallbackResponse = await request(base, '/api/colors.fallback.json');
+	ok(
+		'api/colors.fallback.json 可访问',
+		fallbackResponse.status === 200,
+		`HTTP ${fallbackResponse.status}`
+	);
 	const skinsResponse = await request(base, '/api/skins.json');
 	ok('api/skins.json 可访问', skinsResponse.status === 200, `HTTP ${skinsResponse.status}`);
 	const skinData = parseJson('api/skins.json', skinsResponse.text);
@@ -595,7 +601,18 @@ try {
 		'皮肤数据缺少 id/label/src、四区 opacity 或 rgba 蒙层'
 	);
 	const rawThemeData = parseJson('api/colors.json', themeResponse.text);
+	const fallbackData = parseJson('api/colors.fallback.json', fallbackResponse.text);
 	const themeData = Array.isArray(rawThemeData) ? rawThemeData.map(expandColor) : rawThemeData;
+	ok(
+		'兜底配色与默认方案一致',
+		fallbackData &&
+			Array.isArray(fallbackData.colors) &&
+			fallbackData.colors.length === 1 &&
+			JSON.stringify(fallbackData.colors) === JSON.stringify([rawThemeData[0]]) &&
+			fallbackData.defaults?.side === '#23292E' &&
+			fallbackData.defaults?.header === '#FAFAFA',
+		'兜底配色或默认区域色与配置不一致'
+	);
 	ok(
 		'api/colors.json 是非空数组',
 		Boolean(Array.isArray(themeData) && themeData.length > 0),
@@ -1126,6 +1143,13 @@ try {
 		'页面标签容器、内容区或加载遮罩结构不符合预期'
 	);
 	const themeModule = await request(base, '/component/mytsa/module/theme.js');
+	ok(
+		'主题模块不再内置兜底配色与默认区域色',
+		!/COLOR_FALLBACK\s*=\s*\[/.test(themeModule.text) &&
+			!/#23292E/.test(themeModule.text) &&
+			/api\/colors\.fallback\.json/.test(themeModule.text),
+		'theme.js 仍写死兜底配色/默认区域色或未引用独立 JSON'
+	);
 	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
 	const panelSource = await readFile(resolve(root, 'src', 'panel.html'), 'utf8');
 	const adminLightCss = await readFile(
@@ -1777,12 +1801,12 @@ try {
 							item.skinBg
 					)
 			) &&
-			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'scheme-side' &&
-			layoutData.header?.find((item) => item.value === 'primary')?.bg === 'scheme-header' &&
-			layoutData.logo?.find((item) => item.value === 'primary')?.bg === 'scheme-logo' &&
-			layoutData.side?.every((item) => item.menuText === 'scheme-menu-text') &&
-			layoutData.side?.every((item) => item.hrefText === 'scheme-href-text') &&
-			layoutData.header?.every((item) => item.hrefText === 'scheme-header-href-text') &&
+			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'tsa-side' &&
+			layoutData.header?.find((item) => item.value === 'primary')?.bg === 'tsa-header' &&
+			layoutData.logo?.find((item) => item.value === 'primary')?.bg === 'tsa-logo' &&
+			layoutData.side?.every((item) => item.menuText === 'tsa-menu-text') &&
+			layoutData.side?.every((item) => item.hrefText === 'tsa-href-text') &&
+			layoutData.header?.every((item) => item.hrefText === 'tsa-header-href-text') &&
 			['side', 'header', 'tabs', 'logo'].every(
 				(name) =>
 					layoutData[name].find((item) => item.value === 'light')?.bg === '#FAFAFA' &&
@@ -1801,6 +1825,8 @@ try {
 			/LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
 			/LAYOUT_TARGETS = \['side', 'header', 'tabs', 'logo'\]/.test(themeSource) &&
 			/colorKey = field \|\| 'bg'/.test(themeSource) &&
+			/color && color\.indexOf\('tsa-'\) === 0/.test(themeSource) &&
+			/'scheme-' \+ color\.slice\(4\)/.test(themeSource) &&
 			/color === 'scheme-menu-text'/.test(themeSource) &&
 			/color === 'scheme-href-text'/.test(themeSource) &&
 			/color === 'scheme-header-href-text'/.test(themeSource) &&
@@ -1815,9 +1841,7 @@ try {
 		'主色标签栏预设取配色方案 tabs 配置',
 		layoutData.tabs?.some(
 			(item) =>
-				item.value === 'primary' &&
-				item.bg === 'scheme-tabs' &&
-				item.text === 'scheme-tabs-text'
+				item.value === 'primary' && item.bg === 'tsa-tabs' && item.text === 'tsa-tabs-text'
 		) &&
 			/bg: 'scheme-tabs'/.test(themeSource) &&
 			/text: 'scheme-tabs-text'/.test(themeSource) &&
