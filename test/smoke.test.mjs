@@ -23,6 +23,21 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const src = resolve(__dirname, '..', 'src');
 const COLOR_PATTERN = /^(?:#[0-9a-f]{3,8}|rgba?\([^)]+\))$/i;
 
+function colorBrightness(value) {
+	const rgba = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+	if (rgba) {
+		return (Number(rgba[1]) + Number(rgba[2]) + Number(rgba[3])) / 3;
+	}
+	const hex = value.replace('#', '');
+	const full = hex.length === 3 ? hex.replace(/./g, (char) => char + char) : hex;
+	return (
+		(parseInt(full.slice(0, 2), 16) +
+			parseInt(full.slice(2, 4), 16) +
+			parseInt(full.slice(4, 6), 16)) /
+		3
+	);
+}
+
 async function readJson(relPath) {
 	return JSON.parse(await readFile(join(src, relPath), 'utf8'));
 }
@@ -230,6 +245,12 @@ describe('主题配置', () => {
 		assert.equal(flat.sideText, grouped.side.text);
 		assert.equal(flat.menuText, grouped.side.menuText);
 		assert.equal(flat.hrefText, grouped.side.hrefText);
+		assert.equal(flat.sideLightText, grouped.side.light.text);
+		assert.equal(flat.sideLightMenuText, grouped.side.light.menuText);
+		assert.equal(flat.sideLightHrefText, grouped.side.light.hrefText);
+		assert.equal(flat.sideDarkText, grouped.side.dark.text);
+		assert.equal(flat.sideDarkMenuText, grouped.side.dark.menuText);
+		assert.equal(flat.sideDarkHrefText, grouped.side.dark.hrefText);
 		assert.equal(flat.primary, grouped.global.primary);
 		assert.equal(flat.selected, grouped.global.primary);
 		assert.equal(flat.sidePrimary, grouped.global.primary);
@@ -265,13 +286,40 @@ describe('主题配置', () => {
 			),
 			'布局预设应写全 bg/text/skinBg，不重复写 target'
 		);
-		assert.ok(
-			layouts.side.every((item) => item.menuText === 'tsa-side-menu-text'),
-			'侧栏预设应写 menuText token'
+		const lightSide = layouts.side.find((item) => item.value === 'light');
+		const darkSide = layouts.side.find((item) => item.value === 'dark');
+		const primarySide = layouts.side.find((item) => item.value === 'primary');
+		assert.equal(lightSide.text, 'tsa-side-light-text', '亮色侧栏未取亮色文字 token');
+		assert.equal(
+			lightSide.menuText,
+			'tsa-side-light-menu-text',
+			'亮色侧栏未取亮色菜单文字 token'
 		);
-		assert.ok(
-			layouts.side.every((item) => item.hrefText === 'tsa-side-href-text'),
-			'侧栏预设应写 hrefText token'
+		assert.equal(
+			lightSide.hrefText,
+			'tsa-side-light-href-text',
+			'亮色侧栏未取亮色链接文字 token'
+		);
+		assert.equal(darkSide.text, 'tsa-side-dark-text', '暗色侧栏未取暗色文字 token');
+		assert.equal(
+			darkSide.menuText,
+			'tsa-side-dark-menu-text',
+			'暗色侧栏未取暗色菜单文字 token'
+		);
+		assert.equal(
+			darkSide.hrefText,
+			'tsa-side-dark-href-text',
+			'暗色侧栏未取暗色链接文字 token'
+		);
+		assert.equal(
+			primarySide.menuText,
+			'tsa-side-menu-text',
+			'主色侧栏未沿用当前方案 menuText token'
+		);
+		assert.equal(
+			primarySide.hrefText,
+			'tsa-side-href-text',
+			'主色侧栏未沿用当前方案 hrefText token'
 		);
 		assert.ok(
 			layouts.header.every((item) => item.hrefText === 'tsa-header-href-text'),
@@ -298,6 +346,23 @@ describe('主题配置', () => {
 				color.tabs.checked,
 				COLOR_PATTERN,
 				`${color.id} 的 tabs.checked 不是颜色值`
+			);
+			for (const variant of ['light', 'dark']) {
+				for (const field of ['text', 'menuText', 'hrefText']) {
+					assert.match(
+						color.side[variant][field],
+						COLOR_PATTERN,
+						`${color.id} 的 side.${variant}.${field} 不是颜色值`
+					);
+				}
+			}
+			assert.ok(
+				colorBrightness(color.side.light.text) < 160,
+				`${color.id} 的 side.light 文字色应为深色，避免亮底白字`
+			);
+			assert.ok(
+				colorBrightness(color.side.dark.text) > 160,
+				`${color.id} 的 side.dark 文字色应为浅色，避免暗底黑字`
 			);
 		}
 

@@ -99,6 +99,8 @@ layui.define(
 			var header = color.header || {};
 			var tabs = color.tabs || {};
 			var side = color.side || {};
+			var sideLight = side.light || {};
+			var sideDark = side.dark || {};
 			var body = color.body || {};
 			var logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
 			var legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
@@ -109,6 +111,13 @@ layui.define(
 				sideText: side.text || color.sideText || '',
 				menuText: side.menuText || color.menuText || side.text || '',
 				hrefText: side.hrefText || color.hrefText || side.text || '',
+				// 亮/暗侧栏文字色独立于当前方案，供亮色/暗色侧栏预设取色
+				sideLightText: sideLight.text || '',
+				sideLightMenuText: sideLight.menuText || sideLight.text || '',
+				sideLightHrefText: sideLight.hrefText || sideLight.text || '',
+				sideDarkText: sideDark.text || '',
+				sideDarkMenuText: sideDark.menuText || sideDark.text || '',
+				sideDarkHrefText: sideDark.hrefText || sideDark.text || '',
 				sidePrimary: primary,
 				sideSelected: primary,
 				headerPrimary: primary,
@@ -159,6 +168,12 @@ layui.define(
 				sideText: color.sideText || '',
 				menuText: color.menuText || color.sideText || '',
 				hrefText: color.hrefText || color.sideText || '',
+				sideLightText: color.sideLightText || '',
+				sideLightMenuText: color.sideLightMenuText || '',
+				sideLightHrefText: color.sideLightHrefText || '',
+				sideDarkText: color.sideDarkText || '',
+				sideDarkMenuText: color.sideDarkMenuText || '',
+				sideDarkHrefText: color.sideDarkHrefText || '',
 				sidePrimary:
 					color.sidePrimary || color.sideSelected || color.primary || color.selected,
 				header: header,
@@ -243,6 +258,12 @@ layui.define(
 				sideText: c.sideText,
 				menuText: c.menuText,
 				hrefText: c.hrefText,
+				sideLightText: c.sideLightText,
+				sideLightMenuText: c.sideLightMenuText,
+				sideLightHrefText: c.sideLightHrefText,
+				sideDarkText: c.sideDarkText,
+				sideDarkMenuText: c.sideDarkMenuText,
+				sideDarkHrefText: c.sideDarkHrefText,
 				sidePrimary: c.sidePrimary,
 				sideSelected: c.sidePrimary,
 				header: c.header,
@@ -328,22 +349,25 @@ layui.define(
 				value: 'light',
 				label: '亮色侧栏',
 				bg: LIGHT_LAYOUT_COLOR,
-				menuText: 'scheme-side-menu-text',
-				hrefText: 'scheme-side-href-text',
+				text: 'scheme-side-light-text',
+				menuText: 'scheme-side-light-menu-text',
+				hrefText: 'scheme-side-light-href-text',
 			},
 			{
 				target: 'side',
 				value: 'dark',
 				label: '暗色侧栏',
 				bg: DARK_LAYOUT_COLOR,
-				menuText: 'scheme-side-menu-text',
-				hrefText: 'scheme-side-href-text',
+				text: 'scheme-side-dark-text',
+				menuText: 'scheme-side-dark-menu-text',
+				hrefText: 'scheme-side-dark-href-text',
 			},
 			{
 				target: 'side',
 				value: 'primary',
 				label: '主色侧栏',
 				bg: 'scheme-side',
+				text: 'scheme-side-text',
 				menuText: 'scheme-side-menu-text',
 				hrefText: 'scheme-side-href-text',
 			},
@@ -1199,6 +1223,41 @@ layui.define(
 			if (color === 'scheme-href-text' || color === 'scheme-side-href-text') {
 				return current.hrefText || current.sideText || LIGHT_LAYOUT_COLOR;
 			}
+			// 亮色/暗色侧栏文字色：优先取 colors.json 的 side.light/dark，缺省按预设底色计算对比色
+			if (color === 'scheme-side-light-text') {
+				return current.sideLightText || getReadableTextColor(LIGHT_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-side-light-menu-text') {
+				return (
+					current.sideLightMenuText ||
+					current.sideLightText ||
+					getReadableTextColor(LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-side-light-href-text') {
+				return (
+					current.sideLightHrefText ||
+					current.sideLightText ||
+					getReadableTextColor(LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-side-dark-text') {
+				return current.sideDarkText || getReadableTextColor(DARK_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-side-dark-menu-text') {
+				return (
+					current.sideDarkMenuText ||
+					current.sideDarkText ||
+					getReadableTextColor(DARK_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-side-dark-href-text') {
+				return (
+					current.sideDarkHrefText ||
+					current.sideDarkText ||
+					getReadableTextColor(DARK_LAYOUT_COLOR)
+				);
+			}
 			if (color === 'scheme-side-skinBg') {
 				return current.sidebarBg || current.side || LIGHT_LAYOUT_COLOR;
 			}
@@ -1269,7 +1328,12 @@ layui.define(
 			var tabsValue = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
 			var tab = getLayoutColor('tabs', tabsValue);
 			var tabPreset = getLayoutPreset('tabs', tabsValue);
-			var sideText = current.sideText || getSurfaceTextColor(side, shades, forceLightSide);
+			var sideTextFromPreset =
+				sidePreset && sidePreset.text ? getLayoutColor('side', sideValue, 'text') : '';
+			var sideText =
+				sideTextFromPreset ||
+				current.sideText ||
+				getSurfaceTextColor(side, shades, forceLightSide);
 			var menuTextFromPreset =
 				sidePreset && sidePreset.menuText
 					? getLayoutColor('side', sideValue, 'menuText')

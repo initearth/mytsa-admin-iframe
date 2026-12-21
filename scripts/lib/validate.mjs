@@ -17,6 +17,12 @@ export const SCHEME_GROUP_COLOR_FIELDS = [
 	'sideText',
 	'menuText',
 	'hrefText',
+	'sideLightText',
+	'sideLightMenuText',
+	'sideLightHrefText',
+	'sideDarkText',
+	'sideDarkMenuText',
+	'sideDarkHrefText',
 	'headerHrefText',
 	'tabText',
 	'tabChecked',
@@ -37,6 +43,8 @@ export function expandColor(color) {
 	const header = color.header || {};
 	const tabs = color.tabs || {};
 	const side = color.side || {};
+	const sideLight = side.light || {};
+	const sideDark = side.dark || {};
 	const body = color.body || {};
 	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
@@ -49,6 +57,12 @@ export function expandColor(color) {
 		sideText: side.text || color.sideText || '',
 		menuText: side.menuText || color.menuText || side.text || '',
 		hrefText: side.hrefText || color.hrefText || side.text || '',
+		sideLightText: sideLight.text || '',
+		sideLightMenuText: sideLight.menuText || sideLight.text || '',
+		sideLightHrefText: sideLight.hrefText || sideLight.text || '',
+		sideDarkText: sideDark.text || '',
+		sideDarkMenuText: sideDark.menuText || sideDark.text || '',
+		sideDarkHrefText: sideDark.hrefText || sideDark.text || '',
 		sidePrimary: primary,
 		sideSelected: primary,
 		headerPrimary: primary,

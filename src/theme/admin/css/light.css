@@ -10,6 +10,19 @@
 	--global-color-4: #171922;
 	--global-color-5: #1a1a1a;
 
+	/** 圆角度数 */
+	--global-border-radius: 4px;
+
+	/** 皮肤背景（独立于主题模式与配色方案，默认不加载） */
+	--skin-image: none;
+	--skin-menu-alpha: 1;
+	--skin-header-alpha: 1;
+	--skin-tabs-alpha: 1;
+	--skin-header-tab-alpha: 1;
+	--skin-body-alpha: 1;
+	--skin-alpha: 1;
+	--iframe-skin-alpha: 1;
+
 	/* 配色方案 · 顶栏 header */
 	--tsa-header: #ffffff;
 	--tsa-header-skin: #ffffff;
@@ -221,17 +234,4 @@
 	--global-shadow-3:
 		0 16px 24px rgba(0, 0, 0, 0.14), 0 6px 30px rgba(0, 0, 0, 0.12),
 		0 8px 10px rgba(0, 0, 0, 0.2);
-
-	/** 圆角度数 */
-	--global-border-radius: 4px;
-
-	/** 皮肤背景（独立于主题模式与配色方案，默认不加载） */
-	--skin-image: none;
-	--skin-menu-alpha: 1;
-	--skin-header-alpha: 1;
-	--skin-tabs-alpha: 1;
-	--skin-header-tab-alpha: 1;
-	--skin-body-alpha: 1;
-	--skin-alpha: 1;
-	--iframe-skin-alpha: 1;
 }

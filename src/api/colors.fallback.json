@@ -33,7 +33,17 @@
 				"text": "rgba(255, 255, 255, 0.7)",
 				"menuText": "rgba(255, 255, 255, 0.7)",
 				"hrefText": "rgba(255, 255, 255, 0.7)",
-				"skinBg": "rgba(255, 255, 255, 0.4)"
+				"skinBg": "rgba(255, 255, 255, 0.4)",
+				"light": {
+					"text": "rgba(26, 26, 26, 0.8)",
+					"menuText": "rgba(26, 26, 26, 0.8)",
+					"hrefText": "rgba(26, 26, 26, 0.8)"
+				},
+				"dark": {
+					"text": "rgba(255, 255, 255, 0.8)",
+					"menuText": "rgba(255, 255, 255, 0.8)",
+					"hrefText": "rgba(255, 255, 255, 0.8)"
+				}
 			},
 			"body": {
 				"bg": "rgba(255, 255, 255, 0.7)",

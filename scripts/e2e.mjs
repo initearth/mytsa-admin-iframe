@@ -639,7 +639,7 @@ try {
 	const isColorValue = (value) =>
 		typeof value === 'string' && (/^#[0-9a-f]{6}$/i.test(value) || /^rgba?\(/i.test(value));
 	ok(
-		'header 另写 hrefText，logo 只写 bg/text/skinBg，side 另写 menuText/hrefText，tabs 另写 checked',
+		'header 另写 hrefText，logo 只写 bg/text/skinBg，side 另写 menuText/hrefText 与 light/dark 文字色，tabs 另写 checked',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every(
@@ -666,13 +666,20 @@ try {
 					['bg', 'text', 'menuText', 'hrefText', 'skinBg'].every((field) =>
 						isColorValue(color.side[field])
 					) &&
+					['light', 'dark'].every(
+						(variant) =>
+							color.side[variant] &&
+							['text', 'menuText', 'hrefText'].every((field) =>
+								isColorValue(color.side[variant][field])
+							)
+					) &&
 					color.tabs &&
 					!('primary' in color.tabs) &&
 					['bg', 'text', 'checked', 'skinBg'].every((field) =>
 						isColorValue(color.tabs[field])
 					)
 			),
-		'配色主色应只在 global.primary，header/side 还须写 hrefText，side 还须写 menuText，tabs 还须写 checked'
+		'配色主色应只在 global.primary，header/side 还须写 hrefText，side 还须写 menuText 与 light/dark 文字色，tabs 还须写 checked'
 	);
 	ok(
 		'四区皮肤背景独立配置',
@@ -1833,8 +1840,21 @@ try {
 			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'tsa-side' &&
 			layoutData.header?.find((item) => item.value === 'primary')?.bg === 'tsa-header' &&
 			layoutData.logo?.find((item) => item.value === 'primary')?.bg === 'tsa-logo' &&
-			layoutData.side?.every((item) => item.menuText === 'tsa-side-menu-text') &&
-			layoutData.side?.every((item) => item.hrefText === 'tsa-side-href-text') &&
+			layoutData.side?.find((item) => item.value === 'light')?.text ===
+				'tsa-side-light-text' &&
+			layoutData.side?.find((item) => item.value === 'light')?.menuText ===
+				'tsa-side-light-menu-text' &&
+			layoutData.side?.find((item) => item.value === 'light')?.hrefText ===
+				'tsa-side-light-href-text' &&
+			layoutData.side?.find((item) => item.value === 'dark')?.text === 'tsa-side-dark-text' &&
+			layoutData.side?.find((item) => item.value === 'dark')?.menuText ===
+				'tsa-side-dark-menu-text' &&
+			layoutData.side?.find((item) => item.value === 'dark')?.hrefText ===
+				'tsa-side-dark-href-text' &&
+			layoutData.side?.find((item) => item.value === 'primary')?.menuText ===
+				'tsa-side-menu-text' &&
+			layoutData.side?.find((item) => item.value === 'primary')?.hrefText ===
+				'tsa-side-href-text' &&
 			layoutData.header?.every((item) => item.hrefText === 'tsa-header-href-text') &&
 			['side', 'header', 'tabs', 'logo'].every(
 				(name) =>
@@ -1860,13 +1880,36 @@ try {
 			/color === 'scheme-href-text'/.test(themeSource) &&
 			/color === 'scheme-side-menu-text'/.test(themeSource) &&
 			/color === 'scheme-side-href-text'/.test(themeSource) &&
+			/color === 'scheme-side-light-text'/.test(themeSource) &&
+			/color === 'scheme-side-light-menu-text'/.test(themeSource) &&
+			/color === 'scheme-side-light-href-text'/.test(themeSource) &&
+			/color === 'scheme-side-dark-text'/.test(themeSource) &&
+			/color === 'scheme-side-dark-menu-text'/.test(themeSource) &&
+			/color === 'scheme-side-dark-href-text'/.test(themeSource) &&
 			/color === 'scheme-header-href-text'/.test(themeSource) &&
+			/sidePreset && sidePreset\.text/.test(themeSource) &&
 			/sidePreset && sidePreset\.menuText/.test(themeSource) &&
 			/sidePreset && sidePreset\.hrefText/.test(themeSource) &&
 			/headerPreset && headerPreset\.hrefText/.test(themeSource) &&
 			/preset\.color/.test(themeSource) &&
 			/scheme-logo/.test(themeSource),
 		'布局预设分组结构或主题模块加载逻辑缺失'
+	);
+	ok(
+		'亮色/暗色侧栏文字色由 side.light/dark 配置驱动',
+		rawThemeData.every((color) =>
+			['light', 'dark'].every((variant) =>
+				['text', 'menuText', 'hrefText'].every((field) =>
+					isColorValue(color.side?.[variant]?.[field])
+				)
+			)
+		) &&
+			/sideLightMenuText: sideLight\.menuText/.test(themeSource) &&
+			/sideDarkMenuText: sideDark\.menuText/.test(themeSource) &&
+			/getReadableTextColor\(LIGHT_LAYOUT_COLOR\)/.test(themeSource) &&
+			/getReadableTextColor\(DARK_LAYOUT_COLOR\)/.test(themeSource) &&
+			/sideTextFromPreset \|\|/.test(themeSource),
+		'亮色/暗色侧栏文字色未接入 side.light/dark 配置'
 	);
 	ok(
 		'主色标签栏预设取配色方案 tabs 配置',
@@ -2141,7 +2184,10 @@ try {
 			/return current\.tab \|\| getAreaSelected\('tabs', current, fallback\)/.test(
 				themeSource
 			) &&
-			/var sideText = current\.sideText \|\|/.test(themeSource) &&
+			/var sideText =\s*sideTextFromPreset \|\|/.test(themeSource) &&
+			/current\.sideText \|\|\s*getSurfaceTextColor\(side, shades, forceLightSide\)/.test(
+				themeSource
+			) &&
 			/var logoText = current\.logoText \|\|/.test(themeSource) &&
 			/var headerText = getHeaderTextColor\(current, header, current\)/.test(themeSource) &&
 			!/theme-custom-selected/.test(themeSource),

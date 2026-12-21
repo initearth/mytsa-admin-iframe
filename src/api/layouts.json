@@ -4,18 +4,18 @@
 			"value": "light",
 			"label": "亮色侧栏",
 			"bg": "#FAFAFA",
-			"text": "tsa-side-text",
-			"menuText": "tsa-side-menu-text",
-			"hrefText": "tsa-side-href-text",
+			"text": "tsa-side-light-text",
+			"menuText": "tsa-side-light-menu-text",
+			"hrefText": "tsa-side-light-href-text",
 			"skinBg": "tsa-side-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色侧栏",
 			"bg": "#17171A",
-			"text": "tsa-side-text",
-			"menuText": "tsa-side-menu-text",
-			"hrefText": "tsa-side-href-text",
+			"text": "tsa-side-dark-text",
+			"menuText": "tsa-side-dark-menu-text",
+			"hrefText": "tsa-side-dark-href-text",
 			"skinBg": "tsa-side-skinBg"
 		},
 		{
