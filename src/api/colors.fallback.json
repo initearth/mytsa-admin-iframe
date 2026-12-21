@@ -18,6 +18,12 @@
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)",
 				"skinBg": "rgba(255, 255, 255, 0.4)",
+				"switch": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "rgba(26, 26, 26, 0.45)",
+					"thumb": "#24262F",
+					"onBg": "rgba(36, 38, 47, 0.18)"
+				},
 				"light": {
 					"text": "rgba(26, 26, 26, 0.8)",
 					"hrefText": "rgba(26, 26, 26, 0.8)"

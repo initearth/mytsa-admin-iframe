@@ -292,10 +292,10 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 }
 
 .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme {
-	--header-switch-fg: rgba(255, 255, 255, 0.85);
-	--header-switch-border: rgba(255, 255, 255, 0.55);
-	--header-switch-thumb: #ffffff;
-	--header-switch-on-bg: rgba(255, 255, 255, 0.28);
+	--header-switch-fg: var(--tsa-header-switch-fg, rgba(255, 255, 255, 0.85));
+	--header-switch-border: var(--tsa-header-switch-border, rgba(255, 255, 255, 0.55));
+	--header-switch-thumb: var(--tsa-header-switch-thumb, #ffffff);
+	--header-switch-on-bg: var(--tsa-header-switch-on-bg, rgba(255, 255, 255, 0.28));
 	line-height: 1;
 }
 

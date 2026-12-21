@@ -13,6 +13,12 @@
 			"text": "rgba(26, 26, 26, 0.8)",
 			"hrefText": "rgba(26, 26, 26, 0.8)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(26, 26, 26, 0.8)",
+				"border": "rgba(26, 26, 26, 0.45)",
+				"thumb": "#24262F",
+				"onBg": "rgba(36, 38, 47, 0.18)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -83,6 +89,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -153,6 +165,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -223,6 +241,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -293,6 +317,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -363,6 +393,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -433,6 +469,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -503,6 +545,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"
@@ -573,6 +621,12 @@
 			"text": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)",
+			"switch": {
+				"fg": "rgba(255, 255, 255, 0.85)",
+				"border": "rgba(255, 255, 255, 0.55)",
+				"thumb": "#FFFFFF",
+				"onBg": "rgba(255, 255, 255, 0.28)"
+			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"hrefText": "rgba(26, 26, 26, 0.8)"

@@ -29,6 +29,10 @@ export const TSA_GROUP_COLOR_FIELDS = [
 	'headerLightHrefText',
 	'headerDarkText',
 	'headerDarkHrefText',
+	'headerSwitchFg',
+	'headerSwitchBorder',
+	'headerSwitchThumb',
+	'headerSwitchOnBg',
 	'logoLightText',
 	'logoDarkText',
 	'tabLightText',
@@ -53,6 +57,7 @@ export function expandColor(color) {
 
 	const global = color.global || {};
 	const header = color.header || {};
+	const headerSwitch = header.switch || {};
 	const headerLight = header.light || {};
 	const headerDark = header.dark || {};
 	const tabs = color.tabs || {};
@@ -109,6 +114,10 @@ export function expandColor(color) {
 		header: header.bg,
 		headerText: header.text,
 		headerHrefText: header.hrefText || header.text || '',
+		headerSwitchFg: headerSwitch.fg || '',
+		headerSwitchBorder: headerSwitch.border || '',
+		headerSwitchThumb: headerSwitch.thumb || '',
+		headerSwitchOnBg: headerSwitch.onBg || '',
 		tab: tabs.bg,
 		tabText: tabs.text || color.tabText || '',
 		tabChecked: tabs.checked || tabs.text || color.tabChecked || '',

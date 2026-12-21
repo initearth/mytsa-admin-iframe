@@ -97,6 +97,7 @@ layui.define(
 			}
 			var global = color.global || {};
 			var header = color.header || {};
+			var headerSwitch = header.switch || {};
 			var headerLight = header.light || {};
 			var headerDark = header.dark || {};
 			var tabs = color.tabs || {};
@@ -156,6 +157,10 @@ layui.define(
 				header: header.bg,
 				headerText: header.text,
 				headerHrefText: header.hrefText || header.text || color.headerHrefText || '',
+				headerSwitchFg: headerSwitch.fg || '',
+				headerSwitchBorder: headerSwitch.border || '',
+				headerSwitchThumb: headerSwitch.thumb || '',
+				headerSwitchOnBg: headerSwitch.onBg || '',
 				tab: tabs.bg,
 				tabText: tabs.text || color.tabText || '',
 				// 选中标签文字色独立配置，缺省沿用 tabs.text
@@ -211,6 +216,10 @@ layui.define(
 				header: header,
 				headerText: color.headerText || '',
 				headerHrefText: color.headerHrefText || color.headerText || '',
+				headerSwitchFg: color.headerSwitchFg || '',
+				headerSwitchBorder: color.headerSwitchBorder || '',
+				headerSwitchThumb: color.headerSwitchThumb || '',
+				headerSwitchOnBg: color.headerSwitchOnBg || '',
 				headerPrimary:
 					color.headerPrimary || color.headerSelected || color.primary || color.selected,
 				tab: color.tab || header,
@@ -313,6 +322,10 @@ layui.define(
 				header: c.header,
 				headerText: c.headerText,
 				headerHrefText: c.headerHrefText,
+				headerSwitchFg: c.headerSwitchFg,
+				headerSwitchBorder: c.headerSwitchBorder,
+				headerSwitchThumb: c.headerSwitchThumb,
+				headerSwitchOnBg: c.headerSwitchOnBg,
 				headerPrimary: c.headerPrimary,
 				headerSelected: c.headerPrimary,
 				tab: c.tab,
@@ -1137,6 +1150,19 @@ layui.define(
 			style.setProperty('--tsa-href-text', hrefText);
 			style.setProperty('--tsa-header-text', headerText);
 			style.setProperty('--tsa-header-href-text', headerHrefText);
+			// 顶栏开关配色由 colors.json 的 header.switch 提供，缺省沿用 CSS 默认浅色
+			if (tsa.headerSwitchFg) {
+				style.setProperty('--tsa-header-switch-fg', tsa.headerSwitchFg);
+			}
+			if (tsa.headerSwitchBorder) {
+				style.setProperty('--tsa-header-switch-border', tsa.headerSwitchBorder);
+			}
+			if (tsa.headerSwitchThumb) {
+				style.setProperty('--tsa-header-switch-thumb', tsa.headerSwitchThumb);
+			}
+			if (tsa.headerSwitchOnBg) {
+				style.setProperty('--tsa-header-switch-on-bg', tsa.headerSwitchOnBg);
+			}
 			style.setProperty('--tsa-tab-text', tabText);
 			style.setProperty('--tsa-tab-active-text', tabActiveText);
 			var selectedText = getContrastText(selected, shades);
@@ -1523,6 +1549,18 @@ layui.define(
 			style.setProperty('--tsa-header-skin', current.headerBg || header);
 			style.setProperty('--tsa-header-text', headerText);
 			style.setProperty('--tsa-header-href-text', headerHrefText);
+			if (current.headerSwitchFg) {
+				style.setProperty('--tsa-header-switch-fg', current.headerSwitchFg);
+			}
+			if (current.headerSwitchBorder) {
+				style.setProperty('--tsa-header-switch-border', current.headerSwitchBorder);
+			}
+			if (current.headerSwitchThumb) {
+				style.setProperty('--tsa-header-switch-thumb', current.headerSwitchThumb);
+			}
+			if (current.headerSwitchOnBg) {
+				style.setProperty('--tsa-header-switch-on-bg', current.headerSwitchOnBg);
+			}
 			style.setProperty('--tsa-tab', tab);
 			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
 			style.setProperty('--tsa-side-source', current.side || side);

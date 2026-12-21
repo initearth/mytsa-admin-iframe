@@ -275,6 +275,10 @@ describe('主题配置', () => {
 		assert.equal(flat.header, grouped.header.bg);
 		assert.equal(flat.headerText, grouped.header.text);
 		assert.equal(flat.headerHrefText, grouped.header.hrefText);
+		assert.equal(flat.headerSwitchFg, grouped.header.switch.fg);
+		assert.equal(flat.headerSwitchBorder, grouped.header.switch.border);
+		assert.equal(flat.headerSwitchThumb, grouped.header.switch.thumb);
+		assert.equal(flat.headerSwitchOnBg, grouped.header.switch.onBg);
 		assert.equal(flat.tab, grouped.tabs.bg);
 		assert.equal(flat.tabText, grouped.tabs.text);
 		assert.equal(flat.tabChecked, grouped.tabs.checked);

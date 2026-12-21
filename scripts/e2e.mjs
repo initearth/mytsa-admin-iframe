@@ -659,6 +659,9 @@ try {
 							!('primary' in color[group]) &&
 							['bg', 'text', 'hrefText', 'skinBg'].every((field) =>
 								isColorValue(color[group][field])
+							) &&
+							['fg', 'border', 'thumb', 'onBg'].every((field) =>
+								isColorValue(color[group].switch?.[field])
 							)
 					) &&
 					['logo'].every(
@@ -693,7 +696,7 @@ try {
 							)
 					)
 			),
-		'配色主色应只在顶层 primary，四区均须写 light/dark 文字色，header/side 还须写 hrefText，tabs 还须写 checked'
+		'配色主色应只在顶层 primary，四区均须写 light/dark 文字色，header 还须写 switch 配色，header/side 还须写 hrefText，tabs 还须写 checked'
 	);
 	ok(
 		'四区皮肤背景独立配置',
@@ -1609,7 +1612,7 @@ try {
 		'设置图标仍保留背景或内边距'
 	);
 	ok(
-		'顶栏主题开关位于用户导航项之后并固定浅色外观',
+		'顶栏主题开关位于用户导航项之后并由配色变量驱动外观',
 		/class="layui-nav-item user"[\s\S]*?<\/li>\s*<li class="layui-nav-item layui-hide-xs theme-mode-nav"/.test(
 			index.text
 		) &&
@@ -1630,7 +1633,9 @@ try {
 			/\.theme-mode-nav>a\.theme-mode-toggle:hover\{[^}]*background-color:transparent/.test(
 				adminBundle.text
 			) &&
-			/\.theme-mode-nav \.ws-header-theme\{[^}]*--header-switch-fg:/.test(adminBundle.text) &&
+			/\.theme-mode-nav \.ws-header-theme\{[^}]*--header-switch-fg:var\(--tsa-header-switch-fg,/.test(
+				adminBundle.text
+			) &&
 			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch\{[^}]*border-color:var\(--header-switch-border\)/.test(
 				adminBundle.text
 			) &&
@@ -1640,11 +1645,13 @@ try {
 			/\.theme-mode-nav \.ws-header-theme \.layui-form-switch>div\{[^}]*color:var\(--header-switch-fg\)!important/.test(
 				adminBundle.text
 			),
-		'顶栏开关缺失、未紧跟用户项或固定浅色外观不正确'
+		'顶栏开关缺失、未紧跟用户项或配色变量接线不正确'
 	);
 	ok(
-		'顶栏主题开关开态固定浅色，不跟随配色或模式',
-		/\.theme-mode-nav \.ws-header-theme\{[^}]*--header-switch-on-bg:/.test(adminBundle.text) &&
+		'顶栏主题开关开态颜色可配置，不跟随主色 token',
+		/\.theme-mode-nav \.ws-header-theme\{[^}]*--header-switch-on-bg:var\(--tsa-header-switch-on-bg,/.test(
+			adminBundle.text
+		) &&
 			/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*border-color:var\(--header-switch-fg\)/.test(
 				adminBundle.text
 			) &&
@@ -1662,7 +1669,7 @@ try {
 					/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*\}/
 				) || [''])[0]
 			),
-		'暗色态开关仍跟随主题 token 或底色'
+		'开态开关仍跟随主色 token 或底色'
 	);
 	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
@@ -1806,6 +1813,19 @@ try {
 			/--tsa-logo-selected/.test(themeSource) &&
 			/--tsa-tab-selected/.test(themeSource),
 		'主色未统一来自顶层 primary'
+	);
+	ok(
+		'顶栏开关配色由 header.switch 展开并写入 CSS 变量',
+		/var headerSwitch = header\.switch \|\| \{\}/.test(themeSource) &&
+			/headerSwitchFg: headerSwitch\.fg \|\| ''/.test(themeSource) &&
+			/headerSwitchBorder: headerSwitch\.border \|\| ''/.test(themeSource) &&
+			/headerSwitchThumb: headerSwitch\.thumb \|\| ''/.test(themeSource) &&
+			/headerSwitchOnBg: headerSwitch\.onBg \|\| ''/.test(themeSource) &&
+			/setProperty\('--tsa-header-switch-fg'/.test(themeSource) &&
+			/setProperty\('--tsa-header-switch-border'/.test(themeSource) &&
+			/setProperty\('--tsa-header-switch-thumb'/.test(themeSource) &&
+			/setProperty\('--tsa-header-switch-on-bg'/.test(themeSource),
+		'顶栏开关配色未接入 header.switch 或未写入 CSS 变量'
 	);
 	ok(
 		'主题模块同步开关时避免重复渲染',
