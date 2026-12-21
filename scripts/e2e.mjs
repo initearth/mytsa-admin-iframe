@@ -1332,7 +1332,10 @@ try {
 			/var tabText =\s*scheme\.tabText \|\|/.test(sideTextThemeSource) &&
 			/var tabText =\s*tabTextFromPreset \|\|/.test(sideTextThemeSource) &&
 			/var tabActiveText = scheme\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
-			/var tabActiveText = current\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
+			/var tabCheckedFromPreset =/.test(sideTextThemeSource) &&
+			/var tabActiveText = tabCheckedFromPreset \|\| current\.tabChecked \|\| tabText/.test(
+				sideTextThemeSource
+			) &&
 			/style\.setProperty\('--scheme-tab', tab\)/.test(sideTextThemeSource) &&
 			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
 				sideTextThemeSource
@@ -1830,8 +1833,8 @@ try {
 			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'tsa-side' &&
 			layoutData.header?.find((item) => item.value === 'primary')?.bg === 'tsa-header' &&
 			layoutData.logo?.find((item) => item.value === 'primary')?.bg === 'tsa-logo' &&
-			layoutData.side?.every((item) => item.menuText === 'tsa-menu-text') &&
-			layoutData.side?.every((item) => item.hrefText === 'tsa-href-text') &&
+			layoutData.side?.every((item) => item.menuText === 'tsa-side-menu-text') &&
+			layoutData.side?.every((item) => item.hrefText === 'tsa-side-href-text') &&
 			layoutData.header?.every((item) => item.hrefText === 'tsa-header-href-text') &&
 			['side', 'header', 'tabs', 'logo'].every(
 				(name) =>
@@ -1855,6 +1858,8 @@ try {
 			/'scheme-' \+ color\.slice\(4\)/.test(themeSource) &&
 			/color === 'scheme-menu-text'/.test(themeSource) &&
 			/color === 'scheme-href-text'/.test(themeSource) &&
+			/color === 'scheme-side-menu-text'/.test(themeSource) &&
+			/color === 'scheme-side-href-text'/.test(themeSource) &&
 			/color === 'scheme-header-href-text'/.test(themeSource) &&
 			/sidePreset && sidePreset\.menuText/.test(themeSource) &&
 			/sidePreset && sidePreset\.hrefText/.test(themeSource) &&
@@ -1867,12 +1872,17 @@ try {
 		'主色标签栏预设取配色方案 tabs 配置',
 		layoutData.tabs?.some(
 			(item) =>
-				item.value === 'primary' && item.bg === 'tsa-tabs' && item.text === 'tsa-tabs-text'
+				item.value === 'primary' &&
+				item.bg === 'tsa-tabs' &&
+				item.text === 'tsa-tabs-text' &&
+				item.checked === 'tsa-tabs-checked'
 		) &&
 			/bg: 'scheme-tabs'/.test(themeSource) &&
 			/text: 'scheme-tabs-text'/.test(themeSource) &&
+			/checked: 'scheme-tabs-checked'/.test(themeSource) &&
 			/color === 'scheme-tabs'/.test(themeSource) &&
-			/color === 'scheme-tabs-text'/.test(themeSource),
+			/color === 'scheme-tabs-text'/.test(themeSource) &&
+			/color === 'scheme-tabs-checked'/.test(themeSource),
 		'主色标签栏预设仍在写死全局主色'
 	);
 	const hasSurfaceSwatch = (bundle, target, bgVar, textVar) =>
@@ -2146,13 +2156,17 @@ try {
 			/var tabText =\s*tabTextFromPreset \|\|/.test(themeSource) &&
 			/color === 'scheme-tabs'/.test(themeSource) &&
 			/color === 'scheme-tabs-text'/.test(themeSource) &&
+			/color === 'scheme-tabs-checked'/.test(themeSource) &&
 			rawThemeData.every((color) => isColorValue(color.tabs?.checked)) &&
 			/tabChecked: tabs\.checked \|\| tabs\.text \|\| color\.tabChecked \|\| ''/.test(
 				themeSource
 			) &&
 			/tabChecked: color\.tabChecked \|\| color\.tabText \|\| ''/.test(themeSource) &&
 			/var tabActiveText = scheme\.tabChecked \|\| tabText/.test(themeSource) &&
-			/var tabActiveText = current\.tabChecked \|\| tabText/.test(themeSource) &&
+			/var tabCheckedFromPreset =/.test(themeSource) &&
+			/var tabActiveText = tabCheckedFromPreset \|\| current\.tabChecked \|\| tabText/.test(
+				themeSource
+			) &&
 			/logoValue/.test(themeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
 			!/getDarkPalette\(\)/.test(themeSource),

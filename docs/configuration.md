@@ -135,15 +135,16 @@
 
 每项字段与 `colors.json` 的区域字段命名对齐，作用区域由所在分组键提供，不再重复写 `target`：
 
-| 字段       | 类型     | 说明                                                                                                                                               |
-| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                             |
-| `label`    | `string` | 设置面板显示名称                                                                                                                                   |
-| `bg`       | `string` | 实际底色；主色预设统一使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                       |
-| `text`     | `string` | 文字色，取对应区域的 `tsa-{area}-text` token，缺省按背景对比度计算                                                                                 |
-| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用，固定取 `tsa-menu-text`，解析到 `colors.json` 的 `side.menuText`                                                |
-| `hrefText` | `string` | 链接文字色：`side` 预设取 `tsa-href-text`，`header` 预设取 `tsa-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `header.hrefText` |
-| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `tsa-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                          |
+| 字段       | 类型     | 说明                                                                                                                                                                                   |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                                                 |
+| `label`    | `string` | 设置面板显示名称                                                                                                                                                                       |
+| `bg`       | `string` | 实际底色；主色预设统一使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                                                           |
+| `text`     | `string` | 文字色，取对应区域的 `tsa-{area}-text` token，缺省按背景对比度计算                                                                                                                     |
+| `checked`  | `string` | 选中标签文字色，仅 `tabs` 预设使用，取 `tsa-tabs-checked`，解析到 `colors.json` 的 `tabs.checked`，缺省沿用 `tabs.text`                                                                |
+| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用，固定取 `tsa-side-menu-text`，解析到 `colors.json` 的 `side.menuText`（旧值 `tsa-menu-text` 仍兼容）                                                |
+| `hrefText` | `string` | 链接文字色：`side` 预设取 `tsa-side-href-text`，`header` 预设取 `tsa-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `header.hrefText`（旧值 `tsa-href-text` 仍兼容） |
+| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `tsa-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                                                              |
 
 `logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--scheme-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
 

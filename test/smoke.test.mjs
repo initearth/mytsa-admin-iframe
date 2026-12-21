@@ -254,6 +254,11 @@ describe('主题配置', () => {
 		const primaryTabs = layouts.tabs.find((item) => item.value === 'primary');
 		assert.equal(primaryTabs.bg, 'tsa-tabs', '主色标签栏预设未沿用配色方案 tabs.bg');
 		assert.equal(primaryTabs.text, 'tsa-tabs-text', '主色标签栏预设未沿用配色方案 tabs.text');
+		assert.equal(
+			primaryTabs.checked,
+			'tsa-tabs-checked',
+			'主色标签栏预设未沿用配色方案 tabs.checked'
+		);
 		assert.ok(
 			Object.values(layouts).every((items) =>
 				items.every((item) => !('target' in item) && item.bg && item.text && item.skinBg)
@@ -261,11 +266,11 @@ describe('主题配置', () => {
 			'布局预设应写全 bg/text/skinBg，不重复写 target'
 		);
 		assert.ok(
-			layouts.side.every((item) => item.menuText === 'tsa-menu-text'),
+			layouts.side.every((item) => item.menuText === 'tsa-side-menu-text'),
 			'侧栏预设应写 menuText token'
 		);
 		assert.ok(
-			layouts.side.every((item) => item.hrefText === 'tsa-href-text'),
+			layouts.side.every((item) => item.hrefText === 'tsa-side-href-text'),
 			'侧栏预设应写 hrefText token'
 		);
 		assert.ok(

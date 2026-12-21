@@ -5,8 +5,8 @@
 			"label": "亮色侧栏",
 			"bg": "#FAFAFA",
 			"text": "tsa-side-text",
-			"menuText": "tsa-menu-text",
-			"hrefText": "tsa-href-text",
+			"menuText": "tsa-side-menu-text",
+			"hrefText": "tsa-side-href-text",
 			"skinBg": "tsa-side-skinBg"
 		},
 		{
@@ -14,8 +14,8 @@
 			"label": "暗色侧栏",
 			"bg": "#17171A",
 			"text": "tsa-side-text",
-			"menuText": "tsa-menu-text",
-			"hrefText": "tsa-href-text",
+			"menuText": "tsa-side-menu-text",
+			"hrefText": "tsa-side-href-text",
 			"skinBg": "tsa-side-skinBg"
 		},
 		{
@@ -23,8 +23,8 @@
 			"label": "主色侧栏",
 			"bg": "tsa-side",
 			"text": "tsa-side-text",
-			"menuText": "tsa-menu-text",
-			"hrefText": "tsa-href-text",
+			"menuText": "tsa-side-menu-text",
+			"hrefText": "tsa-side-href-text",
 			"skinBg": "tsa-side-skinBg"
 		}
 	],
@@ -60,6 +60,7 @@
 			"label": "亮色标签栏",
 			"bg": "#FAFAFA",
 			"text": "tsa-tabs-text",
+			"checked": "tsa-tabs-checked",
 			"skinBg": "tsa-tabs-skinBg"
 		},
 		{
@@ -67,6 +68,7 @@
 			"label": "暗色标签栏",
 			"bg": "#17171A",
 			"text": "tsa-tabs-text",
+			"checked": "tsa-tabs-checked",
 			"skinBg": "tsa-tabs-skinBg"
 		},
 		{
@@ -74,6 +76,7 @@
 			"label": "主色标签栏",
 			"bg": "tsa-tabs",
 			"text": "tsa-tabs-text",
+			"checked": "tsa-tabs-checked",
 			"skinBg": "tsa-tabs-skinBg"
 		}
 	],

@@ -328,24 +328,24 @@ layui.define(
 				value: 'light',
 				label: '亮色侧栏',
 				bg: LIGHT_LAYOUT_COLOR,
-				menuText: 'scheme-menu-text',
-				hrefText: 'scheme-href-text',
+				menuText: 'scheme-side-menu-text',
+				hrefText: 'scheme-side-href-text',
 			},
 			{
 				target: 'side',
 				value: 'dark',
 				label: '暗色侧栏',
 				bg: DARK_LAYOUT_COLOR,
-				menuText: 'scheme-menu-text',
-				hrefText: 'scheme-href-text',
+				menuText: 'scheme-side-menu-text',
+				hrefText: 'scheme-side-href-text',
 			},
 			{
 				target: 'side',
 				value: 'primary',
 				label: '主色侧栏',
 				bg: 'scheme-side',
-				menuText: 'scheme-menu-text',
-				hrefText: 'scheme-href-text',
+				menuText: 'scheme-side-menu-text',
+				hrefText: 'scheme-side-href-text',
 			},
 			{
 				target: 'header',
@@ -376,6 +376,7 @@ layui.define(
 				label: '主色标签栏',
 				bg: 'scheme-tabs',
 				text: 'scheme-tabs-text',
+				checked: 'scheme-tabs-checked',
 			},
 			{ target: 'logo', value: 'light', label: '亮色 LOGO', bg: LIGHT_LAYOUT_COLOR },
 			{ target: 'logo', value: 'dark', label: '暗色 LOGO', bg: DARK_LAYOUT_COLOR },
@@ -1177,6 +1178,9 @@ layui.define(
 			if (color === 'scheme-tabs-text') {
 				return current.tabText || getReadableTextColor(current.tab || LIGHT_LAYOUT_COLOR);
 			}
+			if (color === 'scheme-tabs-checked') {
+				return current.tabChecked || current.tabText || LIGHT_LAYOUT_COLOR;
+			}
 			if (color === 'scheme-tabs-skinBg') {
 				return current.tabSkinBg || current.tab || LIGHT_LAYOUT_COLOR;
 			}
@@ -1189,10 +1193,10 @@ layui.define(
 			if (color === 'scheme-side-text') {
 				return current.sideText || getReadableTextColor(current.side || LIGHT_LAYOUT_COLOR);
 			}
-			if (color === 'scheme-menu-text') {
+			if (color === 'scheme-menu-text' || color === 'scheme-side-menu-text') {
 				return current.menuText || current.sideText || LIGHT_LAYOUT_COLOR;
 			}
-			if (color === 'scheme-href-text') {
+			if (color === 'scheme-href-text' || color === 'scheme-side-href-text') {
 				return current.hrefText || current.sideText || LIGHT_LAYOUT_COLOR;
 			}
 			if (color === 'scheme-side-skinBg') {
@@ -1298,8 +1302,10 @@ layui.define(
 				(darkTab
 					? shades[0] || getContrastText(tab, shades, true)
 					: shades[3] || getContrastText(tab, shades));
-			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
-			var tabActiveText = current.tabChecked || tabText;
+			// 选中标签文字优先取布局预设 checked，再取配色方案 tabs.checked，缺省沿用普通标签文字
+			var tabCheckedFromPreset =
+				tabPreset && tabPreset.checked ? getLayoutColor('tabs', tabsValue, 'checked') : '';
+			var tabActiveText = tabCheckedFromPreset || current.tabChecked || tabText;
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
 			style.setProperty('--scheme-side', side);
