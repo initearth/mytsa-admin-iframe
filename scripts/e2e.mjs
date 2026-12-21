@@ -2457,7 +2457,7 @@ try {
 		'布局预设未扁平化、色块颜色、默认跟随、切换配色清除预设或样式未生效'
 	);
 	ok(
-		'布局预设复用配色方案尺寸，选中态使用主色勾选角标与细边框',
+		'布局预设复用配色方案尺寸且色块无内边距，选中态使用主色勾选角标且皮肤角标不常驻',
 		/layout-swatch/.test(themeModule.text) &&
 			/<span class="skin-thumb skin-empty">无背景<\/span>/.test(themeModule.text) &&
 			/\.layui-layer\.layer-anim-right \.layout-preset-list,\.layui-layer\.layer-anim-right \.skin-content \.skin-list\{[^}]*grid-template-columns:repeat\(3,1fr\)[^}]*gap:10px/.test(
@@ -2469,9 +2469,10 @@ try {
 			!/\.layui-layer\.layer-anim-right \.layout-preset-list li\{height:36px/.test(
 				mytsaBundle.text
 			) &&
-			/\.palette-content li\{[^}]*height:48px[^}]*padding:5px[^}]*background-color:transparent[^}]*border-radius:4px/.test(
+			/\.palette-content li\{[^}]*height:48px[^}]*background-color:transparent[^}]*border-radius:4px/.test(
 				adminBundle.text
 			) &&
+			!/\.palette-content li\{[^}]*padding:/.test(adminBundle.text) &&
 			/\.tsa-content li\.layui-this:after,\.tsa-content li:hover:after\{[^}]*border:1px solid var\(--global-selected-color\)[^}]*border-radius:4px/.test(
 				adminBundle.text
 			) &&
@@ -2490,23 +2491,24 @@ try {
 			/\.layui-layer\.layer-anim-right \.layout-swatch\{overflow:hidden[^}]*text-overflow:ellipsis\}/.test(
 				mytsaBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.skin-content \.skin-list li\{box-sizing:content-box[^}]*height:48px[^}]*padding:5px[^}]*border:0/.test(
+			/\.layui-layer\.layer-anim-right \.skin-content \.skin-list li\{box-sizing:content-box[^}]*height:48px[^}]*border:0/.test(
 				mytsaBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb:after\{[^}]*top:-3px[^}]*border:1px solid transparent/.test(
+			!/\.layui-layer\.layer-anim-right \.skin-content \.skin-list li\{[^}]*padding:/.test(
 				mytsaBundle.text
 			) &&
-			/\.skin-content \.skin-list li:hover \.skin-thumb:after\{border-color:color-mix\(in srgb,var\(--global-selected-color\) 35%,transparent\);opacity:1\}/.test(
+			!/\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb:after\{/.test(
 				mytsaBundle.text
 			) &&
+			!/\.skin-content \.skin-list li:hover \.skin-thumb:after\{/.test(mytsaBundle.text) &&
 			/\.skin-content \.skin-list li\.layui-this \.skin-thumb\{outline:1px solid var\(--global-selected-color\);outline-offset:2px\}/.test(
 				mytsaBundle.text
 			) &&
-			/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*content:['"]✓['"][^}]*background-color:var\(--global-selected-color\)/.test(
+			/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*content:['"]✓['"][^}]*position:absolute[^}]*z-index:20[^}]*top:0[^}]*right:0[^}]*box-sizing:border-box[^}]*width:18px[^}]*height:18px[^}]*background-color:var\(--global-selected-color\)[^}]*color:var\(--palette-fg/.test(
 				mytsaBundle.text
 			) &&
 			!/\.layui-layer\.layer-anim-right \.layout-swatch:after/.test(mytsaBundle.text),
-		'布局预设未复用配色方案尺寸，选中角标、细边框或 hover 描边不符合预期'
+		'布局预设未复用配色方案尺寸，选中角标、细边框或皮肤伪元素常驻不符合预期'
 	);
 	ok(
 		'配色方案已移除随机入口且色块显示色名',
