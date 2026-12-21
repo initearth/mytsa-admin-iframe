@@ -1240,9 +1240,12 @@ layui.define(
 
 		function buildResetHtml() {
 			return (
+				'<div class="mytsaone-color">\n' +
+				'<div class="color-title">主题重置</div>\n' +
 				'<div class="theme-panel-footer">\n' +
 				'<span>清除全部主题偏好并恢复默认</span>\n' +
 				'<button type="button" class="layui-btn layui-btn-primary reset-theme" title="恢复默认设置"><i class="layui-icon layui-icon-refresh-1"></i></button>\n' +
+				'</div>\n' +
 				'</div>'
 			);
 		}
@@ -1592,14 +1595,16 @@ layui.define(
 			syncThemeColor(side);
 		}
 
-		function buildLayoutSection(title, groups) {
+		function buildLayoutSection(title, items) {
 			return (
 				'<div class="mytsaone-color layout-content">\n' +
 				'<div class="color-title">' +
 				title +
 				'</div>\n' +
-				'<div class="layout-groups">\n' +
-				groups +
+				'<div class="tsa-content palette-content layout-preset-content">\n' +
+				'<ul class="layout-preset-list">' +
+				items +
+				'</ul>\n' +
 				'</div>\n' +
 				'</div>'
 			);
@@ -1610,47 +1615,28 @@ layui.define(
 			var header = store.get(LAYOUT_HEADER_KEY) || TSA_LAYOUT_VALUE;
 			var tabs = store.get(LAYOUT_TABS_KEY) || TSA_LAYOUT_VALUE;
 			var logo = store.get(LAYOUT_LOGO_KEY) || TSA_LAYOUT_VALUE;
+			var values = { side: side, header: header, tabs: tabs, logo: logo };
 			var items = getLayoutPresets();
-			var groups = '';
-			$.each(['side', 'header', 'tabs', 'logo'], function (i, target) {
-				var currentValue =
-					target === 'side'
-						? side
-						: target === 'header'
-							? header
-							: target === 'logo'
-								? logo
-								: tabs;
-				var list = '';
-				$.each(items, function (j, item) {
-					if (item.target !== target) {
-						return;
-					}
-					var active =
-						String(item.value) ===
-						String(resolveLayoutValue(item.target, currentValue));
-					var className = 'layout-preset-' + item.value + (active ? ' layui-this' : '');
-					list +=
-						'<li class="' +
-						className +
-						'" data-layout-target="' +
-						item.target +
-						'" data-layout-value="' +
-						item.value +
-						'">' +
-						'<span class="layout-swatch">' +
-						item.label +
-						'</span>' +
-						'</li>';
-				});
-				groups +=
-					'<div class="layout-group">\n' +
-					'<ul class="layout-preset-list">' +
-					list +
-					'</ul>\n' +
-					'</div>\n';
+			var list = '';
+			$.each(items, function (i, item) {
+				var active =
+					String(item.value) ===
+					String(resolveLayoutValue(item.target, values[item.target]));
+				var className = 'layout-preset-' + item.value + (active ? ' layui-this' : '');
+				list +=
+					'<li class="' +
+					className +
+					'" data-layout-target="' +
+					item.target +
+					'" data-layout-value="' +
+					item.value +
+					'">' +
+					'<span class="layout-swatch">' +
+					item.label +
+					'</span>' +
+					'</li>';
 			});
-			return buildLayoutSection('界面布局', groups);
+			return buildLayoutSection('界面布局', list);
 		}
 
 		function syncLayoutPresets() {
@@ -1710,6 +1696,22 @@ layui.define(
 			);
 		}
 
+		function buildSkinSection(title, className, content, empty) {
+			return (
+				'<div class="mytsaone-color skin-group ' +
+				className +
+				(empty ? ' is-empty' : '') +
+				'">\n' +
+				'<div class="color-title">' +
+				title +
+				'</div>\n' +
+				'<div class="skin-content">' +
+				content +
+				'</div>\n' +
+				'</div>'
+			);
+		}
+
 		function buildSkinHtml() {
 			var skins = getSkins();
 			var current = store.get('skin-background') || '';
@@ -1740,26 +1742,22 @@ layui.define(
 					(skin.thumb || skin.src) +
 					'\');"></span></li>';
 			});
-			return (
-				'<div class="mytsaone-color">\n' +
-				'<div class="color-title">背景皮肤</div>\n' +
-				'<div class="skin-content' +
-				(hasSkin ? '' : ' is-empty') +
-				'">\n' +
-				'<ul class="skin-list">' +
-				items +
-				'</ul>\n' +
-				(hasSkin
-					? ''
-					: '<div class="skin-opacity-hint">选择背景皮肤后可调整各区域透明度</div>\n') +
+			var opacityRows =
 				areaRows +
-				buildOpacityRow('内容组件', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !hasSkin) +
+				buildOpacityRow('内容组件', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !hasSkin);
+			var maskRow =
 				'<div class="skin-mask-row">\n' +
 				'<span class="skin-mask-label">背景蒙层</span>\n' +
 				'<div class="skin-mask-color"></div>\n' +
-				'</div>\n' +
-				'</div>\n' +
-				'</div>'
+				'</div>\n';
+			return (
+				buildSkinSection(
+					'背景皮肤',
+					'skin-gallery-group',
+					'<ul class="skin-list">' + items + '</ul>\n'
+				) +
+				buildSkinSection('透明度调整', 'skin-opacity-group', opacityRows, !hasSkin) +
+				buildSkinSection('背景蒙层', 'skin-mask-group', maskRow, !hasSkin)
 			);
 		}
 
@@ -1907,21 +1905,24 @@ layui.define(
 				}
 			}
 			applySkin();
-			var $box = $(this).closest('.skin-content');
-			$box.toggleClass('is-empty', !id);
-			$box.find('.skin-opacity').toggleClass('is-disabled', !id);
-			$box.find('.skin-opacity-range').prop('disabled', !id);
+			var $panel = $(this).closest('.layui-layer');
+			var $groups = $panel.find('.skin-opacity-group, .skin-mask-group');
+			$groups.toggleClass('is-empty', !id);
+			$panel.find('.skin-opacity').toggleClass('is-disabled', !id);
+			$panel.find('.skin-opacity-range').prop('disabled', !id);
 			if (skin) {
 				$.each(SKIN_AREA_OPACITIES, function (i, area) {
 					var opacity = readOpacity(area.key, DEFAULT_SKIN_OPACITY);
-					$box.find('[data-opacity-key="' + area.key + '"]')
+					$panel
+						.find('[data-opacity-key="' + area.key + '"]')
 						.val(opacity)
 						.closest('.skin-opacity')
 						.find('.skin-opacity-value')
 						.text(opacity + '%');
 				});
 				var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
-				$box.find('[data-opacity-key="' + IFRAME_SKIN_OPACITY_KEY + '"]')
+				$panel
+					.find('[data-opacity-key="' + IFRAME_SKIN_OPACITY_KEY + '"]')
 					.val(iframeOpacity)
 					.closest('.skin-opacity')
 					.find('.skin-opacity-value')
@@ -2010,9 +2011,9 @@ layui.define(
 			applySkin();
 			$('[data-select-skin]').removeClass('layui-this');
 			$('[data-select-skin=""]').addClass('layui-this');
-			var $box = $('.skin-content').addClass('is-empty');
-			$box.find('.skin-opacity').addClass('is-disabled');
-			$box.find('.skin-opacity-range').prop('disabled', true);
+			var $groups = $('.skin-opacity-group, .skin-mask-group').addClass('is-empty');
+			$groups.find('.skin-opacity').addClass('is-disabled');
+			$groups.find('.skin-opacity-range').prop('disabled', true);
 		}
 
 		function applyPresetColor(color, active) {

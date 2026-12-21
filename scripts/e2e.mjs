@@ -1486,7 +1486,7 @@ try {
 		'标题区域滚动条遮罩缺失'
 	);
 	ok(
-		'皮肤背景独立于主题模式与配色方案且空态隐藏滑块',
+		'皮肤背景拆分为背景皮肤/透明度调整/背景蒙层且空态隐藏后两块',
 		/--skin-image/.test(adminBundle.text) &&
 			/--skin-logo-alpha/.test(adminBundle.text) &&
 			/--skin-menu-alpha/.test(adminBundle.text) &&
@@ -1496,16 +1496,20 @@ try {
 			/skin-background/.test(themeModule.text) &&
 			/skin-opacity/.test(themeModule.text) &&
 			/data-select-skin/.test(themeModule.text) &&
-			/skin-opacity-hint/.test(themeModule.text) &&
+			/skin-gallery-group/.test(themeModule.text) &&
+			/skin-opacity-group/.test(themeModule.text) &&
+			/skin-mask-group/.test(themeModule.text) &&
+			/"背景皮肤"/.test(themeModule.text) &&
+			/"透明度调整"/.test(themeModule.text) &&
+			/"背景蒙层"/.test(themeModule.text) &&
+			!/skin-opacity-hint/.test(themeModule.text) &&
 			/toggleClass\("is-empty",!/.test(themeModule.text) &&
-			/\.skin-content\.is-empty \.skin-mask-row,\.skin-content\.is-empty \.skin-opacity\{display:none\}/.test(
+			/\.skin-group\.is-empty\.skin-(?:opacity|mask)-group[^{]*\.skin-group\.is-empty\.skin-(?:opacity|mask)-group\{display:none\}/.test(
 				adminBundle.text
 			) &&
-			/\.skin-content:not\(\.is-empty\) \.skin-opacity-hint\{display:none\}/.test(
-				adminBundle.text
-			) &&
+			!/\.skin-opacity-hint/.test(adminBundle.text) &&
 			!/theme\/skins\//.test(themeModule.text),
-		'皮肤背景未独立、默认加载或空态滑块未隐藏'
+		'皮肤背景未拆分、默认加载或空态未隐藏透明度与蒙层'
 	);
 	ok(
 		'背景透明度按左侧标识、左侧菜单、右侧顶栏、右上标签、框架与内容组件独立控制',
@@ -2087,7 +2091,7 @@ try {
 			/return isDarkTsa\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
 				themeSource
 			) &&
-			/String\(item\.value\) ===[\s\S]{0,40}String\(resolveLayoutValue\(item\.target, currentValue\)\)/.test(
+			/String\(item\.value\) ===[\s\S]{0,60}String\(resolveLayoutValue\(item\.target, values\[item\.target\]\)\)/.test(
 				themeSource
 			) &&
 			/tabs = isDarkTsa\(\) \? 'dark' : 'primary'/.test(themeSource) &&
@@ -2118,6 +2122,7 @@ try {
 			/store\.remove\('skin-background'\)/.test(resetSkinBody) &&
 			/applySkin\(\)/.test(resetSkinBody) &&
 			/data-select-skin=""/.test(resetSkinBody) &&
+			/skin-opacity-group, \.skin-mask-group/.test(resetSkinBody) &&
 			/is-empty/.test(resetSkinBody),
 		'切换配色未将背景皮肤还原为无背景'
 	);
@@ -2408,7 +2413,7 @@ try {
 		'面板关闭按钮 hover 背景、图标色或放大反馈缺失'
 	);
 	ok(
-		'侧栏顶栏与标签栏预设合并显示白/黑/主色块且无分组小标题',
+		'侧栏顶栏与标签栏预设扁平显示白/黑/主色块且无分组',
 		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
 			/var LAYOUT_TABS_KEY = 'theme-layout-tabs'/.test(themeSource) &&
@@ -2418,10 +2423,14 @@ try {
 			/target === 'tabs' && \(!value \|\| value === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
 			/function buildLayoutHtml\(\)/.test(themeSource) &&
 			/buildLayoutSection\('界面布局'/.test(themeSource) &&
-			/\['side', 'header', 'tabs', 'logo'\]/.test(themeSource) &&
+			/var values = \{ side: side, header: header, tabs: tabs, logo: logo \}/.test(
+				themeSource
+			) &&
 			!/side: '侧栏', header: '顶栏', tabs: '标签栏', logo: 'LOGO'/.test(themeSource) &&
-			!/layout-group-title/.test(themeSource) &&
-			!/\.layout-group-title/.test(mytsaBundle.text) &&
+			!/layout-group/.test(themeSource) &&
+			!/\.layout-group/.test(mytsaBundle.text) &&
+			/'<ul class="layout-preset-list">' \+/.test(themeSource) &&
+			/tsa-content palette-content layout-preset-content/.test(themeSource) &&
 			/亮色侧栏[\s\S]*暗色侧栏[\s\S]*主色侧栏[\s\S]*亮色顶栏[\s\S]*暗色顶栏[\s\S]*主色顶栏[\s\S]*亮色标签栏[\s\S]*暗色标签栏[\s\S]*主色标签栏[\s\S]*亮色 LOGO[\s\S]*暗色 LOGO[\s\S]*主色 LOGO/.test(
 				themeSource
 			) &&
@@ -2445,34 +2454,44 @@ try {
 			/\.layout-preset-list li\.layout-preset-primary\{background-color:var\(--global-selected-color\);color:#fff\}/.test(
 				adminBundle.text
 			),
-		'布局预设分组小标题未移除、色块颜色、默认跟随、切换配色清除预设或样式未生效'
+		'布局预设未扁平化、色块颜色、默认跟随、切换配色清除预设或样式未生效'
 	);
 	ok(
-		'布局预设色块高 36px，背景皮肤色块与配色方案同尺寸并保留 5px 选中留白',
+		'布局预设色块复用配色方案尺寸、边框与 hover，背景皮肤保留 5px 选中留白',
 		/layout-swatch/.test(themeModule.text) &&
 			/<span class="skin-thumb skin-empty">无背景<\/span>/.test(themeModule.text) &&
 			/\.layui-layer\.layer-anim-right \.layout-preset-list,\.layui-layer\.layer-anim-right \.skin-content \.skin-list\{[^}]*grid-template-columns:repeat\(3,1fr\)[^}]*gap:10px/.test(
 				mytsaBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.layout-groups\{padding:6px 10px 0 16px\}/.test(
+			/\.layui-layer\.layer-anim-right \.layout-preset-content\{padding:6px 10px 0 16px\}/.test(
 				mytsaBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.layout-preset-list li\{height:36px;padding:5px/.test(
+			!/\.layui-layer\.layer-anim-right \.layout-preset-list li\{height:36px/.test(
 				mytsaBundle.text
+			) &&
+			/\.palette-content li\{[^}]*height:48px[^}]*padding:5px[^}]*background-color:transparent[^}]*border-radius:4px/.test(
+				adminBundle.text
+			) &&
+			/\.tsa-content li\.layui-this:after,\.tsa-content li:hover:after\{[^}]*border:[^;]*var\(--global-selected-color\)[^;]*;[^}]*border-radius:4px/.test(
+				adminBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.layout-swatch,\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb\{[^}]*position:relative[^}]*width:100%[^}]*height:100%[^}]*border-radius:3px[^}]*box-shadow:inset 0 0 0 1px var\(--tsa-side-border\)/.test(
+				mytsaBundle.text
+			) &&
+			/\.layui-layer\.layer-anim-right \.layout-swatch\{overflow:hidden[^}]*text-overflow:ellipsis\}/.test(
 				mytsaBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.skin-content \.skin-list li\{box-sizing:content-box[^}]*height:48px[^}]*padding:5px[^}]*border:0/.test(
 				mytsaBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.layout-swatch:after,\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb:after\{[^}]*top:-7px[^}]*padding:5px[^}]*border:2px solid transparent/.test(
+			/\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb:after\{[^}]*top:-7px[^}]*padding:5px[^}]*border:2px solid transparent/.test(
 				mytsaBundle.text
 			) &&
-			/\.layout-preset-list li\.layui-this \.layout-swatch:after[^}]*\.skin-list li\.layui-this \.skin-thumb:after[^}]*\{[^}]*border-color:var\(--global-selected-color\);opacity:1/.test(
+			/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after[^}]*\.skin-content \.skin-list li:hover \.skin-thumb:after[^}]*\{[^}]*border-color:var\(--global-selected-color\);opacity:1/.test(
 				mytsaBundle.text
-			),
-		'布局预设或背景皮肤可见色块尺寸、内描边或选中留白不符合预期'
+			) &&
+			!/\.layui-layer\.layer-anim-right \.layout-swatch:after/.test(mytsaBundle.text),
+		'布局预设色块未复用配色方案尺寸、边框或 hover，背景皮肤色块尺寸、内描边或选中留白不符合预期'
 	);
 	ok(
 		'配色方案已移除随机入口且色块显示色名',
@@ -2535,12 +2554,16 @@ try {
 		'自定义取色器入口仍有残留'
 	);
 	ok(
-		'主题重置入口位于面板最下方且清除全部主题偏好',
+		'主题重置独立分组位于面板最下方且清除全部主题偏好',
 		!/data-select-mode/.test(themeModule.text) &&
 			!/tsa-preview/.test(adminBundle.text) &&
 			!/tsa-group-title/.test(themeModule.text) &&
 			/function buildResetHtml\(\)/.test(themeSource) &&
+			/'<div class="mytsaone-color">\\n' \+\s*'<div class="color-title">主题重置<\/div>\\n'/.test(
+				themeSource
+			) &&
 			/theme-panel-footer/.test(themeSource) &&
+			/<div class="color-title">主题重置<\/div>/.test(themeModule.text) &&
 			/清除全部主题偏好并恢复默认/.test(themeSource) &&
 			/body\.on\(['"]click['"], ['"]\.reset-theme['"]/.test(themeSource) &&
 			/'theme-mode'/.test(themeSource) &&
@@ -2551,8 +2574,9 @@ try {
 			/window\.location\.reload\(\)/.test(themeSource) &&
 			/theme-panel-footer/.test(themeModule.text) &&
 			/reset-theme/.test(themeModule.text) &&
-			/\.theme-panel-footer \.reset-theme/.test(adminBundle.text),
-		'主题重置入口缺失、位置不在末尾或清理键不完整'
+			/\.theme-panel-footer \.reset-theme/.test(adminBundle.text) &&
+			!/\.theme-panel-footer\{[^}]*border-top:/.test(adminBundle.text),
+		'主题重置分组、标题、入口位置或清理键不完整'
 	);
 	ok(
 		'主题面板色块文字取 global.text，重置按钮取配色方案色且 hover 在按钮上',
@@ -2581,12 +2605,13 @@ try {
 			/\.layui-layer\.layer-anim-right \.theme-panel-footer \.reset-theme\{[^}]*background-color:var\(--palette-bg[^}]*!important/.test(
 				adminBundle.text
 			) &&
+			/\.layui-layer\.layer-anim-right \.theme-panel-footer \.reset-theme\{[^}]*;color:var\(--palette-fg/.test(
+				adminBundle.text
+			) &&
 			/\.layui-layer\.layer-anim-right \.theme-panel-footer \.reset-theme:hover\{[^}]*background-color:color-mix/.test(
 				adminBundle.text
 			) &&
-			/\.layui-layer\.layer-anim-right \.theme-panel-footer \.reset-theme \.layui-icon-refresh-1\{[^}]*background-color:transparent[^}]*;color:var\(--palette-fg/.test(
-				adminBundle.text
-			),
+			!/\.reset-theme \.layui-icon-refresh-1/.test(adminBundle.text),
 		'主题面板色块文字、亮色预设对比度或重置按钮取色与 hover 不符合预期'
 	);
 

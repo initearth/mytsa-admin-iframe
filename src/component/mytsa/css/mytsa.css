@@ -171,14 +171,8 @@
 	margin-top: 12px;
 }
 
-.layui-layer.layer-anim-right .layout-groups {
+.layui-layer.layer-anim-right .layout-preset-content {
 	padding: 6px 10px 0 16px;
-}
-
-.layui-layer.layer-anim-right .layout-group + .layout-group {
-	margin-top: 12px;
-	padding-top: 12px;
-	border-top: 1px dashed var(--tsa-side-border);
 }
 
 /** 布局预设与背景皮肤可见色块复用配色方案尺寸与外描边 */
@@ -197,12 +191,6 @@
 	background-color: transparent;
 }
 
-.layui-layer.layer-anim-right .layout-preset-list li {
-	height: 36px;
-	padding: 5px;
-	box-shadow: none;
-}
-
 .layui-layer.layer-anim-right .layout-swatch,
 .layui-layer.layer-anim-right .skin-content .skin-thumb {
 	position: relative;
@@ -218,6 +206,11 @@
 	line-height: 1;
 	white-space: nowrap;
 	overflow: visible;
+}
+
+.layui-layer.layer-anim-right .layout-swatch {
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-light .layout-swatch {
@@ -284,7 +277,6 @@
 	background-position: center;
 }
 
-.layui-layer.layer-anim-right .layout-swatch:after,
 .layui-layer.layer-anim-right .skin-content .skin-thumb:after {
 	content: '';
 	position: absolute;
@@ -302,8 +294,6 @@
 	pointer-events: none;
 }
 
-.layui-layer.layer-anim-right .layout-preset-list li.layui-this .layout-swatch:after,
-.layui-layer.layer-anim-right .layout-preset-list li:hover .layout-swatch:after,
 .layui-layer.layer-anim-right .skin-content .skin-list li.layui-this .skin-thumb:after,
 .layui-layer.layer-anim-right .skin-content .skin-list li:hover .skin-thumb:after {
 	border-color: var(--global-selected-color);
