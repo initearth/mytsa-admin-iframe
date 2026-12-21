@@ -1476,6 +1476,10 @@ layui.define(
 			var tabsValue = store.get(LAYOUT_TABS_KEY) || TSA_LAYOUT_VALUE;
 			var tab = getLayoutColor('tabs', tabsValue);
 			var tabPreset = getLayoutPreset('tabs', tabsValue);
+			var primary =
+				current.primary ||
+				current.selected ||
+				computed.getPropertyValue('--global-selected-color').trim();
 			var sideTextFromPreset =
 				sidePreset && sidePreset.text ? getLayoutColor('side', sideValue, 'text') : '';
 			var sideText =
@@ -1506,10 +1510,6 @@ layui.define(
 					? getLayoutColor('header', headerValue, 'hrefText')
 					: '';
 			var headerHrefText = headerHrefTextFromPreset || current.headerHrefText || headerText;
-			var primary =
-				current.primary ||
-				current.selected ||
-				computed.getPropertyValue('--global-selected-color').trim();
 			applyAreaSelectedVars(style, current, primary);
 			var sideSelected = getAreaSelected('side', current, primary);
 			// 标签栏文字优先取配色方案 tabs.text，仅缺少时按标签底色派生
@@ -1525,6 +1525,23 @@ layui.define(
 			var tabCheckedFromPreset =
 				tabPreset && tabPreset.checked ? getLayoutColor('tabs', tabsValue, 'checked') : '';
 			var tabActiveText = tabCheckedFromPreset || current.tabChecked || tabText;
+			// 暗色布局预设的系统文字统一取当前主色
+			if (sideValue === 'dark') {
+				sideText = primary;
+				menuText = primary;
+				hrefText = primary;
+			}
+			if (headerValue === 'dark') {
+				headerText = primary;
+				headerHrefText = primary;
+			}
+			if (logoValue === 'dark') {
+				logoText = primary;
+			}
+			if (tabsValue === 'dark') {
+				tabText = primary;
+				tabActiveText = primary;
+			}
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
 			style.setProperty('--tsa-side', side);

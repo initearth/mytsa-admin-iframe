@@ -2020,6 +2020,19 @@ try {
 		'亮色/暗色四区文字色未接入 colors.json 的 light/dark 配置'
 	);
 	ok(
+		'暗色布局预设四区文字色取当前主色',
+		/sideValue === 'dark'/.test(themeSource) &&
+			/sideText = primary/.test(themeSource) &&
+			/menuText = primary/.test(themeSource) &&
+			/hrefText = primary/.test(themeSource) &&
+			/headerText = primary/.test(themeSource) &&
+			/headerHrefText = primary/.test(themeSource) &&
+			/logoText = primary/.test(themeSource) &&
+			/tabText = primary/.test(themeSource) &&
+			/tabActiveText = primary/.test(themeSource),
+		'暗色布局预设文字色未取当前主色'
+	);
+	ok(
 		'主色标签栏预设取配色方案 tabs 配置',
 		layoutData.tabs?.some(
 			(item) =>
