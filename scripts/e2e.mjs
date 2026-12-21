@@ -608,7 +608,12 @@ try {
 		fallbackData &&
 			Array.isArray(fallbackData.colors) &&
 			fallbackData.colors.length === 1 &&
-			JSON.stringify(fallbackData.colors) === JSON.stringify([rawThemeData[0]]) &&
+			JSON.stringify(fallbackData.colors) ===
+				JSON.stringify([
+					rawThemeData.find(
+						(color) => String(color.id) === String(configData?.theme?.defaultColor)
+					),
+				]) &&
 			fallbackData.defaults?.side === '#23292E' &&
 			fallbackData.defaults?.header === '#FAFAFA',
 		'兜底配色或默认区域色与配置不一致'
@@ -639,12 +644,14 @@ try {
 	const isColorValue = (value) =>
 		typeof value === 'string' && (/^#[0-9a-f]{6}$/i.test(value) || /^rgba?\(/i.test(value));
 	ok(
-		'header 另写 hrefText，logo 只写 bg/text/skinBg，side 另写 menuText/hrefText 与 light/dark 文字色，tabs 另写 checked',
+		'header/logo/tabs/side 均写 light/dark 文字色，header/side 另写 hrefText，tabs 另写 checked',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every(
 				(color) =>
 					isColorValue(color.global?.primary) &&
+					isColorValue(color.global?.bg) &&
+					isColorValue(color.global?.text) &&
 					['header'].every(
 						(group) =>
 							color[group] &&
@@ -666,20 +673,26 @@ try {
 					['bg', 'text', 'menuText', 'hrefText', 'skinBg'].every((field) =>
 						isColorValue(color.side[field])
 					) &&
-					['light', 'dark'].every(
-						(variant) =>
-							color.side[variant] &&
-							['text', 'menuText', 'hrefText'].every((field) =>
-								isColorValue(color.side[variant][field])
-							)
-					) &&
 					color.tabs &&
 					!('primary' in color.tabs) &&
 					['bg', 'text', 'checked', 'skinBg'].every((field) =>
 						isColorValue(color.tabs[field])
+					) &&
+					['light', 'dark'].every(
+						(variant) =>
+							['text', 'hrefText'].every((field) =>
+								isColorValue(color.header?.[variant]?.[field])
+							) &&
+							isColorValue(color.logo?.[variant]?.text) &&
+							['text', 'checked'].every((field) =>
+								isColorValue(color.tabs?.[variant]?.[field])
+							) &&
+							['text', 'menuText', 'hrefText'].every((field) =>
+								isColorValue(color.side?.[variant]?.[field])
+							)
 					)
 			),
-		'配色主色应只在 global.primary，header/side 还须写 hrefText，side 还须写 menuText 与 light/dark 文字色，tabs 还须写 checked'
+		'配色主色应只在 global.primary，四区均须写 light/dark 文字色，header/side 还须写 hrefText，tabs 还须写 checked'
 	);
 	ok(
 		'四区皮肤背景独立配置',
@@ -1240,19 +1253,19 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #2F363C（高级黑，取基础色板 black-6）',
+		'默认主色为 #24262F（知予白，取基础主题色 selected-color）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.label) === '高级黑' &&
-					String(color.side).toLowerCase() === '#2f363c' &&
-					String(color.logo).toLowerCase() === '#18293c' &&
-					String(color.logoBg).toLowerCase() === '#18293c' &&
-					String(color.logoText).toLowerCase() === 'rgba(255, 255, 255, 0.7)' &&
-					String(color.primary).toLowerCase() === '#2f363c' &&
-					String(color.header).toLowerCase() === '#2f363c' &&
-					String(color.headerText).toLowerCase() === 'rgba(255, 255, 255, 0.7)' &&
+					String(color.label) === '知予白' &&
+					String(color.side).toLowerCase() === '#ffffff' &&
+					String(color.logo).toLowerCase() === '#fafafa' &&
+					String(color.logoBg).toLowerCase() === '#fafafa' &&
+					String(color.logoText).toLowerCase() === 'rgba(255, 255, 255, 0.8)' &&
+					String(color.primary).toLowerCase() === '#24262f' &&
+					String(color.header).toLowerCase() === '#ffffff' &&
+					String(color.headerText).toLowerCase() === 'rgba(26, 26, 26, 0.8)' &&
 					String(color.tab).toLowerCase() === '#fafafa' &&
 					String(color.body).toLowerCase() === 'rgba(255, 255, 255, 0.7)'
 			) &&
@@ -1261,7 +1274,7 @@ try {
 			/--tsa-logo:/.test(adminBundle.text) &&
 			/--tsa-header:/.test(adminBundle.text) &&
 			/--tsa-tab-text:/.test(adminBundle.text) &&
-			/--global-color-black-6:\s*#2F363C\b/i.test(adminLightCss) &&
+			/--global-selected-color:\s*#24262f\b/i.test(adminLightCss) &&
 			/--global-color-gray-1:\s*#FAFAFA\b/i.test(adminLightCss),
 		'默认主色或基础色板取色未统一'
 	);
@@ -1855,7 +1868,28 @@ try {
 				'tsa-side-menu-text' &&
 			layoutData.side?.find((item) => item.value === 'primary')?.hrefText ===
 				'tsa-side-href-text' &&
-			layoutData.header?.every((item) => item.hrefText === 'tsa-header-href-text') &&
+			layoutData.header?.find((item) => item.value === 'light')?.text ===
+				'tsa-header-light-text' &&
+			layoutData.header?.find((item) => item.value === 'light')?.hrefText ===
+				'tsa-header-light-href-text' &&
+			layoutData.header?.find((item) => item.value === 'dark')?.text ===
+				'tsa-header-dark-text' &&
+			layoutData.header?.find((item) => item.value === 'dark')?.hrefText ===
+				'tsa-header-dark-href-text' &&
+			layoutData.header?.find((item) => item.value === 'primary')?.text ===
+				'tsa-header-text' &&
+			layoutData.header?.find((item) => item.value === 'primary')?.hrefText ===
+				'tsa-header-href-text' &&
+			layoutData.tabs?.find((item) => item.value === 'light')?.text ===
+				'tsa-tabs-light-text' &&
+			layoutData.tabs?.find((item) => item.value === 'light')?.checked ===
+				'tsa-tabs-light-checked' &&
+			layoutData.tabs?.find((item) => item.value === 'dark')?.text === 'tsa-tabs-dark-text' &&
+			layoutData.tabs?.find((item) => item.value === 'dark')?.checked ===
+				'tsa-tabs-dark-checked' &&
+			layoutData.logo?.find((item) => item.value === 'light')?.text ===
+				'tsa-logo-light-text' &&
+			layoutData.logo?.find((item) => item.value === 'dark')?.text === 'tsa-logo-dark-text' &&
 			['side', 'header', 'tabs', 'logo'].every(
 				(name) =>
 					layoutData[name].find((item) => item.value === 'light')?.bg === '#FAFAFA' &&
@@ -1887,6 +1921,18 @@ try {
 			/color === 'scheme-side-dark-menu-text'/.test(themeSource) &&
 			/color === 'scheme-side-dark-href-text'/.test(themeSource) &&
 			/color === 'scheme-header-href-text'/.test(themeSource) &&
+			/color === 'scheme-header-light-text'/.test(themeSource) &&
+			/color === 'scheme-header-light-href-text'/.test(themeSource) &&
+			/color === 'scheme-header-dark-text'/.test(themeSource) &&
+			/color === 'scheme-header-dark-href-text'/.test(themeSource) &&
+			/color === 'scheme-tabs-light-text'/.test(themeSource) &&
+			/color === 'scheme-tabs-light-checked'/.test(themeSource) &&
+			/color === 'scheme-tabs-dark-text'/.test(themeSource) &&
+			/color === 'scheme-tabs-dark-checked'/.test(themeSource) &&
+			/color === 'scheme-logo-light-text'/.test(themeSource) &&
+			/color === 'scheme-logo-dark-text'/.test(themeSource) &&
+			/headerPreset && headerPreset\.text/.test(themeSource) &&
+			/logoPreset && logoPreset\.text/.test(themeSource) &&
 			/sidePreset && sidePreset\.text/.test(themeSource) &&
 			/sidePreset && sidePreset\.menuText/.test(themeSource) &&
 			/sidePreset && sidePreset\.hrefText/.test(themeSource) &&
@@ -1896,20 +1942,38 @@ try {
 		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
-		'亮色/暗色侧栏文字色由 side.light/dark 配置驱动',
+		'亮色/暗色四区文字色由 colors.json 的 light/dark 配置驱动',
 		rawThemeData.every((color) =>
-			['light', 'dark'].every((variant) =>
-				['text', 'menuText', 'hrefText'].every((field) =>
-					isColorValue(color.side?.[variant]?.[field])
-				)
+			['light', 'dark'].every(
+				(variant) =>
+					['text', 'menuText', 'hrefText'].every((field) =>
+						isColorValue(color.side?.[variant]?.[field])
+					) &&
+					['text', 'hrefText'].every((field) =>
+						isColorValue(color.header?.[variant]?.[field])
+					) &&
+					isColorValue(color.logo?.[variant]?.text) &&
+					['text', 'checked'].every((field) =>
+						isColorValue(color.tabs?.[variant]?.[field])
+					)
 			)
 		) &&
 			/sideLightMenuText: sideLight\.menuText/.test(themeSource) &&
 			/sideDarkMenuText: sideDark\.menuText/.test(themeSource) &&
+			/headerLightText: headerLight\.text/.test(themeSource) &&
+			/headerDarkText: headerDark\.text/.test(themeSource) &&
+			/logoLightText: logoLight\.text/.test(themeSource) &&
+			/logoDarkText: logoDark\.text/.test(themeSource) &&
+			/tabLightText: tabsLight\.text/.test(themeSource) &&
+			/tabDarkText: tabsDark\.text/.test(themeSource) &&
 			/getReadableTextColor\(LIGHT_LAYOUT_COLOR\)/.test(themeSource) &&
 			/getReadableTextColor\(DARK_LAYOUT_COLOR\)/.test(themeSource) &&
-			/sideTextFromPreset \|\|/.test(themeSource),
-		'亮色/暗色侧栏文字色未接入 side.light/dark 配置'
+			/sideTextFromPreset \|\|/.test(themeSource) &&
+			/headerTextFromPreset \|\|/.test(themeSource) &&
+			/logoTextFromPreset \|\|/.test(themeSource) &&
+			/tabTextFromPreset \|\|/.test(themeSource) &&
+			/tabCheckedFromPreset \|\|/.test(themeSource),
+		'亮色/暗色四区文字色未接入 colors.json 的 light/dark 配置'
 	);
 	ok(
 		'主色标签栏预设取配色方案 tabs 配置',
@@ -2188,8 +2252,10 @@ try {
 			/current\.sideText \|\|\s*getSurfaceTextColor\(side, shades, forceLightSide\)/.test(
 				themeSource
 			) &&
-			/var logoText = current\.logoText \|\|/.test(themeSource) &&
-			/var headerText = getHeaderTextColor\(current, header, current\)/.test(themeSource) &&
+			/var logoText =\s*logoTextFromPreset \|\|/.test(themeSource) &&
+			/var headerText = headerTextFromPreset \|\| getHeaderTextColor\(current, header, current\)/.test(
+				themeSource
+			) &&
 			!/theme-custom-selected/.test(themeSource),
 		'侧栏、顶栏、LOGO 或标签栏仍在从 global 取色'
 	);
@@ -2335,14 +2401,23 @@ try {
 			!/palette-random/.test(themeModule.text) &&
 			!/buildRandomPalette/.test(themeColorModule.text) &&
 			/data-select-color/.test(themeModule.text) &&
-			/palette-swatch[^>]*style="background: [^;]+;"/.test(themeModule.text) &&
+			/palette-swatch[^>]*style="background: [^;]+; color: [^;]+;"/.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
-			themeData.length === 8 &&
-			['高级黑', '拂晓蓝', '极客蓝', '极光绿', '酱紫色', '火山红', '日暮橙', '薄暮蓝'].every(
-				(label, index) => themeData[index].label === label
-			) &&
+			themeData.length === 9 &&
 			[
+				'知予白',
+				'高级黑',
+				'拂晓蓝',
+				'极客蓝',
+				'极光绿',
+				'酱紫色',
+				'火山红',
+				'日暮橙',
+				'薄暮蓝',
+			].every((label, index) => themeData[index].label === label) &&
+			[
+				'#24262F',
 				'#2F363C',
 				'#31BDEC',
 				'#1E9FFF',
@@ -2374,7 +2449,7 @@ try {
 					!('maskColor' in color.global)
 			) &&
 			!/darkConfig/.test(themeSource),
-		'随机入口残留、色块文字缺失或配色方案不是指定的 8 套'
+		'随机入口残留、色块文字缺失或配色方案不是指定的 9 套'
 	);
 	ok(
 		'配色面板已移除自定义取色入口',
@@ -2407,8 +2482,13 @@ try {
 		'主题重置入口缺失、位置不在末尾或清理键不完整'
 	);
 	ok(
-		'主题面板色块文字与重置图标颜色符合主色或白色规则',
-		!/palette-swatch[^>]*style="[^"]*color:/.test(themeModule.text) &&
+		'主题面板配色方案色块文字取 global.text，重置图标为白色',
+		/palette-swatch[^>]*style="background: [^;]+; color: [^;]+;"/.test(themeModule.text) &&
+			rawThemeData.every(
+				(color) => isColorValue(color.global?.bg) && isColorValue(color.global?.text)
+			) &&
+			/paletteBg: global\.bg \|\| primary/.test(themeSource) &&
+			/paletteText: global\.text \|\| '#FFFFFF'/.test(themeSource) &&
 			/\.layui-layer\.layer-anim-right \.palette-swatch\{color:#fff\}/.test(
 				mytsaBundle.text
 			) &&

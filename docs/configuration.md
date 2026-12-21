@@ -110,7 +110,8 @@
 			"value": "dark",
 			"label": "暗色顶栏",
 			"bg": "#17171A",
-			"text": "tsa-header-text",
+			"text": "tsa-header-dark-text",
+			"hrefText": "tsa-header-dark-href-text",
 			"skinBg": "tsa-header-skinBg"
 		}
 	],
@@ -120,6 +121,7 @@
 			"label": "主色标签栏",
 			"bg": "tsa-tabs",
 			"text": "tsa-tabs-text",
+			"checked": "tsa-tabs-checked",
 			"skinBg": "tsa-tabs-skinBg"
 		}
 	],
@@ -137,18 +139,18 @@
 
 每项字段与 `colors.json` 的区域字段命名对齐，作用区域由所在分组键提供，不再重复写 `target`：
 
-| 字段       | 类型     | 说明                                                                                                                                                                                                                                                                                                            |
-| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                                                                                                                                                                          |
-| `label`    | `string` | 设置面板显示名称                                                                                                                                                                                                                                                                                                |
-| `bg`       | `string` | 实际底色；主色预设统一使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                                                                                                                                                                                    |
-| `text`     | `string` | 文字色，主色预设取 `tsa-{area}-text`，亮色/暗色侧栏预设取 `tsa-side-light-text` / `tsa-side-dark-text`，缺省按背景对比度计算                                                                                                                                                                                    |
-| `checked`  | `string` | 选中标签文字色，仅 `tabs` 预设使用，取 `tsa-tabs-checked`，解析到 `colors.json` 的 `tabs.checked`，缺省沿用 `tabs.text`                                                                                                                                                                                         |
-| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用：主色预设取 `tsa-side-menu-text`，亮色/暗色预设取 `tsa-side-light-menu-text` / `tsa-side-dark-menu-text`，解析到 `colors.json` 的 `side.menuText` / `side.light.menuText` / `side.dark.menuText`（旧值 `tsa-menu-text` 仍兼容）                                              |
-| `hrefText` | `string` | 链接文字色：`side` 预设取 `tsa-side-href-text`（亮色/暗色预设取 `tsa-side-light-href-text` / `tsa-side-dark-href-text`），`header` 预设取 `tsa-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `side.light.hrefText` / `side.dark.hrefText` / `header.hrefText`（旧值 `tsa-href-text` 仍兼容） |
-| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `tsa-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                                                                                                                                                                                       |
+| 字段       | 类型     | 说明                                                                                                                                                                                                                                                                                                                          |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | `string` | 预设值（`light` / `dark` / `primary` 或自定义，需有对应 `layout-preset-{value}` 样式）                                                                                                                                                                                                                                        |
+| `label`    | `string` | 设置面板显示名称                                                                                                                                                                                                                                                                                                              |
+| `bg`       | `string` | 实际底色；主色预设统一使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token；旧字段 `primary` / `color` 仍兼容                                                                                                                                                                                                  |
+| `text`     | `string` | 文字色：主色预设取 `tsa-{area}-text`；亮色/暗色预设分别取 `tsa-header-light-text` / `tsa-header-dark-text`、`tsa-tabs-light-text` / `tsa-tabs-dark-text`、`tsa-logo-light-text` / `tsa-logo-dark-text`、`tsa-side-light-text` / `tsa-side-dark-text`，解析到 `colors.json` 的对应 `light` / `dark` 分组，缺省按背景对比度计算 |
+| `checked`  | `string` | 选中标签文字色，仅 `tabs` 预设使用：主色取 `tsa-tabs-checked`，亮色取 `tsa-tabs-light-checked`，暗色取 `tsa-tabs-dark-checked`，缺省沿用 `tabs.text`                                                                                                                                                                          |
+| `menuText` | `string` | 左侧菜单文字色，仅 `side` 预设使用：主色预设取 `tsa-side-menu-text`，亮色/暗色预设取 `tsa-side-light-menu-text` / `tsa-side-dark-menu-text`，解析到 `colors.json` 的 `side.menuText` / `side.light.menuText` / `side.dark.menuText`（旧值 `tsa-menu-text` 仍兼容）                                                            |
+| `hrefText` | `string` | 链接文字色：`side` 预设取 `tsa-side-href-text`（亮色/暗色取 `tsa-side-light-href-text` / `tsa-side-dark-href-text`），`header` 预设主色取 `tsa-header-href-text`、亮色取 `tsa-header-light-href-text`、暗色取 `tsa-header-dark-href-text`，分别解析到 `colors.json` 的对应字段（旧值 `tsa-href-text` 仍兼容）                 |
+| `skinBg`   | `string` | 皮肤态背景，取对应区域的 `tsa-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                                                                                                                                                                                                     |
 
-`logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--tsa-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
+`logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--tsa-logo`，文字色分别取 `logo.light.text` / `logo.dark.text` / `logo.text`，缺省时按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
 
 `theme.skins` 数据加载配置：
 
@@ -197,21 +199,28 @@
 
 配色数据为数组，每项字段按使用区域分组：
 
-| 分组                                                                                                      | 字段                                               | 类型            | 说明                                                            |
-| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------- | --------------------------------------------------------------- |
-| 顶层                                                                                                      | `id` / `label`                                     | `string`        | 方案 id 与名称                                                  |
-| `global`                                                                                                  | `primary`                                          | `string`        | 统一主色；旧版 `global.selected` 仅作兼容回退                   |
-| `global`                                                                                                  | `shades`                                           | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
-| `header`                                                                                                  | `bg` / `text` / `hrefText` / `skinBg`              | `string`        | 顶栏背景、文字、链接文字与皮肤态背景                            |
-| `logo`                                                                                                    | `bg` / `text` / `skinBg`                           | `string`        | LOGO 背景、文字与皮肤态背景                                     |
-| `tabs`                                                                                                    | `bg` / `text` / `checked` / `skinBg`               | `string`        | 标签栏背景、文字、选中标签文字与皮肤态背景                      |
-| `side`                                                                                                    | `bg` / `text` / `menuText` / `hrefText` / `skinBg` | `string`        | 侧栏背景、文字、左侧菜单文字、侧栏链接文字与皮肤态背景          |
-| `side.light`                                                                                              | `text` / `menuText` / `hrefText`                   | `string`        | 亮色侧栏文字色（亮底深字），供亮色侧栏预设使用                  |
-| `side.dark`                                                                                               | `text` / `menuText` / `hrefText`                   | `string`        | 暗色侧栏文字色（暗底浅字），供暗色侧栏预设使用                  |
-| `body`                                                                                                    | `bg` / `cardBg`                                    | `string`        | 内容区背景与卡片皮肤态背景                                      |
-| 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」。 |
+| 分组                                                                                                              | 字段                                               | 类型            | 说明                                                            |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------- | --------------------------------------------------------------- |
+| 顶层                                                                                                              | `id` / `label`                                     | `string`        | 方案 id 与名称                                                  |
+| `global`                                                                                                          | `primary`                                          | `string`        | 统一主色；旧版 `global.selected` 仅作兼容回退                   |
+| `global`                                                                                                          | `bg` / `text`                                      | `string`        | 设置面板配色方案色块的背景色与文字色，缺省取主色与白字          |
+| `global`                                                                                                          | `shades`                                           | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
+| `header`                                                                                                          | `bg` / `text` / `hrefText` / `skinBg`              | `string`        | 顶栏背景、文字、链接文字与皮肤态背景                            |
+| `header.light`                                                                                                    | `text` / `hrefText`                                | `string`        | 亮色顶栏文字与链接文字色（亮底深字），供亮色顶栏预设使用        |
+| `header.dark`                                                                                                     | `text` / `hrefText`                                | `string`        | 暗色顶栏文字与链接文字色（暗底浅字），供暗色顶栏预设使用        |
+| `logo`                                                                                                            | `bg` / `text` / `skinBg`                           | `string`        | LOGO 背景、文字与皮肤态背景                                     |
+| `logo.light`                                                                                                      | `text`                                             | `string`        | 亮色 LOGO 文字色（亮底深字），供亮色 LOGO 预设使用              |
+| `logo.dark`                                                                                                       | `text`                                             | `string`        | 暗色 LOGO 文字色（暗底浅字），供暗色 LOGO 预设使用              |
+| `tabs`                                                                                                            | `bg` / `text` / `checked` / `skinBg`               | `string`        | 标签栏背景、文字、选中标签文字与皮肤态背景                      |
+| `tabs.light`                                                                                                      | `text` / `checked`                                 | `string`        | 亮色标签文字与选中文字色（亮底深字），供亮色标签栏预设使用      |
+| `tabs.dark`                                                                                                       | `text` / `checked`                                 | `string`        | 暗色标签文字与选中文字色（暗底浅字），供暗色标签栏预设使用      |
+| `side`                                                                                                            | `bg` / `text` / `menuText` / `hrefText` / `skinBg` | `string`        | 侧栏背景、文字、左侧菜单文字、侧栏链接文字与皮肤态背景          |
+| `side.light`                                                                                                      | `text` / `menuText` / `hrefText`                   | `string`        | 亮色侧栏文字色（亮底深字），供亮色侧栏预设使用                  |
+| `side.dark`                                                                                                       | `text` / `menuText` / `hrefText`                   | `string`        | 暗色侧栏文字色（暗底浅字），供暗色侧栏预设使用                  |
+| `body`                                                                                                            | `bg` / `cardBg`                                    | `string`        | 内容区背景与卡片皮肤态背景                                      |
+| 当前提供 9 组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「知予白」。 |
 
-`header` / `logo` / `tabs` / `side` 四个区域均独立写全 `bg` / `text` / `skinBg`，`bg` 表示该区域背景色，运行时直接取各自分组配置；四区不再写 `primary`，主色统一取 `global.primary`，并由其展开出 `--tsa-side-selected` / `--tsa-header-selected` / `--tsa-logo-selected` / `--tsa-tab-selected`，`global` 另保留色阶。旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 已移除，主题模块仍兼容旧配置读取。标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`）并写入 `--tsa-tab-active-text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗与未显式选择时的标签栏预设。
+`header` / `logo` / `tabs` / `side` 四个区域均独立写全 `bg` / `text` / `skinBg`，`bg` 表示该区域背景色，运行时直接取各自分组配置；四区均提供 `light` / `dark` 独立文字色，供亮色/暗色布局预设取色，主色预设仍取区域本身的文字色；四区不再写 `primary`，主色统一取 `global.primary`，并由其展开出 `--tsa-side-selected` / `--tsa-header-selected` / `--tsa-logo-selected` / `--tsa-tab-selected`，`global` 另保留色阶。旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 已移除，主题模块仍兼容旧配置读取。标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`）并写入 `--tsa-tab-active-text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗与未显式选择时的标签栏预设。
 
 ### other
 

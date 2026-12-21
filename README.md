@@ -8,7 +8,7 @@ MyTSA 是基于 [Layui](https://layui.dev/) 的 iframe 后台管理系统前端�
 
 - 左侧菜单 + 顶部导航 + 多标签页的后台布局，支持侧栏折叠与移动端适配
 - 标签页按需创建，支持会话恢复、状态保留与数量上限；恢复会话时只加载当前标签，其余标签首次切换时才创建 iframe
-- 主题模式（light / dark）与 14 组配色方案（默认青绿、蒂芙尼蓝、爱马仕橙、克莱因蓝、法拉利红、星巴克绿、卡地亚红、摩卡慕斯、莫兰迪、小米橙、微信绿、小红书红、B站、抖音）
+- 主题模式（light / dark）与 9 组配色方案（默认知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝）
 - 背景皮肤：独立于主题与配色，可选图片、整体透明度与整页蒙层，默认不加载
 - iframe 子页主题同步（`postMessage`），按 `site.scope` 隔离本地存储
 - iframe 水印组件，仅在存在 `.watermark` 容器时绘制
@@ -132,7 +132,7 @@ MyTSA
 
 ### 配色方案
 
-`src/api/colors.json` 中每个方案按使用区域分组：`header`（顶栏）、`logo`（LOGO）、`tabs`（标签栏）、`side`（侧栏）四区各自独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`header` 另写 `hrefText` 表示顶栏链接文字色，缺省沿用 `header.text`；`side` 另写 `menuText` 表示左侧菜单文字色、`hrefText` 表示侧栏链接文字色，缺省时均沿用 `side.text`；`tabs` 另写 `checked` 表示选中标签文字色，缺省时沿用 `tabs.text`；主色统一由 `global.primary` 提供，`global` 另保存色阶，`body` 保存内容区与卡片。四区不再写 `primary`，旧版 `global.selected` 仅作兼容回退。字段已精简为 `id` / `label` 与区域分组，旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 不再写入。当前提供 8 组：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」；色值参考 `src/theme/admin/css/light.css` 的“基础主题色”，分别对应 black/gray、lightblue、blue、layuigreen、purple、red、orange、cyan 色阶；`theme.colors.data` 可改为后端接口地址，由主题模块异步加载。
+`src/api/colors.json` 中每个方案按使用区域分组：`header`（顶栏）、`logo`（LOGO）、`tabs`（标签栏）、`side`（侧栏）四区各自独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`header` 另写 `hrefText` 表示顶栏链接文字色，缺省沿用 `header.text`；`side` 另写 `menuText` 表示左侧菜单文字色、`hrefText` 表示侧栏链接文字色，缺省时均沿用 `side.text`；`tabs` 另写 `checked` 表示选中标签文字色，缺省时沿用 `tabs.text`；四区均按 `light` / `dark` 分组提供独立文字色，供亮色/暗色布局预设取色：`header` 提供 `text` / `hrefText`，`logo` 提供 `text`，`tabs` 提供 `text` / `checked`，`side` 提供 `text` / `menuText` / `hrefText`，主色预设仍取区域本身的文字色。主色统一由 `global.primary` 提供，`global` 另保存色阶，`body` 保存内容区与卡片。四区不再写 `primary`，旧版 `global.selected` 仅作兼容回退。字段已精简为 `id` / `label` 与区域分组，旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 不再写入。当前提供 9 组：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「知予白」；色值参考 `src/theme/admin/css/light.css` 的“基础主题色”，分别对应 white/gray、black/gray、lightblue、blue、layuigreen、purple、red、orange、cyan 色阶；`theme.colors.data` 可改为后端接口地址，由主题模块异步加载。
 
 后台外壳区域颜色始终取自所选配色方案；暗黑模式只切换 iframe 子页与标签栏的明暗样式，不改变后台外壳颜色。设置面板支持选择预置配色与调整侧栏、顶栏、标签栏布局预设。
 

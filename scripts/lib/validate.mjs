@@ -14,6 +14,8 @@ export const SCHEME_FIELDS = ['id', 'label'];
 
 export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
 export const SCHEME_GROUP_COLOR_FIELDS = [
+	'paletteBg',
+	'paletteText',
 	'sideText',
 	'menuText',
 	'hrefText',
@@ -23,6 +25,16 @@ export const SCHEME_GROUP_COLOR_FIELDS = [
 	'sideDarkText',
 	'sideDarkMenuText',
 	'sideDarkHrefText',
+	'headerLightText',
+	'headerLightHrefText',
+	'headerDarkText',
+	'headerDarkHrefText',
+	'logoLightText',
+	'logoDarkText',
+	'tabLightText',
+	'tabLightChecked',
+	'tabDarkText',
+	'tabDarkChecked',
 	'headerHrefText',
 	'tabText',
 	'tabChecked',
@@ -41,12 +53,18 @@ export function expandColor(color) {
 
 	const global = color.global || {};
 	const header = color.header || {};
+	const headerLight = header.light || {};
+	const headerDark = header.dark || {};
 	const tabs = color.tabs || {};
+	const tabsLight = tabs.light || {};
+	const tabsDark = tabs.dark || {};
 	const side = color.side || {};
 	const sideLight = side.light || {};
 	const sideDark = side.dark || {};
 	const body = color.body || {};
 	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
+	const logoLight = logo.light || {};
+	const logoDark = logo.dark || {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
 	// 主色统一取 global.primary，四区只提供 bg/text/skinBg，tabs 另提供 checked。
 	const primary = global.primary || global.selected;
@@ -63,6 +81,16 @@ export function expandColor(color) {
 		sideDarkText: sideDark.text || '',
 		sideDarkMenuText: sideDark.menuText || sideDark.text || '',
 		sideDarkHrefText: sideDark.hrefText || sideDark.text || '',
+		headerLightText: headerLight.text || '',
+		headerLightHrefText: headerLight.hrefText || headerLight.text || '',
+		headerDarkText: headerDark.text || '',
+		headerDarkHrefText: headerDark.hrefText || headerDark.text || '',
+		logoLightText: logoLight.text || '',
+		logoDarkText: logoDark.text || '',
+		tabLightText: tabsLight.text || '',
+		tabLightChecked: tabsLight.checked || tabsLight.text || '',
+		tabDarkText: tabsDark.text || '',
+		tabDarkChecked: tabsDark.checked || tabsDark.text || '',
 		sidePrimary: primary,
 		sideSelected: primary,
 		headerPrimary: primary,
@@ -73,6 +101,8 @@ export function expandColor(color) {
 		tabSelected: primary,
 		primary,
 		selected: primary,
+		paletteBg: global.bg || primary,
+		paletteText: global.text || '#FFFFFF',
 		logo: logo.bg || legacyLogo,
 		logoBg: logo.bg || side.logoBg || legacyLogo,
 		logoText: logo.text || color.logoText || '',

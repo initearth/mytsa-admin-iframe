@@ -97,12 +97,18 @@ layui.define(
 			}
 			var global = color.global || {};
 			var header = color.header || {};
+			var headerLight = header.light || {};
+			var headerDark = header.dark || {};
 			var tabs = color.tabs || {};
+			var tabsLight = tabs.light || {};
+			var tabsDark = tabs.dark || {};
 			var side = color.side || {};
 			var sideLight = side.light || {};
 			var sideDark = side.dark || {};
 			var body = color.body || {};
 			var logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
+			var logoLight = logo.light || {};
+			var logoDark = logo.dark || {};
 			var legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
 			// 主色统一取 global.primary，四区只提供 bg/text/skinBg。
 			var primary = global.primary || global.selected;
@@ -118,6 +124,19 @@ layui.define(
 				sideDarkText: sideDark.text || '',
 				sideDarkMenuText: sideDark.menuText || sideDark.text || '',
 				sideDarkHrefText: sideDark.hrefText || sideDark.text || '',
+				// 亮/暗顶栏文字色独立于当前方案，供亮色/暗色顶栏预设取色
+				headerLightText: headerLight.text || '',
+				headerLightHrefText: headerLight.hrefText || headerLight.text || '',
+				headerDarkText: headerDark.text || '',
+				headerDarkHrefText: headerDark.hrefText || headerDark.text || '',
+				// 亮/暗 LOGO 文字色独立于当前方案，供亮色/暗色 LOGO 预设取色
+				logoLightText: logoLight.text || '',
+				logoDarkText: logoDark.text || '',
+				// 亮/暗标签栏文字色独立于当前方案，供亮色/暗色标签栏预设取色
+				tabLightText: tabsLight.text || '',
+				tabLightChecked: tabsLight.checked || tabsLight.text || '',
+				tabDarkText: tabsDark.text || '',
+				tabDarkChecked: tabsDark.checked || tabsDark.text || '',
 				sidePrimary: primary,
 				sideSelected: primary,
 				headerPrimary: primary,
@@ -128,6 +147,9 @@ layui.define(
 				tabSelected: primary,
 				primary: primary,
 				selected: primary,
+				// 配色方案色块背景与文字色，缺省沿用主色与白字
+				paletteBg: global.bg || primary,
+				paletteText: global.text || '#FFFFFF',
 				logo: logo.bg || legacyLogo,
 				logoBg: logo.bg || side.logoBg || legacyLogo,
 				logoText: logo.text || color.logoText || '',
@@ -174,6 +196,16 @@ layui.define(
 				sideDarkText: color.sideDarkText || '',
 				sideDarkMenuText: color.sideDarkMenuText || '',
 				sideDarkHrefText: color.sideDarkHrefText || '',
+				headerLightText: color.headerLightText || '',
+				headerLightHrefText: color.headerLightHrefText || color.headerLightText || '',
+				headerDarkText: color.headerDarkText || '',
+				headerDarkHrefText: color.headerDarkHrefText || color.headerDarkText || '',
+				logoLightText: color.logoLightText || '',
+				logoDarkText: color.logoDarkText || '',
+				tabLightText: color.tabLightText || '',
+				tabLightChecked: color.tabLightChecked || color.tabLightText || '',
+				tabDarkText: color.tabDarkText || '',
+				tabDarkChecked: color.tabDarkChecked || color.tabDarkText || '',
 				sidePrimary:
 					color.sidePrimary || color.sideSelected || color.primary || color.selected,
 				header: header,
@@ -194,6 +226,8 @@ layui.define(
 				body: color.body,
 				primary: color.primary || color.selected,
 				selected: color.selected || color.primary,
+				paletteBg: color.paletteBg || color.primary || color.selected,
+				paletteText: color.paletteText || '#FFFFFF',
 				shades: color.shades || [],
 				color: color.color || color.primary || color.selected,
 				maskColor: color.maskColor,
@@ -264,6 +298,16 @@ layui.define(
 				sideDarkText: c.sideDarkText,
 				sideDarkMenuText: c.sideDarkMenuText,
 				sideDarkHrefText: c.sideDarkHrefText,
+				headerLightText: c.headerLightText,
+				headerLightHrefText: c.headerLightHrefText,
+				headerDarkText: c.headerDarkText,
+				headerDarkHrefText: c.headerDarkHrefText,
+				logoLightText: c.logoLightText,
+				logoDarkText: c.logoDarkText,
+				tabLightText: c.tabLightText,
+				tabLightChecked: c.tabLightChecked,
+				tabDarkText: c.tabDarkText,
+				tabDarkChecked: c.tabDarkChecked,
 				sidePrimary: c.sidePrimary,
 				sideSelected: c.sidePrimary,
 				header: c.header,
@@ -284,6 +328,8 @@ layui.define(
 				body: c.body,
 				primary: c.primary,
 				selected: c.primary,
+				paletteBg: c.paletteBg,
+				paletteText: c.paletteText,
 				shades: c.shades,
 				headerBg: c.headerBg,
 				sidebarBg: c.sidebarBg,
@@ -376,24 +422,41 @@ layui.define(
 				value: 'light',
 				label: '亮色顶栏',
 				bg: LIGHT_LAYOUT_COLOR,
-				hrefText: 'scheme-header-href-text',
+				text: 'scheme-header-light-text',
+				hrefText: 'scheme-header-light-href-text',
 			},
 			{
 				target: 'header',
 				value: 'dark',
 				label: '暗色顶栏',
 				bg: DARK_LAYOUT_COLOR,
-				hrefText: 'scheme-header-href-text',
+				text: 'scheme-header-dark-text',
+				hrefText: 'scheme-header-dark-href-text',
 			},
 			{
 				target: 'header',
 				value: 'primary',
 				label: '主色顶栏',
 				bg: 'scheme-header',
+				text: 'scheme-header-text',
 				hrefText: 'scheme-header-href-text',
 			},
-			{ target: 'tabs', value: 'light', label: '亮色标签栏', bg: LIGHT_LAYOUT_COLOR },
-			{ target: 'tabs', value: 'dark', label: '暗色标签栏', bg: DARK_LAYOUT_COLOR },
+			{
+				target: 'tabs',
+				value: 'light',
+				label: '亮色标签栏',
+				bg: LIGHT_LAYOUT_COLOR,
+				text: 'scheme-tabs-light-text',
+				checked: 'scheme-tabs-light-checked',
+			},
+			{
+				target: 'tabs',
+				value: 'dark',
+				label: '暗色标签栏',
+				bg: DARK_LAYOUT_COLOR,
+				text: 'scheme-tabs-dark-text',
+				checked: 'scheme-tabs-dark-checked',
+			},
 			{
 				target: 'tabs',
 				value: 'primary',
@@ -402,9 +465,27 @@ layui.define(
 				text: 'scheme-tabs-text',
 				checked: 'scheme-tabs-checked',
 			},
-			{ target: 'logo', value: 'light', label: '亮色 LOGO', bg: LIGHT_LAYOUT_COLOR },
-			{ target: 'logo', value: 'dark', label: '暗色 LOGO', bg: DARK_LAYOUT_COLOR },
-			{ target: 'logo', value: 'primary', label: '主色 LOGO', bg: 'scheme-logo' },
+			{
+				target: 'logo',
+				value: 'light',
+				label: '亮色 LOGO',
+				bg: LIGHT_LAYOUT_COLOR,
+				text: 'scheme-logo-light-text',
+			},
+			{
+				target: 'logo',
+				value: 'dark',
+				label: '暗色 LOGO',
+				bg: DARK_LAYOUT_COLOR,
+				text: 'scheme-logo-dark-text',
+			},
+			{
+				target: 'logo',
+				value: 'primary',
+				label: '主色 LOGO',
+				bg: 'scheme-logo',
+				text: 'scheme-logo-text',
+			},
 		];
 
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
@@ -1153,7 +1234,9 @@ layui.define(
 					label +
 					'">' +
 					'<span class="palette-swatch" style="background: ' +
-					(color.primary || color.selected) +
+					(color.paletteBg || color.primary || color.selected) +
+					'; color: ' +
+					(color.paletteText || '#FFFFFF') +
 					';">' +
 					label +
 					'</span>' +
@@ -1204,6 +1287,26 @@ layui.define(
 			}
 			if (color === 'scheme-tabs-checked') {
 				return current.tabChecked || current.tabText || LIGHT_LAYOUT_COLOR;
+			}
+			if (color === 'scheme-tabs-light-text') {
+				return current.tabLightText || getReadableTextColor(LIGHT_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-tabs-light-checked') {
+				return (
+					current.tabLightChecked ||
+					current.tabLightText ||
+					getReadableTextColor(LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-tabs-dark-text') {
+				return current.tabDarkText || getReadableTextColor(DARK_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-tabs-dark-checked') {
+				return (
+					current.tabDarkChecked ||
+					current.tabDarkText ||
+					getReadableTextColor(DARK_LAYOUT_COLOR)
+				);
 			}
 			if (color === 'scheme-tabs-skinBg') {
 				return current.tabSkinBg || current.tab || LIGHT_LAYOUT_COLOR;
@@ -1276,6 +1379,26 @@ layui.define(
 					getReadableTextColor(current.header || LIGHT_LAYOUT_COLOR)
 				);
 			}
+			if (color === 'scheme-header-light-text') {
+				return current.headerLightText || getReadableTextColor(LIGHT_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-header-light-href-text') {
+				return (
+					current.headerLightHrefText ||
+					current.headerLightText ||
+					getReadableTextColor(LIGHT_LAYOUT_COLOR)
+				);
+			}
+			if (color === 'scheme-header-dark-text') {
+				return current.headerDarkText || getReadableTextColor(DARK_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-header-dark-href-text') {
+				return (
+					current.headerDarkHrefText ||
+					current.headerDarkText ||
+					getReadableTextColor(DARK_LAYOUT_COLOR)
+				);
+			}
 			if (color === 'scheme-header-skinBg') {
 				return current.headerBg || current.header || LIGHT_LAYOUT_COLOR;
 			}
@@ -1287,6 +1410,12 @@ layui.define(
 					current.logoText ||
 					getReadableTextColor(current.logoBg || current.logo || LIGHT_LAYOUT_COLOR)
 				);
+			}
+			if (color === 'scheme-logo-light-text') {
+				return current.logoLightText || getReadableTextColor(LIGHT_LAYOUT_COLOR);
+			}
+			if (color === 'scheme-logo-dark-text') {
+				return current.logoDarkText || getReadableTextColor(DARK_LAYOUT_COLOR);
 			}
 			if (color === 'scheme-logo-skinBg') {
 				return current.logoSkinBg || current.logoBg || current.logo || LIGHT_LAYOUT_COLOR;
@@ -1324,6 +1453,7 @@ layui.define(
 				logoValue === SCHEME_LAYOUT_VALUE
 					? current.logoBg || current.logo || side
 					: getLayoutColor('logo', logoValue) || current.logoBg || current.logo || side;
+			var logoPreset = getLayoutPreset('logo', logoValue);
 			var darkTab = isDarkScheme();
 			var tabsValue = store.get(LAYOUT_TABS_KEY) || SCHEME_LAYOUT_VALUE;
 			var tab = getLayoutColor('tabs', tabsValue);
@@ -1344,8 +1474,15 @@ layui.define(
 					? getLayoutColor('side', sideValue, 'hrefText')
 					: '';
 			var hrefText = hrefTextFromPreset || current.hrefText || sideText;
-			var logoText = current.logoText || getSurfaceTextColor(logo, shades);
-			var headerText = getHeaderTextColor(current, header, current);
+			var logoTextFromPreset =
+				logoPreset && logoPreset.text ? getLayoutColor('logo', logoValue, 'text') : '';
+			var logoText =
+				logoTextFromPreset || current.logoText || getSurfaceTextColor(logo, shades);
+			var headerTextFromPreset =
+				headerPreset && headerPreset.text
+					? getLayoutColor('header', headerValue, 'text')
+					: '';
+			var headerText = headerTextFromPreset || getHeaderTextColor(current, header, current);
 			var headerHrefTextFromPreset =
 				headerPreset && headerPreset.hrefText
 					? getLayoutColor('header', headerValue, 'hrefText')

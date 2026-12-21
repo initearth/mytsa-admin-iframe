@@ -251,8 +251,20 @@ describe('主题配置', () => {
 		assert.equal(flat.sideDarkText, grouped.side.dark.text);
 		assert.equal(flat.sideDarkMenuText, grouped.side.dark.menuText);
 		assert.equal(flat.sideDarkHrefText, grouped.side.dark.hrefText);
+		assert.equal(flat.headerLightText, grouped.header.light.text);
+		assert.equal(flat.headerLightHrefText, grouped.header.light.hrefText);
+		assert.equal(flat.headerDarkText, grouped.header.dark.text);
+		assert.equal(flat.headerDarkHrefText, grouped.header.dark.hrefText);
+		assert.equal(flat.logoLightText, grouped.logo.light.text);
+		assert.equal(flat.logoDarkText, grouped.logo.dark.text);
+		assert.equal(flat.tabLightText, grouped.tabs.light.text);
+		assert.equal(flat.tabLightChecked, grouped.tabs.light.checked);
+		assert.equal(flat.tabDarkText, grouped.tabs.dark.text);
+		assert.equal(flat.tabDarkChecked, grouped.tabs.dark.checked);
 		assert.equal(flat.primary, grouped.global.primary);
 		assert.equal(flat.selected, grouped.global.primary);
+		assert.equal(flat.paletteBg, grouped.global.bg);
+		assert.equal(flat.paletteText, grouped.global.text);
 		assert.equal(flat.sidePrimary, grouped.global.primary);
 		assert.equal(flat.headerPrimary, grouped.global.primary);
 		assert.equal(flat.logoPrimary, grouped.global.primary);
@@ -321,10 +333,49 @@ describe('主题配置', () => {
 			'tsa-side-href-text',
 			'主色侧栏未沿用当前方案 hrefText token'
 		);
+		assert.equal(
+			layouts.header.find((item) => item.value === 'light').text,
+			'tsa-header-light-text',
+			'亮色顶栏未取亮色文字 token'
+		);
+		assert.equal(
+			layouts.header.find((item) => item.value === 'light').hrefText,
+			'tsa-header-light-href-text',
+			'亮色顶栏未取亮色链接文字 token'
+		);
+		assert.equal(
+			layouts.header.find((item) => item.value === 'dark').text,
+			'tsa-header-dark-text',
+			'暗色顶栏未取暗色文字 token'
+		);
+		assert.equal(
+			layouts.header.find((item) => item.value === 'dark').hrefText,
+			'tsa-header-dark-href-text',
+			'暗色顶栏未取暗色链接文字 token'
+		);
+		assert.equal(
+			layouts.header.find((item) => item.value === 'primary').text,
+			'tsa-header-text',
+			'主色顶栏未沿用当前方案文字 token'
+		);
 		assert.ok(
-			layouts.header.every((item) => item.hrefText === 'tsa-header-href-text'),
+			layouts.header.every((item) => item.hrefText),
 			'顶栏预设应写 hrefText token'
 		);
+		const lightTabs = layouts.tabs.find((item) => item.value === 'light');
+		const darkTabs = layouts.tabs.find((item) => item.value === 'dark');
+		assert.equal(lightTabs.text, 'tsa-tabs-light-text', '亮色标签栏未取亮色文字 token');
+		assert.equal(
+			lightTabs.checked,
+			'tsa-tabs-light-checked',
+			'亮色标签栏未取亮色选中文字 token'
+		);
+		assert.equal(darkTabs.text, 'tsa-tabs-dark-text', '暗色标签栏未取暗色文字 token');
+		assert.equal(darkTabs.checked, 'tsa-tabs-dark-checked', '暗色标签栏未取暗色选中文字 token');
+		const lightLogo = layouts.logo.find((item) => item.value === 'light');
+		const darkLogo = layouts.logo.find((item) => item.value === 'dark');
+		assert.equal(lightLogo.text, 'tsa-logo-light-text', '亮色 LOGO 未取亮色文字 token');
+		assert.equal(darkLogo.text, 'tsa-logo-dark-text', '暗色 LOGO 未取暗色文字 token');
 		assert.equal(
 			layouts.side.find((item) => item.value === 'primary').bg,
 			'tsa-side',
@@ -333,6 +384,8 @@ describe('主题配置', () => {
 
 		for (const color of colors) {
 			assert.ok(color.global.primary, `${color.id} 的 global.primary 缺失`);
+			assert.match(color.global.bg, COLOR_PATTERN, `${color.id} 的 global.bg 不是颜色值`);
+			assert.match(color.global.text, COLOR_PATTERN, `${color.id} 的 global.text 不是颜色值`);
 			for (const area of ['header', 'logo', 'tabs', 'side']) {
 				const group = color[area];
 				assert.ok(!('primary' in group), `${color.id} 的 ${area} 不应再写 primary`);
@@ -355,6 +408,25 @@ describe('主题配置', () => {
 						`${color.id} 的 side.${variant}.${field} 不是颜色值`
 					);
 				}
+				for (const field of ['text', 'hrefText']) {
+					assert.match(
+						color.header[variant][field],
+						COLOR_PATTERN,
+						`${color.id} 的 header.${variant}.${field} 不是颜色值`
+					);
+				}
+				assert.match(
+					color.logo[variant].text,
+					COLOR_PATTERN,
+					`${color.id} 的 logo.${variant}.text 不是颜色值`
+				);
+				for (const field of ['text', 'checked']) {
+					assert.match(
+						color.tabs[variant][field],
+						COLOR_PATTERN,
+						`${color.id} 的 tabs.${variant}.${field} 不是颜色值`
+					);
+				}
 			}
 			assert.ok(
 				colorBrightness(color.side.light.text) < 160,
@@ -363,6 +435,30 @@ describe('主题配置', () => {
 			assert.ok(
 				colorBrightness(color.side.dark.text) > 160,
 				`${color.id} 的 side.dark 文字色应为浅色，避免暗底黑字`
+			);
+			assert.ok(
+				colorBrightness(color.header.light.text) < 160,
+				`${color.id} 的 header.light 文字色应为深色，避免亮底白字`
+			);
+			assert.ok(
+				colorBrightness(color.header.dark.text) > 160,
+				`${color.id} 的 header.dark 文字色应为浅色，避免暗底黑字`
+			);
+			assert.ok(
+				colorBrightness(color.logo.light.text) < 160,
+				`${color.id} 的 logo.light 文字色应为深色，避免亮底白字`
+			);
+			assert.ok(
+				colorBrightness(color.logo.dark.text) > 160,
+				`${color.id} 的 logo.dark 文字色应为浅色，避免暗底黑字`
+			);
+			assert.ok(
+				colorBrightness(color.tabs.light.text) < 160,
+				`${color.id} 的 tabs.light 文字色应为深色，避免亮底白字`
+			);
+			assert.ok(
+				colorBrightness(color.tabs.dark.text) > 160,
+				`${color.id} 的 tabs.dark 文字色应为浅色，避免暗底黑字`
 			);
 		}
 
@@ -387,7 +483,7 @@ describe('主题配置', () => {
 
 		assert.deepStrictEqual(
 			fallback.colors,
-			[colors[0]],
+			[colors.find((color) => String(color.id) === String(config.theme.defaultColor))],
 			'兜底配色应与 colors.json 默认方案一致'
 		);
 		assert.equal(fallback.defaults.side, '#23292E', '默认侧栏色应写入兜底配置');

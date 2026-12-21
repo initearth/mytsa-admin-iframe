@@ -6,33 +6,57 @@
 	"colors": [
 		{
 			"id": "0",
-			"label": "高级黑",
+			"label": "知予白",
 			"global": {
-				"primary": "#2F363C",
-				"shades": ["#FAFAFA", "#AAAAAA", "#2F363C", "#18293C", "#1A1A1A"]
+				"primary": "#24262F",
+				"bg": "#FFFFFF",
+				"text": "#24262F",
+				"shades": ["#FAFAFA", "#E8E9ED", "#24262F", "#171922", "#1A1A1A"]
 			},
 			"header": {
-				"bg": "#2F363C",
-				"text": "rgba(255, 255, 255, 0.7)",
-				"hrefText": "rgba(255, 255, 255, 0.7)",
-				"skinBg": "rgba(255, 255, 255, 0.4)"
+				"bg": "#FFFFFF",
+				"text": "rgba(26, 26, 26, 0.8)",
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"skinBg": "rgba(255, 255, 255, 0.4)",
+				"light": {
+					"text": "rgba(26, 26, 26, 0.8)",
+					"hrefText": "rgba(26, 26, 26, 0.8)"
+				},
+				"dark": {
+					"text": "rgba(255, 255, 255, 0.8)",
+					"hrefText": "rgba(255, 255, 255, 0.8)"
+				}
 			},
 			"logo": {
-				"bg": "#18293C",
-				"text": "rgba(255, 255, 255, 0.7)",
-				"skinBg": "rgba(255, 255, 255, 0.4)"
+				"bg": "#FAFAFA",
+				"text": "rgba(255, 255, 255, 0.8)",
+				"skinBg": "rgba(255, 255, 255, 0.4)",
+				"light": {
+					"text": "rgba(26, 26, 26, 0.8)"
+				},
+				"dark": {
+					"text": "rgba(255, 255, 255, 0.8)"
+				}
 			},
 			"tabs": {
 				"bg": "#FAFAFA",
-				"text": "rgba(47, 54, 60, 0.5)",
-				"checked": "rgba(47, 54, 60, 0.7)",
-				"skinBg": "rgba(47, 54, 60, 0.4)"
+				"text": "rgba(36, 38, 47, 0.5)",
+				"checked": "rgba(36, 38, 47, 0.7)",
+				"skinBg": "rgba(36, 38, 47, 0.4)",
+				"light": {
+					"text": "rgba(26, 26, 26, 0.5)",
+					"checked": "rgba(26, 26, 26, 0.7)"
+				},
+				"dark": {
+					"text": "rgba(255, 255, 255, 0.5)",
+					"checked": "rgba(255, 255, 255, 0.7)"
+				}
 			},
 			"side": {
-				"bg": "#2F363C",
-				"text": "rgba(255, 255, 255, 0.7)",
-				"menuText": "rgba(255, 255, 255, 0.7)",
-				"hrefText": "rgba(255, 255, 255, 0.7)",
+				"bg": "#FFFFFF",
+				"text": "rgba(26, 26, 26, 0.8)",
+				"menuText": "rgba(26, 26, 26, 0.8)",
+				"hrefText": "rgba(26, 26, 26, 0.8)",
 				"skinBg": "rgba(255, 255, 255, 0.4)",
 				"light": {
 					"text": "rgba(26, 26, 26, 0.8)",

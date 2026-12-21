@@ -33,16 +33,16 @@
 			"value": "light",
 			"label": "亮色顶栏",
 			"bg": "#FAFAFA",
-			"text": "tsa-header-text",
-			"hrefText": "tsa-header-href-text",
+			"text": "tsa-header-light-text",
+			"hrefText": "tsa-header-light-href-text",
 			"skinBg": "tsa-header-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
 			"bg": "#17171A",
-			"text": "tsa-header-text",
-			"hrefText": "tsa-header-href-text",
+			"text": "tsa-header-dark-text",
+			"hrefText": "tsa-header-dark-href-text",
 			"skinBg": "tsa-header-skinBg"
 		},
 		{
@@ -59,16 +59,16 @@
 			"value": "light",
 			"label": "亮色标签栏",
 			"bg": "#FAFAFA",
-			"text": "tsa-tabs-text",
-			"checked": "tsa-tabs-checked",
+			"text": "tsa-tabs-light-text",
+			"checked": "tsa-tabs-light-checked",
 			"skinBg": "tsa-tabs-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
 			"bg": "#17171A",
-			"text": "tsa-tabs-text",
-			"checked": "tsa-tabs-checked",
+			"text": "tsa-tabs-dark-text",
+			"checked": "tsa-tabs-dark-checked",
 			"skinBg": "tsa-tabs-skinBg"
 		},
 		{
@@ -85,14 +85,14 @@
 			"value": "light",
 			"label": "亮色 LOGO",
 			"bg": "#FAFAFA",
-			"text": "tsa-logo-text",
+			"text": "tsa-logo-light-text",
 			"skinBg": "tsa-logo-skinBg"
 		},
 		{
 			"value": "dark",
 			"label": "暗色 LOGO",
 			"bg": "#17171A",
-			"text": "tsa-logo-text",
+			"text": "tsa-logo-dark-text",
 			"skinBg": "tsa-logo-skinBg"
 		},
 		{
