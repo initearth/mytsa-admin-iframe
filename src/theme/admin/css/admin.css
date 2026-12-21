@@ -883,30 +883,34 @@ html.skin-active #tsa_app_body.layui-body {
 	opacity: 0.75;
 }
 
-.theme-panel-footer .reset-theme {
+.layui-layer.layer-anim-right .theme-panel-footer .reset-theme {
 	box-sizing: border-box;
 	width: 34px;
 	height: 34px;
 	padding: 4px;
 	border: 1px solid var(--tsa-side-border);
 	border-radius: 6px;
-	background-color: var(--panel-surface-bg);
-	color: var(--tsa-side-text);
+	background-color: var(--palette-bg, var(--global-selected-color)) !important;
+	color: var(--palette-fg, var(--tsa-selected-text)) !important;
 	line-height: 24px;
 }
 
-.theme-panel-footer .reset-theme:hover {
-	background-color: var(--tsa-hover-fill);
+.layui-layer.layer-anim-right .theme-panel-footer .reset-theme:hover {
+	background-color: color-mix(
+		in srgb,
+		var(--palette-bg, var(--global-selected-color)) 88%,
+		#000
+	) !important;
 }
 
-.theme-panel-footer .reset-theme .layui-icon-refresh-1 {
+.layui-layer.layer-anim-right .theme-panel-footer .reset-theme .layui-icon-refresh-1 {
 	box-sizing: border-box;
 	display: inline-block;
 	width: 26px;
 	height: 26px;
 	border-radius: 2px;
-	background-color: var(--global-selected-color);
-	color: var(--tsa-selected-text);
+	background-color: transparent;
+	color: var(--palette-fg, var(--tsa-selected-text));
 	font-size: 18px;
 	line-height: 26px;
 	text-align: center;
@@ -915,16 +919,6 @@ html.skin-active #tsa_app_body.layui-body {
 .mytsaone-color .set-text {
 	height: 42px;
 	line-height: 42px;
-}
-
-/** 分组之间留出更松的间距 */
-.mytsaone-color {
-	padding-bottom: 16px;
-}
-
-.mytsaone-color + .mytsaone-color {
-	margin-top: 4px;
-	border-top: 1px solid var(--tsa-side-border);
 }
 
 .mytsaone-color .color-title {

@@ -1080,6 +1080,14 @@ layui.define(
 					getContrastText(colorPrimary, color.shades)
 				);
 			}
+			var paletteBg = color.paletteBg || colorPrimary || color.selected;
+			var paletteText = color.paletteText || getContrastText(paletteBg, color.shades);
+			if (paletteBg) {
+				style.setProperty('--palette-bg', paletteBg);
+			}
+			if (paletteText) {
+				style.setProperty('--palette-fg', paletteText);
+			}
 			applyAreaSelectedVars(style, color, colorPrimary);
 			if (color.tab) {
 				style.setProperty('--global-tab-color', color.tab);
@@ -1603,7 +1611,6 @@ layui.define(
 			var tabs = store.get(LAYOUT_TABS_KEY) || TSA_LAYOUT_VALUE;
 			var logo = store.get(LAYOUT_LOGO_KEY) || TSA_LAYOUT_VALUE;
 			var items = getLayoutPresets();
-			var groupLabels = { side: '侧栏', header: '顶栏', tabs: '标签栏', logo: 'LOGO' };
 			var groups = '';
 			$.each(['side', 'header', 'tabs', 'logo'], function (i, target) {
 				var currentValue =
@@ -1638,9 +1645,6 @@ layui.define(
 				});
 				groups +=
 					'<div class="layout-group">\n' +
-					'<div class="layout-group-title">' +
-					groupLabels[target] +
-					'</div>\n' +
 					'<ul class="layout-preset-list">' +
 					list +
 					'</ul>\n' +
