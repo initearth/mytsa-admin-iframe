@@ -125,7 +125,6 @@ html.skin-active .mytsa-admin .layui-header {
 .mytsa-admin .layui-logo .logo {
 	display: inline-block;
 	vertical-align: middle;
-	margin-left: 13px;
 }
 
 .mytsa-admin .layui-side {
@@ -159,6 +158,16 @@ html.skin-active .mytsa-admin .layui-header {
 		transparent
 	);
 	width: 230px;
+}
+
+/* 启用皮肤后侧栏底色取 side.skinBg，仍按左侧菜单透明度滑块透出背景图 */
+html.skin-active .mytsa-admin .layui-side,
+html.skin-active .mytsa-admin .layui-side-scroll {
+	background-color: color-mix(
+		in srgb,
+		var(--scheme-side-skin, var(--scheme-side)) calc(var(--skin-menu-alpha, 1) * 100%),
+		transparent
+	) !important;
 }
 
 .mytsa-admin .layui-side-scroll #side {

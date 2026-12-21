@@ -1199,6 +1199,18 @@ try {
 		'皮肤态顶栏底色未接入 header.skinBg'
 	);
 	ok(
+		'皮肤态侧栏底色使用 side.skinBg 配置',
+		/html\.skin-active \.mytsa-admin \.layui-side,html\.skin-active \.mytsa-admin \.layui-side-scroll\{background-color:color-mix\(in srgb,var\(--scheme-side-skin,var\(--scheme-side\)\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)!important\}/i.test(
+			adminBundle.text
+		) &&
+			/setProperty\(['"]--scheme-side-skin['"],\s*\w+\.sidebarBg\s*\|\|\s*\w+\)/.test(
+				themeModule.text
+			) &&
+			Array.isArray(rawThemeData) &&
+			rawThemeData.every((color) => isColorValue(color?.side?.skinBg)),
+		'皮肤态侧栏底色未接入 side.skinBg'
+	);
+	ok(
 		'折叠菜单悬浮色条与面板背景内缩一致',
 		/\.mytsa-hover-nav-bar\{[^}]*left:4px/.test(mytsaBundle.text) &&
 			/\.layui-nav-hover:before\{[^}]*left:4px/.test(mytsaBundle.text),

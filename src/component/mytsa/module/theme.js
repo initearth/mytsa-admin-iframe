@@ -1009,6 +1009,8 @@ layui.define(
 			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
 			var tabActiveText = scheme.tabChecked || tabText;
 			style.setProperty('--scheme-side', side);
+			// 皮肤态侧栏底色取 colors.json 的 side.skinBg，缺省沿用侧栏实底
+			style.setProperty('--scheme-side-skin', scheme.sidebarBg || side);
 			style.setProperty('--scheme-header', header);
 			// 皮肤态顶栏底色取 colors.json 的 header.skinBg，缺省沿用顶栏实底
 			style.setProperty('--scheme-header-skin', scheme.headerBg || header);
@@ -1301,6 +1303,8 @@ layui.define(
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
 			style.setProperty('--scheme-side', side);
+			// 皮肤态侧栏底色始终取配色方案的 side.skinBg，不随布局预设变化
+			style.setProperty('--scheme-side-skin', current.sidebarBg || side);
 			style.setProperty('--scheme-logo', logo);
 			style.setProperty('--scheme-logo-text', logoText);
 			style.setProperty('--scheme-side-text', sideText);

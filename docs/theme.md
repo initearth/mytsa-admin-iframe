@@ -38,11 +38,12 @@
 | `side`   | `text`     | `--scheme-side-text`        | 侧栏文字色                                  |
 | `side`   | `menuText` | `--scheme-menu-text`        | 左侧菜单文字色（缺省沿用 `side.text`）      |
 | `side`   | `hrefText` | `--scheme-href-text`        | 侧栏链接文字色（缺省沿用 `side.text`）      |
+| `side`   | `skinBg`   | `--scheme-side-skin`        | 皮肤态侧栏底色（缺省沿用 `side.bg`）        |
 | `logo`   | `bg`       | `--scheme-logo`             | LOGO 背景色（主色深一档）                   |
 | `logo`   | `text`     | `--scheme-logo-text`        | LOGO 文字色                                 |
 | `body`   | `bg`       | `--scheme-body-bg`          | 内容区背景色                                |
 
-顶栏文字色以 `colors.json[].header.text` 为准，配置值原样写入 `--scheme-header-text`，不再按背景亮度归一化或派生；仅当方案未配置 `header.text` 时才由色阶派生。因此不同方案若配置相同的 `header.text`，显示结果一致。顶栏链接文字色以 `colors.json[].header.hrefText` 为准，缺省沿用 `header.text`，写入 `--scheme-header-href-text`。顶栏四个字段完整控制顶栏外观：常规背景取 `header.bg`，文字与链接分别取 `header.text` / `header.hrefText`；启用背景皮肤后顶栏底色取 `header.skinBg`（写入 `--scheme-header-skin`，缺省沿用 `header.bg`），并继续按右侧顶栏透明度滑块透出背景图，切换布局预设不会改写该底色。
+顶栏文字色以 `colors.json[].header.text` 为准，配置值原样写入 `--scheme-header-text`，不再按背景亮度归一化或派生；仅当方案未配置 `header.text` 时才由色阶派生。因此不同方案若配置相同的 `header.text`，显示结果一致。顶栏链接文字色以 `colors.json[].header.hrefText` 为准，缺省沿用 `header.text`，写入 `--scheme-header-href-text`。顶栏四个字段完整控制顶栏外观：常规背景取 `header.bg`，文字与链接分别取 `header.text` / `header.hrefText`；启用背景皮肤后顶栏底色取 `header.skinBg`（写入 `--scheme-header-skin`，缺省沿用 `header.bg`），并继续按右侧顶栏透明度滑块透出背景图，切换布局预设不会改写该底色。侧栏五个字段完整控制侧栏外观：常规背景取 `side.bg`，文字、菜单与链接分别取 `side.text` / `side.menuText` / `side.hrefText`；启用背景皮肤后侧栏底色取 `side.skinBg`（写入 `--scheme-side-skin`，缺省沿用 `side.bg`），并继续按左侧菜单透明度滑块透出背景图，切换布局预设不会改写该底色。
 LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算，并写入 `--scheme-logo-text`。
 主色统一取 `global.primary`（旧配置回退 `global.selected`），四区 `bg` 只表示各区域背景色、不参与主色取值；统一主色展开为 `--scheme-side-selected` / `--scheme-header-selected` / `--scheme-logo-selected` / `--scheme-tab-selected`，菜单激活色取侧栏主色。
 `layouts.json` 的预设按分组键提供作用区域，不再重复写 `target`；每项写全与 `colors.json` 区域一致的 `bg` / `text` / `skinBg` 三个字段。主色预设的 `bg` 使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token，`text` 与 `skinBg` 分别使用 `tsa-{area}-text` / `tsa-{area}-skinBg` 引用当前配色方案对应区域的文字色与皮肤态背景，旧值 `primary` 仍兼容。亮色与暗色预设的背景分别取 `light.css` 的 `--global-color-white`（`#FAFAFA`）与 `--global-color-bg-1`（`#17171A`），文字色与皮肤态背景仍沿用 `tsa-*` token；`side` 预设另写 `menuText: tsa-menu-text` 与 `hrefText: tsa-href-text`，分别沿用 `colors.json` 的 `side.menuText` 与 `side.hrefText`；`header` 预设另写 `hrefText: tsa-header-href-text`，沿用 `colors.json` 的 `header.hrefText`。

@@ -183,6 +183,7 @@
 
 	/* 配色方案 */
 	--scheme-side: #ffffff;
+	--scheme-side-skin: #ffffff;
 	--scheme-header: #ffffff;
 	--scheme-header-skin: #ffffff;
 	--scheme-tab: #ffffff;

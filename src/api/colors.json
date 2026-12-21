@@ -62,7 +62,7 @@
 		"side": {
 			"bg": "#31BDEC",
 			"text": "rgba(255, 255, 255, 0.7)",
-			"menuText": "rgba(0, 0, 0, 0.7)",
+			"menuText": "rgba(255, 255, 255, 0.7)",
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
