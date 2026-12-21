@@ -657,7 +657,7 @@ try {
 						(group) =>
 							color[group] &&
 							!('primary' in color[group]) &&
-							['bg', 'text', 'hrefText', 'skinBg'].every((field) =>
+							['bg', 'text', 'hrefText'].every((field) =>
 								isColorValue(color[group][field])
 							) &&
 							['fg', 'border', 'thumb', 'onBg'].every((field) =>
@@ -668,20 +668,16 @@ try {
 						(group) =>
 							color[group] &&
 							!('primary' in color[group]) &&
-							['bg', 'text', 'skinBg'].every((field) =>
-								isColorValue(color[group][field])
-							)
+							['bg', 'text'].every((field) => isColorValue(color[group][field]))
 					) &&
 					color.side &&
 					!('primary' in color.side) &&
-					['bg', 'text', 'menuText', 'hrefText', 'skinBg'].every((field) =>
+					['bg', 'text', 'menuText', 'hrefText'].every((field) =>
 						isColorValue(color.side[field])
 					) &&
 					color.tabs &&
 					!('primary' in color.tabs) &&
-					['bg', 'text', 'checked', 'skinBg'].every((field) =>
-						isColorValue(color.tabs[field])
-					) &&
+					['bg', 'text', 'checked'].every((field) => isColorValue(color.tabs[field])) &&
 					['light', 'dark'].every(
 						(variant) =>
 							['text', 'hrefText'].every((field) =>
@@ -699,15 +695,15 @@ try {
 		'配色主色应只在顶层 primary，四区均须写 light/dark 文字色，header 还须写 switch 配色，header/side 还须写 hrefText，tabs 还须写 checked'
 	);
 	ok(
-		'四区皮肤背景独立配置',
+		'四区已移除 skinBg 配置',
 		Array.isArray(rawThemeData) &&
 			rawThemeData.length > 0 &&
 			rawThemeData.every((color) =>
-				['header', 'logo', 'tabs', 'side'].every((group) =>
-					isColorValue(color[group]?.skinBg)
+				['header', 'logo', 'tabs', 'side'].every(
+					(group) => !('skinBg' in (color[group] || {}))
 				)
 			),
-		'四区 skinBg 未独立配置'
+		'四区仍有 skinBg 残留'
 	);
 	const themeColorSource = resolveThemeSource(configData, 'colors');
 	const themeSkinSource = resolveThemeSource(configData, 'skins');
@@ -1209,30 +1205,22 @@ try {
 		'顶栏链接未接入 header.hrefText'
 	);
 	ok(
-		'皮肤态顶栏底色使用 header.skinBg 配置',
-		/html\.skin-active \.mytsa-admin \.layui-header\{background-color:color-mix\(in srgb,var\(--tsa-header-skin,var\(--tsa-header\)\) calc\(var\(--skin-header-alpha,1\) \* 100%\),transparent\)\}/i.test(
-			adminBundle.text
-		) &&
-			/--tsa-header-skin/.test(themeModule.text) &&
-			/setProperty\(['"]--tsa-header-skin['"],\s*\w+\.headerBg\s*\|\|\s*\w+\)/.test(
-				themeModule.text
+		'皮肤态仅通过透明度透出背景图，不再使用 skinBg',
+		!/html\.skin-active \.mytsa-admin \.layui-header\{/.test(adminBundle.text) &&
+			!/html\.skin-active \.mytsa-admin \.layui-side/.test(adminBundle.text) &&
+			/\.mytsa-admin \.layui-header\{[^}]*var\(--tsa-header\) calc\(var\(--skin-header-alpha,1\) \* 100%\)/.test(
+				adminBundle.text
 			) &&
-			/headerBg:\s*\w+\.skinBg/.test(themeModule.text) &&
-			Array.isArray(rawThemeData) &&
-			rawThemeData.every((color) => isColorValue(color?.header?.skinBg)),
-		'皮肤态顶栏底色未接入 header.skinBg'
-	);
-	ok(
-		'皮肤态侧栏底色使用 side.skinBg 配置',
-		/html\.skin-active \.mytsa-admin \.layui-side,html\.skin-active \.mytsa-admin \.layui-side-scroll\{background-color:color-mix\(in srgb,var\(--tsa-side-skin,var\(--tsa-side\)\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)!important\}/i.test(
-			adminBundle.text
-		) &&
-			/setProperty\(['"]--tsa-side-skin['"],\s*\w+\.sidebarBg\s*\|\|\s*\w+\)/.test(
-				themeModule.text
+			/\.mytsa-admin \.layui-side\{[^}]*var\(--tsa-side\) calc\(var\(--skin-menu-alpha,1\) \* 100%\)/.test(
+				adminBundle.text
 			) &&
+			!/--tsa-header-skin/.test(themeModule.text) &&
+			!/--tsa-side-skin/.test(themeModule.text) &&
 			Array.isArray(rawThemeData) &&
-			rawThemeData.every((color) => isColorValue(color?.side?.skinBg)),
-		'皮肤态侧栏底色未接入 side.skinBg'
+			rawThemeData.every(
+				(color) => !('skinBg' in (color.header || {})) && !('skinBg' in (color.side || {}))
+			),
+		'皮肤态仍依赖 skinBg 或基础透明度规则缺失'
 	);
 	ok(
 		'折叠菜单悬浮色条与面板背景内缩一致',
@@ -1465,17 +1453,20 @@ try {
 		'右侧主题面板浅色底色、左侧阴影或透明度隔离不符合预期'
 	);
 	ok(
-		'右侧主题面板分组卡片化并拉开标题层级',
+		'右侧主题面板分组卡片化且标题文字取主色',
 		/\.layui-layer\.layer-anim-right \.mytsaone-color\{[^}]*border:1px solid var\(--tsa-side-border\)/.test(
 			mytsaBundle.text
 		) &&
 			/\.layui-layer\.layer-anim-right \.theme-panel-header\+\.mytsaone-color\{margin-top:10px\}/.test(
 				mytsaBundle.text
 			) &&
+			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{color:var\(--global-selected-color\)\}/.test(
+				adminBundle.text
+			) &&
 			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{[^}]*font-size:14px/.test(
 				mytsaBundle.text
 			),
-		'主题面板分组未卡片化、首个分组上边距不符或标题层级不清晰'
+		'主题面板分组未卡片化、首个分组上边距不符或标题文字未取主色'
 	);
 	ok(
 		'右侧主题面板滚动条不进入标题区域',
@@ -1485,7 +1476,7 @@ try {
 		'标题区域滚动条遮罩缺失'
 	);
 	ok(
-		'皮肤背景独立于主题模式与配色方案且默认不加载',
+		'皮肤背景独立于主题模式与配色方案且空态隐藏滑块',
 		/--skin-image/.test(adminBundle.text) &&
 			/--skin-menu-alpha/.test(adminBundle.text) &&
 			/--skin-header-tab-alpha/.test(adminBundle.text) &&
@@ -1494,8 +1485,16 @@ try {
 			/skin-background/.test(themeModule.text) &&
 			/skin-opacity/.test(themeModule.text) &&
 			/data-select-skin/.test(themeModule.text) &&
+			/skin-opacity-hint/.test(themeModule.text) &&
+			/toggleClass\("is-empty",!/.test(themeModule.text) &&
+			/\.skin-content\.is-empty \.skin-mask-row,\.skin-content\.is-empty \.skin-opacity\{display:none\}/.test(
+				adminBundle.text
+			) &&
+			/\.skin-content:not\(\.is-empty\) \.skin-opacity-hint\{display:none\}/.test(
+				adminBundle.text
+			) &&
 			!/theme\/skins\//.test(themeModule.text),
-		'皮肤背景未独立或存在默认加载'
+		'皮肤背景未独立、默认加载或空态滑块未隐藏'
 	);
 	ok(
 		'背景透明度按侧栏、右侧顶栏、右上标签、框架与内容组件独立控制',
@@ -1870,7 +1869,7 @@ try {
 							item.label &&
 							item.bg &&
 							item.text &&
-							item.skinBg
+							!('skinBg' in item)
 					)
 			) &&
 			layoutData.side?.find((item) => item.value === 'primary')?.bg === 'tsa-side' &&
@@ -2382,7 +2381,7 @@ try {
 			/store\.remove\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
 			/\.layout-preset-list/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
-			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:var\(--global-selected-color\)\}/.test(
+			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:#1a1a1a\}/.test(
 				adminBundle.text
 			) &&
 			/\.layout-preset-list li\.layout-preset-dark\{background-color:#000;color:#fff\}/.test(
@@ -2450,13 +2449,7 @@ try {
 			) &&
 			themeData.every(
 				(color) =>
-					color.label &&
-					color.primary &&
-					color.body &&
-					color.shades &&
-					color.headerBg &&
-					color.sidebarBg &&
-					color.cardBg
+					color.label && color.primary && color.body && color.shades && color.cardBg
 			) &&
 			rawThemeData.every(
 				(color) =>
@@ -2501,7 +2494,7 @@ try {
 		'主题重置入口缺失、位置不在末尾或清理键不完整'
 	);
 	ok(
-		'主题面板配色方案色块文字取 global.text，重置图标为白色',
+		'主题面板色块文字取 global.text，亮色预设与重置图标清晰可辨',
 		/palette-swatch[^>]*style="background: [^;]+; color: [^;]+;"/.test(themeModule.text) &&
 			rawThemeData.every(
 				(color) => isColorValue(color.global?.bg) && isColorValue(color.global?.text)
@@ -2511,17 +2504,15 @@ try {
 			/\.layui-layer\.layer-anim-right \.palette-swatch\{color:#fff\}/.test(
 				mytsaBundle.text
 			) &&
-			/\.layout-preset-light \.layout-swatch\{[^}]*color:var\(--global-selected-color\)\}/.test(
-				mytsaBundle.text
-			) &&
+			/\.layout-preset-light \.layout-swatch\{[^}]*color:#1a1a1a\}/.test(mytsaBundle.text) &&
 			/\.layout-preset-primary \.layout-swatch\{[^}]*color:#fff\}/.test(mytsaBundle.text) &&
 			/\.skin-thumb\.skin-empty\{color:var\(--global-selected-color\)\}/.test(
 				mytsaBundle.text
 			) &&
-			/\.theme-reset \.reset-theme \.layui-icon-refresh-1\{[^}]*color:#fff/.test(
+			/\.theme-reset \.reset-theme \.layui-icon-refresh-1\{[^}]*color:var\(--tsa-selected-text\)/.test(
 				adminBundle.text
 			),
-		'主题面板色块文字或重置图标颜色不符合预期'
+		'主题面板色块文字、亮色预设对比度或重置图标颜色不符合预期'
 	);
 
 	const adminModule = await request(base, '/component/mytsa/module/admin.js');

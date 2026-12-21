@@ -25,14 +25,12 @@
 
 	/* 配色方案 · 顶栏 header */
 	--tsa-header: #ffffff;
-	--tsa-header-skin: #ffffff;
 	--tsa-header-text: #141414;
 	--tsa-header-href-text: #141414;
 	--tsa-header-hover-bg: rgba(0, 0, 0, 0.04);
 
 	/* 配色方案 · 侧栏 side */
 	--tsa-side: #ffffff;
-	--tsa-side-skin: #ffffff;
 	--tsa-side-text: #1a1a1a;
 	--tsa-side-border: rgba(0, 0, 0, 0.08);
 	--tsa-menu-text: #1a1a1a;

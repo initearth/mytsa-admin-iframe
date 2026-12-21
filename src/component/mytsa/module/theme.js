@@ -111,7 +111,7 @@ layui.define(
 			var logoLight = logo.light || {};
 			var logoDark = logo.dark || {};
 			var legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
-			// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text/skinBg。
+			// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text。
 			var primary = color.primary || global.primary || global.selected;
 			return Object.assign({}, color, {
 				side: side.bg,
@@ -169,10 +169,6 @@ layui.define(
 				shades: global.shades,
 				color: global.color || primary,
 				maskColor: global.maskColor,
-				headerBg: header.skinBg,
-				sidebarBg: side.skinBg,
-				logoSkinBg: logo.skinBg || color.logoSkinBg || '',
-				tabSkinBg: tabs.skinBg || color.tabSkinBg || '',
 				cardBg: body.cardBg,
 				defaultLayout: global.defaultLayout,
 			});
@@ -240,10 +236,6 @@ layui.define(
 				shades: color.shades || [],
 				color: color.color || color.primary || color.selected,
 				maskColor: color.maskColor,
-				headerBg: color.headerBg,
-				sidebarBg: color.sidebarBg,
-				logoSkinBg: color.logoSkinBg || '',
-				tabSkinBg: color.tabSkinBg || '',
 				cardBg: color.cardBg,
 			};
 		}
@@ -344,10 +336,6 @@ layui.define(
 				paletteBg: c.paletteBg,
 				paletteText: c.paletteText,
 				shades: c.shades,
-				headerBg: c.headerBg,
-				sidebarBg: c.sidebarBg,
-				logoSkinBg: c.logoSkinBg,
-				tabSkinBg: c.tabSkinBg,
 				cardBg: c.cardBg,
 			};
 		}
@@ -1128,11 +1116,7 @@ layui.define(
 			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
 			var tabActiveText = tsa.tabChecked || tabText;
 			style.setProperty('--tsa-side', side);
-			// 皮肤态侧栏底色取 colors.json 的 side.skinBg，缺省沿用侧栏实底
-			style.setProperty('--tsa-side-skin', tsa.sidebarBg || side);
 			style.setProperty('--tsa-header', header);
-			// 皮肤态顶栏底色取 colors.json 的 header.skinBg，缺省沿用顶栏实底
-			style.setProperty('--tsa-header-skin', tsa.headerBg || header);
 			style.setProperty('--tsa-tab', tab);
 			style.setProperty('--tsa-logo', logo);
 			style.setProperty('--tsa-logo-text', logoText);
@@ -1331,9 +1315,6 @@ layui.define(
 					getReadableTextColor(DARK_LAYOUT_COLOR)
 				);
 			}
-			if (color === 'tsa-tabs-skinBg') {
-				return current.tabSkinBg || current.tab || LIGHT_LAYOUT_COLOR;
-			}
 			if (color === 'primary' || color === 'tsa') {
 				return getTsaSurfaceColor(target, current, primary);
 			}
@@ -1384,9 +1365,6 @@ layui.define(
 					getReadableTextColor(DARK_LAYOUT_COLOR)
 				);
 			}
-			if (color === 'tsa-side-skinBg') {
-				return current.sidebarBg || current.side || LIGHT_LAYOUT_COLOR;
-			}
 			if (color === 'tsa-header') {
 				return current.header || LIGHT_LAYOUT_COLOR;
 			}
@@ -1422,9 +1400,6 @@ layui.define(
 					getReadableTextColor(DARK_LAYOUT_COLOR)
 				);
 			}
-			if (color === 'tsa-header-skinBg') {
-				return current.headerBg || current.header || LIGHT_LAYOUT_COLOR;
-			}
 			if (color === 'tsa-logo') {
 				return current.logoBg || current.logo || LIGHT_LAYOUT_COLOR;
 			}
@@ -1439,9 +1414,6 @@ layui.define(
 			}
 			if (color === 'tsa-logo-dark-text') {
 				return current.logoDarkText || getReadableTextColor(DARK_LAYOUT_COLOR);
-			}
-			if (color === 'tsa-logo-skinBg') {
-				return current.logoSkinBg || current.logoBg || current.logo || LIGHT_LAYOUT_COLOR;
 			}
 			if (color) {
 				return color;
@@ -1533,8 +1505,6 @@ layui.define(
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
 			style.setProperty('--tsa-side', side);
-			// 皮肤态侧栏底色始终取配色方案的 side.skinBg，不随布局预设变化
-			style.setProperty('--tsa-side-skin', current.sidebarBg || side);
 			style.setProperty('--tsa-logo', logo);
 			style.setProperty('--tsa-logo-text', logoText);
 			style.setProperty('--tsa-side-text', sideText);
@@ -1545,8 +1515,6 @@ layui.define(
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
 			);
 			style.setProperty('--tsa-header', header);
-			// 皮肤态顶栏底色始终取配色方案的 header.skinBg，不随布局预设变化
-			style.setProperty('--tsa-header-skin', current.headerBg || header);
 			style.setProperty('--tsa-header-text', headerText);
 			style.setProperty('--tsa-header-href-text', headerHrefText);
 			if (current.headerSwitchFg) {
@@ -1714,13 +1682,14 @@ layui.define(
 		function buildSkinHtml() {
 			var skins = getSkins();
 			var current = store.get('skin-background') || '';
+			var hasSkin = !!current;
 
 			var areaRows = SKIN_AREA_OPACITIES.map(function (area) {
 				return buildOpacityRow(
 					area.label,
 					area.key,
 					readOpacity(area.key, DEFAULT_SKIN_OPACITY),
-					!current
+					!hasSkin
 				);
 			}).join('');
 			var iframeOpacity = readOpacity(IFRAME_SKIN_OPACITY_KEY, DEFAULT_SKIN_OPACITY);
@@ -1743,12 +1712,17 @@ layui.define(
 			return (
 				'<div class="mytsaone-color">\n' +
 				'<div class="color-title">背景皮肤</div>\n' +
-				'<div class="skin-content">\n' +
+				'<div class="skin-content' +
+				(hasSkin ? '' : ' is-empty') +
+				'">\n' +
 				'<ul class="skin-list">' +
 				items +
 				'</ul>\n' +
+				(hasSkin
+					? ''
+					: '<div class="skin-opacity-hint">选择背景皮肤后可调整各区域透明度</div>\n') +
 				areaRows +
-				buildOpacityRow('内容组件', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !current) +
+				buildOpacityRow('内容组件', IFRAME_SKIN_OPACITY_KEY, iframeOpacity, !hasSkin) +
 				'<div class="skin-mask-row">\n' +
 				'<span class="skin-mask-label">背景蒙层</span>\n' +
 				'<div class="skin-mask-color"></div>\n' +
@@ -1903,6 +1877,7 @@ layui.define(
 			}
 			applySkin();
 			var $box = $(this).closest('.skin-content');
+			$box.toggleClass('is-empty', !id);
 			$box.find('.skin-opacity').toggleClass('is-disabled', !id);
 			$box.find('.skin-opacity-range').prop('disabled', !id);
 			if (skin) {

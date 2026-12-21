@@ -6,8 +6,7 @@
 			"bg": "#FAFAFA",
 			"text": "tsa-side-light-text",
 			"menuText": "tsa-side-light-menu-text",
-			"hrefText": "tsa-side-light-href-text",
-			"skinBg": "tsa-side-skinBg"
+			"hrefText": "tsa-side-light-href-text"
 		},
 		{
 			"value": "dark",
@@ -15,8 +14,7 @@
 			"bg": "#17171A",
 			"text": "tsa-side-dark-text",
 			"menuText": "tsa-side-dark-menu-text",
-			"hrefText": "tsa-side-dark-href-text",
-			"skinBg": "tsa-side-skinBg"
+			"hrefText": "tsa-side-dark-href-text"
 		},
 		{
 			"value": "primary",
@@ -24,8 +22,7 @@
 			"bg": "tsa-side",
 			"text": "tsa-side-text",
 			"menuText": "tsa-side-menu-text",
-			"hrefText": "tsa-side-href-text",
-			"skinBg": "tsa-side-skinBg"
+			"hrefText": "tsa-side-href-text"
 		}
 	],
 	"header": [
@@ -34,24 +31,21 @@
 			"label": "亮色顶栏",
 			"bg": "#FAFAFA",
 			"text": "tsa-header-light-text",
-			"hrefText": "tsa-header-light-href-text",
-			"skinBg": "tsa-header-skinBg"
+			"hrefText": "tsa-header-light-href-text"
 		},
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
 			"bg": "#17171A",
 			"text": "tsa-header-dark-text",
-			"hrefText": "tsa-header-dark-href-text",
-			"skinBg": "tsa-header-skinBg"
+			"hrefText": "tsa-header-dark-href-text"
 		},
 		{
 			"value": "primary",
 			"label": "主色顶栏",
 			"bg": "tsa-header",
 			"text": "tsa-header-text",
-			"hrefText": "tsa-header-href-text",
-			"skinBg": "tsa-header-skinBg"
+			"hrefText": "tsa-header-href-text"
 		}
 	],
 	"tabs": [
@@ -60,24 +54,21 @@
 			"label": "亮色标签栏",
 			"bg": "#FAFAFA",
 			"text": "tsa-tabs-light-text",
-			"checked": "tsa-tabs-light-checked",
-			"skinBg": "tsa-tabs-skinBg"
+			"checked": "tsa-tabs-light-checked"
 		},
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
 			"bg": "#17171A",
 			"text": "tsa-tabs-dark-text",
-			"checked": "tsa-tabs-dark-checked",
-			"skinBg": "tsa-tabs-skinBg"
+			"checked": "tsa-tabs-dark-checked"
 		},
 		{
 			"value": "primary",
 			"label": "主色标签栏",
 			"bg": "tsa-tabs",
 			"text": "tsa-tabs-text",
-			"checked": "tsa-tabs-checked",
-			"skinBg": "tsa-tabs-skinBg"
+			"checked": "tsa-tabs-checked"
 		}
 	],
 	"logo": [
@@ -85,22 +76,19 @@
 			"value": "light",
 			"label": "亮色 LOGO",
 			"bg": "#FAFAFA",
-			"text": "tsa-logo-light-text",
-			"skinBg": "tsa-logo-skinBg"
+			"text": "tsa-logo-light-text"
 		},
 		{
 			"value": "dark",
 			"label": "暗色 LOGO",
 			"bg": "#17171A",
-			"text": "tsa-logo-dark-text",
-			"skinBg": "tsa-logo-skinBg"
+			"text": "tsa-logo-dark-text"
 		},
 		{
 			"value": "primary",
 			"label": "主色 LOGO",
 			"bg": "tsa-logo",
-			"text": "tsa-logo-text",
-			"skinBg": "tsa-logo-skinBg"
+			"text": "tsa-logo-text"
 		}
 	]
 }

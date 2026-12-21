@@ -200,7 +200,7 @@
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-light .layout-swatch {
 	background-color: #fff;
-	color: var(--global-selected-color);
+	color: #1a1a1a;
 }
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-dark .layout-swatch {

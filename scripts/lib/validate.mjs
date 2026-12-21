@@ -42,10 +42,8 @@ export const TSA_GROUP_COLOR_FIELDS = [
 	'headerHrefText',
 	'tabText',
 	'tabChecked',
-	'logoSkinBg',
-	'tabSkinBg',
 ];
-export const TSA_META_FIELDS = ['headerBg', 'sidebarBg', 'cardBg'];
+export const TSA_META_FIELDS = ['cardBg'];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['side', 'header', 'tabs', 'body', 'iframe'];
 export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
@@ -71,7 +69,7 @@ export function expandColor(color) {
 	const logoLight = logo.light || {};
 	const logoDark = logo.dark || {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
-	// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text/skinBg，tabs 另提供 checked。
+	// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text，tabs 另提供 checked。
 	const primary = color.primary || global.primary || global.selected;
 
 	return {
@@ -125,10 +123,6 @@ export function expandColor(color) {
 		shades: global.shades,
 		color: global.color || primary,
 		maskColor: global.maskColor,
-		headerBg: header.skinBg,
-		sidebarBg: side.skinBg,
-		logoSkinBg: logo.skinBg || color.logoSkinBg || '',
-		tabSkinBg: tabs.skinBg || color.tabSkinBg || '',
 		cardBg: body.cardBg,
 	};
 }

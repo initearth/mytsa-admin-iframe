@@ -282,8 +282,6 @@ describe('主题配置', () => {
 		assert.equal(flat.tab, grouped.tabs.bg);
 		assert.equal(flat.tabText, grouped.tabs.text);
 		assert.equal(flat.tabChecked, grouped.tabs.checked);
-		assert.equal(flat.logoSkinBg, grouped.logo.skinBg);
-		assert.equal(flat.tabSkinBg, grouped.tabs.skinBg);
 		assert.equal(flat.body, grouped.body.bg);
 		assert.equal(flat.shades, grouped.global.shades);
 
@@ -298,9 +296,11 @@ describe('主题配置', () => {
 		);
 		assert.ok(
 			Object.values(layouts).every((items) =>
-				items.every((item) => !('target' in item) && item.bg && item.text && item.skinBg)
+				items.every(
+					(item) => !('target' in item) && !('skinBg' in item) && item.bg && item.text
+				)
 			),
-			'布局预设应写全 bg/text/skinBg，不重复写 target'
+			'布局预设应写全 bg/text，不应再写 skinBg 或 target'
 		);
 		const lightSide = layouts.side.find((item) => item.value === 'light');
 		const darkSide = layouts.side.find((item) => item.value === 'dark');
@@ -396,7 +396,7 @@ describe('主题配置', () => {
 				assert.ok(!('primary' in group), `${color.id} 的 ${area} 不应再写 primary`);
 				assert.ok(group.bg, `${color.id} 的 ${area}.bg 缺失`);
 				assert.ok(group.text, `${color.id} 的 ${area}.text 缺失`);
-				assert.ok(group.skinBg, `${color.id} 的 ${area}.skinBg 缺失`);
+				assert.ok(!('skinBg' in group), `${color.id} 的 ${area} 不应再写 skinBg`);
 			}
 			assert.ok(color.header.hrefText, `${color.id} 的 header.hrefText 缺失`);
 			assert.ok(color.tabs.checked, `${color.id} 的 tabs.checked 缺失`);
