@@ -1211,7 +1211,10 @@ try {
 			/\.mytsa-admin \.layui-header\{[^}]*var\(--tsa-header\) calc\(var\(--skin-header-alpha,1\) \* 100%\)/.test(
 				adminBundle.text
 			) &&
-			/\.mytsa-admin \.layui-side\{[^}]*var\(--tsa-side\) calc\(var\(--skin-menu-alpha,1\) \* 100%\)/.test(
+			/\.mytsa-admin \.layui-side\{[^}]*background-color:transparent!important/.test(
+				adminBundle.text
+			) &&
+			/\.mytsa-admin \.layui-side-scroll\{[^}]*var\(--tsa-side\) calc\(var\(--skin-menu-alpha,1\) \* 100%\)/.test(
 				adminBundle.text
 			) &&
 			!/--tsa-header-skin/.test(themeModule.text) &&
@@ -1478,6 +1481,7 @@ try {
 	ok(
 		'皮肤背景独立于主题模式与配色方案且空态隐藏滑块',
 		/--skin-image/.test(adminBundle.text) &&
+			/--skin-logo-alpha/.test(adminBundle.text) &&
 			/--skin-menu-alpha/.test(adminBundle.text) &&
 			/--skin-header-tab-alpha/.test(adminBundle.text) &&
 			/--skin-body-alpha/.test(adminBundle.text) &&
@@ -1497,17 +1501,26 @@ try {
 		'皮肤背景未独立、默认加载或空态滑块未隐藏'
 	);
 	ok(
-		'背景透明度按侧栏、右侧顶栏、右上标签、框架与内容组件独立控制',
-		/skin-menu-opacity/.test(themeModule.text) &&
+		'背景透明度按左侧标识、左侧菜单、右侧顶栏、右上标签、框架与内容组件独立控制',
+		/skin-logo-opacity/.test(themeModule.text) &&
+			/skin-menu-opacity/.test(themeModule.text) &&
 			/skin-header-opacity/.test(themeModule.text) &&
 			/skin-tabs-opacity/.test(themeModule.text) &&
 			/skin-body-opacity/.test(themeModule.text) &&
 			/skin-header-tab-opacity/.test(themeModule.text) &&
+			/左侧标识/.test(themeModule.text) &&
 			/左侧菜单/.test(themeModule.text) &&
 			/右侧顶栏/.test(themeModule.text) &&
 			/右上标签/.test(themeModule.text) &&
 			/框架主题/.test(themeModule.text) &&
 			/内容组件/.test(themeModule.text) &&
+			/左侧标识[\s\S]*左侧菜单[\s\S]*右侧顶栏[\s\S]*右上标签[\s\S]*框架主题[\s\S]*内容组件/.test(
+				themeModule.text
+			) &&
+			/var\(--skin-logo-alpha/.test(adminBundle.text) &&
+			/\.mytsa-admin \.layui-logo\{[^}]*var\(--tsa-logo\) calc\(var\(--skin-logo-alpha,1\) \* 100%\)/.test(
+				adminBundle.text
+			) &&
 			/var\(--skin-menu-alpha/.test(adminBundle.text) &&
 			/var\(--skin-header-alpha/.test(adminBundle.text) &&
 			/var\(--skin-tabs-alpha/.test(mytsaBundle.text) &&
@@ -1515,7 +1528,7 @@ try {
 			/var\(--skin-menu-alpha/.test(mytsaBundle.text) &&
 			!/var\(--skin-header-tab-alpha/.test(adminBundle.text) &&
 			!/var\(--skin-header-tab-alpha/.test(mytsaBundle.text),
-		'五区背景透明度未独立配置或样式未按区域消费'
+		'六区背景透明度未独立配置、左侧标识不在首位或样式未按区域消费'
 	);
 	ok(
 		'左侧子菜单透明度跟随左侧菜单滑块',
@@ -2086,15 +2099,32 @@ try {
 			/applyLayoutPreset\(\);/.test(themeSource),
 		'切换配色未清除 LOGO 预设或未同步选中态'
 	);
+	const presetColorBody = (themeSource.match(/function applyPresetColor\([\s\S]*?\n\t\t\}/) || [
+		'',
+	])[0];
+	const resetSkinBody = (themeSource.match(/function resetSkinBackground\([\s\S]*?\n\t\t\}/) || [
+		'',
+	])[0];
 	ok(
-		'主题模块支持皮肤五区独立透明度',
+		'切换配色方案时背景皮肤还原为无背景',
+		/resetSkinBackground\(\)/.test(presetColorBody) &&
+			/store\.remove\('skin-background'\)/.test(resetSkinBody) &&
+			/applySkin\(\)/.test(resetSkinBody) &&
+			/data-select-skin=""/.test(resetSkinBody) &&
+			/is-empty/.test(resetSkinBody),
+		'切换配色未将背景皮肤还原为无背景'
+	);
+	ok(
+		'主题模块支持皮肤六区独立透明度',
 		/function getSkinOpacity\(/.test(themeSource) &&
 			/SKIN_ALL_OPACITY_AREAS/.test(themeSource) &&
 			/skin\.opacity\[name\]/.test(themeSource) &&
+			/name === 'logo'/.test(themeSource) &&
 			/name === 'tabs'/.test(themeSource) &&
+			/skin\.opacity\.side/.test(themeSource) &&
 			/skin\.opacity\.header/.test(themeSource) &&
 			/typeof skin\.opacity !== 'object'/.test(themeSource),
-		'主题模块未按五区读取皮肤透明度或未兼容数字写法'
+		'主题模块未按六区读取皮肤透明度或未兼容数字写法'
 	);
 	ok(
 		'标签滚动容器四边无边框',

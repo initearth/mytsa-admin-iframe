@@ -492,6 +492,7 @@ layui.define(
 		// 皮肤背景独立于主题模式与配色方案，默认不加载
 		var DEFAULT_SKIN_OPACITY = 15;
 		var SKIN_OPACITY_KEY = 'skin-opacity';
+		var SKIN_LOGO_OPACITY_KEY = 'skin-logo-opacity';
 		var SKIN_MENU_OPACITY_KEY = 'skin-menu-opacity';
 		var SKIN_HEADER_OPACITY_KEY = 'skin-header-opacity';
 		var SKIN_TABS_OPACITY_KEY = 'skin-tabs-opacity';
@@ -499,6 +500,7 @@ layui.define(
 		var SKIN_BODY_OPACITY_KEY = 'skin-body-opacity';
 		var IFRAME_SKIN_OPACITY_KEY = 'skin-iframe-opacity';
 		var SKIN_AREA_OPACITIES = [
+			{ key: SKIN_LOGO_OPACITY_KEY, label: '左侧标识', name: 'logo' },
 			{ key: SKIN_MENU_OPACITY_KEY, label: '左侧菜单', name: 'side' },
 			{ key: SKIN_HEADER_OPACITY_KEY, label: '右侧顶栏', name: 'header' },
 			{ key: SKIN_TABS_OPACITY_KEY, label: '右上标签', name: 'tabs' },
@@ -528,6 +530,10 @@ layui.define(
 			if ((value === undefined || value === null) && name === 'tabs') {
 				value = skin.opacity.header;
 			}
+			// 旧配置未单独拆分 LOGO 时沿用左侧菜单值
+			if ((value === undefined || value === null) && name === 'logo') {
+				value = skin.opacity.side;
+			}
 			return value === undefined || value === null
 				? fallback
 				: normalizeOpacity(value, fallback);
@@ -550,6 +556,10 @@ layui.define(
 			) {
 				stored = store.get(SKIN_HEADER_TAB_OPACITY_KEY);
 			}
+			// 旧版本 LOGO 跟随左侧菜单，拆分后首次读取沿用菜单值
+			if ((stored === null || stored === '') && storageKey === SKIN_LOGO_OPACITY_KEY) {
+				stored = store.get(SKIN_MENU_OPACITY_KEY);
+			}
 			return normalizeOpacity(stored === null || stored === '' ? fallback : stored, fallback);
 		}
 
@@ -557,6 +567,10 @@ layui.define(
 			var skinId = store.get('skin-background');
 			var skin = skinId ? getItemById(getSkins(), skinId) : null;
 			var fallbackOpacity = skin ? DEFAULT_SKIN_OPACITY : 0;
+			var logoOpacity = readOpacity(
+				SKIN_LOGO_OPACITY_KEY,
+				getSkinOpacity(skin, 'logo', fallbackOpacity)
+			);
 			var menuOpacity = readOpacity(
 				SKIN_MENU_OPACITY_KEY,
 				getSkinOpacity(skin, 'side', fallbackOpacity)
@@ -588,6 +602,7 @@ layui.define(
 			);
 			// 启用皮肤时解除内容区实底，让固定默认色按框架透明度透出背景图
 			document.documentElement.classList.toggle('skin-active', !!(skin && skin.src));
+			style.setProperty('--skin-logo-alpha', String(1 - logoOpacity / 100));
 			style.setProperty('--skin-menu-alpha', String(1 - menuOpacity / 100));
 			style.setProperty('--skin-header-alpha', String(1 - headerOpacity / 100));
 			style.setProperty('--skin-tabs-alpha', String(1 - tabsOpacity / 100));
@@ -1862,7 +1877,7 @@ layui.define(
 			} else {
 				store.remove('skin-background');
 			}
-			// 点击皮肤时套用配置中的默认方案（四区透明度 + 背景蒙层）
+			// 点击皮肤时套用配置中的默认方案（各区透明度 + 背景蒙层）
 			if (skin) {
 				$.each(SKIN_ALL_OPACITY_AREAS, function (i, area) {
 					store.set(
@@ -1973,6 +1988,17 @@ layui.define(
 			flushOpacityApply(key, value);
 		});
 
+		// 切换配色方案时背景皮肤回到“无背景”，避免背景图与新配色叠加
+		function resetSkinBackground() {
+			store.remove('skin-background');
+			applySkin();
+			$('[data-select-skin]').removeClass('layui-this');
+			$('[data-select-skin=""]').addClass('layui-this');
+			var $box = $('.skin-content').addClass('is-empty');
+			$box.find('.skin-opacity').addClass('is-disabled');
+			$box.find('.skin-opacity-range').prop('disabled', true);
+		}
+
 		function applyPresetColor(color, active) {
 			$('[data-select-color]').removeClass('layui-this');
 			if (active) {
@@ -1983,6 +2009,7 @@ layui.define(
 			store.remove(LAYOUT_HEADER_KEY);
 			store.remove(LAYOUT_TABS_KEY);
 			store.remove(LAYOUT_LOGO_KEY);
+			resetSkinBackground();
 			store.set('theme-color', color.id);
 			store.set('theme-color-color', color.primary || color.selected);
 			store.set('theme-color-second', color.tab || '');
@@ -2051,6 +2078,7 @@ layui.define(
 					'theme-iframe-vars',
 					'skin-background',
 					'skin-opacity',
+					'skin-logo-opacity',
 					'skin-menu-opacity',
 					'skin-header-opacity',
 					'skin-tabs-opacity',

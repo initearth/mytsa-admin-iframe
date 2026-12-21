@@ -72,6 +72,7 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 	"src": "/theme/skins/01/full.webp",
 	"thumb": "/theme/skins/01/thumb.webp",
 	"opacity": {
+		"logo": 15,
 		"side": 15,
 		"header": 15,
 		"body": 15,
@@ -85,24 +86,27 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 | --------- | ------------------------------------------------ |
 | `src`     | 全尺寸原图，作为页面背景                         |
 | `thumb`   | 缩略图，仅用于设置面板列表，缺省回退到 `src`     |
-| `opacity` | 五区默认透明度对象；旧版数字写法会同时应用到五区 |
+| `opacity` | 六区默认透明度对象；旧版数字写法会同时应用到六区 |
 | `mask`    | 默认整页蒙层颜色                                 |
 
-`opacity` 对象支持五个独立字段：`side`（侧栏）、`header`（顶栏）、`tabs`（标签）、`body`（框架主题）、`iframe`（内容组件），取值均为 0-100。旧配置缺少 `tabs` 时沿用 `header`。
+`opacity` 对象支持六个独立字段：`logo`（左侧标识）、`side`（侧栏）、`header`（顶栏）、`tabs`（标签）、`body`（框架主题）、`iframe`（内容组件），取值均为 0-100。旧配置缺少 `tabs` 时沿用 `header`，缺少 `logo` 时沿用 `side`。
 
 ### 透明度
 
-设置面板提供五个独立滑块：
+设置面板提供六个独立滑块：
 
-- **左侧菜单**（`skin-menu-opacity`）— 控制 logo、侧栏与菜单树背景的不透明度
+- **左侧标识**（`skin-logo-opacity`）— 控制 LOGO 背景的不透明度，位于第一项
+- **左侧菜单**（`skin-menu-opacity`）— 控制 `.layui-side-scroll` 菜单区背景的不透明度，外层 `.layui-side` 不设底色，由标识与菜单区分别控制
 - **右侧顶栏**（`skin-header-opacity`）— 控制右侧顶栏背景的不透明度
 - **右上标签**（`skin-tabs-opacity`）— 控制右上标签栏背景的不透明度
 - **框架主题**（`skin-body-opacity`）— 控制 `layui-body` 背景的不透明度
 - **内容组件**（`skin-iframe-opacity`）— 控制 iframe 背景的不透明度
 
-透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-alpha`、`--skin-tabs-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。`--skin-header-tab-alpha` 保留为旧版兼容变量，继续跟随右侧顶栏透明度。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--tsa-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
+透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-logo-alpha`、`--skin-menu-alpha`、`--skin-header-alpha`、`--skin-tabs-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。`--skin-header-tab-alpha` 保留为旧版兼容变量，继续跟随右侧顶栏透明度。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--tsa-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
 
-选中皮肤时按配置中的五个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化五区，旧版四区对象缺少的 `tabs` 沿用 `header`。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
+选中皮肤时按配置中的六个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化六区，旧版四区对象缺少的 `tabs` 沿用 `header`、`logo` 沿用 `side`。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
+
+切换配色方案时背景皮肤自动还原为「无背景」：清除皮肤选择并重新应用皮肤状态，面板同步切到「无背景」选中态并禁用透明度滑块；各区透明度偏好保留，下次选中皮肤时继续沿用。
 
 ### 整页蒙层
 
@@ -152,6 +156,7 @@ iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars`
 | `theme-color-second`  | 当前标签栏色      |
 | `theme-iframe-vars`   | iframe 主题缓存   |
 | `skin-background`     | 当前皮肤 id       |
+| `skin-logo-opacity`   | 左侧标识透明度    |
 | `skin-menu-opacity`   | 左侧菜单透明度    |
 | `skin-header-opacity` | 右侧顶栏透明度    |
 | `skin-tabs-opacity`   | 右上标签透明度    |

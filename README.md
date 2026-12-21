@@ -142,12 +142,13 @@ MyTSA
 
 - 皮肤清单独立存放于 `src/api/skins.json`，由 `theme.skins.data` 引用
 - 默认不加载：`--skin-image: none`，配置只提供皮肤清单，不预加载图片
-- 选中皮肤后，左侧菜单、右侧顶栏、右上标签、框架主题与内容组件分别按独立透明度半透明，背景图透出；未选皮肤保持不透明
-- 默认 15%，设置面板提供「左侧菜单」「右侧顶栏」「右上标签」「框架主题」「内容组件」五个滑块，分别独立调整与保存
+- 选中皮肤后，左侧标识、左侧菜单（`.layui-side-scroll`）、右侧顶栏、右上标签、框架主题与内容组件分别按独立透明度半透明，背景图透出；未选皮肤保持不透明
+- 切换配色方案时背景皮肤自动还原为「无背景」，面板同步选中态并禁用透明度滑块；各区透明度偏好保留
+- 默认 15%，设置面板提供「左侧标识」「左侧菜单」「右侧顶栏」「右上标签」「框架主题」「内容组件」六个滑块，分别独立调整与保存
 - 整页蒙层由 `body::after` 实现，蒙层取色器开启 `alpha`，颜色与透明度合并配置
 - `src` 指向全尺寸原图（`full.webp`），作为页面背景使用；`thumb` 指向缩略图（`thumb.webp`），仅用于设置面板列表，缺省时回退到 `src`
 - 图片地址使用相对路径（相对 `panel.html`），部署到子路径（如 GitHub Pages 项目站点）时无需修改
-- 每个皮肤可在配置中携带默认方案，点击时自动套用；`opacity` 支持五区独立配置，旧版数字写法仍兼容并会同时应用到五区，旧版四区对象中的 `tabs` 缺省时沿用 `header`：
+- 每个皮肤可在配置中携带默认方案，点击时自动套用；`opacity` 支持六区独立配置，旧版数字写法仍兼容并会同时应用到六区，旧版四区对象中的 `tabs` 缺省时沿用 `header`、`logo` 缺省时沿用 `side`：
 
 ```json
 {
@@ -156,6 +157,7 @@ MyTSA
 	"src": "theme/skins/01/full.webp",
 	"thumb": "theme/skins/01/thumb.webp",
 	"opacity": {
+		"logo": 15,
 		"side": 15,
 		"header": 15,
 		"tabs": 15,
@@ -166,7 +168,7 @@ MyTSA
 }
 ```
 
-皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`skin-background`、`skin-menu-opacity`、`skin-header-opacity`、`skin-tabs-opacity`、`skin-body-opacity`、`skin-iframe-opacity`、`skin-mask-color`；旧键 `skin-header-tab-opacity` 仍兼容读取并会在重置时清理。
+皮肤与主题相关偏好保存在本地存储（按 `site.scope` 前缀隔离）：`theme-mode`、`theme-color`、`skin-background`、`skin-logo-opacity`、`skin-menu-opacity`、`skin-header-opacity`、`skin-tabs-opacity`、`skin-body-opacity`、`skin-iframe-opacity`、`skin-mask-color`；旧键 `skin-header-tab-opacity` 仍兼容读取并会在重置时清理。
 
 ## iframe 与主题同步
 

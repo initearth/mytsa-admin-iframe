@@ -15,6 +15,7 @@
 
 	/** 皮肤背景（独立于主题模式与配色方案，默认不加载） */
 	--skin-image: none;
+	--skin-logo-alpha: 1;
 	--skin-menu-alpha: 1;
 	--skin-header-alpha: 1;
 	--skin-tabs-alpha: 1;

@@ -45,7 +45,7 @@ export const TSA_GROUP_COLOR_FIELDS = [
 ];
 export const TSA_META_FIELDS = ['cardBg'];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
-export const SKIN_OPACITY_KEYS = ['side', 'header', 'tabs', 'body', 'iframe'];
+export const SKIN_OPACITY_KEYS = ['logo', 'side', 'header', 'tabs', 'body', 'iframe'];
 export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
 
 // 将分组 colors.json 展开为校验使用的扁平结构，同时兼容旧版扁平配置。
@@ -236,12 +236,12 @@ function validateSkinOpacity(value, opacityPath, errors) {
 		return;
 	}
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		errors.push(`${opacityPath} 应为数字或包含 side/header/tabs/body/iframe 的对象`);
+		errors.push(`${opacityPath} 应为数字或包含 logo/side/header/tabs/body/iframe 的对象`);
 		return;
 	}
 	for (const key of SKIN_OPACITY_KEYS) {
 		const item = value[key];
-		// tabs 为拆分后的新字段，旧配置可缺省并沿用 header
+		// tabs/logo 为拆分后的新字段，旧配置可缺省并分别沿用 header/side
 		if (item === undefined && !SKIN_OPACITY_REQUIRED_KEYS.includes(key)) {
 			continue;
 		}

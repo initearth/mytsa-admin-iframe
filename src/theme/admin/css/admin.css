@@ -94,7 +94,7 @@ body::before {
 	position: relative;
 	background-color: color-mix(
 		in srgb,
-		var(--tsa-logo) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-logo) calc(var(--skin-logo-alpha, 1) * 100%),
 		transparent
 	);
 	width: 230px;
@@ -123,11 +123,7 @@ body::before {
 	width: 230px;
 	box-shadow: 2px 0 6px rgba(0, 21, 41, 0.2);
 	z-index: 9999;
-	background-color: color-mix(
-		in srgb,
-		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
-		transparent
-	) !important;
+	background-color: transparent !important;
 }
 
 .mytsa-admin .layui-side .mytsa-nav-tree {
