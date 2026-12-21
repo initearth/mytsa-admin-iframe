@@ -16,6 +16,7 @@ import {
 	collectLeafMenus,
 	TSA_COLOR_FIELDS,
 	TSA_META_FIELDS,
+	TSA_SHADE_FIELDS,
 	SKIN_OPACITY_KEYS,
 } from '../scripts/lib/validate.mjs';
 
@@ -225,6 +226,13 @@ describe('主题配置', () => {
 			assert.ok(Array.isArray(color.shades), `${color.id} 缺少 shades 色阶`);
 			for (const value of color.shades) {
 				assert.match(value, /^#[0-9a-f]{3,8}$/i, `${color.id} 的色阶值不是颜色值`);
+			}
+			for (const field of TSA_SHADE_FIELDS) {
+				assert.match(
+					color[field],
+					/^#[0-9a-f]{6}$/i,
+					`${color.id} 的 ${field} 不是六位色值`
+				);
 			}
 			for (const field of TSA_META_FIELDS) {
 				assert.ok(

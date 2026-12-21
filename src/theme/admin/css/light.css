@@ -11,6 +11,11 @@
 	--global-color-3: #24262f;
 	--global-color-4: #171922;
 	--global-color-5: #1a1a1a;
+	--global-color-6: #d2d2d2;
+	--global-color-7: #cccccc;
+	--global-color-8: #c2c2c2;
+	--global-color-9: #aaaaaa;
+	--global-color-10: #939393;
 
 	/** 圆角度数 */
 	--global-border-radius: 4px;

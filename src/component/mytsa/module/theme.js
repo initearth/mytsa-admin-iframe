@@ -179,6 +179,30 @@ layui.define(
 			return colors.map(expandColor);
 		}
 
+		// 具名十色字段（对应 light.css 的 --global-color-1 ~ --global-color-10）；
+		// 旧配置只写 global.shades 时按原顺序回退
+		var TSA_SHADE_FIELDS = [
+			'first',
+			'second',
+			'third',
+			'fourth',
+			'fifth',
+			'sixth',
+			'seventh',
+			'eighth',
+			'ninth',
+			'tenth',
+		];
+		function getShadeValues(color) {
+			var values = [];
+			$.each(TSA_SHADE_FIELDS, function (i, field) {
+				if (color && color[field]) {
+					values.push(color[field]);
+				}
+			});
+			return values;
+		}
+
 		// 归一化一套配色方案（colors 每项即完整六位置配色）
 		function normalizeColor(color) {
 			color = expandColor(color) || {};
@@ -234,6 +258,7 @@ layui.define(
 				paletteBg: color.paletteBg || color.primary || color.selected,
 				paletteText: color.paletteText || '#FFFFFF',
 				shades: color.shades || [],
+				shadeVars: getShadeValues(color),
 				color: color.color || color.primary || color.selected,
 				maskColor: color.maskColor,
 				cardBg: color.cardBg,
@@ -336,6 +361,7 @@ layui.define(
 				paletteBg: c.paletteBg,
 				paletteText: c.paletteText,
 				shades: c.shades,
+				shadeVars: c.shadeVars,
 				cardBg: c.cardBg,
 			};
 		}
@@ -1095,7 +1121,10 @@ layui.define(
 			if (color.header) {
 				style.setProperty('--global-header-color', color.header);
 			}
-			$.each(color.shades || [], function (i, value) {
+			// 具名十色优先写入 --global-color-1~10，旧配置仍按 shades 顺序回退
+			var shadeVars =
+				color.shadeVars && color.shadeVars.length ? color.shadeVars : color.shades || [];
+			$.each(shadeVars, function (i, value) {
 				style.setProperty('--global-color-' + (i + 1), value);
 			});
 		}

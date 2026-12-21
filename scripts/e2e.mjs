@@ -805,7 +805,27 @@ try {
 		),
 		'colors[].header / shades 缺失'
 	);
-
+	const shadeNames = [
+		'first',
+		'second',
+		'third',
+		'fourth',
+		'fifth',
+		'sixth',
+		'seventh',
+		'eighth',
+		'ninth',
+		'tenth',
+	];
+	ok(
+		'每套配色提供 first~tenth 十色',
+		Array.isArray(themeData) &&
+			themeData.length > 0 &&
+			themeData.every((color) =>
+				shadeNames.every((name) => /^#[0-9a-f]{6}$/i.test(color[name] || ''))
+			),
+		'colors[] 缺少具名十色'
+	);
 	const collectMenuHrefs = (items) =>
 		items.flatMap((item) => {
 			if (Array.isArray(item.children)) {
@@ -1239,10 +1259,15 @@ try {
 			/--global-tab-color/.test(adminBundle.text) &&
 			/--global-header-color/.test(adminBundle.text) &&
 			/--global-color-1/.test(adminBundle.text) &&
+			/--global-color-1:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
+			/--global-color-10:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
 			/--global-selected-color/.test(themeModule.text) &&
 			/--global-tab-color/.test(themeModule.text) &&
 			/--global-header-color/.test(themeModule.text) &&
 			/--global-color-/.test(themeModule.text) &&
+			/\.shadeVars/.test(themeModule.text) &&
+			/\.shadeVars\.length\?/.test(themeModule.text) &&
+			/\.shades\|\|\[\]/.test(themeModule.text) &&
 			/styleTarget/.test(themeModule.text) &&
 			/mytsa-theme-vars/.test(themeModule.text),
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`

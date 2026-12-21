@@ -44,6 +44,19 @@ export const TSA_GROUP_COLOR_FIELDS = [
 	'tabChecked',
 ];
 export const TSA_META_FIELDS = ['cardBg'];
+// 具名十色：对应 light.css 的 --global-color-1 ~ --global-color-10
+export const TSA_SHADE_FIELDS = [
+	'first',
+	'second',
+	'third',
+	'fourth',
+	'fifth',
+	'sixth',
+	'seventh',
+	'eighth',
+	'ninth',
+	'tenth',
+];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['logo', 'side', 'header', 'tabs', 'body', 'iframe'];
 export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
@@ -216,6 +229,11 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 				color.shades.some((value) => typeof value !== 'string'))
 		) {
 			errors.push(`${colorsPath} 的 colors[${index}] 的 shades 应为颜色字符串数组`);
+		}
+		for (const field of TSA_SHADE_FIELDS) {
+			if (typeof color[field] !== 'string' || !color[field]) {
+				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field} 颜色配置`);
+			}
 		}
 		if (colorIds.has(String(color.id))) {
 			errors.push(`${colorsPath} 的 colors 存在重复 id：${color.id}`);
