@@ -1185,6 +1185,20 @@ try {
 		'顶栏链接未接入 header.hrefText'
 	);
 	ok(
+		'皮肤态顶栏底色使用 header.skinBg 配置',
+		/html\.skin-active \.mytsa-admin \.layui-header\{background-color:color-mix\(in srgb,var\(--scheme-header-skin,var\(--scheme-header\)\) calc\(var\(--skin-header-alpha,1\) \* 100%\),transparent\)\}/i.test(
+			adminBundle.text
+		) &&
+			/--scheme-header-skin/.test(themeModule.text) &&
+			/setProperty\(['"]--scheme-header-skin['"],\s*\w+\.headerBg\s*\|\|\s*\w+\)/.test(
+				themeModule.text
+			) &&
+			/headerBg:\s*\w+\.skinBg/.test(themeModule.text) &&
+			Array.isArray(rawThemeData) &&
+			rawThemeData.every((color) => isColorValue(color?.header?.skinBg)),
+		'皮肤态顶栏底色未接入 header.skinBg'
+	);
+	ok(
 		'折叠菜单悬浮色条与面板背景内缩一致',
 		/\.mytsa-hover-nav-bar\{[^}]*left:4px/.test(mytsaBundle.text) &&
 			/\.layui-nav-hover:before\{[^}]*left:4px/.test(mytsaBundle.text),

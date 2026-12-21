@@ -184,6 +184,7 @@
 	/* 配色方案 */
 	--scheme-side: #ffffff;
 	--scheme-header: #ffffff;
+	--scheme-header-skin: #ffffff;
 	--scheme-tab: #ffffff;
 	--scheme-logo: #171922;
 	--scheme-logo-text: #e8e9ed;

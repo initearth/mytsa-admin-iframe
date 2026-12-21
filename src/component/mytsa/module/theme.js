@@ -1010,6 +1010,8 @@ layui.define(
 			var tabActiveText = scheme.tabChecked || tabText;
 			style.setProperty('--scheme-side', side);
 			style.setProperty('--scheme-header', header);
+			// 皮肤态顶栏底色取 colors.json 的 header.skinBg，缺省沿用顶栏实底
+			style.setProperty('--scheme-header-skin', scheme.headerBg || header);
 			style.setProperty('--scheme-tab', tab);
 			style.setProperty('--scheme-logo', logo);
 			style.setProperty('--scheme-logo-text', logoText);
@@ -1309,6 +1311,8 @@ layui.define(
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
 			);
 			style.setProperty('--scheme-header', header);
+			// 皮肤态顶栏底色始终取配色方案的 header.skinBg，不随布局预设变化
+			style.setProperty('--scheme-header-skin', current.headerBg || header);
 			style.setProperty('--scheme-header-text', headerText);
 			style.setProperty('--scheme-header-href-text', headerHrefText);
 			style.setProperty('--scheme-tab', tab);
