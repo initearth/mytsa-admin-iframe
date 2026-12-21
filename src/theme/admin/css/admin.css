@@ -254,7 +254,7 @@ body::before {
 }
 
 .mytsa-admin .layui-header .layui-nav-item > a.setting:hover {
-	background-color: transparent;
+	background-color: var(--tsa-header-hover-bg);
 }
 
 .mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle {

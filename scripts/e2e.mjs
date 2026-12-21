@@ -1646,14 +1646,14 @@ try {
 		'用户入口块、头像或文字尺寸未缩小'
 	);
 	ok(
-		'顶栏设置图标无背景与内边距且垂直居中',
+		'顶栏设置图标默认无背景、hover 有高亮且无内边距并垂直居中',
 		/\.layui-nav-item>a\.setting\{[^}]*height:32px/.test(adminBundle.text) &&
 			/\.layui-nav-item>a\.setting\{[^}]*margin:14px 8px/.test(adminBundle.text) &&
 			/\.layui-nav-item>a\.setting\{[^}]*padding:0\b/.test(adminBundle.text) &&
 			/\.layui-nav-item>a\.setting\{[^}]*background-color:transparent/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item>a\.setting:hover\{[^}]*background-color:transparent/.test(
+			/\.layui-nav-item>a\.setting:hover\{[^}]*background-color:var\(--tsa-header-hover-bg\)/.test(
 				adminBundle.text
 			) &&
 			/\.layui-nav-item>a\.setting\{[^}]*vertical-align:middle/.test(adminBundle.text),
