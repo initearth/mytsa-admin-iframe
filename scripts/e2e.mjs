@@ -1436,8 +1436,8 @@ try {
 		'顶栏层级未高于页面标签栏，管理员下拉菜单会被遮挡'
 	);
 	ok(
-		'右侧主题面板固定浅色背景、带左侧阴影且不跟随主框架透明度',
-		/\.layui-layer\.layer-anim-right\{[^}]*--panel-surface-bg:#ffffff[^}]*background-color:var\(--panel-surface-bg\)/.test(
+		'右侧主题面板固定浅灰背景、带左侧阴影且不跟随主框架透明度',
+		/\.layui-layer\.layer-anim-right\{[^}]*--panel-surface-bg:#f2f2f2[^}]*background-color:var\(--panel-surface-bg\)/.test(
 			adminBundle.text
 		) &&
 			!/html\.dark \.layui-layer\.layer-anim-right\{/.test(adminBundle.text) &&
@@ -1453,7 +1453,7 @@ try {
 			/\.skin-content \.skin-mask-row\{[^}]*color:var\(--tsa-side-text\)/.test(
 				adminBundle.text
 			),
-		'右侧主题面板浅色底色、左侧阴影或透明度隔离不符合预期'
+		'右侧主题面板浅灰底色、左侧阴影或透明度隔离不符合预期'
 	);
 	ok(
 		'右侧主题面板分组卡片化且标题文字取主色',
@@ -2372,7 +2372,7 @@ try {
 			)
 	);
 	ok(
-		'右侧面板顶部包含主题风格设置标题与关闭按钮',
+		'右侧面板顶部包含主题风格设置标题与关闭按钮且取主色',
 		/function buildPanelHeaderHtml\(\)/.test(themeSource) &&
 			/主题风格设置/.test(themeModule.text) &&
 			/theme-panel-close/.test(themeModule.text) &&
@@ -2382,8 +2382,14 @@ try {
 				themeSource
 			) &&
 			/\.theme-panel-header\{[^}]*position:sticky/.test(mytsaBundle.text) &&
-			/\.theme-panel-close\{[^}]*font-size:18px/.test(mytsaBundle.text),
-		'右侧面板标题、关闭图标或关闭事件缺失'
+			/\.theme-panel-close\{[^}]*font-size:18px/.test(mytsaBundle.text) &&
+			/\.theme-panel-title[^{}]*\{[^}]*color:var\(--global-selected-color\)/.test(
+				mytsaBundle.text
+			) &&
+			/\.theme-panel-close[^{}]*\{[^}]*color:var\(--global-selected-color\)/.test(
+				mytsaBundle.text
+			),
+		'右侧面板标题、关闭图标、取色或关闭事件缺失'
 	);
 	ok(
 		'侧栏顶栏与标签栏预设合并显示白/黑/主色块且默认跟随配色方案或明暗模式',

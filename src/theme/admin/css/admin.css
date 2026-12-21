@@ -575,9 +575,9 @@ html.skin-active #tsa_app_body.layui-body {
 	animation: am-horizontal-roll_show 0.5s ease-out;
 }
 
-/** 右侧主题面板背景固定为浅色底色，不跟随左侧菜单或主框架透明度 */
+/** 右侧主题面板背景固定为浅灰底色，不跟随左侧菜单或主框架透明度 */
 .layui-layer.layer-anim-right {
-	--panel-surface-bg: #ffffff;
+	--panel-surface-bg: #f2f2f2;
 	--panel-surface-fg: #1a1a1a;
 	--panel-surface-border: rgba(0, 0, 0, 0.08);
 	--tsa-side-text: var(--panel-surface-fg);

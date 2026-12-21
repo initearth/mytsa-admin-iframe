@@ -107,6 +107,10 @@
 	font-weight: 600;
 }
 
+.layui-layer.layer-anim-right .theme-panel-title {
+	color: var(--global-selected-color);
+}
+
 .layui-layer.layer-anim-right .theme-panel-close {
 	width: 32px;
 	height: 32px;
@@ -114,7 +118,7 @@
 	border: 0;
 	border-radius: 4px;
 	background-color: transparent;
-	color: var(--tsa-side-text);
+	color: var(--global-selected-color);
 	font-size: 18px;
 	line-height: 32px;
 	text-align: center;
