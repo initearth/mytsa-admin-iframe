@@ -175,7 +175,7 @@ body::before {
 	margin: 7px 8px;
 	border-radius: 6px;
 	font-size: 13px;
-	color: var(--tsa-href-text, var(--tsa-side-text));
+	color: var(--tsa-side-href-text, var(--tsa-side-text));
 }
 
 .mytsa-admin .layui-side-scroll .mytsa-side-links a:hover {
@@ -184,7 +184,7 @@ body::before {
 }
 
 .mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a {
-	color: var(--tsa-menu-text, var(--tsa-side-text)) !important;
+	color: var(--tsa-side-menu-text, var(--tsa-side-text)) !important;
 }
 
 .mytsa-admin .layui-header .layui-nav .layui-nav-item > a {

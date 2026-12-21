@@ -36,8 +36,8 @@
 	--tsa-side: #ffffff;
 	--tsa-side-text: #1a1a1a;
 	--tsa-side-border: rgba(0, 0, 0, 0.08);
-	--tsa-menu-text: #1a1a1a;
-	--tsa-href-text: #1a1a1a;
+	--tsa-side-menu-text: #1a1a1a;
+	--tsa-side-href-text: #1a1a1a;
 	--tsa-menu-hover-bg: rgba(0, 0, 0, 0.04);
 	--tsa-menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
 	--tsa-menu-active-fg: var(--global-selected-color);
@@ -45,7 +45,7 @@
 	/* 配色方案 · 标签栏 tabs */
 	--tsa-tab: #ffffff;
 	--tsa-tab-text: #24262f;
-	--tsa-tab-active-text: #24262f;
+	--tsa-tab-checked: #24262f;
 	--tsa-tab-border: rgba(0, 0, 0, 0.05);
 
 	/* 配色方案 · LOGO */

@@ -1018,7 +1018,7 @@ try {
 			/\.mytsa-tabs \.layui-tabs-header \.layui-this\{[^}]*background-color:transparent/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this,\.mytsa-tabs \.layui-tabs-header \.layui-this \.title\{color:var\(--tsa-tab-active-text/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this,\.mytsa-tabs \.layui-tabs-header \.layui-this \.title\{color:var\(--tsa-tab-checked/.test(
 				mytsaBundle.text
 			) &&
 			/--tsa-tab-border/.test(mytsaBundle.text),
@@ -1058,17 +1058,17 @@ try {
 		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close\{[^}]*color:var\(--tsa-tab-text\)/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--tsa-tab-active-text/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--tsa-tab-checked/.test(
 				mytsaBundle.text
 			),
 		'关闭标签图标默认色或激活态文字 token 不符合预期'
 	);
 	ok(
 		'关闭标签图标 hover 使用激活态文字淡底与同色图标',
-		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--tsa-tab-active-text/.test(
+		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--tsa-tab-checked/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--tsa-tab-active-text/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--tsa-tab-checked/.test(
 				mytsaBundle.text
 			),
 		'关闭标签图标 hover 背景或图标色不符合预期'
@@ -1078,7 +1078,7 @@ try {
 		/\.mytsa-tabs \.layui-tabs-header \.mytsa-tab-page-active\{[^}]*margin-right:6px/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.mytsa-tab-page-active\{background-color:var\(--tsa-tab-active-text/.test(
+			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.mytsa-tab-page-active\{background-color:var\(--tsa-tab-checked/.test(
 				mytsaBundle.text
 			),
 		'标签页激活圆点间距或激活态文字 token 缺失'
@@ -1121,7 +1121,7 @@ try {
 	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
 		'侧栏菜单文字使用独立 menuText 且顶栏 hover 接入明暗 token',
-		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--tsa-menu-text,\s*var\(--tsa-side-text\)\)!important\}/.test(
+		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--tsa-side-menu-text,\s*var\(--tsa-side-text\)\)!important\}/.test(
 			adminBundle.text
 		) &&
 			/\.mytsa-admin \.layui-header[^{]*:hover\{background-color:var\(--tsa-header-hover-bg\)\}/.test(
@@ -1187,7 +1187,7 @@ try {
 		/\.mytsa-side-links a\{[^}]*height:32px[^}]*margin:7px 8px[^}]*border-radius:6px/.test(
 			adminBundle.text
 		) &&
-			/\.mytsa-side-links a\{[^}]*color:var\(--tsa-href-text,\s*var\(--tsa-side-text\)\)/.test(
+			/\.mytsa-side-links a\{[^}]*color:var\(--tsa-side-href-text,\s*var\(--tsa-side-text\)\)/.test(
 				adminBundle.text
 			) &&
 			/\.mytsa-side-links a:hover\{background-color:var\(--tsa-hover-fill\)/.test(
@@ -1384,8 +1384,8 @@ try {
 			/getThemeTextColor/.test(themeModule.text) &&
 			/withAlpha/.test(themeModule.text) &&
 			/--tsa-side-text/.test(themeModule.text) &&
-			/--tsa-menu-text/.test(themeModule.text) &&
-			/--tsa-href-text/.test(themeModule.text) &&
+			/--tsa-side-menu-text/.test(themeModule.text) &&
+			/--tsa-side-href-text/.test(themeModule.text) &&
 			/--tsa-header-href-text/.test(themeModule.text) &&
 			/--tsa-tab-text/.test(themeModule.text) &&
 			/--tsa-selected-text/.test(themeModule.text) &&
@@ -1393,8 +1393,8 @@ try {
 				adminBundle.text
 			) &&
 			/color:var\(--tsa-side-text\)/.test(adminBundle.text) &&
-			/color:var\(--tsa-menu-text/.test(adminBundle.text) &&
-			/color:var\(--tsa-href-text/.test(adminBundle.text) &&
+			/color:var\(--tsa-side-menu-text/.test(adminBundle.text) &&
+			/color:var\(--tsa-side-href-text/.test(adminBundle.text) &&
 			/color:var\(--tsa-tab-text\)/.test(mytsaBundle.text) &&
 			/color:var\(--tsa-selected-text/.test(adminBundle.text) &&
 			!/--tsa-selected-text,\s*#(?:fff(?:fff)?|000(?:000)?)(?![0-9a-f])/i.test(
@@ -1879,6 +1879,23 @@ try {
 		'主题模块未从皮肤数据文件加载皮肤'
 	);
 	ok(
+		'layouts.json 四区字段与 colors.json 对齐',
+		['side', 'header', 'tabs', 'logo'].every((name) => {
+			const colorFields = Object.keys(rawThemeData?.[0]?.[name] || {}).filter(
+				(key) => !['light', 'dark', 'switch'].includes(key)
+			);
+			const layoutFields = Object.keys(layoutData?.[name]?.[0] || {}).filter(
+				(key) => !['value', 'label'].includes(key)
+			);
+			return (
+				colorFields.length > 0 &&
+				colorFields.length === layoutFields.length &&
+				colorFields.every((key) => layoutFields.includes(key))
+			);
+		}),
+		'layouts.json 预设字段与 colors.json 四区字段不一致'
+	);
+	ok(
 		'layouts.json 按 side/header/tabs/logo 分组提供预设',
 		configData.theme?.layouts?.data?.startsWith('api/layouts.json') &&
 			!Array.isArray(layoutData) &&
@@ -2310,7 +2327,7 @@ try {
 				adminBundle.text
 			) &&
 			/color:var\(--tsa-tab-text\)/.test(mytsaBundle.text) &&
-			/color:var\(--tsa-tab-active-text/.test(mytsaBundle.text),
+			/color:var\(--tsa-tab-checked/.test(mytsaBundle.text),
 		'侧栏、LOGO、顶栏或标签栏文字未接入配色 token'
 	);
 	ok(

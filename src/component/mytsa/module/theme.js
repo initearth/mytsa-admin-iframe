@@ -1153,8 +1153,8 @@ layui.define(
 			style.setProperty('--tsa-logo-source', tsa.logoBg || tsa.logo || logo);
 			style.setProperty('--tsa-logo-source-text', tsa.logoText || logoText);
 			style.setProperty('--tsa-side-text', sideText);
-			style.setProperty('--tsa-menu-text', menuText);
-			style.setProperty('--tsa-href-text', hrefText);
+			style.setProperty('--tsa-side-menu-text', menuText);
+			style.setProperty('--tsa-side-href-text', hrefText);
 			style.setProperty('--tsa-header-text', headerText);
 			style.setProperty('--tsa-header-href-text', headerHrefText);
 			// 顶栏开关配色由 colors.json 的 header.switch 提供，缺省沿用 CSS 默认浅色
@@ -1171,7 +1171,7 @@ layui.define(
 				style.setProperty('--tsa-header-switch-on-bg', tsa.headerSwitchOnBg);
 			}
 			style.setProperty('--tsa-tab-text', tabText);
-			style.setProperty('--tsa-tab-active-text', tabActiveText);
+			style.setProperty('--tsa-tab-checked', tabActiveText);
 			var selectedText = getContrastText(selected, shades);
 			var selectedBg = shades[0] || tab;
 			style.setProperty('--tsa-selected-text', selectedText);
@@ -1548,8 +1548,8 @@ layui.define(
 			style.setProperty('--tsa-logo', logo);
 			style.setProperty('--tsa-logo-text', logoText);
 			style.setProperty('--tsa-side-text', sideText);
-			style.setProperty('--tsa-menu-text', menuText);
-			style.setProperty('--tsa-href-text', hrefText);
+			style.setProperty('--tsa-side-menu-text', menuText);
+			style.setProperty('--tsa-side-href-text', hrefText);
 			style.setProperty(
 				'--tsa-side-border',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
@@ -1593,7 +1593,7 @@ layui.define(
 			style.setProperty('--tsa-logo-source', current.logoBg || current.logo || logo);
 			style.setProperty('--tsa-logo-source-text', current.logoText || logoText);
 			style.setProperty('--tsa-tab-text', tabText);
-			style.setProperty('--tsa-tab-active-text', tabActiveText);
+			style.setProperty('--tsa-tab-checked', tabActiveText);
 			style.setProperty(
 				'--tsa-tab-border',
 				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
