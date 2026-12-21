@@ -2033,6 +2033,19 @@ try {
 		'暗色布局预设文字色未取当前主色'
 	);
 	ok(
+		'暗色顶栏开关配色取当前主色',
+		/headerValue === 'dark'/.test(themeSource) &&
+			/'--tsa-header-switch-fg', primary/.test(themeSource) &&
+			/'--tsa-header-switch-thumb', primary/.test(themeSource) &&
+			/'--tsa-header-switch-border',[\s\S]{0,80}color-mix\(in srgb, ' \+ primary \+ ' 55%, transparent\)/.test(
+				themeSource
+			) &&
+			/'--tsa-header-switch-on-bg',[\s\S]{0,80}color-mix\(in srgb, ' \+ primary \+ ' 18%, transparent\)/.test(
+				themeSource
+			),
+		'暗色顶栏开关未跟随当前主色'
+	);
+	ok(
 		'主色标签栏预设取配色方案 tabs 配置',
 		layoutData.tabs?.some(
 			(item) =>

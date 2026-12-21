@@ -1569,6 +1569,19 @@ layui.define(
 			if (current.headerSwitchOnBg) {
 				style.setProperty('--tsa-header-switch-on-bg', current.headerSwitchOnBg);
 			}
+			// 暗色顶栏的开关跟随当前主色，其余场景继续使用 colors.json 配置
+			if (headerValue === 'dark') {
+				style.setProperty('--tsa-header-switch-fg', primary);
+				style.setProperty(
+					'--tsa-header-switch-border',
+					'color-mix(in srgb, ' + primary + ' 55%, transparent)'
+				);
+				style.setProperty('--tsa-header-switch-thumb', primary);
+				style.setProperty(
+					'--tsa-header-switch-on-bg',
+					'color-mix(in srgb, ' + primary + ' 18%, transparent)'
+				);
+			}
 			style.setProperty('--tsa-tab', tab);
 			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
 			style.setProperty('--tsa-side-source', current.side || side);
