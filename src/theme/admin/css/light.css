@@ -15,7 +15,7 @@
 	--tsa-header-skin: #ffffff;
 	--tsa-header-text: #141414;
 	--tsa-header-href-text: #141414;
-	--header-hover-bg: rgba(0, 0, 0, 0.04);
+	--tsa-header-hover-bg: rgba(0, 0, 0, 0.04);
 
 	/* 配色方案 · 侧栏 side */
 	--tsa-side: #ffffff;
@@ -24,9 +24,9 @@
 	--tsa-side-border: rgba(0, 0, 0, 0.08);
 	--tsa-menu-text: #1a1a1a;
 	--tsa-href-text: #1a1a1a;
-	--menu-hover-bg: rgba(0, 0, 0, 0.04);
-	--menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
-	--menu-active-fg: var(--global-selected-color);
+	--tsa-menu-hover-bg: rgba(0, 0, 0, 0.04);
+	--tsa-menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
+	--tsa-menu-active-fg: var(--global-selected-color);
 
 	/* 配色方案 · 标签栏 tabs */
 	--tsa-tab: #ffffff;

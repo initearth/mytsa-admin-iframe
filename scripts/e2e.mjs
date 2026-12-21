@@ -1019,18 +1019,18 @@ try {
 	);
 	ok(
 		'菜单 hover/选中按明暗分流且选中加粗',
-		/\.mytsa-nav-tree \.layui-nav-item a:hover\{background-color:var\(--menu-hover-bg\)\}/.test(
+		/\.mytsa-nav-tree \.layui-nav-item a:hover\{background-color:var\(--tsa-menu-hover-bg\)\}/.test(
 			mytsaBundle.text
 		) &&
-			/\.mytsa-nav-tree \.layui-this[^{]*\{[^}]*background-color:var\(--menu-active-bg\)\}/.test(
+			/\.mytsa-nav-tree \.layui-this[^{]*\{[^}]*background-color:var\(--tsa-menu-active-bg\)\}/.test(
 				mytsaBundle.text
 			) &&
-			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--menu-active-fg\)!important/.test(
+			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--tsa-menu-active-fg\)!important/.test(
 				mytsaBundle.text
 			) &&
 			/\.mytsa-nav-tree \.layui-this>a\{font-weight:600\}/.test(mytsaBundle.text) &&
-			/var\(--menu-hover-bg\)/.test(mytsaBundle.text) &&
-			/var\(--menu-active-bg\)/.test(mytsaBundle.text),
+			/var\(--tsa-menu-hover-bg\)/.test(mytsaBundle.text) &&
+			/var\(--tsa-menu-active-bg\)/.test(mytsaBundle.text),
 		'菜单/顶栏交互态未接入明暗分流 token 或选中未加粗'
 	);
 	ok(
@@ -1075,13 +1075,13 @@ try {
 			/\.mytsa-tab-tool-dropdown \.layui-menu-body-title[^{]*\{[^}]*color:var\(--tsa-side-text\)/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu li:hover[^{]*\{[^}]*background-color:var\(--menu-hover-bg\)!important/.test(
+			/\.mytsa-tab-tool-dropdown \.layui-menu li:hover[^{]*\{[^}]*background-color:var\(--tsa-menu-hover-bg\)!important/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu \.layui-menu-item-checked[^{]*\{[^}]*background-color:var\(--menu-active-bg\)!important/.test(
+			/\.mytsa-tab-tool-dropdown \.layui-menu \.layui-menu-item-checked[^{]*\{[^}]*background-color:var\(--tsa-menu-active-bg\)!important/.test(
 				mytsaBundle.text
 			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu-item-checked \.layui-menu-body-title[^{]*\{[^}]*color:var\(--menu-active-fg\)/.test(
+			/\.mytsa-tab-tool-dropdown \.layui-menu-item-checked \.layui-menu-body-title[^{]*\{[^}]*color:var\(--tsa-menu-active-fg\)/.test(
 				mytsaBundle.text
 			),
 		'标签右键菜单未复用左侧菜单配色或交互态 token'
@@ -1104,7 +1104,7 @@ try {
 		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--tsa-menu-text,\s*var\(--tsa-side-text\)\)!important\}/.test(
 			adminBundle.text
 		) &&
-			/\.mytsa-admin \.layui-header[^{]*:hover\{background-color:var\(--header-hover-bg\)\}/.test(
+			/\.mytsa-admin \.layui-header[^{]*:hover\{background-color:var\(--tsa-header-hover-bg\)\}/.test(
 				adminBundle.text
 			) &&
 			!/nav-tree \.layui-nav-item a:hover\{background-color:transparent;color:var\(--global-selected-color\)/.test(
@@ -1114,10 +1114,10 @@ try {
 	);
 	ok(
 		'选中菜单文字使用明暗分流 token',
-		/html:not\(\.dark\)[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--menu-active-fg\)!important/.test(
+		/html:not\(\.dark\)[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--tsa-menu-active-fg\)!important/.test(
 			mytsaBundle.text
 		) && !/html\.dark/.test(mytsaBundle.text),
-		'选中菜单文字未接入 --menu-active-fg'
+		'选中菜单文字未接入 --tsa-menu-active-fg'
 	);
 	ok(
 		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
@@ -1403,13 +1403,13 @@ try {
 			/\.layui-nav-item\.user>\.layui-nav-child dd>a\{color:var\(--tsa-side-text\)/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this\{background-color:var\(--menu-active-bg\)/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this\{background-color:var\(--tsa-menu-active-bg\)/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:var\(--menu-hover-bg\)/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:var\(--tsa-menu-hover-bg\)/.test(
 				adminBundle.text
 			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this>a[^{]*\{[^}]*color:var\(--menu-active-fg\)/.test(
+			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this>a[^{]*\{[^}]*color:var\(--tsa-menu-active-fg\)/.test(
 				adminBundle.text
 			),
 		'用户下拉菜单未复用左侧菜单配色或交互态 token'
@@ -1645,10 +1645,10 @@ try {
 	);
 	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
-		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--header-hover-bg\)/.test(
+		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--tsa-header-hover-bg\)/.test(
 			adminBundle.text
 		) &&
-			/\.layui-nav-item\.user>a\.user-entry:hover\{[^}]*background-color:var\(--header-hover-bg\)/.test(
+			/\.layui-nav-item\.user>a\.user-entry:hover\{[^}]*background-color:var\(--tsa-header-hover-bg\)/.test(
 				adminBundle.text
 			),
 		'顶栏图标 hover 背景接入明暗 token'
@@ -1661,7 +1661,7 @@ try {
 			/\.layui-layout-left \.layui-nav-item>a[^{]*\{[^}]*vertical-align:middle/.test(
 				adminBundle.text
 			) &&
-			/\.layui-layout-left \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--header-hover-bg\)/.test(
+			/\.layui-layout-left \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--tsa-header-hover-bg\)/.test(
 				adminBundle.text
 			),
 		'顶栏左侧图标 hover 背景缺失或未垂直居中'

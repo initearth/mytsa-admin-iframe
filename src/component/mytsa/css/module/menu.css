@@ -43,7 +43,7 @@
 }
 
 .mytsa-nav-tree .layui-nav-item a:hover {
-	background-color: var(--menu-hover-bg);
+	background-color: var(--tsa-menu-hover-bg);
 }
 
 .mytsa-nav-tree .layui-nav-child dd.layui-this,
@@ -51,7 +51,7 @@
 .mytsa-nav-tree .layui-this,
 .mytsa-nav-tree .layui-this > a,
 .mytsa-nav-tree .layui-this > a:hover {
-	background-color: var(--menu-active-bg);
+	background-color: var(--tsa-menu-active-bg);
 }
 
 .mytsa-nav-tree .layui-this > a,
@@ -65,7 +65,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this > a:hover,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a:hover,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover {
-	color: var(--menu-active-fg) !important;
+	color: var(--tsa-menu-active-fg) !important;
 }
 
 .mytsa-nav-tree .toast {

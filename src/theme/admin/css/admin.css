@@ -57,7 +57,7 @@ body::before {
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd.layui-this {
-	background-color: var(--menu-active-bg);
+	background-color: var(--tsa-menu-active-bg);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a {
@@ -66,8 +66,8 @@ body::before {
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a:hover,
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd.layui-this > a {
-	background-color: var(--menu-hover-bg);
-	color: var(--menu-active-fg);
+	background-color: var(--tsa-menu-hover-bg);
+	color: var(--tsa-menu-active-fg);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child hr {
@@ -236,7 +236,7 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 
 .mytsa-admin .layui-header .layui-layout-left .layui-nav-item > a:hover,
 .mytsa-admin .layui-header .layui-layout-right .layui-nav-item > a:hover {
-	background-color: var(--header-hover-bg);
+	background-color: var(--tsa-header-hover-bg);
 }
 
 .mytsa-admin .layui-header .layui-layout-right .layui-nav-item > a .layui-badge-dot {
@@ -260,7 +260,7 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 }
 
 .mytsa-admin .layui-header .layui-nav-item.user > a.user-entry:hover {
-	background-color: var(--header-hover-bg);
+	background-color: var(--tsa-header-hover-bg);
 }
 
 .mytsa-admin .layui-header .layui-nav-item > a.setting {

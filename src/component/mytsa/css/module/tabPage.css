@@ -201,18 +201,18 @@
 }
 
 .mytsa-tab-tool-dropdown .layui-menu li:hover {
-	background-color: var(--menu-hover-bg) !important;
+	background-color: var(--tsa-menu-hover-bg) !important;
 }
 
 .mytsa-tab-tool-dropdown .layui-menu .layui-menu-item-checked,
 .mytsa-tab-tool-dropdown .layui-menu .layui-menu-item-checked2 {
-	background-color: var(--menu-active-bg) !important;
+	background-color: var(--tsa-menu-active-bg) !important;
 }
 
 .mytsa-tab-tool-dropdown .layui-menu li:hover .layui-menu-body-title,
 .mytsa-tab-tool-dropdown .layui-menu-item-checked .layui-menu-body-title,
 .mytsa-tab-tool-dropdown .layui-menu-item-checked2 .layui-menu-body-title {
-	color: var(--menu-active-fg);
+	color: var(--tsa-menu-active-fg);
 }
 
 .mytsa-tab-page-loading {

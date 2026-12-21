@@ -1348,21 +1348,21 @@ layui.define(
 				primary ||
 				computed.getPropertyValue('--global-selected-color').trim();
 			style.setProperty(
-				'--menu-hover-bg',
+				'--tsa-menu-hover-bg',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
 			);
 			style.setProperty(
-				'--menu-active-bg',
+				'--tsa-menu-active-bg',
 				isLightColor(side)
 					? 'color-mix(in srgb, ' + selected + ' 12%, transparent)'
 					: 'rgba(255, 255, 255, 0.18)'
 			);
 			style.setProperty(
-				'--menu-active-fg',
+				'--tsa-menu-active-fg',
 				isLightColor(side) && !forceLightSide ? selected : sideText
 			);
 			style.setProperty(
-				'--header-hover-bg',
+				'--tsa-header-hover-bg',
 				isLightColor(header) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'
 			);
 			syncThemeColor(side);
