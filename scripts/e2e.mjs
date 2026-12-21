@@ -1201,6 +1201,22 @@ try {
 		'后台 dark.css 未移除或浅色样式合并缺失'
 	);
 	ok(
+		'浅色变量按 Element 风格分组规范',
+		/--ele-color-primary:\s*var\(--global-selected-color,\s*#24262f\)/i.test(adminLightCss) &&
+			/--ele-color-primary-light-3:\s*color-mix\(/.test(adminLightCss) &&
+			/--ele-color-danger:\s*#ff4d4f/i.test(adminLightCss) &&
+			/--ele-color-warning:\s*#faad14/i.test(adminLightCss) &&
+			/--ele-color-success:\s*#52c41a/i.test(adminLightCss) &&
+			/--ele-text-color-primary:/.test(adminLightCss) &&
+			/--ele-disabled-bg-color:\s*var\(--ele-fill-color-light\)/.test(adminLightCss) &&
+			/--ele-bg-color-page:/.test(adminLightCss) &&
+			/--ele-box-shadow-light:/.test(adminLightCss) &&
+			/--ele-border-radius-base:/.test(adminLightCss) &&
+			/--ele-index-popper:\s*2000/.test(adminLightCss) &&
+			/--ele-color-primary/.test(adminBundle.text),
+		'Element 风格变量未写入 light.css 或未合并进后台样式'
+	);
+	ok(
 		'语义配色变量与 WCAG 对比度逻辑已构建',
 		/--scheme-body-bg/.test(adminBundle.text) &&
 			/--scheme-card-bg/.test(adminBundle.text) &&
