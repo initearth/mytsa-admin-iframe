@@ -192,17 +192,17 @@
 
 配色数据为数组，每项字段按使用区域分组：
 
-| 分组                                                                                              | 字段                                 | 类型            | 说明                                                            |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------- | --------------------------------------------------------------- |
-| 顶层                                                                                              | `id` / `label`                       | `string`        | 方案 id 与名称                                                  |
-| `global`                                                                                          | `primary`                            | `string`        | 统一主色；旧版 `global.selected` 仅作兼容回退                   |
-| `global`                                                                                          | `shades`                             | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
-| `header`                                                                                          | `bg` / `text` / `skinBg`             | `string`        | 顶栏背景、文字与皮肤态背景                                      |
-| `logo`                                                                                            | `bg` / `text` / `skinBg`             | `string`        | LOGO 背景、文字与皮肤态背景                                     |
-| `tabs`                                                                                            | `bg` / `text` / `checked` / `skinBg` | `string`        | 标签栏背景、文字、选中标签文字与皮肤态背景                      |
-| `side`                                                                                            | `bg` / `text` / `skinBg`             | `string`        | 侧栏背景、文字与皮肤态背景                                      |
-| `body`                                                                                            | `bg` / `cardBg`                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
-| 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」。 |
+| 分组                                                                                                      | 字段                                 | 类型            | 说明                                                            |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------- | --------------------------------------------------------------- |
+| 顶层                                                                                                      | `id` / `label`                       | `string`        | 方案 id 与名称                                                  |
+| `global`                                                                                                  | `primary`                            | `string`        | 统一主色；旧版 `global.selected` 仅作兼容回退                   |
+| `global`                                                                                                  | `shades`                             | `Array<string>` | 色阶（由浅到深，写入 `--global-color-1` 至 `--global-color-5`） |
+| `header`                                                                                                  | `bg` / `text` / `skinBg`             | `string`        | 顶栏背景、文字与皮肤态背景                                      |
+| `logo`                                                                                                    | `bg` / `text` / `skinBg`             | `string`        | LOGO 背景、文字与皮肤态背景                                     |
+| `tabs`                                                                                                    | `bg` / `text` / `checked` / `skinBg` | `string`        | 标签栏背景、文字、选中标签文字与皮肤态背景                      |
+| `side`                                                                                                    | `bg` / `text` / `skinBg`             | `string`        | 侧栏背景、文字与皮肤态背景                                      |
+| `body`                                                                                                    | `bg` / `cardBg`                      | `string`        | 内容区背景与卡片皮肤态背景                                      |
+| 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」。 |
 
 `header` / `logo` / `tabs` / `side` 四个区域均独立写全 `bg` / `text` / `skinBg`，`bg` 表示该区域背景色，运行时直接取各自分组配置；四区不再写 `primary`，主色统一取 `global.primary`，并由其展开出 `--scheme-side-selected` / `--scheme-header-selected` / `--scheme-logo-selected` / `--scheme-tab-selected`，`global` 另保留色阶。旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 已移除，主题模块仍兼容旧配置读取。标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`）并写入 `--scheme-tab-active-text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗与未显式选择时的标签栏预设。
 

@@ -17,7 +17,9 @@
 
 ## 配色方案
 
-配色方案决定后台外壳的侧栏、LOGO、顶栏、标签栏的背景、文字、主色与皮肤态颜色，以及一组色阶。`header` / `logo` / `tabs` / `side` 四区均独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`tabs` 另写 `checked` 表示选中标签文字色；四区不再写 `primary`，主色统一取 `global.primary`（旧版 `global.selected` 兼容回退）。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫、火山、日暮、薄暮，默认方案为「高级黑」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
+配色方案决定后台外壳的侧栏、LOGO、顶栏、标签栏的背景、文字、主色与皮肤态颜色，以及一组色阶。`header` / `logo` / `tabs` / `side` 四区均独立写全 `bg` / `text` / `skinBg`，其中 `bg` 表示该区域背景色；`tabs` 另写 `checked` 表示选中标签文字色；四区不再写 `primary`，主色统一取 `global.primary`（旧版 `global.selected` 兼容回退）。当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
+
+色值参考 `src/theme/admin/css/light.css` 的“基础主题色”：高级黑对应 black/gray，拂晓蓝对应 lightblue，极客蓝对应 blue，极光绿对应 layuigreen，酱紫色对应 purple，火山红对应 red，日暮橙对应 orange，薄暮蓝对应 cyan。每组 `shades` 依次取对应色阶的 1/3/6/7 档与固定深灰 `#1A1A1A`，`tabs.text` / `tabs.checked` / `tabs.skinBg` 按主色 RGB 的 0.5 / 0.7 / 0.4 透明度生成。
 
 配色方案按使用区域分组：
 

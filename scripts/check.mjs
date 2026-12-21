@@ -109,8 +109,8 @@ const BUDGETS = [
 			path.endsWith('.css') &&
 			!path.startsWith('component/layui/') &&
 			!path.startsWith('theme/plugin/'),
-		// 当前打包产物约 25KB（含 Element 风格设计 token 与皮肤透明度规则），留出发布余量
-		limit: 25 * 1024,
+		// 当前打包产物约 29KB（含基础主题色色板与皮肤透明度规则），留出发布余量
+		limit: 29 * 1024,
 	},
 	{
 		label: '皮肤图片',
@@ -336,5 +336,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤25KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤29KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

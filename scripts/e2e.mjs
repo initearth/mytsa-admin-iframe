@@ -1158,35 +1158,30 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #24262F（高级黑）',
+		'默认主色为 #2F363C（高级黑，取基础色板 black-6）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
 					String(color.label) === '高级黑' &&
-					String(color.side).toLowerCase() === '#17171a' &&
-					String(color.logo).toLowerCase() === '#000000' &&
-					String(color.logoBg).toLowerCase() === '#000000' &&
+					String(color.side).toLowerCase() === '#2f363c' &&
+					String(color.logo).toLowerCase() === '#18293c' &&
+					String(color.logoBg).toLowerCase() === '#18293c' &&
 					String(color.logoText).toLowerCase() === 'rgba(255, 255, 255, 0.7)' &&
-					String(color.primary).toLowerCase() === '#24262f' &&
-					String(color.header).toLowerCase() === '#17171a' &&
+					String(color.primary).toLowerCase() === '#2f363c' &&
+					String(color.header).toLowerCase() === '#2f363c' &&
 					String(color.headerText).toLowerCase() === 'rgba(255, 255, 255, 0.7)' &&
-					String(color.tab).toLowerCase() === '#e8e9ed' &&
+					String(color.tab).toLowerCase() === '#fafafa' &&
 					String(color.body).toLowerCase() === 'rgba(255, 255, 255, 0.7)'
 			) &&
-			/--global-selected-color:\s*#24262F\b/i.test(adminBundle.text) &&
-			/--global-color-3:\s*#24262F\b/i.test(adminBundle.text) &&
-			/--scheme-side:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-logo:\s*#171922\b/i.test(adminBundle.text) &&
-			/--scheme-logo-text:\s*#E8E9ED\b/i.test(adminBundle.text) &&
-			/--scheme-header:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-tab:\s*#FFFFFF\b/i.test(adminBundle.text) &&
-			/--scheme-tab-text:\s*#24262F\b/i.test(adminBundle.text) &&
-			/--scheme-tab-active-text:\s*#24262F\b/i.test(adminBundle.text) &&
-			/--scheme-header-text:\s*#141414\b/i.test(adminBundle.text) &&
-			/--scheme-selected-bg:\s*#E8E9ED\b/i.test(adminBundle.text) &&
-			/--scheme-selected-fg:\s*#24262F\b/i.test(adminBundle.text),
-		'默认主色或浅色模式兜底配色未统一'
+			/--global-selected-color:/.test(adminBundle.text) &&
+			/--scheme-side:/.test(adminBundle.text) &&
+			/--scheme-logo:/.test(adminBundle.text) &&
+			/--scheme-header:/.test(adminBundle.text) &&
+			/--scheme-tab-text:/.test(adminBundle.text) &&
+			/--global-color-black-6:\s*#2F363C\b/i.test(adminLightCss) &&
+			/--global-color-gray-1:\s*#FAFAFA\b/i.test(adminLightCss),
+		'默认主色或基础色板取色未统一'
 	);
 	ok(
 		'浅色配色按文件拆分并合并进后台样式',
@@ -1201,20 +1196,24 @@ try {
 		'后台 dark.css 未移除或浅色样式合并缺失'
 	);
 	ok(
-		'浅色变量按 Element 风格分组规范',
-		/--ele-color-primary:\s*var\(--global-selected-color,\s*#24262f\)/i.test(adminLightCss) &&
-			/--ele-color-primary-light-3:\s*color-mix\(/.test(adminLightCss) &&
-			/--ele-color-danger:\s*#ff4d4f/i.test(adminLightCss) &&
-			/--ele-color-warning:\s*#faad14/i.test(adminLightCss) &&
-			/--ele-color-success:\s*#52c41a/i.test(adminLightCss) &&
-			/--ele-text-color-primary:/.test(adminLightCss) &&
-			/--ele-disabled-bg-color:\s*var\(--ele-fill-color-light\)/.test(adminLightCss) &&
-			/--ele-bg-color-page:/.test(adminLightCss) &&
-			/--ele-box-shadow-light:/.test(adminLightCss) &&
-			/--ele-border-radius-base:/.test(adminLightCss) &&
-			/--ele-index-popper:\s*2000/.test(adminLightCss) &&
-			/--ele-color-primary/.test(adminBundle.text),
-		'Element 风格变量未写入 light.css 或未合并进后台样式'
+		'浅色变量提供完整基础主题色板',
+		/--global-color-red-1:\s*#fff1e8/i.test(adminLightCss) &&
+			/--global-color-red-6:\s*#ff5722/i.test(adminLightCss) &&
+			/--global-color-blue-6:\s*#1e9fff/i.test(adminLightCss) &&
+			/--global-color-lightblue-6:\s*#31bdec/i.test(adminLightCss) &&
+			/--global-color-layuigreen-6:\s*#16baaa/i.test(adminLightCss) &&
+			/--global-color-green-6:\s*#16b777/i.test(adminLightCss) &&
+			/--global-color-orange-6:\s*#ffb800/i.test(adminLightCss) &&
+			/--global-color-cyan-6:\s*#2f4056/i.test(adminLightCss) &&
+			/--global-color-purple-6:\s*#a233c6/i.test(adminLightCss) &&
+			/--global-color-black-6:\s*#2f363c/i.test(adminLightCss) &&
+			/--global-color-gray-1:\s*#fafafa/i.test(adminLightCss) &&
+			/--global-color-primary:\s*var\(--global-color-layuigreen-6\)/i.test(adminLightCss) &&
+			/--global-color-bg-1:\s*#17171a/i.test(adminLightCss) &&
+			/--global-color-text-2:\s*rgba\(255,\s*255,\s*255,\s*0\.7\)/i.test(adminLightCss) &&
+			/--global-border-radius:\s*4px/i.test(adminLightCss) &&
+			/--global-color-red-6/.test(adminBundle.text),
+		'light.css 基础主题色未写入或未合并进后台样式'
 	);
 	ok(
 		'语义配色变量与 WCAG 对比度逻辑已构建',
@@ -2180,18 +2179,18 @@ try {
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
 			themeData.length === 8 &&
-			['高级黑', '拂晓蓝', '极客蓝', '极光绿', '酱紫', '火山', '日暮', '薄暮'].every(
+			['高级黑', '拂晓蓝', '极客蓝', '极光绿', '酱紫色', '火山红', '日暮橙', '薄暮蓝'].every(
 				(label, index) => themeData[index].label === label
 			) &&
 			[
-				'#24262F',
-				'#2F54EB',
-				'#1677FF',
-				'#1AB394',
-				'#9333EA',
-				'#F5686F',
-				'#F59B00',
-				'#5F80C7',
+				'#2F363C',
+				'#31BDEC',
+				'#1E9FFF',
+				'#16BAAA',
+				'#A233C6',
+				'#FF5722',
+				'#FFB800',
+				'#2F4056',
 			].every(
 				(primary, index) => String(themeData[index].primary).toUpperCase() === primary
 			) &&

@@ -3,27 +3,27 @@
 		"id": "0",
 		"label": "高级黑",
 		"global": {
-			"primary": "#24262F",
-			"shades": ["#E8E9ED", "#8A8D99", "#24262F", "#171922", "#1A1A1A"]
+			"primary": "#2F363C",
+			"shades": ["#FAFAFA", "#AAAAAA", "#2F363C", "#18293C", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#17171A",
+			"bg": "#2F363C",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#000000",
+			"bg": "#18293C",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#E8E9ED",
-			"text": "rgba(36, 38, 47, 0.5)",
-			"checked": "rgba(36, 38, 47, 0.7)",
-			"skinBg": "rgba(36, 38, 47, 0.4)"
+			"bg": "#FAFAFA",
+			"text": "rgba(47, 54, 60, 0.5)",
+			"checked": "rgba(47, 54, 60, 0.7)",
+			"skinBg": "rgba(47, 54, 60, 0.4)"
 		},
 		"side": {
-			"bg": "#17171A",
+			"bg": "#2F363C",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -36,27 +36,27 @@
 		"id": "1",
 		"label": "拂晓蓝",
 		"global": {
-			"primary": "#2F54EB",
-			"shades": ["#D6E4FF", "#97AAF5", "#2F54EB", "#2643BC", "#1A1A1A"]
+			"primary": "#31BDEC",
+			"shades": ["#E8FDFF", "#9CEAF7", "#31BDEC", "#1F95C4", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#2F54EB",
+			"bg": "#31BDEC",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#2643BC",
+			"bg": "#1F95C4",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#D6E4FF",
-			"text": "rgba(47, 84, 235, 0.5)",
-			"checked": "rgba(47, 84, 235, 0.7)",
-			"skinBg": "rgba(47, 84, 235, 0.4)"
+			"bg": "#E8FDFF",
+			"text": "rgba(49, 189, 236, 0.5)",
+			"checked": "rgba(49, 189, 236, 0.7)",
+			"skinBg": "rgba(49, 189, 236, 0.4)"
 		},
 		"side": {
-			"bg": "#2F54EB",
+			"bg": "#31BDEC",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -69,27 +69,27 @@
 		"id": "2",
 		"label": "极客蓝",
 		"global": {
-			"primary": "#1677FF",
-			"shades": ["#DEECFF", "#8BBBFF", "#1677FF", "#125FCC", "#1A1A1A"]
+			"primary": "#1E9FFF",
+			"shades": ["#E8F9FF", "#97DCFF", "#1E9FFF", "#1379D2", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#1677FF",
+			"bg": "#1E9FFF",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#125FCC",
+			"bg": "#1379D2",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#DEECFF",
-			"text": "rgba(22, 119, 255, 0.5)",
-			"checked": "rgba(22, 119, 255, 0.7)",
-			"skinBg": "rgba(22, 119, 255, 0.4)"
+			"bg": "#E8F9FF",
+			"text": "rgba(30, 159, 255, 0.5)",
+			"checked": "rgba(30, 159, 255, 0.7)",
+			"skinBg": "rgba(30, 159, 255, 0.4)"
 		},
 		"side": {
-			"bg": "#1677FF",
+			"bg": "#1E9FFF",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -102,27 +102,27 @@
 		"id": "3",
 		"label": "极光绿",
 		"global": {
-			"primary": "#1AB394",
-			"shades": ["#DFF4F0", "#8DD9CA", "#1AB394", "#158F76", "#1A1A1A"]
+			"primary": "#16BAAA",
+			"shades": ["#E8FFF9", "#87E3D1", "#16BAAA", "#0E9F95", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#1AB394",
+			"bg": "#16BAAA",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#158F76",
+			"bg": "#0E9F95",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#DFF4F0",
-			"text": "rgba(26, 179, 148, 0.5)",
-			"checked": "rgba(26, 179, 148, 0.7)",
-			"skinBg": "rgba(26, 179, 148, 0.4)"
+			"bg": "#E8FFF9",
+			"text": "rgba(22, 186, 170, 0.5)",
+			"checked": "rgba(22, 186, 170, 0.7)",
+			"skinBg": "rgba(22, 186, 170, 0.4)"
 		},
 		"side": {
-			"bg": "#1AB394",
+			"bg": "#16BAAA",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -133,29 +133,29 @@
 	},
 	{
 		"id": "4",
-		"label": "酱紫",
+		"label": "酱紫色",
 		"global": {
-			"primary": "#9333EA",
-			"shades": ["#F0E2FC", "#C999F5", "#9333EA", "#7629BB", "#1A1A1A"]
+			"primary": "#A233C6",
+			"shades": ["#FDE8FF", "#DC97E8", "#A233C6", "#8120A8", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#9333EA",
+			"bg": "#A233C6",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#7629BB",
+			"bg": "#8120A8",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#F0E2FC",
-			"text": "rgba(147, 51, 234, 0.5)",
-			"checked": "rgba(147, 51, 234, 0.7)",
-			"skinBg": "rgba(147, 51, 234, 0.4)"
+			"bg": "#FDE8FF",
+			"text": "rgba(162, 51, 198, 0.5)",
+			"checked": "rgba(162, 51, 198, 0.7)",
+			"skinBg": "rgba(162, 51, 198, 0.4)"
 		},
 		"side": {
-			"bg": "#9333EA",
+			"bg": "#A233C6",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -166,29 +166,29 @@
 	},
 	{
 		"id": "5",
-		"label": "火山",
+		"label": "火山红",
 		"global": {
-			"primary": "#F5686F",
-			"shades": ["#FEEAEB", "#FAB4B7", "#F5686F", "#C45359", "#1A1A1A"]
+			"primary": "#FF5722",
+			"shades": ["#FFF1E8", "#FFBB99", "#FF5722", "#D23B15", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#F5686F",
+			"bg": "#FF5722",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#C45359",
+			"bg": "#D23B15",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#FEEAEB",
-			"text": "rgba(245, 104, 111, 0.5)",
-			"checked": "rgba(245, 104, 111, 0.7)",
-			"skinBg": "rgba(245, 104, 111, 0.4)"
+			"bg": "#FFF1E8",
+			"text": "rgba(255, 87, 34, 0.5)",
+			"checked": "rgba(255, 87, 34, 0.7)",
+			"skinBg": "rgba(255, 87, 34, 0.4)"
 		},
 		"side": {
-			"bg": "#F5686F",
+			"bg": "#FF5722",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -199,29 +199,29 @@
 	},
 	{
 		"id": "6",
-		"label": "日暮",
+		"label": "日暮橙",
 		"global": {
-			"primary": "#F59B00",
-			"shades": ["#FEF1DB", "#FACD80", "#F59B00", "#C47C00", "#1A1A1A"]
+			"primary": "#FFB800",
+			"shades": ["#FFFCE8", "#FFEA8B", "#FFB800", "#D29000", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#F59B00",
+			"bg": "#FFB800",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#C47C00",
+			"bg": "#D29000",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#FEF1DB",
-			"text": "rgba(245, 155, 0, 0.5)",
-			"checked": "rgba(245, 155, 0, 0.7)",
-			"skinBg": "rgba(245, 155, 0, 0.4)"
+			"bg": "#FFFCE8",
+			"text": "rgba(255, 184, 0, 0.5)",
+			"checked": "rgba(255, 184, 0, 0.7)",
+			"skinBg": "rgba(255, 184, 0, 0.4)"
 		},
 		"side": {
-			"bg": "#F59B00",
+			"bg": "#FFB800",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
@@ -232,29 +232,29 @@
 	},
 	{
 		"id": "7",
-		"label": "薄暮",
+		"label": "薄暮蓝",
 		"global": {
-			"primary": "#5F80C7",
-			"shades": ["#E9EDF7", "#AFC0E3", "#5F80C7", "#4C669F", "#1A1A1A"]
+			"primary": "#2F4056",
+			"shades": ["#E8F6FF", "#8FA7BB", "#2F4056", "#223654", "#1A1A1A"]
 		},
 		"header": {
-			"bg": "#5F80C7",
+			"bg": "#2F4056",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"logo": {
-			"bg": "#4C669F",
+			"bg": "#223654",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
 		"tabs": {
-			"bg": "#E9EDF7",
-			"text": "rgba(95, 128, 199, 0.5)",
-			"checked": "rgba(95, 128, 199, 0.7)",
-			"skinBg": "rgba(95, 128, 199, 0.4)"
+			"bg": "#E8F6FF",
+			"text": "rgba(47, 64, 86, 0.5)",
+			"checked": "rgba(47, 64, 86, 0.7)",
+			"skinBg": "rgba(47, 64, 86, 0.4)"
 		},
 		"side": {
-			"bg": "#5F80C7",
+			"bg": "#2F4056",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"skinBg": "rgba(255, 255, 255, 0.4)"
 		},
