@@ -653,10 +653,14 @@ html.skin-active #tsa_app_body.layui-body {
 	width: calc(100% + 4px);
 	height: calc(100% + 4px);
 	padding: 0;
-	border: var(--global-selected-color) 2px solid;
+	border: 1px solid var(--global-selected-color);
 	opacity: 1;
 	border-radius: 4px;
 	box-sizing: border-box;
+}
+
+.tsa-content li:hover:after {
+	border-color: color-mix(in srgb, var(--global-selected-color) 35%, transparent);
 }
 
 .tsa-content li:after {
@@ -667,12 +671,31 @@ html.skin-active #tsa_app_body.layui-body {
 	left: -2px;
 	width: calc(100% + 4px);
 	height: calc(100% + 4px);
-	border: 2px solid #f2f2f2;
-	transition: all 0.3s;
-	-webkit-transition: all 0.3s;
+	border: 1px solid transparent;
+	transition: all 0.2s;
+	-webkit-transition: all 0.2s;
 	opacity: 0;
 	border-radius: 4px;
 	box-sizing: border-box;
+	pointer-events: none;
+}
+
+.tsa-content li.layui-this .palette-swatch:after,
+.tsa-content li.layui-this .layout-swatch:after {
+	content: '✓';
+	position: absolute;
+	z-index: 21;
+	top: 0;
+	right: 0;
+	box-sizing: border-box;
+	width: 18px;
+	height: 18px;
+	border-radius: 0 3px 0 8px;
+	background-color: var(--global-selected-color);
+	color: var(--palette-fg, #fff);
+	font-size: 12px;
+	line-height: 18px;
+	text-align: center;
 }
 
 /** 侧栏与顶栏布局预设（复用配色方案的三列网格与选中边框） */
