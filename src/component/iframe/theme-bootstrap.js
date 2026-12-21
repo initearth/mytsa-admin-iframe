@@ -80,9 +80,9 @@
 		if (themeMeta) {
 			themeMeta.setAttribute('content', '#17171a');
 		}
-		var schemeMeta = document.querySelector('meta[name="color-scheme"]');
-		if (schemeMeta) {
-			schemeMeta.setAttribute('content', 'dark');
+		var tsaMeta = document.querySelector('meta[name="color-scheme"]');
+		if (tsaMeta) {
+			tsaMeta.setAttribute('content', 'dark');
 		}
 
 		// 复用页面已有的 dark.css（如 dark.html），避免重复下载

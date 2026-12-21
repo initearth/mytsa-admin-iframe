@@ -7,9 +7,9 @@
 	})();
 
 	var themeMeta = document.querySelector('meta[name="theme-color"]');
-	var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+	var tsaMeta = document.querySelector('meta[name="color-scheme"]');
 	var defaultThemeColor = themeMeta ? themeMeta.getAttribute('content') : '';
-	var defaultScheme = schemeMeta ? schemeMeta.getAttribute('content') : '';
+	var defaultTsa = tsaMeta ? tsaMeta.getAttribute('content') : '';
 
 	// 嵌入主框架时背景透明，透出 panel 的皮肤背景
 	if (window.self !== window.top) {
@@ -158,8 +158,8 @@
 				if (themeMeta) {
 					themeMeta.setAttribute('content', '#17171a');
 				}
-				if (schemeMeta) {
-					schemeMeta.setAttribute('content', 'dark');
+				if (tsaMeta) {
+					tsaMeta.setAttribute('content', 'dark');
 				}
 			} else {
 				darkIntent = false;
@@ -168,8 +168,8 @@
 				if (themeMeta && defaultThemeColor) {
 					themeMeta.setAttribute('content', defaultThemeColor);
 				}
-				if (schemeMeta && defaultScheme) {
-					schemeMeta.setAttribute('content', defaultScheme);
+				if (tsaMeta && defaultTsa) {
+					tsaMeta.setAttribute('content', defaultTsa);
 				}
 			}
 			(data.names || []).forEach(function (name) {
@@ -202,15 +202,15 @@
 			if (themeMeta) {
 				themeMeta.setAttribute('content', '#17171a');
 			}
-			if (schemeMeta) {
-				schemeMeta.setAttribute('content', 'dark');
+			if (tsaMeta) {
+				tsaMeta.setAttribute('content', 'dark');
 			}
 		} else if (mode === 'light') {
 			if (themeMeta && defaultThemeColor) {
 				themeMeta.setAttribute('content', defaultThemeColor);
 			}
-			if (schemeMeta && defaultScheme) {
-				schemeMeta.setAttribute('content', defaultScheme);
+			if (tsaMeta && defaultTsa) {
+				tsaMeta.setAttribute('content', defaultTsa);
 			}
 		}
 	}

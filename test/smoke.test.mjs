@@ -14,8 +14,8 @@ import {
 	validateRuntimeConfig,
 	expandColor,
 	collectLeafMenus,
-	SCHEME_COLOR_FIELDS,
-	SCHEME_META_FIELDS,
+	TSA_COLOR_FIELDS,
+	TSA_META_FIELDS,
 	SKIN_OPACITY_KEYS,
 } from '../scripts/lib/validate.mjs';
 
@@ -142,7 +142,7 @@ describe('主题配置', () => {
 			`defaultMode=${config.theme.defaultMode} 未在 modes 中`
 		);
 		for (const color of colors) {
-			for (const field of SCHEME_COLOR_FIELDS) {
+			for (const field of TSA_COLOR_FIELDS) {
 				assert.match(color[field], COLOR_PATTERN, `${color.id} 的 ${field} 不是颜色值`);
 			}
 		}
@@ -226,7 +226,7 @@ describe('主题配置', () => {
 			for (const value of color.shades) {
 				assert.match(value, /^#[0-9a-f]{3,8}$/i, `${color.id} 的色阶值不是颜色值`);
 			}
-			for (const field of SCHEME_META_FIELDS) {
+			for (const field of TSA_META_FIELDS) {
 				assert.ok(
 					typeof color[field] === 'string' && color[field],
 					`${color.id} 缺少 ${field}`

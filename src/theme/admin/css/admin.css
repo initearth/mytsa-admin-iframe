@@ -636,11 +636,11 @@ html.skin-active #tsa_app_body.layui-body {
 
 /** 主题面板 */
 /** 配色方案 */
-.scheme-content {
+.tsa-content {
 	padding: 15px 10px 0 20px;
 }
 
-.scheme-content ul {
+.tsa-content ul {
 	list-style: none;
 	padding: 0;
 	margin: 0;
@@ -649,7 +649,7 @@ html.skin-active #tsa_app_body.layui-body {
 	gap: 10px;
 }
 
-.scheme-content li {
+.tsa-content li {
 	position: relative;
 	display: inline-block;
 	vertical-align: top;
@@ -660,8 +660,8 @@ html.skin-active #tsa_app_body.layui-body {
 	cursor: pointer;
 }
 
-.scheme-content li.layui-this:after,
-.scheme-content li:hover:after {
+.tsa-content li.layui-this:after,
+.tsa-content li:hover:after {
 	top: -2px;
 	left: -2px;
 	width: calc(100% + 4px);
@@ -673,7 +673,7 @@ html.skin-active #tsa_app_body.layui-body {
 	box-sizing: border-box;
 }
 
-.scheme-content li:after {
+.tsa-content li:after {
 	content: '';
 	position: absolute;
 	z-index: 20;

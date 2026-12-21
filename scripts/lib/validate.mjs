@@ -10,10 +10,10 @@ export const SKIP_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 // CSS url() 中的变量与模板占位符无需校验
 export const SKIP_URL_PATTERN = /^(?:var\(|\$\{)/i;
 
-export const SCHEME_FIELDS = ['id', 'label'];
+export const TSA_FIELDS = ['id', 'label'];
 
-export const SCHEME_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
-export const SCHEME_GROUP_COLOR_FIELDS = [
+export const TSA_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
+export const TSA_GROUP_COLOR_FIELDS = [
 	'paletteBg',
 	'paletteText',
 	'sideText',
@@ -41,7 +41,7 @@ export const SCHEME_GROUP_COLOR_FIELDS = [
 	'logoSkinBg',
 	'tabSkinBg',
 ];
-export const SCHEME_META_FIELDS = ['headerBg', 'sidebarBg', 'cardBg'];
+export const TSA_META_FIELDS = ['headerBg', 'sidebarBg', 'cardBg'];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['side', 'header', 'tabs', 'body', 'iframe'];
 export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
@@ -186,8 +186,8 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		}
 		const requiredFields =
 			typeof rawColor.side === 'string'
-				? SCHEME_COLOR_FIELDS
-				: SCHEME_COLOR_FIELDS.concat(SCHEME_GROUP_COLOR_FIELDS);
+				? TSA_COLOR_FIELDS
+				: TSA_COLOR_FIELDS.concat(TSA_GROUP_COLOR_FIELDS);
 		for (const field of requiredFields) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
@@ -202,7 +202,7 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		) {
 			errors.push(`${colorsPath} 的 colors[${index}] 的 logoText 应为颜色字符串`);
 		}
-		for (const field of SCHEME_META_FIELDS) {
+		for (const field of TSA_META_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
 			}

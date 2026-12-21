@@ -1329,9 +1329,9 @@ try {
 	);
 	ok(
 		'主题模式只由开关写入，不被浅色配色方案覆盖',
-		!/store\.set\('theme-mode',\s*scheme\.id\)/.test(sideTextThemeSource) &&
+		!/store\.set\('theme-mode',\s*tsa\.id\)/.test(sideTextThemeSource) &&
 			/form\.on\('switch\(header-theme-mode\)'/.test(sideTextThemeSource) &&
-			/payload\.mode\s*=\s*isDarkScheme\(\)\s*\?\s*'dark'\s*:\s*'light'/.test(
+			/payload\.mode\s*=\s*isDarkTsa\(\)\s*\?\s*'dark'\s*:\s*'light'/.test(
 				sideTextThemeSource
 			),
 		'主题模式被配色方案写回 light 或 iframe 明暗推送缺失'
@@ -1344,15 +1344,15 @@ try {
 			/getHeaderTextColor\(current, header, current\)/.test(sideTextThemeSource) &&
 			/logoValue/.test(sideTextThemeSource) &&
 			/current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
-			/var tab = scheme\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
+			/var tab = tsa\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
 				sideTextThemeSource
 			) &&
 			/current\.logoText \|\| getSurfaceTextColor\(logo,\s*shades\)/.test(
 				sideTextThemeSource
 			) &&
-			/var tabText =\s*scheme\.tabText \|\|/.test(sideTextThemeSource) &&
+			/var tabText =\s*tsa\.tabText \|\|/.test(sideTextThemeSource) &&
 			/var tabText =\s*tabTextFromPreset \|\|/.test(sideTextThemeSource) &&
-			/var tabActiveText = scheme\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
+			/var tabActiveText = tsa\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
 			/var tabCheckedFromPreset =/.test(sideTextThemeSource) &&
 			/var tabActiveText = tabCheckedFromPreset \|\| current\.tabChecked \|\| tabText/.test(
 				sideTextThemeSource
@@ -1368,8 +1368,8 @@ try {
 	);
 	ok(
 		'顶栏文字色直接使用 colors.json 配置',
-		/function getHeaderTextColor\(scheme, header, color\)/.test(sideTextThemeSource) &&
-			/var value = \(color && color\.headerText\) \|\| \(scheme && scheme\.headerText\)/.test(
+		/function getHeaderTextColor\(tsa, header, color\)/.test(sideTextThemeSource) &&
+			/var value = \(color && color\.headerText\) \|\| \(tsa && tsa\.headerText\)/.test(
 				sideTextThemeSource
 			) &&
 			/if \(value\) \{\s*return value;\s*\}/.test(sideTextThemeSource) &&
@@ -1911,29 +1911,27 @@ try {
 			/LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
 			/LAYOUT_TARGETS = \['side', 'header', 'tabs', 'logo'\]/.test(themeSource) &&
 			/colorKey = field \|\| 'bg'/.test(themeSource) &&
-			/color && color\.indexOf\('tsa-'\) === 0/.test(themeSource) &&
-			/'scheme-' \+ color\.slice\(4\)/.test(themeSource) &&
-			/color === 'scheme-menu-text'/.test(themeSource) &&
-			/color === 'scheme-href-text'/.test(themeSource) &&
-			/color === 'scheme-side-menu-text'/.test(themeSource) &&
-			/color === 'scheme-side-href-text'/.test(themeSource) &&
-			/color === 'scheme-side-light-text'/.test(themeSource) &&
-			/color === 'scheme-side-light-menu-text'/.test(themeSource) &&
-			/color === 'scheme-side-light-href-text'/.test(themeSource) &&
-			/color === 'scheme-side-dark-text'/.test(themeSource) &&
-			/color === 'scheme-side-dark-menu-text'/.test(themeSource) &&
-			/color === 'scheme-side-dark-href-text'/.test(themeSource) &&
-			/color === 'scheme-header-href-text'/.test(themeSource) &&
-			/color === 'scheme-header-light-text'/.test(themeSource) &&
-			/color === 'scheme-header-light-href-text'/.test(themeSource) &&
-			/color === 'scheme-header-dark-text'/.test(themeSource) &&
-			/color === 'scheme-header-dark-href-text'/.test(themeSource) &&
-			/color === 'scheme-tabs-light-text'/.test(themeSource) &&
-			/color === 'scheme-tabs-light-checked'/.test(themeSource) &&
-			/color === 'scheme-tabs-dark-text'/.test(themeSource) &&
-			/color === 'scheme-tabs-dark-checked'/.test(themeSource) &&
-			/color === 'scheme-logo-light-text'/.test(themeSource) &&
-			/color === 'scheme-logo-dark-text'/.test(themeSource) &&
+			/color === 'tsa-menu-text'/.test(themeSource) &&
+			/color === 'tsa-href-text'/.test(themeSource) &&
+			/color === 'tsa-side-menu-text'/.test(themeSource) &&
+			/color === 'tsa-side-href-text'/.test(themeSource) &&
+			/color === 'tsa-side-light-text'/.test(themeSource) &&
+			/color === 'tsa-side-light-menu-text'/.test(themeSource) &&
+			/color === 'tsa-side-light-href-text'/.test(themeSource) &&
+			/color === 'tsa-side-dark-text'/.test(themeSource) &&
+			/color === 'tsa-side-dark-menu-text'/.test(themeSource) &&
+			/color === 'tsa-side-dark-href-text'/.test(themeSource) &&
+			/color === 'tsa-header-href-text'/.test(themeSource) &&
+			/color === 'tsa-header-light-text'/.test(themeSource) &&
+			/color === 'tsa-header-light-href-text'/.test(themeSource) &&
+			/color === 'tsa-header-dark-text'/.test(themeSource) &&
+			/color === 'tsa-header-dark-href-text'/.test(themeSource) &&
+			/color === 'tsa-tabs-light-text'/.test(themeSource) &&
+			/color === 'tsa-tabs-light-checked'/.test(themeSource) &&
+			/color === 'tsa-tabs-dark-text'/.test(themeSource) &&
+			/color === 'tsa-tabs-dark-checked'/.test(themeSource) &&
+			/color === 'tsa-logo-light-text'/.test(themeSource) &&
+			/color === 'tsa-logo-dark-text'/.test(themeSource) &&
 			/headerPreset && headerPreset\.text/.test(themeSource) &&
 			/logoPreset && logoPreset\.text/.test(themeSource) &&
 			/sidePreset && sidePreset\.text/.test(themeSource) &&
@@ -1941,7 +1939,7 @@ try {
 			/sidePreset && sidePreset\.hrefText/.test(themeSource) &&
 			/headerPreset && headerPreset\.hrefText/.test(themeSource) &&
 			/preset\.color/.test(themeSource) &&
-			/scheme-logo/.test(themeSource),
+			/tsa-logo/.test(themeSource),
 		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
@@ -1987,12 +1985,12 @@ try {
 				item.text === 'tsa-tabs-text' &&
 				item.checked === 'tsa-tabs-checked'
 		) &&
-			/bg: 'scheme-tabs'/.test(themeSource) &&
-			/text: 'scheme-tabs-text'/.test(themeSource) &&
-			/checked: 'scheme-tabs-checked'/.test(themeSource) &&
-			/color === 'scheme-tabs'/.test(themeSource) &&
-			/color === 'scheme-tabs-text'/.test(themeSource) &&
-			/color === 'scheme-tabs-checked'/.test(themeSource),
+			/bg: 'tsa-tabs'/.test(themeSource) &&
+			/text: 'tsa-tabs-text'/.test(themeSource) &&
+			/checked: 'tsa-tabs-checked'/.test(themeSource) &&
+			/color === 'tsa-tabs'/.test(themeSource) &&
+			/color === 'tsa-tabs-text'/.test(themeSource) &&
+			/color === 'tsa-tabs-checked'/.test(themeSource),
 		'主色标签栏预设仍在写死全局主色'
 	);
 	const hasSurfaceSwatch = (bundle, target, bgVar, textVar) =>
@@ -2017,28 +2015,28 @@ try {
 				hasSurfaceSwatch(adminBundle, target, bgVar, textVar) &&
 				hasSurfaceSwatch(mytsaBundle, target, bgVar, textVar)
 		) &&
-			/style\.setProperty\('--tsa-side-source', (?:current|scheme)\.side \|\| side\)/.test(
+			/style\.setProperty\('--tsa-side-source', (?:current|tsa)\.side \|\| side\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-side-source-text', (?:current|scheme)\.sideText \|\| sideText\)/.test(
+			/style\.setProperty\('--tsa-side-source-text', (?:current|tsa)\.sideText \|\| sideText\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-header-source', (?:current|scheme)\.header \|\| header\)/.test(
+			/style\.setProperty\('--tsa-header-source', (?:current|tsa)\.header \|\| header\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-header-source-text', (?:current|scheme)\.headerText \|\| headerText\)/.test(
+			/style\.setProperty\('--tsa-header-source-text', (?:current|tsa)\.headerText \|\| headerText\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-tab-source', (?:current|scheme)\.tab \|\| tab\)/.test(
+			/style\.setProperty\('--tsa-tab-source', (?:current|tsa)\.tab \|\| tab\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-tab-source-text', (?:current|scheme)\.tabText \|\| tabText\)/.test(
+			/style\.setProperty\('--tsa-tab-source-text', (?:current|tsa)\.tabText \|\| tabText\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-logo-source', (?:current|scheme)\.logoBg \|\| (?:current|scheme)\.logo \|\| logo\)/.test(
+			/style\.setProperty\('--tsa-logo-source', (?:current|tsa)\.logoBg \|\| (?:current|tsa)\.logo \|\| logo\)/.test(
 				themeSource
 			) &&
-			/style\.setProperty\('--tsa-logo-source-text', (?:current|scheme)\.logoText \|\| logoText\)/.test(
+			/style\.setProperty\('--tsa-logo-source-text', (?:current|tsa)\.logoText \|\| logoText\)/.test(
 				themeSource
 			),
 		'主色侧栏、顶栏、标签栏或 LOGO 色块仍会随当前布局预设变化'
@@ -2046,24 +2044,24 @@ try {
 	ok(
 		'标签栏默认预设随主题模式切换',
 		/function resolveLayoutValue\(target, value\)/.test(themeSource) &&
-			/if \(target === 'tabs' && isDarkScheme\(\)\)/.test(themeSource) &&
-			/return isDarkScheme\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
+			/if \(target === 'tabs' && isDarkTsa\(\)\)/.test(themeSource) &&
+			/return isDarkTsa\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
 				themeSource
 			) &&
 			/String\(item\.value\) === String\(resolveLayoutValue\(item\.target, currentValue\)\)/.test(
 				themeSource
 			) &&
-			/tabs = isDarkScheme\(\) \? 'dark' : 'primary'/.test(themeSource) &&
+			/tabs = isDarkTsa\(\) \? 'dark' : 'primary'/.test(themeSource) &&
 			/applyLayoutPreset\(\);[\s\S]{0,80}syncLayoutPresets\(\);/.test(themeSource),
 		'暗黑模式或浅色模式下的标签栏默认预设未同步'
 	);
 	ok(
 		'切换配色方案时 LOGO 预设同步为跟随方案',
 		/function syncLayoutPresets\(\)/.test(themeSource) &&
-			/if \(side === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
-			/if \(header === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
-			/if \(tabs === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
-			/if \(logo === SCHEME_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(side === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(header === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(tabs === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
+			/if \(logo === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
 			/logo = 'primary'/.test(themeSource) &&
 			/store\.remove\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
 			/applyLayoutPreset\(\);/.test(themeSource),
@@ -2210,7 +2208,7 @@ try {
 			) &&
 			/root\.classList\.remove\(['"]dark['"]\)/.test(themeSource) &&
 			/darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
-			/payload\.mode = isDarkScheme\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
+			/payload\.mode = isDarkTsa\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
 			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
 			/:root\.dark/.test(darkCss.text) &&
 			/loadDarkStyles\(\)/.test(iframeSource) &&
@@ -2238,7 +2236,7 @@ try {
 	);
 	ok(
 		'四区取色来自各自分组配置',
-		/function getSchemeSurfaceColor\(target, current, fallback\)/.test(themeSource) &&
+		/function getTsaSurfaceColor\(target, current, fallback\)/.test(themeSource) &&
 			/return current\.side \|\| getAreaSelected\('side', current, fallback\)/.test(
 				themeSource
 			) &&
@@ -2264,20 +2262,20 @@ try {
 	);
 	ok(
 		'标签栏底色与文字色取配色方案 tabs 配置，选中态取 tabs.checked',
-		/var tab = scheme\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
+		/var tab = tsa\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
 			themeSource
 		) &&
-			/var tabText =\s*scheme\.tabText \|\|/.test(themeSource) &&
+			/var tabText =\s*tsa\.tabText \|\|/.test(themeSource) &&
 			/var tabText =\s*tabTextFromPreset \|\|/.test(themeSource) &&
-			/color === 'scheme-tabs'/.test(themeSource) &&
-			/color === 'scheme-tabs-text'/.test(themeSource) &&
-			/color === 'scheme-tabs-checked'/.test(themeSource) &&
+			/color === 'tsa-tabs'/.test(themeSource) &&
+			/color === 'tsa-tabs-text'/.test(themeSource) &&
+			/color === 'tsa-tabs-checked'/.test(themeSource) &&
 			rawThemeData.every((color) => isColorValue(color.tabs?.checked)) &&
 			/tabChecked: tabs\.checked \|\| tabs\.text \|\| color\.tabChecked \|\| ''/.test(
 				themeSource
 			) &&
 			/tabChecked: color\.tabChecked \|\| color\.tabText \|\| ''/.test(themeSource) &&
-			/var tabActiveText = scheme\.tabChecked \|\| tabText/.test(themeSource) &&
+			/var tabActiveText = tsa\.tabChecked \|\| tabText/.test(themeSource) &&
 			/var tabCheckedFromPreset =/.test(themeSource) &&
 			/var tabActiveText = tabCheckedFromPreset \|\| current\.tabChecked \|\| tabText/.test(
 				themeSource
@@ -2344,11 +2342,9 @@ try {
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&
 			/var LAYOUT_TABS_KEY = 'theme-layout-tabs'/.test(themeSource) &&
 			/var LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
-			/var SCHEME_LAYOUT_VALUE = 'scheme'/.test(themeSource) &&
-			/value === 'primary' \|\| value === SCHEME_LAYOUT_VALUE/.test(themeSource) &&
-			/target === 'tabs' && \(!value \|\| value === SCHEME_LAYOUT_VALUE\)/.test(
-				themeSource
-			) &&
+			/var TSA_LAYOUT_VALUE = 'tsa'/.test(themeSource) &&
+			/value === 'primary' \|\| value === TSA_LAYOUT_VALUE/.test(themeSource) &&
+			/target === 'tabs' && \(!value \|\| value === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
 			/function buildLayoutHtml\(\)/.test(themeSource) &&
 			/buildLayoutSection\('侧栏、顶栏、标签栏与 LOGO'/.test(themeSource) &&
 			!/buildLayoutSection\('标签栏'/.test(themeSource) &&
@@ -2467,8 +2463,8 @@ try {
 	ok(
 		'主题重置入口位于面板最下方且清除全部主题偏好',
 		!/data-select-mode/.test(themeModule.text) &&
-			!/scheme-preview/.test(adminBundle.text) &&
-			!/scheme-group-title/.test(themeModule.text) &&
+			!/tsa-preview/.test(adminBundle.text) &&
+			!/tsa-group-title/.test(themeModule.text) &&
 			/function buildResetHtml\(\)/.test(themeSource) &&
 			/主题重置/.test(themeSource) &&
 			/清除全部主题偏好并恢复默认/.test(themeSource) &&
