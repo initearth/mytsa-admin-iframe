@@ -146,7 +146,7 @@
 | `hrefText` | `string` | 链接文字色：`side` 预设取 `tsa-side-href-text`，`header` 预设取 `tsa-header-href-text`，分别解析到 `colors.json` 的 `side.hrefText` / `header.hrefText`（旧值 `tsa-href-text` 仍兼容） |
 | `skinBg`   | `string` | 皮肤态背景，取对应区域的 `tsa-{area}-skinBg` token（映射到当前配色方案的 `skinBg`），缺省沿用当前区域底色                                                                              |
 
-`logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--scheme-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
+`logo` 预设默认不选中，`.layui-logo` 背景沿用当前配色方案的 `logo.bg`；选择亮色、暗色或主色后写入 `--tsa-logo`，文字色按背景对比度自动计算。切换配色方案或重置主题会清除 `logo` 选择。
 
 `theme.skins` 数据加载配置：
 
@@ -207,7 +207,7 @@
 | `body`                                                                                                    | `bg` / `cardBg`                                    | `string`        | 内容区背景与卡片皮肤态背景                                      |
 | 当前提供 8 组方案：高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「高级黑」。 |
 
-`header` / `logo` / `tabs` / `side` 四个区域均独立写全 `bg` / `text` / `skinBg`，`bg` 表示该区域背景色，运行时直接取各自分组配置；四区不再写 `primary`，主色统一取 `global.primary`，并由其展开出 `--scheme-side-selected` / `--scheme-header-selected` / `--scheme-logo-selected` / `--scheme-tab-selected`，`global` 另保留色阶。旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 已移除，主题模块仍兼容旧配置读取。标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`）并写入 `--scheme-tab-active-text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗与未显式选择时的标签栏预设。
+`header` / `logo` / `tabs` / `side` 四个区域均独立写全 `bg` / `text` / `skinBg`，`bg` 表示该区域背景色，运行时直接取各自分组配置；四区不再写 `primary`，主色统一取 `global.primary`，并由其展开出 `--tsa-side-selected` / `--tsa-header-selected` / `--tsa-logo-selected` / `--tsa-tab-selected`，`global` 另保留色阶。旧字段 `name` / `title` / `global.color` / `global.maskColor` / `global.defaultLayout` 已移除，主题模块仍兼容旧配置读取。标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`）并写入 `--tsa-tab-active-text`，“主色标签栏”预设沿用同一配置；暗黑模式仅切换 iframe 子页的明暗与未显式选择时的标签栏预设。
 
 ### other
 

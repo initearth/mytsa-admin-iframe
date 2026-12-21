@@ -10,6 +10,47 @@
 	--global-color-4: #171922;
 	--global-color-5: #1a1a1a;
 
+	/* 配色方案 · 顶栏 header */
+	--tsa-header: #ffffff;
+	--tsa-header-skin: #ffffff;
+	--tsa-header-text: #141414;
+	--tsa-header-href-text: #141414;
+	--header-hover-bg: rgba(0, 0, 0, 0.04);
+
+	/* 配色方案 · 侧栏 side */
+	--tsa-side: #ffffff;
+	--tsa-side-skin: #ffffff;
+	--tsa-side-text: #1a1a1a;
+	--tsa-side-border: rgba(0, 0, 0, 0.08);
+	--tsa-menu-text: #1a1a1a;
+	--tsa-href-text: #1a1a1a;
+	--menu-hover-bg: rgba(0, 0, 0, 0.04);
+	--menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
+	--menu-active-fg: var(--global-selected-color);
+
+	/* 配色方案 · 标签栏 tabs */
+	--tsa-tab: #ffffff;
+	--tsa-tab-text: #24262f;
+	--tsa-tab-active-text: #24262f;
+	--tsa-tab-border: rgba(0, 0, 0, 0.05);
+
+	/* 配色方案 · LOGO */
+	--tsa-logo: #171922;
+	--tsa-logo-text: #e8e9ed;
+
+	/* 配色方案 · 内容区与通用 */
+	--tsa-body-bg: #f7f7f9;
+	--tsa-card-bg: #ffffff;
+	--tsa-text: #141414;
+	--tsa-text-muted: rgba(20, 20, 20, 0.65);
+	--tsa-border-muted: rgba(0, 0, 0, 0.08);
+	--tsa-selected-text: #1a1a1a;
+	--tsa-selected-bg: #e8e9ed;
+	--tsa-selected-fg: #24262f;
+	--tsa-dropdown-text: rgba(26, 26, 26, 0.8);
+	--tsa-subtle-fill: rgba(0, 0, 0, 0.08);
+	--tsa-hover-fill: rgba(0, 0, 0, 0.12);
+
 	/* 基础主题色 */
 	--color-white: #ffffff;
 	--color-black: #000000;
@@ -180,39 +221,6 @@
 	--global-shadow-3:
 		0 16px 24px rgba(0, 0, 0, 0.14), 0 6px 30px rgba(0, 0, 0, 0.12),
 		0 8px 10px rgba(0, 0, 0, 0.2);
-
-	/* 配色方案 */
-	--scheme-side: #ffffff;
-	--scheme-side-skin: #ffffff;
-	--scheme-header: #ffffff;
-	--scheme-header-skin: #ffffff;
-	--scheme-tab: #ffffff;
-	--scheme-logo: #171922;
-	--scheme-logo-text: #e8e9ed;
-	--scheme-side-text: #1a1a1a;
-	--scheme-menu-text: #1a1a1a;
-	--scheme-href-text: #1a1a1a;
-	--scheme-header-text: #141414;
-	--scheme-header-href-text: #141414;
-	--scheme-tab-text: #24262f;
-	--scheme-tab-active-text: #24262f;
-	--scheme-tab-border: rgba(0, 0, 0, 0.05);
-	--scheme-body-bg: #f7f7f9;
-	--scheme-card-bg: #ffffff;
-	--scheme-text: #141414;
-	--scheme-border-muted: rgba(0, 0, 0, 0.08);
-	--scheme-side-border: rgba(0, 0, 0, 0.08);
-	--scheme-selected-text: #1a1a1a;
-	--scheme-selected-bg: #e8e9ed;
-	--scheme-selected-fg: #24262f;
-	--scheme-text-muted: rgba(20, 20, 20, 0.65);
-	--scheme-dropdown-text: rgba(26, 26, 26, 0.8);
-	--scheme-subtle-fill: rgba(0, 0, 0, 0.08);
-	--scheme-hover-fill: rgba(0, 0, 0, 0.12);
-	--menu-hover-bg: rgba(0, 0, 0, 0.04);
-	--menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
-	--menu-active-fg: var(--global-selected-color);
-	--header-hover-bg: rgba(0, 0, 0, 0.04);
 
 	/** 圆角度数 */
 	--global-border-radius: 4px;

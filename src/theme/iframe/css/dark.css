@@ -157,7 +157,7 @@ html.mytsa-embedded .iframe-container {
 }
 
 /* 表格容器各区域（视图 / 头部 / 工具栏 / 分页 / 合计 / 列工具条）在暗色下的适配：
-   浅色背景来自 extend.css 的 --scheme-card-bg 兜底白色，必须整组覆盖 */
+   浅色背景来自 extend.css 的 --tsa-card-bg 兜底白色，必须整组覆盖 */
 .dark .layui-table-view,
 .dark .layui-table-header,
 .dark .layui-table-tool,

@@ -294,15 +294,15 @@ layui.define(
 		// 旧版本曾把配色方案派生的底色/文字写入 iframe，现由 iframe 的 light/dark 样式自行决定。
 		// 保留名单仅为清理历史缓存，不再下发；所有配色方案在此保持一致。
 		var IFRAME_LEGACY_SURFACE_VARS = [
-			'--scheme-body-bg',
-			'--scheme-card-bg',
-			'--scheme-text',
-			'--scheme-border-muted',
+			'--tsa-body-bg',
+			'--tsa-card-bg',
+			'--tsa-text',
+			'--tsa-border-muted',
 		];
 		var IFRAME_ACCENT_VARS = [
 			'--skin-alpha',
-			'--scheme-side-border',
-			'--scheme-selected-text',
+			'--tsa-side-border',
+			'--tsa-selected-text',
 			'--global-selected-color',
 			'--global-tab-color',
 			'--global-header-color',
@@ -503,17 +503,17 @@ layui.define(
 		function setTextVars(contentText, headerText, sideText) {
 			var style = getThemeStyle();
 			var darkHeader = isDarkHeaderText(headerText);
-			style.setProperty('--scheme-text-strong', contentText);
-			style.setProperty('--scheme-text', contentText);
-			style.setProperty('--scheme-text-muted', withAlpha(headerText, 0.65));
-			style.setProperty('--scheme-text-disabled', withAlpha(contentText, 0.3));
-			style.setProperty('--scheme-dropdown-text', withAlpha(sideText, 0.8));
+			style.setProperty('--tsa-text-strong', contentText);
+			style.setProperty('--tsa-text', contentText);
+			style.setProperty('--tsa-text-muted', withAlpha(headerText, 0.65));
+			style.setProperty('--tsa-text-disabled', withAlpha(contentText, 0.3));
+			style.setProperty('--tsa-dropdown-text', withAlpha(sideText, 0.8));
 			style.setProperty(
-				'--scheme-subtle-fill',
+				'--tsa-subtle-fill',
 				darkHeader ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.1)'
 			);
 			style.setProperty(
-				'--scheme-hover-fill',
+				'--tsa-hover-fill',
 				darkHeader ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.16)'
 			);
 		}
@@ -930,10 +930,10 @@ layui.define(
 		}
 
 		var AREA_SELECTED_VARS = [
-			['side', '--scheme-side-selected'],
-			['header', '--scheme-header-selected'],
-			['logo', '--scheme-logo-selected'],
-			['tabs', '--scheme-tab-selected'],
+			['side', '--tsa-side-selected'],
+			['header', '--tsa-header-selected'],
+			['logo', '--tsa-logo-selected'],
+			['tabs', '--tsa-tab-selected'],
 		];
 
 		function applyAreaSelectedVars(style, current, fallback) {
@@ -955,7 +955,7 @@ layui.define(
 			if (colorPrimary) {
 				style.setProperty('--global-selected-color', colorPrimary);
 				style.setProperty(
-					'--scheme-selected-text',
+					'--tsa-selected-text',
 					getContrastText(colorPrimary, color.shades)
 				);
 			}
@@ -1009,49 +1009,49 @@ layui.define(
 					: shades[3] || getContrastText(tab, shades));
 			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
 			var tabActiveText = scheme.tabChecked || tabText;
-			style.setProperty('--scheme-side', side);
+			style.setProperty('--tsa-side', side);
 			// 皮肤态侧栏底色取 colors.json 的 side.skinBg，缺省沿用侧栏实底
-			style.setProperty('--scheme-side-skin', scheme.sidebarBg || side);
-			style.setProperty('--scheme-header', header);
+			style.setProperty('--tsa-side-skin', scheme.sidebarBg || side);
+			style.setProperty('--tsa-header', header);
 			// 皮肤态顶栏底色取 colors.json 的 header.skinBg，缺省沿用顶栏实底
-			style.setProperty('--scheme-header-skin', scheme.headerBg || header);
-			style.setProperty('--scheme-tab', tab);
-			style.setProperty('--scheme-logo', logo);
-			style.setProperty('--scheme-logo-text', logoText);
+			style.setProperty('--tsa-header-skin', scheme.headerBg || header);
+			style.setProperty('--tsa-tab', tab);
+			style.setProperty('--tsa-logo', logo);
+			style.setProperty('--tsa-logo-text', logoText);
 			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
-			style.setProperty('--scheme-side-source', scheme.side || side);
-			style.setProperty('--scheme-side-source-text', scheme.sideText || sideText);
-			style.setProperty('--scheme-header-source', scheme.header || header);
-			style.setProperty('--scheme-header-source-text', scheme.headerText || headerText);
-			style.setProperty('--scheme-tab-source', scheme.tab || tab);
-			style.setProperty('--scheme-tab-source-text', scheme.tabText || tabText);
-			style.setProperty('--scheme-logo-source', scheme.logoBg || scheme.logo || logo);
-			style.setProperty('--scheme-logo-source-text', scheme.logoText || logoText);
-			style.setProperty('--scheme-side-text', sideText);
-			style.setProperty('--scheme-menu-text', menuText);
-			style.setProperty('--scheme-href-text', hrefText);
-			style.setProperty('--scheme-header-text', headerText);
-			style.setProperty('--scheme-header-href-text', headerHrefText);
-			style.setProperty('--scheme-tab-text', tabText);
-			style.setProperty('--scheme-tab-active-text', tabActiveText);
+			style.setProperty('--tsa-side-source', scheme.side || side);
+			style.setProperty('--tsa-side-source-text', scheme.sideText || sideText);
+			style.setProperty('--tsa-header-source', scheme.header || header);
+			style.setProperty('--tsa-header-source-text', scheme.headerText || headerText);
+			style.setProperty('--tsa-tab-source', scheme.tab || tab);
+			style.setProperty('--tsa-tab-source-text', scheme.tabText || tabText);
+			style.setProperty('--tsa-logo-source', scheme.logoBg || scheme.logo || logo);
+			style.setProperty('--tsa-logo-source-text', scheme.logoText || logoText);
+			style.setProperty('--tsa-side-text', sideText);
+			style.setProperty('--tsa-menu-text', menuText);
+			style.setProperty('--tsa-href-text', hrefText);
+			style.setProperty('--tsa-header-text', headerText);
+			style.setProperty('--tsa-header-href-text', headerHrefText);
+			style.setProperty('--tsa-tab-text', tabText);
+			style.setProperty('--tsa-tab-active-text', tabActiveText);
 			var selectedText = getContrastText(selected, shades);
 			var selectedBg = shades[0] || tab;
-			style.setProperty('--scheme-selected-text', selectedText);
-			style.setProperty('--scheme-selected-bg', selectedBg);
-			style.setProperty('--scheme-selected-fg', selected);
+			style.setProperty('--tsa-selected-text', selectedText);
+			style.setProperty('--tsa-selected-bg', selectedBg);
+			style.setProperty('--tsa-selected-fg', selected);
 			setTextVars(tabText, headerText, sideText);
 			style.setProperty(
-				'--scheme-tab-border',
+				'--tsa-tab-border',
 				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
 			);
-			style.setProperty('--scheme-body-bg', scheme.body || (darkContent ? side : '#F7F7F7'));
-			style.setProperty('--scheme-card-bg', darkContent ? tab : '#FAFAFA');
+			style.setProperty('--tsa-body-bg', scheme.body || (darkContent ? side : '#F7F7F7'));
+			style.setProperty('--tsa-card-bg', darkContent ? tab : '#FAFAFA');
 			style.setProperty(
-				'--scheme-border-muted',
+				'--tsa-border-muted',
 				darkContent ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'
 			);
 			style.setProperty(
-				'--scheme-side-border',
+				'--tsa-side-border',
 				darkSide ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)'
 			);
 			syncThemeColor(side);
@@ -1308,37 +1308,37 @@ layui.define(
 			var tabActiveText = tabCheckedFromPreset || current.tabChecked || tabText;
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
-			style.setProperty('--scheme-side', side);
+			style.setProperty('--tsa-side', side);
 			// 皮肤态侧栏底色始终取配色方案的 side.skinBg，不随布局预设变化
-			style.setProperty('--scheme-side-skin', current.sidebarBg || side);
-			style.setProperty('--scheme-logo', logo);
-			style.setProperty('--scheme-logo-text', logoText);
-			style.setProperty('--scheme-side-text', sideText);
-			style.setProperty('--scheme-menu-text', menuText);
-			style.setProperty('--scheme-href-text', hrefText);
+			style.setProperty('--tsa-side-skin', current.sidebarBg || side);
+			style.setProperty('--tsa-logo', logo);
+			style.setProperty('--tsa-logo-text', logoText);
+			style.setProperty('--tsa-side-text', sideText);
+			style.setProperty('--tsa-menu-text', menuText);
+			style.setProperty('--tsa-href-text', hrefText);
 			style.setProperty(
-				'--scheme-side-border',
+				'--tsa-side-border',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'
 			);
-			style.setProperty('--scheme-header', header);
+			style.setProperty('--tsa-header', header);
 			// 皮肤态顶栏底色始终取配色方案的 header.skinBg，不随布局预设变化
-			style.setProperty('--scheme-header-skin', current.headerBg || header);
-			style.setProperty('--scheme-header-text', headerText);
-			style.setProperty('--scheme-header-href-text', headerHrefText);
-			style.setProperty('--scheme-tab', tab);
+			style.setProperty('--tsa-header-skin', current.headerBg || header);
+			style.setProperty('--tsa-header-text', headerText);
+			style.setProperty('--tsa-header-href-text', headerHrefText);
+			style.setProperty('--tsa-tab', tab);
 			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
-			style.setProperty('--scheme-side-source', current.side || side);
-			style.setProperty('--scheme-side-source-text', current.sideText || sideText);
-			style.setProperty('--scheme-header-source', current.header || header);
-			style.setProperty('--scheme-header-source-text', current.headerText || headerText);
-			style.setProperty('--scheme-tab-source', current.tab || tab);
-			style.setProperty('--scheme-tab-source-text', current.tabText || tabText);
-			style.setProperty('--scheme-logo-source', current.logoBg || current.logo || logo);
-			style.setProperty('--scheme-logo-source-text', current.logoText || logoText);
-			style.setProperty('--scheme-tab-text', tabText);
-			style.setProperty('--scheme-tab-active-text', tabActiveText);
+			style.setProperty('--tsa-side-source', current.side || side);
+			style.setProperty('--tsa-side-source-text', current.sideText || sideText);
+			style.setProperty('--tsa-header-source', current.header || header);
+			style.setProperty('--tsa-header-source-text', current.headerText || headerText);
+			style.setProperty('--tsa-tab-source', current.tab || tab);
+			style.setProperty('--tsa-tab-source-text', current.tabText || tabText);
+			style.setProperty('--tsa-logo-source', current.logoBg || current.logo || logo);
+			style.setProperty('--tsa-logo-source-text', current.logoText || logoText);
+			style.setProperty('--tsa-tab-text', tabText);
+			style.setProperty('--tsa-tab-active-text', tabActiveText);
 			style.setProperty(
-				'--scheme-tab-border',
+				'--tsa-tab-border',
 				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
 			);
 			setTextVars(contentText, headerText, sideText);

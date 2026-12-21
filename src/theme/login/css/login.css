@@ -4,11 +4,11 @@
 	--login-primary-hover: color-mix(in srgb, var(--login-primary) 82%, #ffffff);
 	--login-primary-active: color-mix(in srgb, var(--login-primary) 82%, #000000);
 	--login-primary-soft: color-mix(in srgb, var(--login-primary) 12%, transparent);
-	--login-body-bg: var(--scheme-body-bg, #eef2f7);
-	--login-panel-bg: var(--scheme-tab, #ffffff);
-	--login-text: var(--scheme-text, #303133);
-	--login-muted: color-mix(in srgb, var(--scheme-text, #303133) 75%, var(--scheme-tab, #ffffff));
-	--login-border: var(--scheme-border-muted, #e5e7eb);
+	--login-body-bg: var(--tsa-body-bg, #eef2f7);
+	--login-panel-bg: var(--tsa-tab, #ffffff);
+	--login-text: var(--tsa-text, #303133);
+	--login-muted: color-mix(in srgb, var(--tsa-text, #303133) 75%, var(--tsa-tab, #ffffff));
+	--login-border: var(--tsa-border-muted, #e5e7eb);
 }
 
 * {
@@ -81,18 +81,18 @@ body {
 }
 
 .login-theme-toggle .layui-form-onswitch {
-	border-color: var(--scheme-selected-text, #fff);
+	border-color: var(--tsa-selected-text, #fff);
 	background-color: var(--global-selected-color, var(--login-primary));
 }
 
 .login-theme-toggle .layui-form-onswitch > i {
-	background-color: var(--scheme-selected-text, #fff);
+	background-color: var(--tsa-selected-text, #fff);
 }
 
 .login-theme-toggle .layui-form-onswitch > div {
 	margin-right: 18px;
 	margin-left: 0;
-	color: var(--scheme-selected-text, #fff) !important;
+	color: var(--tsa-selected-text, #fff) !important;
 }
 
 .login-shell.layui-row {
@@ -383,23 +383,23 @@ html.dark body {
 			color-mix(in srgb, var(--login-primary) 10%, transparent),
 			transparent 30%
 		),
-		var(--scheme-body-bg, #101418);
-	color: var(--scheme-text, #e6e6e6);
+		var(--tsa-body-bg, #101418);
+	color: var(--tsa-text, #e6e6e6);
 }
 
 html.dark .login-shell.layui-row {
-	background: var(--scheme-tab, #181818);
+	background: var(--tsa-tab, #181818);
 	box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
 }
 
 html.dark .login-panel.layui-col-sm6,
 html.dark .login-panel.layui-col-xs12 {
-	background: var(--scheme-tab, #181818);
+	background: var(--tsa-tab, #181818);
 }
 
 html.dark .form-title h2,
 html.dark .layui-input-wrap .layui-input {
-	color: var(--scheme-text, #e6e6e6);
+	color: var(--tsa-text, #e6e6e6);
 }
 
 html.dark .form-title p,
@@ -409,8 +409,8 @@ html.dark .login-account-hint {
 }
 
 html.dark .layui-input-wrap {
-	border-color: var(--scheme-border-muted, rgba(255, 255, 255, 0.12));
-	background: var(--scheme-card-bg, #1c1c1c);
+	border-color: var(--tsa-border-muted, rgba(255, 255, 255, 0.12));
+	background: var(--tsa-card-bg, #1c1c1c);
 }
 
 html.dark .layui-input-wrap .layui-icon {
@@ -438,14 +438,14 @@ html.dark .layui-form-checkbox[lay-skin='primary'] {
 }
 
 html.dark .layui-form-checkbox[lay-skin='primary'] > i {
-	background-color: var(--scheme-card-bg, #1c1c1c);
-	border-color: var(--scheme-border-muted, rgba(255, 255, 255, 0.12));
+	background-color: var(--tsa-card-bg, #1c1c1c);
+	border-color: var(--tsa-border-muted, rgba(255, 255, 255, 0.12));
 }
 
 html.dark .layui-form-checked[lay-skin='primary'] > i {
 	border-color: var(--global-selected-color, var(--login-primary)) !important;
 	background-color: var(--global-selected-color, var(--login-primary));
-	color: var(--scheme-selected-text, #fff);
+	color: var(--tsa-selected-text, #fff);
 }
 
 html.dark .login-alert {

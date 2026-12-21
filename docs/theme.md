@@ -23,31 +23,31 @@
 
 配色方案按使用区域分组：
 
-| 分组     | 字段       | CSS 变量                    | 说明                                        |
-| -------- | ---------- | --------------------------- | ------------------------------------------- |
-| `global` | `primary`  | `--global-selected-color`   | 统一主色（旧版 `global.selected` 兼容回退） |
-| `global` | `shades`   | `--global-color-1` ~ `5`    | 色阶（由浅到深）                            |
-| `header` | `bg`       | `--scheme-header`           | 顶栏背景色                                  |
-| `header` | `text`     | `--scheme-header-text`      | 顶栏文字色（缺省按背景色自动计算）          |
-| `header` | `hrefText` | `--scheme-header-href-text` | 顶栏链接文字色（缺省沿用 `header.text`）    |
-| `header` | `skinBg`   | `--scheme-header-skin`      | 皮肤态顶栏底色（缺省沿用 `header.bg`）      |
-| `tabs`   | `bg`       | `--global-tab-color`        | 标签栏背景色（主色标签栏预设沿用）          |
-| `tabs`   | `text`     | `--scheme-tab-text`         | 标签栏文字色                                |
-| `tabs`   | `checked`  | `--scheme-tab-active-text`  | 选中标签文字色（缺省沿用 `tabs.text`）      |
-| `side`   | `bg`       | `--scheme-side`             | 侧栏背景色                                  |
-| `side`   | `text`     | `--scheme-side-text`        | 侧栏文字色                                  |
-| `side`   | `menuText` | `--scheme-menu-text`        | 左侧菜单文字色（缺省沿用 `side.text`）      |
-| `side`   | `hrefText` | `--scheme-href-text`        | 侧栏链接文字色（缺省沿用 `side.text`）      |
-| `side`   | `skinBg`   | `--scheme-side-skin`        | 皮肤态侧栏底色（缺省沿用 `side.bg`）        |
-| `logo`   | `bg`       | `--scheme-logo`             | LOGO 背景色（主色深一档）                   |
-| `logo`   | `text`     | `--scheme-logo-text`        | LOGO 文字色                                 |
-| `body`   | `bg`       | `--scheme-body-bg`          | 内容区背景色                                |
+| 分组     | 字段       | CSS 变量                  | 说明                                        |
+| -------- | ---------- | ------------------------- | ------------------------------------------- |
+| `global` | `primary`  | `--global-selected-color` | 统一主色（旧版 `global.selected` 兼容回退） |
+| `global` | `shades`   | `--global-color-1` ~ `5`  | 色阶（由浅到深）                            |
+| `header` | `bg`       | `--tsa-header`            | 顶栏背景色                                  |
+| `header` | `text`     | `--tsa-header-text`       | 顶栏文字色（缺省按背景色自动计算）          |
+| `header` | `hrefText` | `--tsa-header-href-text`  | 顶栏链接文字色（缺省沿用 `header.text`）    |
+| `header` | `skinBg`   | `--tsa-header-skin`       | 皮肤态顶栏底色（缺省沿用 `header.bg`）      |
+| `tabs`   | `bg`       | `--global-tab-color`      | 标签栏背景色（主色标签栏预设沿用）          |
+| `tabs`   | `text`     | `--tsa-tab-text`          | 标签栏文字色                                |
+| `tabs`   | `checked`  | `--tsa-tab-active-text`   | 选中标签文字色（缺省沿用 `tabs.text`）      |
+| `side`   | `bg`       | `--tsa-side`              | 侧栏背景色                                  |
+| `side`   | `text`     | `--tsa-side-text`         | 侧栏文字色                                  |
+| `side`   | `menuText` | `--tsa-menu-text`         | 左侧菜单文字色（缺省沿用 `side.text`）      |
+| `side`   | `hrefText` | `--tsa-href-text`         | 侧栏链接文字色（缺省沿用 `side.text`）      |
+| `side`   | `skinBg`   | `--tsa-side-skin`         | 皮肤态侧栏底色（缺省沿用 `side.bg`）        |
+| `logo`   | `bg`       | `--tsa-logo`              | LOGO 背景色（主色深一档）                   |
+| `logo`   | `text`     | `--tsa-logo-text`         | LOGO 文字色                                 |
+| `body`   | `bg`       | `--tsa-body-bg`           | 内容区背景色                                |
 
-顶栏文字色以 `colors.json[].header.text` 为准，配置值原样写入 `--scheme-header-text`，不再按背景亮度归一化或派生；仅当方案未配置 `header.text` 时才由色阶派生。因此不同方案若配置相同的 `header.text`，显示结果一致。顶栏链接文字色以 `colors.json[].header.hrefText` 为准，缺省沿用 `header.text`，写入 `--scheme-header-href-text`。顶栏四个字段完整控制顶栏外观：常规背景取 `header.bg`，文字与链接分别取 `header.text` / `header.hrefText`；启用背景皮肤后顶栏底色取 `header.skinBg`（写入 `--scheme-header-skin`，缺省沿用 `header.bg`），并继续按右侧顶栏透明度滑块透出背景图，切换布局预设不会改写该底色。侧栏五个字段完整控制侧栏外观：常规背景取 `side.bg`，文字、菜单与链接分别取 `side.text` / `side.menuText` / `side.hrefText`；启用背景皮肤后侧栏底色取 `side.skinBg`（写入 `--scheme-side-skin`，缺省沿用 `side.bg`），并继续按左侧菜单透明度滑块透出背景图，切换布局预设不会改写该底色。
-LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算，并写入 `--scheme-logo-text`。
-主色统一取 `global.primary`（旧配置回退 `global.selected`），四区 `bg` 只表示各区域背景色、不参与主色取值；统一主色展开为 `--scheme-side-selected` / `--scheme-header-selected` / `--scheme-logo-selected` / `--scheme-tab-selected`，菜单激活色取侧栏主色。
+顶栏文字色以 `colors.json[].header.text` 为准，配置值原样写入 `--tsa-header-text`，不再按背景亮度归一化或派生；仅当方案未配置 `header.text` 时才由色阶派生。因此不同方案若配置相同的 `header.text`，显示结果一致。顶栏链接文字色以 `colors.json[].header.hrefText` 为准，缺省沿用 `header.text`，写入 `--tsa-header-href-text`。顶栏四个字段完整控制顶栏外观：常规背景取 `header.bg`，文字与链接分别取 `header.text` / `header.hrefText`；启用背景皮肤后顶栏底色取 `header.skinBg`（写入 `--tsa-header-skin`，缺省沿用 `header.bg`），并继续按右侧顶栏透明度滑块透出背景图，切换布局预设不会改写该底色。侧栏五个字段完整控制侧栏外观：常规背景取 `side.bg`，文字、菜单与链接分别取 `side.text` / `side.menuText` / `side.hrefText`；启用背景皮肤后侧栏底色取 `side.skinBg`（写入 `--tsa-side-skin`，缺省沿用 `side.bg`），并继续按左侧菜单透明度滑块透出背景图，切换布局预设不会改写该底色。
+LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算，并写入 `--tsa-logo-text`。
+主色统一取 `global.primary`（旧配置回退 `global.selected`），四区 `bg` 只表示各区域背景色、不参与主色取值；统一主色展开为 `--tsa-side-selected` / `--tsa-header-selected` / `--tsa-logo-selected` / `--tsa-tab-selected`，菜单激活色取侧栏主色。
 `layouts.json` 的预设按分组键提供作用区域，不再重复写 `target`；每项写全与 `colors.json` 区域一致的 `bg` / `text` / `skinBg` 三个字段。主色预设的 `bg` 使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token，`text` 与 `skinBg` 分别使用 `tsa-{area}-text` / `tsa-{area}-skinBg` 引用当前配色方案对应区域的文字色与皮肤态背景，旧值 `primary` 仍兼容。亮色与暗色预设的背景分别取 `light.css` 的 `--global-color-white`（`#FAFAFA`）与 `--global-color-bg-1`（`#17171A`），文字色与皮肤态背景仍沿用 `tsa-*` token；`side` 预设另写 `menuText: tsa-side-menu-text` 与 `hrefText: tsa-side-href-text`，分别沿用 `colors.json` 的 `side.menuText` 与 `side.hrefText`（旧值 `tsa-menu-text` / `tsa-href-text` 仍兼容）；`header` 预设另写 `hrefText: tsa-header-href-text`，沿用 `colors.json` 的 `header.hrefText`；`tabs` 预设另写 `checked: tsa-tabs-checked`，沿用 `colors.json` 的 `tabs.checked`。
-标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`），分别写入 `--scheme-tab`、`--scheme-tab-text` 与 `--scheme-tab-active-text`；“主色标签栏”预设同样取底色、文字色与选中标签文字色（`tsa-tabs-checked`），保证与配色方案配置一致。该预设色块使用独立的 `--scheme-tab-source` / `--scheme-tab-source-text`，点击“亮色标签栏”或“暗色标签栏”时不会跟着改变。未显式选择标签栏预设时，暗黑模式默认“暗色标签栏”，浅色模式默认“主色标签栏”，切换主题模式会同步面板选中态。
+标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`），分别写入 `--tsa-tab`、`--tsa-tab-text` 与 `--tsa-tab-active-text`；“主色标签栏”预设同样取底色、文字色与选中标签文字色（`tsa-tabs-checked`），保证与配色方案配置一致。该预设色块使用独立的 `--tsa-tab-source` / `--tsa-tab-source-text`，点击“亮色标签栏”或“暗色标签栏”时不会跟着改变。未显式选择标签栏预设时，暗黑模式默认“暗色标签栏”，浅色模式默认“主色标签栏”，切换主题模式会同步面板选中态。
 
 ## 背景皮肤
 
@@ -92,7 +92,7 @@ LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算�
 - **框架主题**（`skin-body-opacity`）— 控制 `layui-body` 背景的不透明度
 - **内容组件**（`skin-iframe-opacity`）— 控制 iframe 背景的不透明度
 
-透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-alpha`、`--skin-tabs-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。`--skin-header-tab-alpha` 保留为旧版兼容变量，继续跟随右侧顶栏透明度。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--scheme-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
+透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-menu-alpha`、`--skin-header-alpha`、`--skin-tabs-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。`--skin-header-tab-alpha` 保留为旧版兼容变量，继续跟随右侧顶栏透明度。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--tsa-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
 
 选中皮肤时按配置中的五个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化五区，旧版四区对象缺少的 `tabs` 沿用 `header`。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
 
@@ -110,11 +110,11 @@ LOGO 文字色优先级：`colors.json[].logo.text` > 按背景色自动计算�
 
 **背景变量**（`full` / `reset` 同步）：
 
-- `--scheme-body-bg`、`--scheme-card-bg`、`--scheme-text`、`--scheme-border-muted`
+- `--tsa-body-bg`、`--tsa-card-bg`、`--tsa-text`、`--tsa-border-muted`
 
 **强调变量**（每次都同步）：
 
-- `--skin-alpha`（取 iframe 专用的 `--iframe-skin-alpha`）、`--scheme-side-border`、`--scheme-selected-text`
+- `--skin-alpha`（取 iframe 专用的 `--iframe-skin-alpha`）、`--tsa-side-border`、`--tsa-selected-text`
 - `--global-selected-color`、`--global-tab-color`、`--global-header-color`
 - `--global-color-1` ~ `--global-color-5`
 

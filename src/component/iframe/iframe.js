@@ -35,12 +35,7 @@
 	var darkIntent = false;
 
 	// 历史缓存可能仍带配色方案派生的底色/文字，iframe 不再消费这些变量
-	var legacySurfaceVars = [
-		'--scheme-body-bg',
-		'--scheme-card-bg',
-		'--scheme-text',
-		'--scheme-border-muted',
-	];
+	var legacySurfaceVars = ['--tsa-body-bg', '--tsa-card-bg', '--tsa-text', '--tsa-border-muted'];
 
 	// 主题变量统一写入独立 style 节点，避免 documentElement 上出现内联变量
 	var STYLE_ELEMENT_ID = 'mytsa-theme-vars';

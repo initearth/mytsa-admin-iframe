@@ -15,10 +15,10 @@
 	box-sizing: border-box;
 	height: var(--mytsa-tab-height, 42px);
 	border: none;
-	border: 1px solid var(--scheme-tab-border);
+	border: 1px solid var(--tsa-tab-border);
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-tab) calc(var(--skin-tabs-alpha, 1) * 100%),
+		var(--tsa-tab) calc(var(--skin-tabs-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -41,7 +41,7 @@
 
 .mytsa-tabs .layui-tabs-header {
 	height: 100%;
-	border-top: 1px solid var(--scheme-tab-border);
+	border-top: 1px solid var(--tsa-tab-border);
 }
 
 /* 顶栏式 hover 滑动色条 */
@@ -76,8 +76,8 @@
 	line-height: calc(var(--mytsa-tab-height, 42px) - 2px);
 	margin: 0 !important;
 	padding: 0 12px;
-	border-right: 1px solid var(--scheme-tab-border);
-	color: var(--scheme-tab-text);
+	border-right: 1px solid var(--tsa-tab-border);
+	color: var(--tsa-tab-text);
 	font-size: 13.5px;
 }
 
@@ -88,7 +88,7 @@
 
 .mytsa-tabs .layui-tabs-header .mytsa-tab-page-active {
 	display: inline-block;
-	background-color: var(--scheme-tab-border);
+	background-color: var(--tsa-tab-border);
 	border-radius: 30px;
 	height: 8px;
 	width: 8px;
@@ -96,7 +96,7 @@
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this .mytsa-tab-page-active {
-	background-color: var(--scheme-tab-active-text, var(--global-selected-color)) !important;
+	background-color: var(--tsa-tab-active-text, var(--global-selected-color)) !important;
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this {
@@ -105,12 +105,12 @@
 
 .mytsa-tabs .layui-tabs-header .layui-this,
 .mytsa-tabs .layui-tabs-header .layui-this .title {
-	color: var(--scheme-tab-active-text, var(--global-selected-color));
+	color: var(--tsa-tab-active-text, var(--global-selected-color));
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close {
 	font-size: 13px;
-	color: var(--scheme-tab-text);
+	color: var(--tsa-tab-text);
 	transition:
 		background-color 0.2s,
 		color 0.2s,
@@ -118,17 +118,17 @@
 }
 
 .mytsa-tabs .layui-tabs-header .layui-this .layui-tabs-close {
-	color: var(--scheme-tab-active-text, var(--global-selected-color));
+	color: var(--tsa-tab-active-text, var(--global-selected-color));
 }
 
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:hover,
 .mytsa-tabs .layui-tabs-header .layui-tabs-close:focus-visible {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-tab-active-text, var(--global-selected-color)) 12%,
+		var(--tsa-tab-active-text, var(--global-selected-color)) 12%,
 		transparent
 	);
-	color: var(--scheme-tab-active-text, var(--global-selected-color));
+	color: var(--tsa-tab-active-text, var(--global-selected-color));
 	transform: scale(1.1);
 }
 
@@ -138,29 +138,29 @@
 	height: var(--mytsa-tab-height, 42px);
 	line-height: var(--mytsa-tab-height, 42px);
 	width: 40px;
-	border: 1px solid var(--scheme-tab-border);
+	border: 1px solid var(--tsa-tab-border);
 	border-bottom: 0;
-	background-color: var(--scheme-tab);
+	background-color: var(--tsa-tab);
 	box-shadow: none;
-	color: var(--scheme-tab-text);
+	color: var(--tsa-tab-text);
 	text-align: center;
 	z-index: 1;
 }
 
 .mytsa-tabs .layui-tabs-bar .layui-icon-prev {
 	left: 0;
-	border-right: 1px solid var(--scheme-tab-border);
+	border-right: 1px solid var(--tsa-tab-border);
 }
 
 .mytsa-tabs .layui-tabs-bar .layui-icon-next {
 	left: auto;
 	right: 0;
 	border-right: 0;
-	border-left: 1px solid var(--scheme-tab-border);
+	border-left: 1px solid var(--tsa-tab-border);
 }
 
 .mytsa-tabs .layui-tabs-bar .layui-icon.layui-disabled {
-	color: color-mix(in srgb, var(--scheme-tab-text) 40%, transparent);
+	color: color-mix(in srgb, var(--tsa-tab-text) 40%, transparent);
 }
 
 .mytsa-tabs-body {
@@ -181,11 +181,11 @@
 .layui-dropdown.mytsa-tab-tool-dropdown {
 	width: 120px;
 	padding: 0;
-	border: 1px solid var(--scheme-side-border);
+	border: 1px solid var(--tsa-side-border);
 	border-radius: var(--global-border-radius, 4px);
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -197,7 +197,7 @@
 
 .mytsa-tab-tool-dropdown .layui-menu-body-title,
 .mytsa-tab-tool-dropdown .layui-menu-body-title a {
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 }
 
 .mytsa-tab-tool-dropdown .layui-menu li:hover {
@@ -225,7 +225,7 @@
 	display: none;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-body-bg) calc(var(--skin-body-alpha, 1) * 100%),
+		var(--tsa-body-bg) calc(var(--skin-body-alpha, 1) * 100%),
 		transparent
 	);
 }

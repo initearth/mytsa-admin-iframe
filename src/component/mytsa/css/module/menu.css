@@ -3,7 +3,7 @@
 	border-radius: 0px;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -75,7 +75,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 	text-align: center;
 	height: 40px;
 	line-height: 40px;
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 	opacity: 0.65;
 }
 
@@ -163,7 +163,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 	overflow: hidden;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 	display: block;
@@ -199,7 +199,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 .dark-theme .layui-nav-tree {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -207,7 +207,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 .light-theme {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -217,25 +217,25 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 .light-theme .mytsa-nav-tree .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
 
 .light-theme .mytsa-nav-tree a,
 .light-theme .mytsa-nav-tree .layui-nav-more {
-	color: var(--scheme-text) !important;
-	border-top-color: var(--scheme-text);
+	color: var(--tsa-text) !important;
+	border-top-color: var(--tsa-text);
 }
 
 .light-theme .mytsa-nav-tree .layui-nav-itemed > a > .layui-nav-more {
-	border-top-color: var(--scheme-card-bg) !important;
-	border-bottom-color: var(--scheme-text) !important;
+	border-top-color: var(--tsa-card-bg) !important;
+	border-bottom-color: var(--tsa-text) !important;
 }
 
 .light-theme .mytsa-nav-tree .layui-this a,
 .light-theme .mytsa-nav-tree .layui-this {
-	color: var(--scheme-selected-text, #073b26) !important;
+	color: var(--tsa-selected-text, #073b26) !important;
 	background-color: color-mix(
 		in srgb,
 		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),

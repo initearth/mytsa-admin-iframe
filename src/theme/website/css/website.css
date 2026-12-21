@@ -1,11 +1,11 @@
 :root {
-	--site-body-bg: var(--scheme-body-bg, #f7f7f9);
-	--site-card-bg: var(--scheme-card-bg, #ffffff);
-	--site-text: var(--scheme-text, #1a1a1a);
+	--site-body-bg: var(--tsa-body-bg, #f7f7f9);
+	--site-card-bg: var(--tsa-card-bg, #ffffff);
+	--site-text: var(--tsa-text, #1a1a1a);
 	--site-muted: color-mix(in srgb, var(--site-text) 68%, var(--site-card-bg));
-	--site-border: var(--scheme-border-muted, rgba(0, 0, 0, 0.08));
+	--site-border: var(--tsa-border-muted, rgba(0, 0, 0, 0.08));
 	--site-primary: var(--global-selected-color, #24262f);
-	--site-primary-text: var(--scheme-selected-text, #ffffff);
+	--site-primary-text: var(--tsa-selected-text, #ffffff);
 	--site-bg-glow: color-mix(in srgb, var(--site-primary) 22%, transparent);
 	--site-bg-glow-soft: color-mix(in srgb, var(--site-primary) 14%, transparent);
 	--site-bg-wave: color-mix(in srgb, var(--site-primary) 45%, var(--site-body-bg));

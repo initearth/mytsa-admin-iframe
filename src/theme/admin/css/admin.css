@@ -40,7 +40,7 @@ body::before {
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-child {
-	border: 1px solid var(--scheme-side-border);
+	border: 1px solid var(--tsa-side-border);
 	border-radius: var(--global-border-radius, 4px);
 	width: auto;
 	padding: 0;
@@ -51,7 +51,7 @@ body::before {
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -61,7 +61,7 @@ body::before {
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a {
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child dd > a:hover,
@@ -71,7 +71,7 @@ body::before {
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-item.user > .layui-nav-child hr {
-	border-bottom-color: var(--scheme-side-border);
+	border-bottom-color: var(--tsa-side-border);
 }
 
 .mytsa-admin .layui-header {
@@ -81,7 +81,7 @@ body::before {
 	width: calc(100% - 230px);
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-header) calc(var(--skin-header-alpha, 1) * 100%),
+		var(--tsa-header) calc(var(--skin-header-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -90,7 +90,7 @@ body::before {
 html.skin-active .mytsa-admin .layui-header {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-header-skin, var(--scheme-header)) calc(var(--skin-header-alpha, 1) * 100%),
+		var(--tsa-header-skin, var(--tsa-header)) calc(var(--skin-header-alpha, 1) * 100%),
 		transparent
 	);
 }
@@ -98,12 +98,12 @@ html.skin-active .mytsa-admin .layui-header {
 .mytsa-admin .layui-logo {
 	height: 60px;
 	line-height: 60px;
-	border-bottom: 1px solid var(--scheme-border-muted);
+	border-bottom: 1px solid var(--tsa-border-muted);
 	box-sizing: border-box;
 	position: relative;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-logo) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-logo) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 	width: 230px;
@@ -117,7 +117,7 @@ html.skin-active .mytsa-admin .layui-header {
 .mytsa-admin .layui-logo .title {
 	font-size: 21px;
 	font-weight: 550;
-	color: var(--scheme-logo-text, var(--scheme-side-text));
+	color: var(--tsa-logo-text, var(--tsa-side-text));
 
 	margin-left: 5px;
 }
@@ -134,7 +134,7 @@ html.skin-active .mytsa-admin .layui-header {
 	z-index: 9999;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -154,7 +154,7 @@ html.skin-active .mytsa-admin .layui-header {
 	height: calc(100% - 60px) !important;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
 	width: 230px;
@@ -165,7 +165,7 @@ html.skin-active .mytsa-admin .layui-side,
 html.skin-active .mytsa-admin .layui-side-scroll {
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-side-skin, var(--scheme-side)) calc(var(--skin-menu-alpha, 1) * 100%),
+		var(--tsa-side-skin, var(--tsa-side)) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	) !important;
 }
@@ -182,7 +182,7 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	border-top: 1px solid var(--scheme-side-border);
+	border-top: 1px solid var(--tsa-side-border);
 }
 
 .mytsa-admin .layui-side-scroll .mytsa-side-links li {
@@ -198,20 +198,20 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 	margin: 7px 8px;
 	border-radius: 6px;
 	font-size: 13px;
-	color: var(--scheme-href-text, var(--scheme-side-text));
+	color: var(--tsa-href-text, var(--tsa-side-text));
 }
 
 .mytsa-admin .layui-side-scroll .mytsa-side-links a:hover {
-	background-color: var(--scheme-hover-fill);
+	background-color: var(--tsa-hover-fill);
 	color: var(--global-selected-color);
 }
 
 .mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a {
-	color: var(--scheme-menu-text, var(--scheme-side-text)) !important;
+	color: var(--tsa-menu-text, var(--tsa-side-text)) !important;
 }
 
 .mytsa-admin .layui-header .layui-nav .layui-nav-item > a {
-	color: var(--scheme-header-href-text, var(--scheme-header-text)) !important;
+	color: var(--tsa-header-href-text, var(--tsa-header-text)) !important;
 	font-size: 15px;
 }
 
@@ -284,7 +284,7 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 	height: 32px;
 	margin: 0;
 	padding: 0;
-	color: var(--scheme-text-muted) !important;
+	color: var(--tsa-text-muted) !important;
 }
 
 .mytsa-admin .layui-header .theme-mode-nav > a.theme-mode-toggle:hover {
@@ -364,7 +364,7 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 .mytsa-admin .layui-header .layui-nav-item.user .user-group {
 	font-size: 10px;
 	line-height: 12px;
-	color: color-mix(in srgb, var(--scheme-header-text) 85%, transparent);
+	color: color-mix(in srgb, var(--tsa-header-text) 85%, transparent);
 }
 
 .mytsa-admin .layui-body {
@@ -372,7 +372,7 @@ html.skin-active .mytsa-admin .layui-side-scroll {
 	padding-bottom: 0px;
 	background-color: color-mix(
 		in srgb,
-		var(--scheme-body-bg) calc(var(--skin-body-alpha, 1) * 100%),
+		var(--tsa-body-bg) calc(var(--skin-body-alpha, 1) * 100%),
 		transparent
 	);
 	top: var(--mytsa-body-top);
@@ -489,7 +489,7 @@ html.skin-active #tsa_app_body.layui-body {
 }
 
 .mytsa-collapsed-pe a {
-	color: var(--scheme-selected-text, #073b26) !important;
+	color: var(--tsa-selected-text, #073b26) !important;
 }
 
 /** 新增兼容 */
@@ -603,18 +603,18 @@ html.skin-active #tsa_app_body.layui-body {
 	--panel-surface-bg: #ffffff;
 	--panel-surface-fg: #1a1a1a;
 	--panel-surface-border: rgba(0, 0, 0, 0.08);
-	--scheme-side-text: var(--panel-surface-fg);
-	--scheme-side-border: var(--panel-surface-border);
+	--tsa-side-text: var(--panel-surface-fg);
+	--tsa-side-border: var(--panel-surface-border);
 	background-color: var(--panel-surface-bg);
 	box-shadow: -2px 0 6px rgba(0, 21, 41, 0.2);
 }
 
 .layui-layer.layer-anim-right .layui-layer-content {
 	background-color: transparent;
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 	padding-bottom: 18px;
 	scrollbar-width: thin;
-	scrollbar-color: var(--scheme-side-border) transparent;
+	scrollbar-color: var(--tsa-side-border) transparent;
 }
 
 .layui-layer.layer-anim-right .layui-layer-content::-webkit-scrollbar {
@@ -627,11 +627,11 @@ html.skin-active #tsa_app_body.layui-body {
 
 .layui-layer.layer-anim-right .layui-layer-content::-webkit-scrollbar-thumb {
 	border-radius: 3px;
-	background-color: var(--scheme-side-border);
+	background-color: var(--tsa-side-border);
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .color-title {
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 }
 
 /** 主题面板 */
@@ -691,14 +691,14 @@ html.skin-active #tsa_app_body.layui-body {
 
 /** 侧栏与顶栏布局预设（复用配色方案的三列网格与选中边框） */
 .layout-preset-list {
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 	font-size: 12px;
 	line-height: 38px;
 	text-align: center;
 }
 
 .layout-preset-list li {
-	box-shadow: inset 0 0 0 1px var(--scheme-side-border);
+	box-shadow: inset 0 0 0 1px var(--tsa-side-border);
 }
 
 .layout-preset-list li.layout-preset-light {
@@ -717,23 +717,23 @@ html.skin-active #tsa_app_body.layui-body {
 }
 
 .layout-preset-list li[data-layout-target='side'].layout-preset-primary {
-	background-color: var(--scheme-side-source);
-	color: var(--scheme-side-source-text);
+	background-color: var(--tsa-side-source);
+	color: var(--tsa-side-source-text);
 }
 
 .layout-preset-list li[data-layout-target='header'].layout-preset-primary {
-	background-color: var(--scheme-header-source);
-	color: var(--scheme-header-source-text);
+	background-color: var(--tsa-header-source);
+	color: var(--tsa-header-source-text);
 }
 
 .layout-preset-list li[data-layout-target='logo'].layout-preset-primary {
-	background-color: var(--scheme-logo-source);
-	color: var(--scheme-logo-source-text);
+	background-color: var(--tsa-logo-source);
+	color: var(--tsa-logo-source-text);
 }
 
 .layout-preset-list li[data-layout-target='tabs'].layout-preset-primary {
-	background-color: var(--scheme-tab-source);
-	color: var(--scheme-tab-source-text);
+	background-color: var(--tsa-tab-source);
+	color: var(--tsa-tab-source-text);
 }
 
 /** 背景皮肤设置（独立于主题模式与配色方案） */
@@ -753,14 +753,14 @@ html.skin-active #tsa_app_body.layui-body {
 .skin-content .skin-list li {
 	position: relative;
 	height: 46px;
-	border: 1px solid var(--scheme-side-border);
+	border: 1px solid var(--tsa-side-border);
 	border-radius: 4px;
 	overflow: hidden;
 	cursor: pointer;
 	font-size: 12px;
 	line-height: 46px;
 	text-align: center;
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 	background-color: rgba(255, 255, 255, 0.06);
 }
 
@@ -781,7 +781,7 @@ html.skin-active #tsa_app_body.layui-body {
 	align-items: center;
 	gap: 8px;
 	margin-top: 10px;
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 }
 
 .skin-content .skin-opacity.is-disabled {
@@ -810,7 +810,7 @@ html.skin-active #tsa_app_body.layui-body {
 	justify-content: space-between;
 	height: 44px;
 	margin-top: 6px;
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 	font-size: 12px;
 }
 
@@ -823,15 +823,15 @@ html.skin-active #tsa_app_body.layui-body {
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-mask-color .layui-colorpicker {
-	border-color: var(--scheme-side-border);
+	border-color: var(--tsa-side-border);
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-mask-color .layui-colorpicker:hover {
-	border-color: var(--scheme-side-text);
+	border-color: var(--tsa-side-text);
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-mask-color .layui-colorpicker-trigger-span {
-	border-color: var(--scheme-side-border);
+	border-color: var(--tsa-side-border);
 }
 
 .palette-content ul {
@@ -856,7 +856,7 @@ html.skin-active #tsa_app_body.layui-body {
 	width: 100%;
 	height: 100%;
 	border-radius: 3px;
-	box-shadow: inset 0 0 0 1px var(--scheme-side-border);
+	box-shadow: inset 0 0 0 1px var(--tsa-side-border);
 	font-size: 12px;
 	line-height: 1;
 	white-space: nowrap;
@@ -869,7 +869,7 @@ html.skin-active #tsa_app_body.layui-body {
 	align-items: center;
 	justify-content: space-between;
 	padding: 8px 20px 4px;
-	color: var(--scheme-side-text);
+	color: var(--tsa-side-text);
 	font-size: 13px;
 }
 
@@ -882,15 +882,15 @@ html.skin-active #tsa_app_body.layui-body {
 	width: 38px;
 	height: 38px;
 	padding: 5px;
-	border: 1px solid var(--scheme-side-border);
+	border: 1px solid var(--tsa-side-border);
 	border-radius: 4px;
-	background-color: var(--scheme-subtle-fill);
-	color: var(--scheme-side-text);
+	background-color: var(--tsa-subtle-fill);
+	color: var(--tsa-side-text);
 	line-height: 26px;
 }
 
 .theme-reset .reset-theme:hover {
-	background-color: var(--scheme-hover-fill);
+	background-color: var(--tsa-hover-fill);
 }
 
 .theme-reset .reset-theme .layui-icon-refresh-1 {
@@ -918,7 +918,7 @@ html.skin-active #tsa_app_body.layui-body {
 
 .mytsaone-color + .mytsaone-color {
 	margin-top: 4px;
-	border-top: 1px solid var(--scheme-side-border);
+	border-top: 1px solid var(--tsa-side-border);
 }
 
 .mytsaone-color .color-title {
@@ -996,7 +996,7 @@ html.skin-active #tsa_app_body.layui-body {
 	position: fixed;
 	width: 100%;
 	height: 100%;
-	background-color: var(--scheme-body-bg);
+	background-color: var(--tsa-body-bg);
 	z-index: 9999999;
 }
 
@@ -1007,7 +1007,7 @@ html.skin-active #tsa_app_body.layui-body {
 	margin-top: 20%;
 	position: relative;
 	z-index: 999999;
-	background-color: var(--scheme-body-bg);
+	background-color: var(--tsa-body-bg);
 }
 
 .loader:before {
@@ -1015,7 +1015,7 @@ html.skin-active #tsa_app_body.layui-body {
 	width: 50px;
 	height: 7px;
 	border-radius: 50%;
-	background: var(--scheme-text);
+	background: var(--tsa-text);
 	opacity: 0.1;
 	position: absolute;
 	top: 59px;
