@@ -2392,6 +2392,15 @@ try {
 		'右侧面板标题、关闭图标、取色或关闭事件缺失'
 	);
 	ok(
+		'面板关闭按钮 hover 使用主色淡底与放大反馈',
+		/\.theme-panel-close\{[^}]*transform (?:0)?\.2s/.test(mytsaBundle.text) &&
+			/\.theme-panel-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--global-selected-color\) 12%/.test(
+				mytsaBundle.text
+			) &&
+			/\.theme-panel-close:hover[^{]*\{[^}]*transform:scale\(1\.1\)/.test(mytsaBundle.text),
+		'面板关闭按钮 hover 背景、图标色或放大反馈缺失'
+	);
+	ok(
 		'侧栏顶栏与标签栏预设合并显示白/黑/主色块且默认跟随配色方案或明暗模式',
 		/var LAYOUT_SIDE_KEY = 'theme-layout-side'/.test(themeSource) &&
 			/var LAYOUT_HEADER_KEY = 'theme-layout-header'/.test(themeSource) &&

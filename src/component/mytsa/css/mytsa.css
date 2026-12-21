@@ -123,12 +123,17 @@
 	line-height: 32px;
 	text-align: center;
 	cursor: pointer;
+	transition:
+		background-color 0.2s,
+		color 0.2s,
+		transform 0.2s;
 }
 
 .layui-layer.layer-anim-right .theme-panel-close:hover,
 .layui-layer.layer-anim-right .theme-panel-close:focus-visible {
-	background-color: var(--tsa-hover-fill);
+	background-color: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
 	color: var(--global-selected-color);
+	transform: scale(1.1);
 }
 
 /** 右侧主题面板：分组卡片化，拉开标题与内容的层级 */
