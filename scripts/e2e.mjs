@@ -1127,8 +1127,8 @@ try {
 		'标签栏无工具栏入口，仅保留右键菜单',
 		tabPageModule.status === 200 &&
 			!/mytsa-tabs-control/.test(tabPageModule.text) &&
-			!/layadmin-tabs-select/.test(tabPageModule.text) &&
-			!/layadmin-event/.test(tabPageModule.text),
+			!/mytsa-tabs-select/.test(tabPageModule.text) &&
+			!/mytsa-event/.test(tabPageModule.text),
 		'标签栏仍保留工具栏入口'
 	);
 	const tabPageSource = await readFile(
@@ -1369,7 +1369,7 @@ try {
 	);
 	ok(
 		'页面标签容器位于主体内容上方并跟随侧栏伸缩',
-		/class="layui-header"[\s\S]*class="layui-side[\s\S]*id="tsa_app_tabs"[^>]*class="layadmin-pagetabs[\s\S]*?id="content"[^>]*class="mytsa-tabs layui-tabs"[^>]*lay-options="\{closable: true, headerMode:'scroll'\}"[\s\S]*?id="content-header"[^>]*class="layui-tabs-header[\s\S]*?id="tsa_app_body"[^>]*class="layui-body[\s\S]*?layadmin-body-shade/.test(
+		/class="layui-header"[\s\S]*class="layui-side[\s\S]*id="tsa_app_tabs"[^>]*class="mytsa-pagetabs[\s\S]*?id="content"[^>]*class="mytsa-tabs layui-tabs"[^>]*lay-options="\{closable: true, headerMode:'scroll'\}"[\s\S]*?id="content-header"[^>]*class="layui-tabs-header[\s\S]*?id="tsa_app_body"[^>]*class="layui-body[\s\S]*?mytsa-body-shade/.test(
 			index.text
 		) &&
 			/--mytsa-body-left:230px/.test(adminBundle.text) &&
