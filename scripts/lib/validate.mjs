@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { walk, exists, shownPath } from './fs-utils.mjs';
+import { contrastOn, isColorValue } from './color.mjs';
 
 export { walk, exists, shownPath };
 
@@ -117,6 +118,8 @@ export function expandColor(color) {
 		tabSelected: primary,
 		primary,
 		selected: primary,
+		// 指示色角色：与品牌表面色分离，缺省沿用主色
+		indicator: color.indicator || primary,
 		paletteBg: global.bg || primary,
 		paletteText: global.text || '#FFFFFF',
 		logo: logo.bg || legacyLogo,
@@ -232,6 +235,15 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 		}
 		if (typeof color.accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(color.accent)) {
 			errors.push(`${colorsPath} 的 colors[${index}] 的 accent 应为六位十六进制颜色`);
+		}
+		if (typeof rawColor.side !== 'string') {
+			// 指示色必须显式声明，避免白色方案把主色继续当指示色导致不可见
+			if (
+				typeof rawColor.indicator !== 'string' ||
+				!/^#[0-9a-f]{6}$/i.test(rawColor.indicator)
+			) {
+				errors.push(`${colorsPath} 的 colors[${index}] 的 indicator 应为六位十六进制颜色`);
+			}
 		}
 		for (const field of TSA_SHADE_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
@@ -375,5 +387,207 @@ export function validateRuntimeConfig(config, configPath, errors) {
 		typeof config.other.keepLoad !== 'number'
 	) {
 		errors.push(`${configPath} 的 other.keepLoad 应为数字`);
+	}
+}
+
+// 布局预设的四个作用区域
+export const LAYOUT_TARGETS = ['side', 'header', 'tabs', 'logo'];
+// 布局预设的合法取值
+export const LAYOUT_PRESET_VALUES = ['light', 'dark', 'primary'];
+// 各区域在布局预设中需要的字段，与 colors.json 的区域分组保持一致
+export const LAYOUT_TEXT_FIELDS = {
+	side: ['text', 'menuText', 'hrefText'],
+	header: ['text', 'hrefText'],
+	tabs: ['text', 'checked'],
+	logo: ['text'],
+};
+// 布局预设允许引用的语义 token：bg 与 text 共用同一份白名单
+export const LAYOUT_TOKENS = new Set([
+	'tsa',
+	'primary',
+	'tsa-side',
+	'tsa-header',
+	'tsa-tabs',
+	'tsa-tab',
+	'tsa-logo',
+	'tsa-side-text',
+	'tsa-side-menu-text',
+	'tsa-side-href-text',
+	'tsa-menu-text',
+	'tsa-href-text',
+	'tsa-side-light-text',
+	'tsa-side-light-menu-text',
+	'tsa-side-light-href-text',
+	'tsa-side-dark-text',
+	'tsa-side-dark-menu-text',
+	'tsa-side-dark-href-text',
+	'tsa-header-text',
+	'tsa-header-href-text',
+	'tsa-header-light-text',
+	'tsa-header-light-href-text',
+	'tsa-header-dark-text',
+	'tsa-header-dark-href-text',
+	'tsa-tabs-text',
+	'tsa-tabs-checked',
+	'tsa-tabs-light-text',
+	'tsa-tabs-light-checked',
+	'tsa-tabs-dark-text',
+	'tsa-tabs-dark-checked',
+	'tsa-logo-text',
+	'tsa-logo-light-text',
+	'tsa-logo-dark-text',
+]);
+// 中性亮色/暗色表面：与 light.css 的 --global-color-white / --global-color-bg-1 保持一致
+export const NEUTRAL_LIGHT = '#FAFAFA';
+export const NEUTRAL_DARK = '#17171A';
+// 非正文文字（标签、菜单项）的最低可辨识度，用于亮/暗文字组的阻断校验
+export const MIN_VARIANT_TEXT_CONTRAST = 3;
+// 指示色（导航条、选中态等 UI 图形）的最低可辨识度
+export const MIN_INDICATOR_CONTRAST = 3;
+// 主色与浅色布局底的对比度低于该值时视为“近白”，此时指示色必须另行提供
+export const NEAR_WHITE_RATIO = 1.5;
+
+function isLayoutToken(value) {
+	return typeof value === 'string' && (LAYOUT_TOKENS.has(value) || isColorValue(value));
+}
+
+/**
+ * 校验 layouts.json：分组结构、字段完整、token 合法、与 colors.json 四区字段对齐
+ */
+export function validateLayouts(layouts, layoutsPath, errors, colors) {
+	if (!layouts || typeof layouts !== 'object' || Array.isArray(layouts)) {
+		errors.push(`${layoutsPath} 必须是按区域分组的对象`);
+		return;
+	}
+	for (const target of LAYOUT_TARGETS) {
+		const presets = layouts[target];
+		if (!Array.isArray(presets) || !presets.length) {
+			errors.push(`${layoutsPath} 缺少 ${target} 分组`);
+			continue;
+		}
+		const seenValues = new Set();
+		for (const [index, preset] of presets.entries()) {
+			const label = `${layoutsPath} 的 ${target}[${index}]`;
+			if (!preset || typeof preset !== 'object') {
+				errors.push(`${label} 不是对象`);
+				continue;
+			}
+			if (!LAYOUT_PRESET_VALUES.includes(preset.value)) {
+				errors.push(`${label} 的 value 只能是 light/dark/primary`);
+			}
+			if (seenValues.has(preset.value)) {
+				errors.push(`${label} 的 value 重复：${preset.value}`);
+			}
+			seenValues.add(preset.value);
+			if (typeof preset.label !== 'string' || !preset.label.trim()) {
+				errors.push(`${label} 缺少 label`);
+			}
+			if ('target' in preset) {
+				errors.push(`${label} 不应重复写 target，作用区域由分组键提供`);
+			}
+			if ('skinBg' in preset) {
+				errors.push(`${label} 不应再包含 skinBg`);
+			}
+			if (!isLayoutToken(preset.bg)) {
+				errors.push(`${label} 的 bg 必须是合法颜色或受支持的语义 token`);
+			}
+			for (const field of LAYOUT_TEXT_FIELDS[target]) {
+				const value = preset[field];
+				if (typeof value !== 'string' || !value.trim()) {
+					errors.push(`${label} 缺少 ${field}`);
+					continue;
+				}
+				if (!isLayoutToken(value)) {
+					errors.push(`${label} 的 ${field} 必须是合法颜色或受支持的语义 token`);
+				}
+			}
+		}
+	}
+
+	// 预设字段与配色方案的四区字段必须一一对应，避免运行时取不到色
+	if (!Array.isArray(colors) || !colors.length) {
+		return;
+	}
+	const sample = colors[0] || {};
+	for (const target of LAYOUT_TARGETS) {
+		const colorFields = Object.keys(sample[target] || {}).filter(
+			(key) => !['light', 'dark', 'switch'].includes(key)
+		);
+		const presetFields = Object.keys((layouts[target] || [])[0] || {}).filter(
+			(key) => !['value', 'label'].includes(key)
+		);
+		if (!colorFields.length) {
+			errors.push(`${layoutsPath} 无法与配色方案对齐：colors.json 缺少 ${target} 分组`);
+			continue;
+		}
+		const missing = colorFields.filter((key) => !presetFields.includes(key));
+		const extra = presetFields.filter((key) => !colorFields.includes(key));
+		if (missing.length) {
+			errors.push(`${layoutsPath} 的 ${target} 预设缺少字段：${missing.join('、')}`);
+		}
+		if (extra.length) {
+			errors.push(`${layoutsPath} 的 ${target} 预设存在多余字段：${extra.join('、')}`);
+		}
+	}
+}
+
+/**
+ * 校验配色方案的亮/暗文字组必须与其中性底色形成足够对比
+ *
+ * 该规则阻断 CI：白字写白底、黑字写黑底属于配置错误而非设计选择。
+ * 主色预设的对比度因方案而异（饱和底色配白字是既有设计），
+ * 由 auditColorContrast 统一体检并由单测锁定已知结论。
+ */
+export function validateColorContrast(colors, colorsPath, errors) {
+	if (!Array.isArray(colors)) {
+		return;
+	}
+	for (const [index, rawColor] of colors.entries()) {
+		if (!rawColor || typeof rawColor !== 'object') {
+			continue;
+		}
+		const label = `${colorsPath} 的 colors[${index}]（${rawColor.label || rawColor.id}）`;
+		const primary = rawColor.primary || rawColor.selected;
+		const indicator = rawColor.indicator || primary;
+		if (!isColorValue(indicator)) {
+			errors.push(`${label} 的 indicator 不是合法颜色`);
+		} else if (
+			isColorValue(primary) &&
+			contrastOn(primary, NEUTRAL_LIGHT) < NEAR_WHITE_RATIO &&
+			contrastOn(indicator, NEUTRAL_LIGHT) < MIN_INDICATOR_CONTRAST
+		) {
+			// 近白主色（如知予白）不能继续兼任指示色，否则顶栏导航条、选中菜单等在浅色面上不可见
+			const ratio = contrastOn(indicator, NEUTRAL_LIGHT);
+			errors.push(
+				`${label} 的主色 ${primary} 在 ${NEUTRAL_LIGHT} 上几乎不可见，指示色 ${indicator} 对比度仅 ${ratio.toFixed(2)}:1，低于 ${MIN_INDICATOR_CONTRAST}:1`
+			);
+		}
+		for (const target of LAYOUT_TARGETS) {
+			const group = rawColor[target];
+			if (!group || typeof group !== 'object') {
+				continue;
+			}
+			for (const variant of ['light', 'dark']) {
+				const surface = variant === 'light' ? NEUTRAL_LIGHT : NEUTRAL_DARK;
+				const variantGroup = group[variant];
+				if (!variantGroup || typeof variantGroup !== 'object') {
+					errors.push(`${label} 的 ${target}.${variant} 缺少文字色配置`);
+					continue;
+				}
+				for (const field of LAYOUT_TEXT_FIELDS[target]) {
+					const text = variantGroup[field];
+					if (!isColorValue(text)) {
+						errors.push(`${label} 的 ${target}.${variant}.${field} 不是合法颜色`);
+						continue;
+					}
+					const ratio = contrastOn(text, surface);
+					if (ratio < MIN_VARIANT_TEXT_CONTRAST) {
+						errors.push(
+							`${label} 的 ${target}.${variant}.${field} 在 ${surface} 上对比度仅 ${ratio.toFixed(2)}:1，低于 ${MIN_VARIANT_TEXT_CONTRAST}:1`
+						);
+					}
+				}
+			}
+		}
 	}
 }

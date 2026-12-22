@@ -8,6 +8,7 @@
 			"id": "0",
 			"label": "知予白",
 			"primary": "#FAFAFA",
+			"indicator": "#050505",
 			"accent": "#050505",
 			"first": "#FAFAFA",
 			"second": "#F6F6F6",
@@ -30,7 +31,7 @@
 				"hrefText": "rgba(26, 26, 26, 0.8)",
 				"switch": {
 					"fg": "rgba(26, 26, 26, 0.8)",
-					"border": "rgba(26, 26, 26, 0.45)",
+					"border": "rgba(26, 26, 26, 0.5)",
 					"thumb": "#24262F",
 					"onBg": "rgba(36, 38, 47, 0.18)"
 				},

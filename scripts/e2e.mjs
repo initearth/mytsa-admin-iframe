@@ -3,6 +3,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandColor, resolveThemeSource, SKIN_OPACITY_KEYS } from './lib/validate.mjs';
+import { runThemeModule } from './lib/theme-runtime.mjs';
+import { computedStyle, parseStylesheet, resolveRootVariables } from './lib/css-style.mjs';
+import { contrastOn, parseColor, relativeLuminance } from './lib/color.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -423,7 +426,9 @@ try {
 	ok(
 		'login.css 跟随后台主题方案',
 		loginCss.status === 200 &&
-			/--login-primary:var\(--global-selected-color/.test(loginCss.text) &&
+			/--login-primary:var\(--tsa-indicator,\s*var\(--global-selected-color/.test(
+				loginCss.text
+			) &&
 			/--login-body-bg:var\(--tsa-body-bg/.test(loginCss.text) &&
 			/--login-panel-bg:var\(--tsa-tab/.test(loginCss.text) &&
 			/--login-muted:color-mix\(\s*in srgb,\s*var\(--tsa-text/.test(loginCss.text)
@@ -1013,6 +1018,95 @@ try {
 	);
 	const mytsaBundle = await request(base, '/component/mytsa/css/mytsa.bundle.css');
 	ok('mytsa 合并样式可访问', mytsaBundle.status === 200, `HTTP ${mytsaBundle.status}`);
+	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
+	const themeModule = await request(base, '/component/mytsa/module/theme.js');
+	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
+
+	// 主题行为断言的底座：解析产物样式，并真实执行主题模块取得引擎写出的 CSS 变量。
+	// 这样断言的是"页面最终呈现什么"，而不是"源码里写了哪一行"。
+	const adminRules = parseStylesheet(adminBundle.text);
+	const mytsaRules = parseStylesheet(mytsaBundle.text);
+	const rootVars = resolveRootVariables(adminRules);
+
+	async function runTheme({ scheme, presets = {}, mode = 'light', extra = {} } = {}) {
+		const scope = `mytsa:${configData?.site?.scope || ''}:`;
+		const storage = {};
+		if (scheme !== undefined && scheme !== null) {
+			storage[`${scope}theme-color`] = String(scheme);
+		}
+		if (mode) {
+			storage[`${scope}theme-mode`] = mode;
+		}
+		for (const [target, value] of Object.entries(presets)) {
+			storage[`${scope}theme-layout-${target}`] = value;
+		}
+		Object.assign(storage, extra);
+		const result = await runThemeModule({
+			themeSource: themeModule.text,
+			themeColorSource: themeColorModule.text,
+			config: configData,
+			data: {
+				'api/colors.json': rawThemeData,
+				'api/layouts.json': layoutData,
+				'api/skins.json': skinData,
+				'api/colors.fallback.json': fallbackData,
+			},
+			storage,
+		});
+		return {
+			vars: { ...rootVars, ...result.vars },
+			raw: result.vars,
+			fire: result.fire,
+			storage: result.storage,
+		};
+	}
+
+	function styleOf(rules, selector, property, vars) {
+		return computedStyle(rules, selector, property, vars);
+	}
+
+	function sameColor(left, right) {
+		const first = parseColor(left);
+		const second = parseColor(right);
+		return Boolean(first && second) && first.rgb.join() === second.rgb.join();
+	}
+
+	const themeScope = `mytsa:${configData?.site?.scope || ''}:`;
+
+	// 预置若干主题状态，行为断言直接取用，避免重复搭建环境
+	const themes = {
+		default: await runTheme(),
+		white: await runTheme({ scheme: '0' }),
+		black: await runTheme({ scheme: '1' }),
+		amber: await runTheme({ scheme: '7' }),
+		lightPreset: await runTheme({
+			presets: { side: 'light', header: 'light', logo: 'light', tabs: 'light' },
+		}),
+		brandLight: await runTheme({
+			scheme: '3',
+			presets: { side: 'light', header: 'light', logo: 'light', tabs: 'light' },
+		}),
+		darkPreset: await runTheme({
+			presets: { side: 'dark', header: 'dark', logo: 'dark', tabs: 'dark' },
+		}),
+		darkMode: await runTheme({ mode: 'dark' }),
+	};
+	const defaultScheme = rawThemeData.find((color) => String(color.id) === '0');
+	const whiteScheme = rawThemeData.find((color) => String(color.id) === '0');
+	const blackScheme = rawThemeData.find((color) => String(color.id) === '1');
+	ok(
+		'登录页主按钮取指示色作底、文字按表面对比度解析',
+		/\.login-submit\{[^}]*color:var\(--tsa-selected-text/.test(loginCss.text) &&
+			contrastOn(
+				themes.white.vars['--tsa-selected-text'],
+				themes.white.vars['--tsa-indicator']
+			) >= 4.5 &&
+			contrastOn(
+				themes.amber.vars['--tsa-selected-text'],
+				themes.amber.vars['--tsa-indicator']
+			) >= 4.5,
+		'登录页主按钮仍写死白色文字，近白主色下会出现白底白字'
+	);
 	const tabPageModule = await request(base, '/component/mytsa/module/tabPage.js');
 	ok(
 		'标签页右键菜单包含关闭当前/其他/全部',
@@ -1049,27 +1143,71 @@ try {
 		'tabPage 仍在用旧 element.tab API 或残留临时容器'
 	);
 	ok(
+		'指示色与品牌表面色分离，白色方案补齐兜底',
+		themes.white.vars['--tsa-indicator'] === whiteScheme.indicator &&
+			themes.white.vars['--tsa-indicator'] !== themes.white.vars['--global-selected-color'] &&
+			themes.white.vars['--tsa-surface'] === whiteScheme.primary &&
+			contrastOn(themes.white.vars['--tsa-indicator'], '#FAFAFA') >= 3,
+		'白色方案的指示色仍与主色相同，顶栏导航条与选中菜单会不可见'
+	);
+	ok(
+		'导航条与侧栏色条跟随指示色',
+		styleOf(
+			adminRules,
+			'.mytsa-admin .layui-header .layui-nav .layui-nav-bar',
+			'background-color',
+			themes.white.vars
+		) === themes.white.vars['--tsa-indicator-header'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-nav-tree .layui-nav-bar',
+				'background-color',
+				themes.white.vars
+			) === themes.white.vars['--tsa-indicator-side'],
+		'顶栏导航条或侧栏色条未使用指示色'
+	);
+	ok(
+		'暗色布局预设的文字取方案 dark 文字色而不是主色',
+		themes.darkPreset.vars['--tsa-side-text'] === blackScheme.side.dark.text &&
+			themes.darkPreset.vars['--tsa-side-menu-text'] === blackScheme.side.dark.menuText &&
+			themes.darkPreset.vars['--tsa-header-text'] === blackScheme.header.dark.text &&
+			themes.darkPreset.vars['--tsa-tab-text'] === blackScheme.tabs.dark.text &&
+			themes.darkPreset.vars['--tsa-tab-checked'] === blackScheme.tabs.dark.checked &&
+			themes.darkPreset.vars['--tsa-side-text'] !== blackScheme.primary,
+		'暗色预设的文字仍被主色覆盖，深色底上不可见'
+	);
+	ok(
+		'暗色布局预设的指示色回落到该表面的文字色',
+		themes.darkPreset.vars['--tsa-indicator-side'] === blackScheme.side.dark.text &&
+			themes.darkPreset.vars['--tsa-indicator-header'] === blackScheme.header.dark.text,
+		'深色表面上的指示色没有回落到表面文字色'
+	);
+	ok(
 		'标签栏样式与配色方案独立联动',
-		/\.mytsa-tabs>\.layui-tabs-scroll[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--tsa-tab\)/.test(
-			mytsaBundle.text
-		) &&
-			/\.mytsa-tabs \.layui-tabs-header li\{[^}]*color:var\(--tsa-tab-text\)/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this\{[^}]*background-color:transparent/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this,\.mytsa-tabs \.layui-tabs-header \.layui-this \.title\{color:var\(--tsa-tab-checked/.test(
-				mytsaBundle.text
-			) &&
-			/--tsa-tab-border/.test(mytsaBundle.text),
-		'标签栏样式或选中态主色缺失'
+		styleOf(mytsaRules, '.mytsa-tabs .layui-tabs-header li', 'color', themes.default.vars) ===
+			themes.default.vars['--tsa-tab-text'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tabs .layui-tabs-header .layui-this .title',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-tab-checked'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tabs .layui-tabs-header .layui-this',
+				'background-color',
+				themes.default.vars
+			) === 'transparent',
+		'标签栏文字或选中态未跟随配色方案'
 	);
 	ok(
 		'标签栏 hover 使用顶栏式上方滑动色条',
-		/\.mytsa-tabs \.mytsa-tab-hover-bar\{[^}]*position:absolute[^}]*height:2px[^}]*background-color:var\(--global-selected-color\)[^}]*transition:left \.2s,width \.2s,opacity \.2s/.test(
-			mytsaBundle.text
-		) &&
+		styleOf(
+			mytsaRules,
+			'.mytsa-tabs .mytsa-tab-hover-bar',
+			'background-color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-indicator-tabs'] &&
 			/mytsa-tab-hover-bar/.test(tabPageModule.text) &&
 			/mouseover\.mytsaTabBar/.test(tabPageSource) &&
 			/offsetLeft/.test(tabPageSource) &&
@@ -1080,71 +1218,109 @@ try {
 	);
 	ok(
 		'菜单 hover/选中按明暗分流且选中加粗',
-		/\.mytsa-nav-tree \.layui-nav-item a:hover\{background-color:var\(--tsa-menu-hover-bg\)\}/.test(
-			mytsaBundle.text
-		) &&
-			/\.mytsa-nav-tree \.layui-this[^{]*\{[^}]*background-color:var\(--tsa-menu-active-bg\)\}/.test(
-				mytsaBundle.text
-			) &&
-			/html:not\(\.dark\)[^{]*\{[^}]*color:var\(--tsa-menu-active-fg\)!important/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-nav-tree \.layui-this>a\{font-weight:600\}/.test(mytsaBundle.text) &&
-			/var\(--tsa-menu-hover-bg\)/.test(mytsaBundle.text) &&
-			/var\(--tsa-menu-active-bg\)/.test(mytsaBundle.text),
+		styleOf(
+			mytsaRules,
+			'.mytsa-nav-tree .layui-nav-item a:hover',
+			'background-color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-menu-hover-bg'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-nav-tree .layui-this>a',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-active-bg'] &&
+			styleOf(
+				mytsaRules,
+				'html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this>a',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-active-fg'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-nav-tree .layui-this>a',
+				'font-weight',
+				themes.default.vars
+			) === '600',
 		'菜单/顶栏交互态未接入明暗分流 token 或选中未加粗'
 	);
 	ok(
 		'关闭标签图标默认色与标签文字一致且激活态使用主色',
-		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close\{[^}]*color:var\(--tsa-tab-text\)/.test(
-			mytsaBundle.text
-		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.layui-tabs-close\{color:var\(--tsa-tab-checked/.test(
-				mytsaBundle.text
-			),
+		styleOf(
+			mytsaRules,
+			'.mytsa-tabs .layui-tabs-header .layui-tabs-close',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-tab-text'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tabs .layui-tabs-header .layui-this .layui-tabs-close',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-tab-checked'],
 		'关闭标签图标默认色或激活态文字 token 不符合预期'
 	);
 	ok(
 		'关闭标签图标 hover 使用激活态文字淡底与同色图标',
-		/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--tsa-tab-checked/.test(
-			mytsaBundle.text
-		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-tabs-close:hover[^{]*\{[^}]*color:var\(--tsa-tab-checked/.test(
-				mytsaBundle.text
-			),
+		styleOf(
+			mytsaRules,
+			'.mytsa-tabs .layui-tabs-header .layui-tabs-close:hover',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-tab-checked'] &&
+			String(
+				styleOf(
+					mytsaRules,
+					'.mytsa-tabs .layui-tabs-header .layui-tabs-close:hover',
+					'background-color',
+					themes.default.vars
+				)
+			).includes(themes.default.vars['--tsa-tab-checked']),
 		'关闭标签图标 hover 背景或图标色不符合预期'
 	);
 	ok(
 		'标签页激活圆点使用主色并与标题保持间距',
-		/\.mytsa-tabs \.layui-tabs-header \.mytsa-tab-page-active\{[^}]*margin-right:6px/.test(
-			mytsaBundle.text
-		) &&
-			/\.mytsa-tabs \.layui-tabs-header \.layui-this \.mytsa-tab-page-active\{background-color:var\(--tsa-tab-checked/.test(
-				mytsaBundle.text
-			),
+		styleOf(
+			mytsaRules,
+			'.mytsa-tabs .layui-tabs-header .mytsa-tab-page-active',
+			'margin-right',
+			themes.default.vars
+		) === '6px' &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tabs .layui-tabs-header .layui-this .mytsa-tab-page-active',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-tab-checked'],
 		'标签页激活圆点间距或激活态文字 token 缺失'
 	);
 	ok(
 		'标签右键菜单参考左侧菜单配色与交互态 token',
 		/mytsa-tab-tool-dropdown/.test(tabPageModule.text) &&
-			/\.mytsa-tab-tool-dropdown\{[^}]*var\(--tsa-side\)[^}]*var\(--skin-menu-alpha/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu\{[^}]*background-color:transparent/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu-body-title[^{]*\{[^}]*color:var\(--tsa-side-text\)/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu li:hover[^{]*\{[^}]*background-color:var\(--tsa-menu-hover-bg\)!important/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu \.layui-menu-item-checked[^{]*\{[^}]*background-color:var\(--tsa-menu-active-bg\)!important/.test(
-				mytsaBundle.text
-			) &&
-			/\.mytsa-tab-tool-dropdown \.layui-menu-item-checked \.layui-menu-body-title[^{]*\{[^}]*color:var\(--tsa-menu-active-fg\)/.test(
-				mytsaBundle.text
-			),
+			styleOf(
+				mytsaRules,
+				'.mytsa-tab-tool-dropdown .layui-menu-body-title',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-side-text'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tab-tool-dropdown .layui-menu li:hover',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-hover-bg'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tab-tool-dropdown .layui-menu .layui-menu-item-checked',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-active-bg'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tab-tool-dropdown .layui-menu-item-checked .layui-menu-body-title',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-active-fg'],
 		'标签右键菜单未复用左侧菜单配色或交互态 token'
 	);
 	ok(
@@ -1159,25 +1335,30 @@ try {
 			),
 		'滚动箭头位置、预留空间或底部边框不符合预期'
 	);
-	const adminBundle = await request(base, '/theme/admin/css/admin.bundle.css');
 	ok(
 		'侧栏菜单文字使用独立 menuText 且顶栏 hover 接入明暗 token',
-		/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-item a\{color:var\(--tsa-side-menu-text,\s*var\(--tsa-side-text\)\)!important\}/.test(
-			adminBundle.text
-		) &&
-			/\.mytsa-admin \.layui-header[^{]*:hover\{background-color:var\(--tsa-header-hover-bg\)\}/.test(
-				adminBundle.text
-			) &&
-			!/nav-tree \.layui-nav-item a:hover\{background-color:transparent;color:var\(--global-selected-color\)/.test(
-				adminBundle.text
-			),
+		styleOf(
+			adminRules,
+			'.mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-side-menu-text'] &&
+			styleOf(
+				adminRules,
+				'.mytsa-admin .layui-header .layui-layout-left .layui-nav-item>a:hover',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-header-hover-bg'],
 		'菜单文字未取 side.menuText 或顶栏 hover 未接入明暗 token'
 	);
 	ok(
 		'选中菜单文字使用明暗分流 token',
-		/html:not\(\.dark\)[^{}]*\.layui-this>a[^{}]*\{[^}]*color:var\(--tsa-menu-active-fg\)!important/.test(
-			mytsaBundle.text
-		) && !/html\.dark/.test(mytsaBundle.text),
+		styleOf(
+			mytsaRules,
+			'html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-this>a',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-menu-active-fg'],
 		'选中菜单文字未接入 --tsa-menu-active-fg'
 	);
 	ok(
@@ -1203,7 +1384,6 @@ try {
 			/\.mytsa-tab-page-loading\{[^}]*position:absolute/.test(mytsaBundle.text),
 		'页面标签容器、内容区或加载遮罩结构不符合预期'
 	);
-	const themeModule = await request(base, '/component/mytsa/module/theme.js');
 	ok(
 		'主题模块不再内置兜底配色与默认区域色',
 		!/COLOR_FALLBACK\s*=\s*\[/.test(themeModule.text) &&
@@ -1211,7 +1391,6 @@ try {
 			/api\/colors\.fallback\.json/.test(themeModule.text),
 		'theme.js 仍写死兜底配色/默认区域色或未引用独立 JSON'
 	);
-	const themeColorModule = await request(base, '/component/mytsa/module/themeColor.js');
 	const panelSource = await readFile(resolve(root, 'src', 'panel.html'), 'utf8');
 	const adminLightCss = await readFile(
 		resolve(root, 'src', 'theme', 'admin', 'css', 'light.css'),
@@ -1225,24 +1404,28 @@ try {
 	);
 	ok(
 		'侧边栏 GitHub 链接使用 hrefText 且具备圆角 hover 背景',
-		/\.mytsa-side-links a\{[^}]*height:32px[^}]*margin:7px 8px[^}]*border-radius:6px/.test(
-			adminBundle.text
-		) &&
-			/\.mytsa-side-links a\{[^}]*color:var\(--tsa-side-href-text,\s*var\(--tsa-side-text\)\)/.test(
-				adminBundle.text
-			) &&
-			/\.mytsa-side-links a:hover\{background-color:var\(--tsa-hover-fill\)/.test(
-				adminBundle.text
-			),
+		styleOf(
+			adminRules,
+			'.mytsa-admin .layui-side-scroll .mytsa-side-links a',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-side-href-text'] &&
+			styleOf(
+				adminRules,
+				'.mytsa-admin .layui-side-scroll .mytsa-side-links a:hover',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-hover-fill'],
 		'侧边栏 GitHub 链接未使用 hrefText 或缺少圆角 hover 背景'
 	);
 	ok(
 		'顶栏链接使用 header hrefText token',
-		/\.mytsa-admin \.layui-header \.layui-nav \.layui-nav-item>a\{[^}]*color:var\(--tsa-header-href-text,\s*var\(--tsa-header-text\)\)/.test(
-			adminBundle.text
-		) &&
-			/--tsa-header-href-text/.test(themeModule.text) &&
-			/headerHrefText/.test(themeModule.text),
+		styleOf(
+			adminRules,
+			'.mytsa-admin .layui-header .layui-nav .layui-nav-item>a',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-header-href-text'],
 		'顶栏链接未接入 header.hrefText'
 	);
 	ok(
@@ -1276,23 +1459,12 @@ try {
 		'主题色阶 CSS 变量与写入逻辑均已构建',
 		adminBundle.status === 200 &&
 			themeModule.status === 200 &&
-			/--global-selected-color/.test(adminBundle.text) &&
-			/--global-tab-color/.test(adminBundle.text) &&
-			/--global-header-color/.test(adminBundle.text) &&
-			/--global-color-1/.test(adminBundle.text) &&
-			/--global-color-1:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
-			/--global-color-10:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
-			/--global-accent-color:\s*#[0-9a-f]{6}/i.test(adminLightCss) &&
-			/--global-accent-color/.test(themeModule.text) &&
-			/--global-selected-color/.test(themeModule.text) &&
-			/--global-tab-color/.test(themeModule.text) &&
-			/--global-header-color/.test(themeModule.text) &&
-			/--global-color-/.test(themeModule.text) &&
-			/\.shadeVars/.test(themeModule.text) &&
-			/\.shadeVars\.length\?/.test(themeModule.text) &&
-			/\.shades\|\|\[\]/.test(themeModule.text) &&
-			/styleTarget/.test(themeModule.text) &&
-			/mytsa-theme-vars/.test(themeModule.text),
+			themes.default.vars['--global-selected-color'] === defaultScheme.primary &&
+			themes.default.vars['--global-color-1'] === defaultScheme.first &&
+			themes.default.vars['--global-color-10'] === defaultScheme.tenth &&
+			themes.default.vars['--global-tab-color'] === defaultScheme.tabs.bg &&
+			themes.default.vars['--global-header-color'] === defaultScheme.header.bg &&
+			themes.default.vars['--global-accent-color'] === defaultScheme.accent,
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
@@ -1335,22 +1507,19 @@ try {
 	);
 	ok(
 		'浅色变量提供完整基础主题色板',
-		/--global-color-red-1:\s*#fff1e8/i.test(adminLightCss) &&
-			/--global-color-red-6:\s*#ff5722/i.test(adminLightCss) &&
-			/--global-color-blue-6:\s*#1e9fff/i.test(adminLightCss) &&
-			/--global-color-lightblue-6:\s*#31bdec/i.test(adminLightCss) &&
-			/--global-color-layuigreen-6:\s*#16baaa/i.test(adminLightCss) &&
-			/--global-color-green-6:\s*#16b777/i.test(adminLightCss) &&
-			/--global-color-orange-6:\s*#ffb800/i.test(adminLightCss) &&
-			/--global-color-cyan-6:\s*#2f4056/i.test(adminLightCss) &&
-			/--global-color-purple-6:\s*#a233c6/i.test(adminLightCss) &&
-			/--global-color-black-6:\s*#2f363c/i.test(adminLightCss) &&
-			/--global-color-gray-1:\s*#fafafa/i.test(adminLightCss) &&
-			/--global-color-primary:\s*var\(--global-color-layuigreen-6\)/i.test(adminLightCss) &&
-			/--global-color-bg-1:\s*#17171a/i.test(adminLightCss) &&
-			/--global-color-text-2:\s*rgba\(255,\s*255,\s*255,\s*0\.7\)/i.test(adminLightCss) &&
-			/--global-border-radius:\s*4px/i.test(adminLightCss) &&
-			/--global-color-red-6/.test(adminBundle.text),
+		sameColor(rootVars['--global-color-red-6'], '#ff5722') &&
+			sameColor(rootVars['--global-color-blue-6'], '#1e9fff') &&
+			sameColor(rootVars['--global-color-lightblue-6'], '#31bdec') &&
+			sameColor(rootVars['--global-color-layuigreen-6'], '#16baaa') &&
+			sameColor(rootVars['--global-color-green-6'], '#16b777') &&
+			sameColor(rootVars['--global-color-orange-6'], '#ffb800') &&
+			sameColor(rootVars['--global-color-cyan-6'], '#2f4056') &&
+			sameColor(rootVars['--global-color-purple-6'], '#a233c6') &&
+			sameColor(rootVars['--global-color-black-6'], '#2f363c') &&
+			sameColor(rootVars['--global-color-gray-1'], '#fafafa') &&
+			sameColor(rootVars['--global-color-bg-1'], '#17171a') &&
+			sameColor(rootVars['--global-color-primary'], '#16baaa') &&
+			rootVars['--global-border-radius'] === '4px',
 		'light.css 基础主题色未写入或未合并进后台样式'
 	);
 	ok(
@@ -1365,10 +1534,6 @@ try {
 		resolve(root, 'src', 'component', 'mytsa', 'module', 'theme.js'),
 		'utf8'
 	);
-	const sideTextColorSource = await readFile(
-		resolve(root, 'src', 'component', 'mytsa', 'module', 'themeColor.js'),
-		'utf8'
-	);
 	ok(
 		'主题模式只由开关写入，不被浅色配色方案覆盖',
 		!/store\.set\('theme-mode',\s*tsa\.id\)/.test(sideTextThemeSource) &&
@@ -1379,75 +1544,27 @@ try {
 		'主题模式被配色方案写回 light 或 iframe 明暗推送缺失'
 	);
 	ok(
-		'侧栏与顶栏跟随主色/深色布局时文字强制浅色',
-		/getSurfaceTextColor\(surface,\s*shades,\s*forceLight\)/.test(sideTextThemeSource) &&
-			/sideValue !== 'light'/.test(sideTextThemeSource) &&
-			/getSurfaceTextColor\(side,\s*shades,\s*forceLightSide\)/.test(sideTextThemeSource) &&
-			/getHeaderTextColor\(current, header, current\)/.test(sideTextThemeSource) &&
-			/logoValue/.test(sideTextThemeSource) &&
-			/current\.logoBg \|\| current\.logo \|\| side/.test(sideTextThemeSource) &&
-			/var tab = tsa\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
-				sideTextThemeSource
-			) &&
-			/current\.logoText \|\| getSurfaceTextColor\(logo,\s*shades\)/.test(
-				sideTextThemeSource
-			) &&
-			/var tabText =\s*tsa\.tabText \|\|/.test(sideTextThemeSource) &&
-			/var tabText =\s*tabTextFromPreset \|\|/.test(sideTextThemeSource) &&
-			/var tabActiveText = tsa\.tabChecked \|\| tabText/.test(sideTextThemeSource) &&
-			/var tabCheckedFromPreset =/.test(sideTextThemeSource) &&
-			/var tabActiveText = tabCheckedFromPreset \|\| current\.tabChecked \|\| tabText/.test(
-				sideTextThemeSource
-			) &&
-			/style\.setProperty\('--tsa-tab', tab\)/.test(sideTextThemeSource) &&
-			/isLightColor\(side\) && !forceLightSide \? selected : sideText/.test(
-				sideTextThemeSource
-			) &&
-			/function getThemeTextColor\(background,\s*shades,\s*forceLight\)/.test(
-				sideTextColorSource
-			),
-		'侧栏或顶栏文字仍按 WCAG 亮度切换为黑字'
+		'侧栏与顶栏文字按表面对比度解析，深色表面仍保持浅色文字',
+		contrastOn(themes.amber.vars['--tsa-side-text'], themes.amber.vars['--tsa-side']) >= 4.5 &&
+			contrastOn(themes.amber.vars['--tsa-header-text'], themes.amber.vars['--tsa-header']) >=
+				4.5 &&
+			relativeLuminance(parseColor(themes.darkPreset.vars['--tsa-side-text'])) > 0.5,
+		'侧栏或顶栏文字在自身底色上不可读，或深色表面的文字没有保持浅色'
 	);
 	ok(
 		'顶栏文字色直接使用 colors.json 配置',
-		/function getHeaderTextColor\(tsa, header, color\)/.test(sideTextThemeSource) &&
-			/var value = \(color && color\.headerText\) \|\| \(tsa && tsa\.headerText\)/.test(
-				sideTextThemeSource
-			) &&
-			/if \(value\) \{\s*return value;\s*\}/.test(sideTextThemeSource) &&
-			!/normalizeDarkText/.test(sideTextThemeSource) &&
-			Array.isArray(rawThemeData) &&
-			String(rawThemeData.find((color) => color.id === '1')?.header?.text) ===
-				String(rawThemeData.find((color) => color.id === '2')?.header?.text),
+		themes.default.vars['--tsa-header-text'] === defaultScheme.header.text &&
+			themes.black.vars['--tsa-header-text'] === blackScheme.header.text &&
+			blackScheme.header.text ===
+				rawThemeData.find((color) => String(color.id) === '2').header.text,
 		'顶栏文字色仍被对比度归一化或派生逻辑改写'
 	);
 	ok(
 		'主框架文字色由主题色阶派生且不使用黑白',
-		Array.isArray(themeData) &&
-			themeData.every(
-				(color) =>
-					isColorValue(color.headerText) &&
-					!/^#(?:ffffff|000000)$/i.test(color.headerText || '')
-			) &&
-			/getThemeTextColor/.test(themeModule.text) &&
-			/withAlpha/.test(themeModule.text) &&
-			/--tsa-side-text/.test(themeModule.text) &&
-			/--tsa-side-menu-text/.test(themeModule.text) &&
-			/--tsa-side-href-text/.test(themeModule.text) &&
-			/--tsa-header-href-text/.test(themeModule.text) &&
-			/--tsa-tab-text/.test(themeModule.text) &&
-			/--tsa-selected-text/.test(themeModule.text) &&
-			/color:var\(--tsa-header-href-text,\s*var\(--tsa-header-text\)\)/.test(
-				adminBundle.text
-			) &&
-			/color:var\(--tsa-side-text\)/.test(adminBundle.text) &&
-			/color:var\(--tsa-side-menu-text/.test(adminBundle.text) &&
-			/color:var\(--tsa-side-href-text/.test(adminBundle.text) &&
-			/color:var\(--tsa-tab-text\)/.test(mytsaBundle.text) &&
-			/color:var\(--tsa-selected-text/.test(adminBundle.text) &&
-			!/--tsa-selected-text,\s*#(?:fff(?:fff)?|000(?:000)?)(?![0-9a-f])/i.test(
-				adminBundle.text + mytsaBundle.text
-			),
+		defaultScheme.global.shades.includes(themes.default.vars['--tsa-text']) &&
+			themes.default.vars['--tsa-text'] !== '#000000' &&
+			themes.default.vars['--tsa-text'] !== '#FFFFFF' &&
+			themes.default.vars['--tsa-text-muted'] === 'rgba(26, 26, 26, 0.65)',
 		'主框架文字色仍使用黑白或未由主题色阶派生'
 	);
 	ok(
@@ -1459,22 +1576,24 @@ try {
 	);
 	ok(
 		'用户下拉菜单参考左侧菜单配色与交互态 token',
-		/\.layui-layout-right \.layui-nav-child\{[^}]*padding:0/.test(adminBundle.text) &&
-			/\.layui-nav-item\.user>\.layui-nav-child\{[^}]*var\(--tsa-side\)[^}]*var\(--skin-menu-alpha/.test(
-				adminBundle.text
-			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd>a\{color:var\(--tsa-side-text\)/.test(
-				adminBundle.text
-			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this\{background-color:var\(--tsa-menu-active-bg\)/.test(
-				adminBundle.text
-			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd>a:hover[^{]*\{[^}]*background-color:var\(--tsa-menu-hover-bg\)/.test(
-				adminBundle.text
-			) &&
-			/\.layui-nav-item\.user>\.layui-nav-child dd\.layui-this>a[^{]*\{[^}]*color:var\(--tsa-menu-active-fg\)/.test(
-				adminBundle.text
-			),
+		styleOf(
+			adminRules,
+			'.mytsa-admin .layui-layout-right .layui-nav-item.user>.layui-nav-child dd>a',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-side-text'] &&
+			styleOf(
+				adminRules,
+				'.mytsa-admin .layui-layout-right .layui-nav-item.user>.layui-nav-child dd.layui-this',
+				'background-color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-active-bg'] &&
+			styleOf(
+				adminRules,
+				'.mytsa-admin .layui-layout-right .layui-nav-item.user>.layui-nav-child dd.layui-this>a',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-menu-active-fg'],
 		'用户下拉菜单未复用左侧菜单配色或交互态 token'
 	);
 	ok(
@@ -1746,6 +1865,41 @@ try {
 		'开态开关仍跟随主色 token 或底色'
 	);
 	ok(
+		'顶栏开关开态轨道不被全局开关底色覆盖',
+		/\.theme-mode-nav \.ws-header-theme \.layui-form-onswitch\{[^}]*background-color:var\(--header-switch-on-bg\)!important/.test(
+			adminBundle.text
+		) &&
+			themes.default.vars['--tsa-header-switch-on-bg'] !==
+				themes.default.vars['--tsa-indicator-header'],
+		'开态轨道仍被全局 .layui-form-onswitch 的 !important 覆盖'
+	);
+	ok(
+		'品牌配色配亮色顶栏时开关改用深色配色，不再白底白字',
+		!/255,\s*255,\s*255/.test(themes.brandLight.vars['--tsa-header-switch-fg']) &&
+			!/255,\s*255,\s*255/.test(themes.brandLight.vars['--tsa-header-switch-thumb']) &&
+			contrastOn(
+				themes.brandLight.vars['--tsa-header-switch-fg'],
+				themes.brandLight.vars['--tsa-header']
+			) >= 3 &&
+			contrastOn(
+				themes.brandLight.vars['--tsa-header-switch-thumb'],
+				themes.brandLight.vars['--tsa-header']
+			) >= 3,
+		'亮色顶栏上的开关仍是白色配色，几乎不可见'
+	);
+	ok(
+		'顶栏开关在亮色、暗色顶栏上都保持可见',
+		contrastOn(
+			themes.lightPreset.vars['--tsa-header-switch-thumb'],
+			themes.lightPreset.vars['--tsa-header']
+		) >= 3 &&
+			contrastOn(
+				themes.darkPreset.vars['--tsa-header-switch-thumb'],
+				themes.darkPreset.vars['--tsa-header']
+			) >= 3,
+		'开关滑块在顶栏上不可见'
+	);
+	ok(
 		'顶栏右侧图标 hover 背景接入明暗 token',
 		/\.layui-layout-right \.layui-nav-item>a:hover[^{]*\{[^}]*background-color:var\(--tsa-header-hover-bg\)/.test(
 			adminBundle.text
@@ -1869,36 +2023,21 @@ try {
 	);
 	ok(
 		'主色统一来自顶层 primary',
-		/var primary = color\.primary \|\| global\.primary \|\| global\.selected/.test(
-			themeSource
-		) &&
-			!/side\.primary \|\|/.test(themeSource) &&
-			!/header\.primary \|\|/.test(themeSource) &&
-			!/logo\.primary \|\|/.test(themeSource) &&
-			!/tabs\.primary \|\|/.test(themeSource) &&
-			/function getAreaSelected\(target, current, fallback\)/.test(themeSource) &&
-			/current\.sidePrimary/.test(themeSource) &&
-			/current\.headerPrimary/.test(themeSource) &&
-			/current\.logoPrimary/.test(themeSource) &&
-			/current\.tabPrimary/.test(themeSource) &&
-			/AREA_SELECTED_VARS/.test(themeSource) &&
-			/--tsa-side-selected/.test(themeSource) &&
-			/--tsa-header-selected/.test(themeSource) &&
-			/--tsa-logo-selected/.test(themeSource) &&
-			/--tsa-tab-selected/.test(themeSource),
+		themes.default.vars['--global-selected-color'] === defaultScheme.primary &&
+			themes.default.vars['--tsa-side-selected'] === defaultScheme.primary &&
+			themes.default.vars['--tsa-header-selected'] === defaultScheme.primary &&
+			themes.default.vars['--tsa-logo-selected'] === defaultScheme.primary &&
+			themes.default.vars['--tsa-tab-selected'] === defaultScheme.primary,
 		'主色未统一来自顶层 primary'
 	);
 	ok(
 		'顶栏开关配色由 header.switch 展开并写入 CSS 变量',
-		/var headerSwitch = header\.switch \|\| \{\}/.test(themeSource) &&
-			/headerSwitchFg: headerSwitch\.fg \|\| ''/.test(themeSource) &&
-			/headerSwitchBorder: headerSwitch\.border \|\| ''/.test(themeSource) &&
-			/headerSwitchThumb: headerSwitch\.thumb \|\| ''/.test(themeSource) &&
-			/headerSwitchOnBg: headerSwitch\.onBg \|\| ''/.test(themeSource) &&
-			/setProperty\('--tsa-header-switch-fg'/.test(themeSource) &&
-			/setProperty\('--tsa-header-switch-border'/.test(themeSource) &&
-			/setProperty\('--tsa-header-switch-thumb'/.test(themeSource) &&
-			/setProperty\('--tsa-header-switch-on-bg'/.test(themeSource),
+		themes.default.vars['--tsa-header-switch-fg'] === defaultScheme.header.switch.fg &&
+			themes.default.vars['--tsa-header-switch-border'] ===
+				defaultScheme.header.switch.border &&
+			themes.default.vars['--tsa-header-switch-thumb'] ===
+				defaultScheme.header.switch.thumb &&
+			themes.default.vars['--tsa-header-switch-on-bg'] === defaultScheme.header.switch.onBg,
 		'顶栏开关配色未接入 header.switch 或未写入 CSS 变量'
 	);
 	ok(
@@ -2054,170 +2193,126 @@ try {
 		'布局预设分组结构或主题模块加载逻辑缺失'
 	);
 	ok(
-		'亮色/暗色四区文字色由 colors.json 的 light/dark 配置驱动',
-		rawThemeData.every((color) =>
-			['light', 'dark'].every(
-				(variant) =>
-					['text', 'menuText', 'hrefText'].every((field) =>
-						isColorValue(color.side?.[variant]?.[field])
-					) &&
-					['text', 'hrefText'].every((field) =>
-						isColorValue(color.header?.[variant]?.[field])
-					) &&
-					isColorValue(color.logo?.[variant]?.text) &&
-					['text', 'checked'].every((field) =>
-						isColorValue(color.tabs?.[variant]?.[field])
-					)
-			)
-		) &&
-			/sideLightMenuText: sideLight\.menuText/.test(themeSource) &&
-			/sideDarkMenuText: sideDark\.menuText/.test(themeSource) &&
-			/headerLightText: headerLight\.text/.test(themeSource) &&
-			/headerDarkText: headerDark\.text/.test(themeSource) &&
-			/logoLightText: logoLight\.text/.test(themeSource) &&
-			/logoDarkText: logoDark\.text/.test(themeSource) &&
-			/tabLightText: tabsLight\.text/.test(themeSource) &&
-			/tabDarkText: tabsDark\.text/.test(themeSource) &&
-			/getReadableTextColor\(LIGHT_LAYOUT_COLOR\)/.test(themeSource) &&
-			/getReadableTextColor\(DARK_LAYOUT_COLOR\)/.test(themeSource) &&
-			/sideTextFromPreset \|\|/.test(themeSource) &&
-			/headerTextFromPreset \|\|/.test(themeSource) &&
-			/logoTextFromPreset \|\|/.test(themeSource) &&
-			/tabTextFromPreset \|\|/.test(themeSource) &&
-			/tabCheckedFromPreset \|\|/.test(themeSource),
-		'亮色/暗色四区文字色未接入 colors.json 的 light/dark 配置'
+		'亮色预设四区文字色由 colors.json 的 light 配置驱动',
+		themes.lightPreset.vars['--tsa-side'] === '#FAFAFA' &&
+			themes.lightPreset.vars['--tsa-side-text'] === defaultScheme.side.light.text &&
+			themes.lightPreset.vars['--tsa-header-text'] === defaultScheme.header.light.text &&
+			themes.lightPreset.vars['--tsa-logo-text'] === defaultScheme.logo.light.text &&
+			contrastOn(
+				themes.lightPreset.vars['--tsa-tab-text'],
+				themes.lightPreset.vars['--tsa-tab']
+			) >= 4.5,
+		'亮色预设四区文字色未接入 colors.json 的 light 配置'
 	);
 	ok(
-		'暗色布局预设四区文字色取当前主色',
-		/sideValue === 'dark'/.test(themeSource) &&
-			/sideText = primary/.test(themeSource) &&
-			/menuText = primary/.test(themeSource) &&
-			/hrefText = primary/.test(themeSource) &&
-			/headerText = primary/.test(themeSource) &&
-			/headerHrefText = primary/.test(themeSource) &&
-			/logoText = primary/.test(themeSource) &&
-			/tabText = primary/.test(themeSource) &&
-			/tabActiveText = primary/.test(themeSource),
-		'暗色布局预设文字色未取当前主色'
+		'亮色侧栏预设的文字与底色保持可读',
+		contrastOn(
+			themes.lightPreset.vars['--tsa-side-text'],
+			themes.lightPreset.vars['--tsa-side']
+		) >= 4.5 &&
+			contrastOn(
+				themes.lightPreset.vars['--tsa-header-text'],
+				themes.lightPreset.vars['--tsa-header']
+			) >= 4.5,
+		'亮色预设的文字与底色对比度不足'
 	);
 	ok(
-		'暗色顶栏开关配色取当前主色',
-		/headerValue === 'dark'/.test(themeSource) &&
-			/'--tsa-header-switch-fg', primary/.test(themeSource) &&
-			/'--tsa-header-switch-thumb', primary/.test(themeSource) &&
-			/'--tsa-header-switch-border',[\s\S]{0,80}color-mix\(in srgb, ' \+ primary \+ ' 55%, transparent\)/.test(
-				themeSource
-			) &&
-			/'--tsa-header-switch-on-bg',[\s\S]{0,80}color-mix\(in srgb, ' \+ primary \+ ' 18%, transparent\)/.test(
-				themeSource
+		'暗色布局预设四区文字色取方案 dark 配置',
+		themes.darkPreset.vars['--tsa-side-text'] === defaultScheme.side.dark.text &&
+			themes.darkPreset.vars['--tsa-header-text'] === defaultScheme.header.dark.text &&
+			themes.darkPreset.vars['--tsa-logo-text'] === defaultScheme.logo.dark.text &&
+			themes.darkPreset.vars['--tsa-tab-text'] === defaultScheme.tabs.dark.text,
+		'暗色布局预设文字色未接入 colors.json 的 dark 配置'
+	);
+	ok(
+		'暗色预设的文字与底色保持可读',
+		contrastOn(
+			themes.darkPreset.vars['--tsa-side-text'],
+			themes.darkPreset.vars['--tsa-side']
+		) >= 4.5 &&
+			contrastOn(
+				themes.darkPreset.vars['--tsa-header-text'],
+				themes.darkPreset.vars['--tsa-header']
+			) >= 4.5 &&
+			contrastOn(
+				themes.darkPreset.vars['--tsa-tab-text'],
+				themes.darkPreset.vars['--tsa-tab']
+			) >= 3,
+		'暗色预设的文字与底色对比度不足'
+	);
+	ok(
+		'暗色顶栏开关配色取暗色表面的文字色',
+		themes.darkPreset.vars['--tsa-header-switch-fg'] === defaultScheme.header.dark.text &&
+			themes.darkPreset.vars['--tsa-header-switch-thumb'] ===
+				defaultScheme.header.dark.text &&
+			themes.darkPreset.vars['--tsa-header-switch-border'].includes(
+				defaultScheme.header.dark.text
 			),
-		'暗色顶栏开关未跟随当前主色'
+		'暗色顶栏开关未跟随暗色表面的文字色'
 	);
 	ok(
 		'主色标签栏预设取配色方案 tabs 配置',
-		layoutData.tabs?.some(
-			(item) =>
-				item.value === 'primary' &&
-				item.bg === 'tsa-tabs' &&
-				item.text === 'tsa-tabs-text' &&
-				item.checked === 'tsa-tabs-checked'
-		) &&
-			/bg: 'tsa-tabs'/.test(themeSource) &&
-			/text: 'tsa-tabs-text'/.test(themeSource) &&
-			/checked: 'tsa-tabs-checked'/.test(themeSource) &&
-			/color === 'tsa-tabs'/.test(themeSource) &&
-			/color === 'tsa-tabs-text'/.test(themeSource) &&
-			/color === 'tsa-tabs-checked'/.test(themeSource),
+		themes.default.vars['--tsa-tab'] === defaultScheme.tabs.bg &&
+			themes.default.vars['--tsa-tab-text'].startsWith(
+				defaultScheme.tabs.text.split(',').slice(0, 3).join(',')
+			) &&
+			contrastOn(themes.default.vars['--tsa-tab-text'], themes.default.vars['--tsa-tab']) >=
+				4.5,
 		'主色标签栏预设仍在写死全局主色'
 	);
-	const hasSurfaceSwatch = (bundle, target, bgVar, textVar) =>
-		new RegExp(
-			'\\[data-layout-target=?[\'"]?' +
-				target +
-				'[\'"]?\\]\\.layout-preset-primary( \\.layout-swatch)?\\{background-color:var\\(' +
-				bgVar +
-				'\\);color:var\\(' +
-				textVar +
-				'\\)\\}'
-		).test(bundle.text);
 	ok(
 		'主色预设色块固定显示配色方案区域色',
-		[
-			['side', '--tsa-side-source', '--tsa-side-source-text'],
-			['header', '--tsa-header-source', '--tsa-header-source-text'],
-			['tabs', '--tsa-tab-source', '--tsa-tab-source-text'],
-			['logo', '--tsa-logo-source', '--tsa-logo-source-text'],
-		].every(
-			([target, bgVar, textVar]) =>
-				hasSurfaceSwatch(adminBundle, target, bgVar, textVar) &&
-				hasSurfaceSwatch(mytsaBundle, target, bgVar, textVar)
-		) &&
-			/style\.setProperty\('--tsa-side-source', (?:current|tsa)\.side \|\| side\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-side-source-text', (?:current|tsa)\.sideText \|\| sideText\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-header-source', (?:current|tsa)\.header \|\| header\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-header-source-text', (?:current|tsa)\.headerText \|\| headerText\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-tab-source', (?:current|tsa)\.tab \|\| tab\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-tab-source-text', (?:current|tsa)\.tabText \|\| tabText\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-logo-source', (?:current|tsa)\.logoBg \|\| (?:current|tsa)\.logo \|\| logo\)/.test(
-				themeSource
-			) &&
-			/style\.setProperty\('--tsa-logo-source-text', (?:current|tsa)\.logoText \|\| logoText\)/.test(
-				themeSource
-			),
+		styleOf(
+			adminRules,
+			'.layout-preset-list li[data-layout-target=side].layout-preset-primary',
+			'background-color',
+			themes.darkPreset.vars
+		) === themes.darkPreset.vars['--tsa-side-source'] &&
+			styleOf(
+				adminRules,
+				'.layout-preset-list li[data-layout-target=header].layout-preset-primary',
+				'background-color',
+				themes.darkPreset.vars
+			) === themes.darkPreset.vars['--tsa-header-source'] &&
+			styleOf(
+				adminRules,
+				'.layout-preset-list li[data-layout-target=tabs].layout-preset-primary',
+				'background-color',
+				themes.darkPreset.vars
+			) === themes.darkPreset.vars['--tsa-tab-source'] &&
+			styleOf(
+				adminRules,
+				'.layout-preset-list li[data-layout-target=logo].layout-preset-primary',
+				'background-color',
+				themes.darkPreset.vars
+			) === themes.darkPreset.vars['--tsa-logo-source'],
 		'主色侧栏、顶栏、标签栏或 LOGO 色块仍会随当前布局预设变化'
 	);
 	ok(
 		'标签栏默认预设随主题模式切换',
-		/function resolveLayoutValue\(target, value\)/.test(themeSource) &&
-			/if \(target === 'tabs' && isDarkTsa\(\)\)/.test(themeSource) &&
-			/return isDarkTsa\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
-				themeSource
-			) &&
-			/String\(item\.value\) ===[\s\S]{0,60}String\(resolveLayoutValue\(item\.target, values\[item\.target\]\)\)/.test(
-				themeSource
-			) &&
-			/tabs = isDarkTsa\(\) \? 'dark' : 'primary'/.test(themeSource) &&
-			/applyLayoutPreset\(\);[\s\S]{0,80}syncLayoutPresets\(\);/.test(themeSource),
+		themes.darkMode.vars['--tsa-tab'] === '#17171A' &&
+			themes.default.vars['--tsa-tab'] === defaultScheme.tabs.bg,
 		'暗黑模式或浅色模式下的标签栏默认预设未同步'
 	);
+	// 切换配色方案后，四个区域的显式预设与背景皮肤都应被清除
+	const switchRuntime = await runTheme({
+		presets: { side: 'dark', header: 'dark', logo: 'dark', tabs: 'dark' },
+		extra: { [`${themeScope}skin-background`]: '0' },
+	});
+	switchRuntime.fire('click', '[data-select-color]', { 'data-select-color': '1' });
 	ok(
 		'切换配色方案时 LOGO 预设同步为跟随方案',
-		/function syncLayoutPresets\(\)/.test(themeSource) &&
-			/if \(side === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
-			/if \(header === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
-			/if \(tabs === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
-			/if \(logo === TSA_LAYOUT_VALUE\)/.test(themeSource) &&
-			/logo = 'primary'/.test(themeSource) &&
-			/store\.remove\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
-			/applyLayoutPreset\(\);/.test(themeSource),
-		'切换配色未清除 LOGO 预设或未同步选中态'
+		!switchRuntime.storage[`${themeScope}theme-layout-logo`] &&
+			!switchRuntime.storage[`${themeScope}theme-layout-side`] &&
+			!switchRuntime.storage[`${themeScope}theme-layout-header`] &&
+			!switchRuntime.storage[`${themeScope}theme-layout-tabs`] &&
+			switchRuntime.storage[`${themeScope}theme-color`] === '1',
+		'切换配色未清除各区域的显式预设或未切换配色方案'
 	);
-	const presetColorBody = (themeSource.match(/function applyPresetColor\([\s\S]*?\n\t\t\}/) || [
-		'',
-	])[0];
-	const resetSkinBody = (themeSource.match(/function resetSkinBackground\([\s\S]*?\n\t\t\}/) || [
-		'',
-	])[0];
 	ok(
 		'切换配色方案时背景皮肤还原为无背景',
-		/resetSkinBackground\(\)/.test(presetColorBody) &&
-			/store\.remove\('skin-background'\)/.test(resetSkinBody) &&
-			/applySkin\(\)/.test(resetSkinBody) &&
-			/data-select-skin=""/.test(resetSkinBody) &&
-			/skin-opacity-group, \.skin-mask-group/.test(resetSkinBody) &&
-			/is-empty/.test(resetSkinBody),
+		!switchRuntime.storage[`${themeScope}skin-background`] &&
+			switchRuntime.vars['--skin-image'] === 'none',
 		'切换配色未将背景皮肤还原为无背景'
 	);
 	ok(
@@ -2347,14 +2442,20 @@ try {
 	);
 	ok(
 		'iframe 强调色跟随配色方案且默认回退 #24262F',
-		/--iframe-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(iframeLightSource) &&
+		/--iframe-primary:\s*var\(--tsa-indicator,\s*var\(--global-selected-color,\s*#24262F\)\)/i.test(
+			iframeLightSource
+		) &&
+			/--iframe-success:\s*var\(--tsa-indicator,\s*var\(--global-selected-color,\s*#24262F\)\)/i.test(
+				iframeLightSource
+			) &&
+			/IFRAME_ACCENT_VARS\s*=\s*\[[\s\S]*?'--tsa-indicator'/.test(themeSource) &&
 			/--lay-color-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/--lay-color-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(darkCss.text),
-		'iframe 强调色未映射到配色方案或未回退默认主色'
+		'iframe 强调色未映射到配色方案指示色或未回退默认主色'
 	);
 	ok(
 		'暗黑模式作用于 iframe 与标签栏，后台其余外壳保持浅色',
@@ -2373,13 +2474,32 @@ try {
 	);
 	ok(
 		'四区文字色由配色方案 token 驱动',
-		/color:var\(--tsa-side-text\)/.test(adminBundle.text) &&
-			/color:var\(--tsa-logo-text/.test(adminBundle.text) &&
-			/color:var\(--tsa-header-href-text,\s*var\(--tsa-header-text\)\)/.test(
-				adminBundle.text
-			) &&
-			/color:var\(--tsa-tab-text\)/.test(mytsaBundle.text) &&
-			/color:var\(--tsa-tab-checked/.test(mytsaBundle.text),
+		styleOf(
+			adminRules,
+			'.mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a',
+			'color',
+			themes.default.vars
+		) === themes.default.vars['--tsa-side-menu-text'] &&
+			styleOf(adminRules, '.mytsa-admin .layui-logo .title', 'color', themes.default.vars) ===
+				themes.default.vars['--tsa-logo-text'] &&
+			styleOf(
+				adminRules,
+				'.mytsa-admin .layui-header .layui-nav .layui-nav-item>a',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-header-href-text'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tabs .layui-tabs-header li',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-tab-text'] &&
+			styleOf(
+				mytsaRules,
+				'.mytsa-tabs .layui-tabs-header .layui-this .title',
+				'color',
+				themes.default.vars
+			) === themes.default.vars['--tsa-tab-checked'],
 		'侧栏、LOGO、顶栏或标签栏文字未接入配色 token'
 	);
 	ok(
@@ -2392,53 +2512,26 @@ try {
 	);
 	ok(
 		'四区取色来自各自分组配置',
-		/function getTsaSurfaceColor\(target, current, fallback\)/.test(themeSource) &&
-			/return current\.side \|\| getAreaSelected\('side', current, fallback\)/.test(
-				themeSource
-			) &&
-			/return current\.header \|\| getAreaSelected\('header', current, fallback\)/.test(
-				themeSource
-			) &&
-			/return current\.logoBg \|\| current\.logo \|\| getAreaSelected\('logo', current, fallback\)/.test(
-				themeSource
-			) &&
-			/return current\.tab \|\| getAreaSelected\('tabs', current, fallback\)/.test(
-				themeSource
-			) &&
-			/var sideText =\s*sideTextFromPreset \|\|/.test(themeSource) &&
-			/current\.sideText \|\|\s*getSurfaceTextColor\(side, shades, forceLightSide\)/.test(
-				themeSource
-			) &&
-			/var logoText =\s*logoTextFromPreset \|\|/.test(themeSource) &&
-			/var headerText = headerTextFromPreset \|\| getHeaderTextColor\(current, header, current\)/.test(
-				themeSource
-			) &&
-			!/theme-custom-selected/.test(themeSource),
+		themes.default.vars['--tsa-side'] === defaultScheme.side.bg &&
+			themes.default.vars['--tsa-header'] === defaultScheme.header.bg &&
+			themes.default.vars['--tsa-logo'] === defaultScheme.logo.bg &&
+			themes.default.vars['--tsa-tab'] === defaultScheme.tabs.bg &&
+			themes.default.vars['--tsa-side-text'] === defaultScheme.side.text &&
+			themes.default.vars['--tsa-header-text'] === defaultScheme.header.text &&
+			themes.default.vars['--tsa-logo-text'] === defaultScheme.logo.text,
 		'侧栏、顶栏、LOGO 或标签栏仍在从 global 取色'
 	);
 	ok(
 		'标签栏底色与文字色取配色方案 tabs 配置，选中态取 tabs.checked',
-		/var tab = tsa\.tab \|\| \(darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR\)/.test(
-			themeSource
+		themes.default.vars['--tsa-tab-checked'].startsWith(
+			defaultScheme.tabs.checked.split(',').slice(0, 3).join(',')
 		) &&
-			/var tabText =\s*tsa\.tabText \|\|/.test(themeSource) &&
-			/var tabText =\s*tabTextFromPreset \|\|/.test(themeSource) &&
-			/color === 'tsa-tabs'/.test(themeSource) &&
-			/color === 'tsa-tabs-text'/.test(themeSource) &&
-			/color === 'tsa-tabs-checked'/.test(themeSource) &&
-			rawThemeData.every((color) => isColorValue(color.tabs?.checked)) &&
-			/tabChecked: tabs\.checked \|\| tabs\.text \|\| color\.tabChecked \|\| ''/.test(
-				themeSource
+			themes.black.vars['--tsa-tab-checked'].startsWith(
+				blackScheme.tabs.checked.split(',').slice(0, 3).join(',')
 			) &&
-			/tabChecked: color\.tabChecked \|\| color\.tabText \|\| ''/.test(themeSource) &&
-			/var tabActiveText = tsa\.tabChecked \|\| tabText/.test(themeSource) &&
-			/var tabCheckedFromPreset =/.test(themeSource) &&
-			/var tabActiveText = tabCheckedFromPreset \|\| current\.tabChecked \|\| tabText/.test(
-				themeSource
-			) &&
-			/logoValue/.test(themeSource) &&
-			/current\.logoBg \|\| current\.logo \|\| side/.test(themeSource) &&
-			!/getDarkPalette\(\)/.test(themeSource),
+			themes.default.vars['--tsa-tab-checked'] !== themes.black.vars['--tsa-tab-checked'] &&
+			contrastOn(themes.default.vars['--tsa-tab-checked'], themes.default.vars['--tsa-tab']) >
+				contrastOn(themes.default.vars['--tsa-tab-text'], themes.default.vars['--tsa-tab']),
 		'标签栏底色、文字色或选中态仍未取配色方案 tabs 配置'
 	);
 	const hljsLib = await request(base, '/theme/plugin/highlight/highlight.min.js');
@@ -2479,7 +2572,7 @@ try {
 			)
 	);
 	ok(
-		'右侧面板顶部包含主题风格设置标题取强调色、关闭按钮取主色',
+		'右侧面板顶部包含主题风格设置标题取强调色、关闭按钮取指示色',
 		/function buildPanelHeaderHtml\(\)/.test(themeSource) &&
 			/主题风格设置/.test(themeModule.text) &&
 			/theme-panel-close/.test(themeModule.text) &&
@@ -2490,21 +2583,40 @@ try {
 			) &&
 			/\.theme-panel-header\{[^}]*position:sticky/.test(mytsaBundle.text) &&
 			/\.theme-panel-close\{[^}]*font-size:18px/.test(mytsaBundle.text) &&
-			/\.theme-panel-title[^{}]*\{[^}]*color:var\(--global-accent-color\)/.test(
-				mytsaBundle.text
-			) &&
-			/\.theme-panel-close[^{}]*\{[^}]*color:var\(--global-selected-color\)/.test(
-				mytsaBundle.text
-			),
-		'右侧面板标题取强调色、关闭图标取主色或关闭事件缺失'
+			styleOf(
+				mytsaRules,
+				'.layui-layer.layer-anim-right .theme-panel-title',
+				'color',
+				themes.white.vars
+			) === themes.white.vars['--global-accent-color'] &&
+			styleOf(
+				mytsaRules,
+				'.layui-layer.layer-anim-right .theme-panel-close',
+				'color',
+				themes.white.vars
+			) === themes.white.vars['--tsa-indicator'],
+		'右侧面板标题取强调色、关闭图标取指示色或关闭事件缺失'
 	);
 	ok(
-		'面板关闭按钮 hover 使用主色淡底与放大反馈',
-		/\.theme-panel-close\{[^}]*transform (?:0)?\.2s/.test(mytsaBundle.text) &&
-			/\.theme-panel-close:hover[^{]*\{[^}]*background-color:color-mix\(in srgb,var\(--global-selected-color\) 12%/.test(
-				mytsaBundle.text
-			) &&
-			/\.theme-panel-close:hover[^{]*\{[^}]*transform:scale\(1\.1\)/.test(mytsaBundle.text),
+		'面板关闭按钮 hover 使用指示色淡底与放大反馈',
+		styleOf(
+			mytsaRules,
+			'.layui-layer.layer-anim-right .theme-panel-close:hover',
+			'transform',
+			themes.white.vars
+		) === 'scale(1.1)' &&
+			String(
+				styleOf(
+					mytsaRules,
+					'.layui-layer.layer-anim-right .theme-panel-close:hover',
+					'background-color',
+					themes.white.vars
+				)
+			).replace(/\s+/g, '') ===
+				`color-mix(in srgb,${themes.white.vars['--tsa-indicator']}12%,transparent)`.replace(
+					/\s+/g,
+					''
+				),
 		'面板关闭按钮 hover 背景、图标色或放大反馈缺失'
 	);
 	ok(
@@ -2546,9 +2658,12 @@ try {
 			/\.layout-preset-list li\.layout-preset-dark\{background-color:#000;color:#fff\}/.test(
 				adminBundle.text
 			) &&
-			/\.layout-preset-list li\.layout-preset-primary\{background-color:var\(--global-selected-color\);color:#fff\}/.test(
-				adminBundle.text
-			),
+			styleOf(
+				adminRules,
+				'.layout-preset-list li.layout-preset-primary',
+				'background-color',
+				themes.white.vars
+			) === themes.white.vars['--tsa-surface'],
 		'布局预设未扁平化、色块颜色、默认跟随、切换配色清除预设或样式未生效'
 	);
 	ok(

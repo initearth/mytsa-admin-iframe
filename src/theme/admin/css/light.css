@@ -3,6 +3,9 @@
 	/* 全局主题色 */
 	--global-selected-color: #24262f;
 	--global-accent-color: #050505;
+	/* 角色拆分：品牌表面色与指示色分开，主题引擎按配色方案覆盖 */
+	--tsa-surface: var(--global-selected-color);
+	--tsa-indicator: var(--global-selected-color);
 	--palette-bg: var(--global-selected-color);
 	--palette-fg: #ffffff;
 	--global-tab-color: #e8e9ed;

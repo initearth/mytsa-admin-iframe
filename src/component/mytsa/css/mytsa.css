@@ -118,7 +118,7 @@
 	border: 0;
 	border-radius: 4px;
 	background-color: transparent;
-	color: var(--global-selected-color);
+	color: var(--tsa-indicator, var(--global-selected-color));
 	font-size: 18px;
 	line-height: 32px;
 	text-align: center;
@@ -131,8 +131,12 @@
 
 .layui-layer.layer-anim-right .theme-panel-close:hover,
 .layui-layer.layer-anim-right .theme-panel-close:focus-visible {
-	background-color: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
-	color: var(--global-selected-color);
+	background-color: color-mix(
+		in srgb,
+		var(--tsa-indicator, var(--global-selected-color)) 12%,
+		transparent
+	);
+	color: var(--tsa-indicator, var(--global-selected-color));
 	transform: scale(1.1);
 }
 
@@ -223,7 +227,7 @@
 }
 
 .layui-layer.layer-anim-right .layout-preset-list li.layout-preset-primary .layout-swatch {
-	background-color: var(--global-selected-color);
+	background-color: var(--tsa-surface, var(--global-selected-color));
 	color: #fff;
 }
 

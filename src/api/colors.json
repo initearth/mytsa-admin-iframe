@@ -3,6 +3,7 @@
 		"id": "0",
 		"label": "知予白",
 		"primary": "#FAFAFA",
+		"indicator": "#050505",
 		"accent": "#050505",
 		"first": "#FAFAFA",
 		"second": "#F6F6F6",
@@ -25,7 +26,7 @@
 			"hrefText": "rgba(26, 26, 26, 0.8)",
 			"switch": {
 				"fg": "rgba(26, 26, 26, 0.8)",
-				"border": "rgba(26, 26, 26, 0.45)",
+				"border": "rgba(26, 26, 26, 0.5)",
 				"thumb": "#24262F",
 				"onBg": "rgba(36, 38, 47, 0.18)"
 			},
@@ -86,6 +87,7 @@
 		"id": "1",
 		"label": "高级黑",
 		"primary": "#2F363C",
+		"indicator": "#2F363C",
 		"accent": "#D0C9C3",
 		"first": "#E8F8FF",
 		"second": "#BFD0D8",
@@ -110,7 +112,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -169,6 +171,7 @@
 		"id": "2",
 		"label": "拂晓蓝",
 		"primary": "#31BDEC",
+		"indicator": "#31BDEC",
 		"accent": "#CE4213",
 		"first": "#E8FDFF",
 		"second": "#C1F4FB",
@@ -193,7 +196,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -205,7 +208,7 @@
 			}
 		},
 		"logo": {
-			"bg": "#1F95C4",
+			"bg": "#002F4D",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
@@ -252,6 +255,7 @@
 		"id": "3",
 		"label": "极客蓝",
 		"primary": "#1E9FFF",
+		"indicator": "#1E9FFF",
 		"accent": "#E16000",
 		"first": "#E8F9FF",
 		"second": "#C0ECFF",
@@ -276,7 +280,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -288,7 +292,7 @@
 			}
 		},
 		"logo": {
-			"bg": "#1379D2",
+			"bg": "#043A79",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
@@ -335,6 +339,7 @@
 		"id": "4",
 		"label": "极光绿",
 		"primary": "#16BAAA",
+		"indicator": "#16BAAA",
 		"accent": "#E94555",
 		"first": "#E8FFF9",
 		"second": "#B5F1E3",
@@ -359,7 +364,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -371,8 +376,8 @@
 			}
 		},
 		"logo": {
-			"bg": "#0E9F95",
-			"text": "rgba(255, 255, 255, 0.7)",
+			"bg": "#004A4D",
+			"text": "rgba(255, 255, 255, 0.8)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
 			},
@@ -418,6 +423,7 @@
 		"id": "5",
 		"label": "酱紫色",
 		"primary": "#A233C6",
+		"indicator": "#A233C6",
 		"accent": "#5DCC39",
 		"first": "#FDE8FF",
 		"second": "#EDBEF4",
@@ -440,9 +446,9 @@
 			"hrefText": "rgba(255, 255, 255, 0.7)",
 			"switch": {
 				"fg": "rgba(255, 255, 255, 0.85)",
-				"border": "rgba(255, 255, 255, 0.55)",
+				"border": "rgba(255, 255, 255, 0.7)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -454,7 +460,7 @@
 			}
 		},
 		"logo": {
-			"bg": "#8120A8",
+			"bg": "#631289",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
@@ -501,6 +507,7 @@
 		"id": "6",
 		"label": "火山红",
 		"primary": "#FF5722",
+		"indicator": "#FF5722",
 		"accent": "#00A8DD",
 		"first": "#FFF1E8",
 		"second": "#FFD7C0",
@@ -525,7 +532,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -537,7 +544,7 @@
 			}
 		},
 		"logo": {
-			"bg": "#D23B15",
+			"bg": "#791404",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
@@ -584,6 +591,7 @@
 		"id": "7",
 		"label": "日暮橙",
 		"primary": "#FFB800",
+		"indicator": "#FFB800",
 		"accent": "#0047FF",
 		"first": "#FFFCE8",
 		"second": "#FFF5BA",
@@ -608,7 +616,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
@@ -620,7 +628,7 @@
 			}
 		},
 		"logo": {
-			"bg": "#D29000",
+			"bg": "#4D2D00",
 			"text": "rgba(255, 255, 255, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)"
@@ -667,6 +675,7 @@
 		"id": "8",
 		"label": "薄暮蓝",
 		"primary": "#2F4056",
+		"indicator": "#2F4056",
 		"accent": "#D0BFA9",
 		"first": "#E8F6FF",
 		"second": "#B9CEDD",
@@ -691,7 +700,7 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.28)"
+				"onBg": "rgba(255, 255, 255, 0.18)"
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",

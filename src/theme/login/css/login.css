@@ -1,6 +1,7 @@
 :root {
 	/* 跟随后台主题方案：JS 加载前保留静态兜底值 */
-	--login-primary: var(--global-selected-color, #16b8aa);
+	/* 强调色取指示色角色而非品牌表面色，近白主色（知予白）下按钮才不会是白底白字 */
+	--login-primary: var(--tsa-indicator, var(--global-selected-color, #16b8aa));
 	--login-primary-hover: color-mix(in srgb, var(--login-primary) 82%, #ffffff);
 	--login-primary-active: color-mix(in srgb, var(--login-primary) 82%, #000000);
 	--login-primary-soft: color-mix(in srgb, var(--login-primary) 12%, transparent);
@@ -82,7 +83,7 @@ body {
 
 .login-theme-toggle .layui-form-onswitch {
 	border-color: var(--tsa-selected-text, #fff);
-	background-color: var(--global-selected-color, var(--login-primary));
+	background-color: var(--login-primary);
 }
 
 .login-theme-toggle .layui-form-onswitch > i {
@@ -310,7 +311,7 @@ body {
 	border-color: var(--login-primary) !important;
 	border-radius: 10px;
 	background-color: var(--login-primary) !important;
-	color: #fff !important;
+	color: var(--tsa-selected-text, #fff) !important;
 	font-size: 14px;
 }
 
@@ -443,8 +444,8 @@ html.dark .layui-form-checkbox[lay-skin='primary'] > i {
 }
 
 html.dark .layui-form-checked[lay-skin='primary'] > i {
-	border-color: var(--global-selected-color, var(--login-primary)) !important;
-	background-color: var(--global-selected-color, var(--login-primary));
+	border-color: var(--login-primary) !important;
+	background-color: var(--login-primary);
 	color: var(--tsa-selected-text, #fff);
 }
 

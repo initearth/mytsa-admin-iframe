@@ -7,8 +7,8 @@
 }
 
 .layui-form-onswitch {
-	background-color: var(--global-selected-color) !important;
-	border-color: var(--global-selected-color);
+	background-color: var(--tsa-indicator-header, var(--global-selected-color)) !important;
+	border-color: var(--tsa-indicator-header, var(--global-selected-color));
 }
 
 .layui-form-radio:hover > *,

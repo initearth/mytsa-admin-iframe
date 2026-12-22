@@ -8,6 +8,8 @@ import {
 	resolveThemeSource,
 	validateThemeConfig,
 	validateColorList,
+	validateColorContrast,
+	validateLayouts,
 	validateSkinList,
 	validateRuntimeConfig,
 } from './lib/validate.mjs';
@@ -212,6 +214,7 @@ if (config) {
 
 	const colorSource = resolveThemeSource(config, 'colors');
 	const colorData = colorSource && colorSource.data;
+	let colorList = null;
 	if (typeof colorData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(colorData)) {
 		const colorPath = colorData.split(/[?#]/)[0];
 		const colorFile = resolve(dist, colorPath.replace(/^\/+/, ''));
@@ -220,9 +223,28 @@ if (config) {
 		} else {
 			try {
 				const colors = JSON.parse(await readFile(colorFile, 'utf8'));
+				colorList = colors;
 				validateColorList(colors, pathLabel(colorFile), errors, config.theme.defaultColor);
+				validateColorContrast(colors, pathLabel(colorFile), errors);
 			} catch (error) {
 				errors.push(`${pathLabel(colorFile)} JSON 解析失败：${error.message}`);
+			}
+		}
+	}
+
+	const layoutSource = resolveThemeSource(config, 'layouts');
+	const layoutData = layoutSource && layoutSource.data;
+	if (typeof layoutData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(layoutData)) {
+		const layoutPath = layoutData.split(/[?#]/)[0];
+		const layoutFile = resolve(dist, layoutPath.replace(/^\/+/, ''));
+		if (!(await exists(layoutFile))) {
+			errors.push(`theme.layouts.data 指向的文件不存在：${layoutPath}`);
+		} else {
+			try {
+				const layouts = JSON.parse(await readFile(layoutFile, 'utf8'));
+				validateLayouts(layouts, pathLabel(layoutFile), errors, colorList);
+			} catch (error) {
+				errors.push(`${pathLabel(layoutFile)} JSON 解析失败：${error.message}`);
 			}
 		}
 	}

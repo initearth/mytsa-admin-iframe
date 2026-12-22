@@ -95,7 +95,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 .mytsa-nav-tree .layui-nav-bar {
 	display: block;
 	width: 5px;
-	background-color: var(--global-selected-color);
+	background-color: var(--tsa-indicator-side, var(--global-selected-color));
 }
 
 /* 折叠态悬浮菜单里的色条：原生色条会被折叠容器裁掉，这里单独跟随悬浮项 */
@@ -107,7 +107,7 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 	top: 0;
 	width: 2px;
 	height: 0;
-	background-color: var(--global-selected-color);
+	background-color: var(--tsa-indicator-side, var(--global-selected-color));
 	opacity: 0;
 	transition: all 0.2s;
 	pointer-events: none;

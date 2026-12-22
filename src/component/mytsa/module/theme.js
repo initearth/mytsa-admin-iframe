@@ -85,7 +85,11 @@ layui.define(
 			getThemeTextColor = themeColor.getThemeTextColor,
 			withAlpha = themeColor.withAlpha,
 			getContrastText = themeColor.getContrastText,
-			isDarkHeaderText = themeColor.isDarkHeaderText;
+			isDarkHeaderText = themeColor.isDarkHeaderText,
+			resolveTextTone = themeColor.resolveTextTone,
+			resolveTonePair = themeColor.resolveTonePair,
+			resolveIndicatorTone = themeColor.resolveIndicatorTone,
+			resolveSwitchTone = themeColor.resolveSwitchTone;
 
 		// 将分组配置展开为运行时字段，同时兼容旧版扁平配置。
 		function expandColor(color) {
@@ -148,6 +152,8 @@ layui.define(
 				tabSelected: primary,
 				primary: primary,
 				selected: primary,
+				// 指示色角色：与品牌表面色分离，白色方案用它自己的对比色兜底
+				indicator: color.indicator || primary,
 				// 配色方案色块背景与文字色，缺省沿用主色与白字
 				paletteBg: global.bg || primary,
 				paletteText: global.text || '#FFFFFF',
@@ -254,6 +260,8 @@ layui.define(
 					color.logoPrimary || color.logoSelected || color.primary || color.selected,
 				body: color.body,
 				primary: color.primary || color.selected,
+				// 指示色角色：缺省沿用主色；单独配置后用于选中/激活等指示性前景
+				indicator: color.indicator || color.primary || color.selected,
 				accent: color.accent || '',
 				selected: color.selected || color.primary,
 				paletteBg: color.paletteBg || color.primary || color.selected,
@@ -358,6 +366,7 @@ layui.define(
 				logoSelected: c.logoPrimary,
 				body: c.body,
 				primary: c.primary,
+				indicator: c.indicator,
 				accent: c.accent,
 				selected: c.primary,
 				paletteBg: c.paletteBg,
@@ -400,6 +409,7 @@ layui.define(
 			'--tsa-side-border',
 			'--tsa-selected-text',
 			'--global-selected-color',
+			'--tsa-indicator',
 			'--global-accent-color',
 			'--global-tab-color',
 			'--global-header-color',
@@ -1102,11 +1112,21 @@ layui.define(
 			}
 			var style = getThemeStyle();
 			var colorPrimary = color.primary || color.selected;
+			// 三个角色彼此独立：品牌表面色（primary）、表面文字色（各区域 text）、指示色（indicator）
+			var indicator = color.indicator || colorPrimary;
 			if (colorPrimary) {
 				style.setProperty('--global-selected-color', colorPrimary);
+				style.setProperty('--tsa-surface', colorPrimary);
+				style.setProperty('--tsa-indicator', indicator);
+				// 品牌表面上的文字色按表面对比度解析，保证登录页主按钮等高对比场景可读
 				style.setProperty(
 					'--tsa-selected-text',
-					getContrastText(colorPrimary, color.shades)
+					resolveTextTone(
+						indicator,
+						getContrastText(indicator, color.shades),
+						getShadeValues(color),
+						4.5
+					)
 				);
 			}
 			var paletteBg = color.paletteBg || colorPrimary || color.selected;
@@ -1164,7 +1184,13 @@ layui.define(
 				tsa.primary ||
 				tsa.selected ||
 				style.getPropertyValue('--global-selected-color').trim();
+			// selected 是品牌表面色（各区域主色）；指示色由 indicator 角色单独承载
+			var indicator =
+				tsa.indicator || selected || style.getPropertyValue('--tsa-indicator').trim();
 			applyAreaSelectedVars(style, tsa, selected);
+			if (indicator) {
+				style.setProperty('--tsa-indicator', indicator);
+			}
 			// 标签栏文字优先取配色方案 tabs.text，仅缺少时按标签底色派生
 			var tabText =
 				tsa.tabText ||
@@ -1173,6 +1199,21 @@ layui.define(
 					: shades[3] || getContrastText(tab, shades));
 			// 选中标签文字优先取 tabs.checked，缺省沿用普通标签文字
 			var tabActiveText = tsa.tabChecked || tabText;
+			// 文字与指示色按"承载它们的表面"解析：声明值不达标时先提高不透明度，
+			// 再沿品牌色阶换色，保证主色表面上同样可读
+			var ramp = tsa.shadeVars || [];
+			sideText = resolveTextTone(side, sideText, ramp);
+			menuText = resolveTextTone(side, menuText, ramp);
+			hrefText = resolveTextTone(side, hrefText, ramp);
+			logoText = resolveTextTone(logo, logoText, ramp);
+			headerText = resolveTextTone(header, headerText, ramp);
+			headerHrefText = resolveTextTone(header, headerHrefText, ramp);
+			var tabTones = resolveTonePair(tab, tabText, tabActiveText, ramp);
+			tabText = tabTones.text;
+			tabActiveText = tabTones.checked;
+			var sideIndicator = resolveIndicatorTone(side, indicator, ramp, sideText);
+			var headerIndicator = resolveIndicatorTone(header, indicator, ramp, headerText);
+			var tabIndicator = resolveIndicatorTone(tab, indicator, ramp, tabActiveText);
 			style.setProperty('--tsa-side', side);
 			style.setProperty('--tsa-header', header);
 			style.setProperty('--tsa-tab', tab);
@@ -1192,26 +1233,37 @@ layui.define(
 			style.setProperty('--tsa-side-href-text', hrefText);
 			style.setProperty('--tsa-header-text', headerText);
 			style.setProperty('--tsa-header-href-text', headerHrefText);
-			// 顶栏开关配色由 colors.json 的 header.switch 提供，缺省沿用 CSS 默认浅色
-			if (tsa.headerSwitchFg) {
-				style.setProperty('--tsa-header-switch-fg', tsa.headerSwitchFg);
-			}
-			if (tsa.headerSwitchBorder) {
-				style.setProperty('--tsa-header-switch-border', tsa.headerSwitchBorder);
-			}
-			if (tsa.headerSwitchThumb) {
-				style.setProperty('--tsa-header-switch-thumb', tsa.headerSwitchThumb);
-			}
-			if (tsa.headerSwitchOnBg) {
-				style.setProperty('--tsa-header-switch-on-bg', tsa.headerSwitchOnBg);
-			}
+			// 顶栏开关配色按承载它的顶栏表面解析：声明值在当前表面不达标时
+			// 改用顶栏已解析出的文字色，并同步推导滑块、描边与开态轨道底色
+			var switchTone = resolveSwitchTone(
+				header,
+				{
+					fg: tsa.headerSwitchFg,
+					border: tsa.headerSwitchBorder,
+					thumb: tsa.headerSwitchThumb,
+					onBg: tsa.headerSwitchOnBg,
+				},
+				headerText
+			);
+			style.setProperty('--tsa-header-switch-fg', switchTone.fg);
+			style.setProperty('--tsa-header-switch-border', switchTone.border);
+			style.setProperty('--tsa-header-switch-thumb', switchTone.thumb);
+			style.setProperty('--tsa-header-switch-on-bg', switchTone.onBg);
 			style.setProperty('--tsa-tab-text', tabText);
 			style.setProperty('--tsa-tab-checked', tabActiveText);
-			var selectedText = getContrastText(selected, shades);
+			// 指示色按承载它的表面解析：浅色表面沿品牌色阶取深色档，
+			// 深色表面取该表面的文字色，保证始终可见
+			style.setProperty('--tsa-indicator-side', sideIndicator);
+			style.setProperty('--tsa-indicator-header', headerIndicator);
+			style.setProperty('--tsa-indicator-tabs', tabIndicator);
+			var selectedText = getContrastText(indicator, shades);
 			var selectedBg = shades[0] || tab;
 			style.setProperty('--tsa-selected-text', selectedText);
 			style.setProperty('--tsa-selected-bg', selectedBg);
-			style.setProperty('--tsa-selected-fg', selected);
+			style.setProperty(
+				'--tsa-selected-fg',
+				resolveIndicatorTone(selectedBg, indicator, ramp, selectedText)
+			);
 			setTextVars(tabText, headerText, sideText);
 			style.setProperty(
 				'--tsa-tab-border',
@@ -1515,6 +1567,9 @@ layui.define(
 				current.primary ||
 				current.selected ||
 				computed.getPropertyValue('--global-selected-color').trim();
+			// 指示色角色：选中/激活等指示性前景不再复用品牌表面色
+			var indicator =
+				current.indicator || primary || computed.getPropertyValue('--tsa-indicator').trim();
 			var sideTextFromPreset =
 				sidePreset && sidePreset.text ? getLayoutColor('side', sideValue, 'text') : '';
 			var sideText =
@@ -1546,7 +1601,6 @@ layui.define(
 					: '';
 			var headerHrefText = headerHrefTextFromPreset || current.headerHrefText || headerText;
 			applyAreaSelectedVars(style, current, primary);
-			var sideSelected = getAreaSelected('side', current, primary);
 			// 标签栏文字优先取配色方案 tabs.text，仅缺少时按标签底色派生
 			var tabTextFromPreset =
 				tabPreset && tabPreset.text ? getLayoutColor('tabs', tabsValue, 'text') : '';
@@ -1560,25 +1614,25 @@ layui.define(
 			var tabCheckedFromPreset =
 				tabPreset && tabPreset.checked ? getLayoutColor('tabs', tabsValue, 'checked') : '';
 			var tabActiveText = tabCheckedFromPreset || current.tabChecked || tabText;
-			// 暗色布局预设的系统文字统一取当前主色
-			if (sideValue === 'dark') {
-				sideText = primary;
-				menuText = primary;
-				hrefText = primary;
-			}
-			if (headerValue === 'dark') {
-				headerText = primary;
-				headerHrefText = primary;
-			}
-			if (logoValue === 'dark') {
-				logoText = primary;
-			}
-			if (tabsValue === 'dark') {
-				tabText = primary;
-				tabActiveText = primary;
-			}
+			// 暗色布局预设的文字取该区域 dark 组的文字色（表面文字色角色），
+			// 不再被品牌表面色覆盖，否则深色底上会出现深色字。
 			// 正文文字色按当前方案的内容底色取对比色，不随标签栏/顶栏预设变浅
 			var contentText = getContrastText(current.tab || areaDefaults.header, shades);
+			// 文字与指示色按"承载它们的表面"解析：声明值不达标时先提高不透明度，
+			// 再沿品牌色阶换色，保证主色/亮色/暗色三种表面上都可见
+			var ramp = current.shadeVars || [];
+			sideText = resolveTextTone(side, sideText, ramp);
+			menuText = resolveTextTone(side, menuText, ramp);
+			hrefText = resolveTextTone(side, hrefText, ramp);
+			logoText = resolveTextTone(logo, logoText, ramp);
+			headerText = resolveTextTone(header, headerText, ramp);
+			headerHrefText = resolveTextTone(header, headerHrefText, ramp);
+			var tabTones = resolveTonePair(tab, tabText, tabActiveText, ramp);
+			tabText = tabTones.text;
+			tabActiveText = tabTones.checked;
+			var sideIndicator = resolveIndicatorTone(side, indicator, ramp, sideText);
+			var headerIndicator = resolveIndicatorTone(header, indicator, ramp, headerText);
+			var tabIndicator = resolveIndicatorTone(tab, indicator, ramp, tabActiveText);
 			style.setProperty('--tsa-side', side);
 			style.setProperty('--tsa-logo', logo);
 			style.setProperty('--tsa-logo-text', logoText);
@@ -1592,30 +1646,35 @@ layui.define(
 			style.setProperty('--tsa-header', header);
 			style.setProperty('--tsa-header-text', headerText);
 			style.setProperty('--tsa-header-href-text', headerHrefText);
-			if (current.headerSwitchFg) {
-				style.setProperty('--tsa-header-switch-fg', current.headerSwitchFg);
-			}
-			if (current.headerSwitchBorder) {
-				style.setProperty('--tsa-header-switch-border', current.headerSwitchBorder);
-			}
-			if (current.headerSwitchThumb) {
-				style.setProperty('--tsa-header-switch-thumb', current.headerSwitchThumb);
-			}
-			if (current.headerSwitchOnBg) {
-				style.setProperty('--tsa-header-switch-on-bg', current.headerSwitchOnBg);
-			}
-			// 暗色顶栏的开关跟随当前主色，其余场景继续使用 colors.json 配置
+			// 顶栏开关配色按承载它的顶栏表面解析：声明值在当前表面不达标时
+			// 改用顶栏已解析出的文字色，并同步推导滑块、描边与开态轨道底色
+			var switchTone = resolveSwitchTone(
+				header,
+				{
+					fg: current.headerSwitchFg,
+					border: current.headerSwitchBorder,
+					thumb: current.headerSwitchThumb,
+					onBg: current.headerSwitchOnBg,
+				},
+				headerText
+			);
+			style.setProperty('--tsa-header-switch-fg', switchTone.fg);
+			style.setProperty('--tsa-header-switch-border', switchTone.border);
+			style.setProperty('--tsa-header-switch-thumb', switchTone.thumb);
+			style.setProperty('--tsa-header-switch-on-bg', switchTone.onBg);
+			// 暗色顶栏的前景色（含明暗开关）统一取该表面的文字色角色，
+			// 不用品牌表面色，避免深色主色方案在深色顶栏上不可见
 			if (headerValue === 'dark') {
-				style.setProperty('--tsa-header-switch-fg', primary);
-				style.setProperty(
-					'--tsa-header-switch-border',
-					'color-mix(in srgb, ' + primary + ' 55%, transparent)'
+				var darkHeaderText = headerText || getReadableTextColor(DARK_LAYOUT_COLOR);
+				var darkSwitch = resolveSwitchTone(
+					DARK_LAYOUT_COLOR,
+					{ fg: '', border: '', thumb: '', onBg: '' },
+					darkHeaderText
 				);
-				style.setProperty('--tsa-header-switch-thumb', primary);
-				style.setProperty(
-					'--tsa-header-switch-on-bg',
-					'color-mix(in srgb, ' + primary + ' 18%, transparent)'
-				);
+				style.setProperty('--tsa-header-switch-fg', darkSwitch.fg);
+				style.setProperty('--tsa-header-switch-border', darkSwitch.border);
+				style.setProperty('--tsa-header-switch-thumb', darkSwitch.thumb);
+				style.setProperty('--tsa-header-switch-on-bg', darkSwitch.onBg);
 			}
 			style.setProperty('--tsa-tab', tab);
 			// 预设色块专用：始终显示配色方案配置的区域色，不随当前布局预设变化
@@ -1629,16 +1688,19 @@ layui.define(
 			style.setProperty('--tsa-logo-source-text', current.logoText || logoText);
 			style.setProperty('--tsa-tab-text', tabText);
 			style.setProperty('--tsa-tab-checked', tabActiveText);
+			// 指示色按承载它的表面解析：浅色表面沿品牌色阶取深色档，
+			// 深色表面取该表面的文字色，保证始终可见
+			style.setProperty('--tsa-indicator-side', sideIndicator);
+			style.setProperty('--tsa-indicator-header', headerIndicator);
+			style.setProperty('--tsa-indicator-tabs', tabIndicator);
 			style.setProperty(
 				'--tsa-tab-border',
 				isLightColor(tab) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)'
 			);
 			setTextVars(contentText, headerText, sideText);
-			// 菜单/顶栏交互态按底色明暗分流：亮底用主题色浅底高亮，深底用白色叠加
-			var selected =
-				sideSelected ||
-				primary ||
-				computed.getPropertyValue('--global-selected-color').trim();
+			// 菜单/顶栏交互态按底色明暗分流：亮底用指示色浅底高亮，深底用白色叠加
+			// 指示色取该表面已解析出的值，保证选中态在主色侧栏上同样可见
+			var selected = sideIndicator;
 			style.setProperty(
 				'--tsa-menu-hover-bg',
 				isLightColor(side) ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.1)'

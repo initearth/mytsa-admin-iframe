@@ -180,7 +180,7 @@ body::before {
 
 .mytsa-admin .layui-side-scroll .mytsa-side-links a:hover {
 	background-color: var(--tsa-hover-fill);
-	color: var(--global-selected-color);
+	color: var(--tsa-indicator-side, var(--global-selected-color));
 }
 
 .mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a {
@@ -303,9 +303,10 @@ body::before {
 	font-size: 11px;
 }
 
+/* 顶栏开关自带配色，开态轨道不被全局 .layui-form-onswitch 的 !important 劫持 */
 .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch {
-	border-color: var(--header-switch-fg);
-	background-color: var(--header-switch-on-bg);
+	border-color: var(--header-switch-fg) !important;
+	background-color: var(--header-switch-on-bg) !important;
 }
 
 .mytsa-admin .layui-header .theme-mode-nav .ws-header-theme .layui-form-onswitch > i {
@@ -438,7 +439,7 @@ html.skin-active #tsa_app_body.layui-body {
 
 .mytsa-admin .layui-header .layui-nav .layui-nav-bar {
 	top: 0px !important;
-	background-color: var(--global-selected-color);
+	background-color: var(--tsa-indicator-header, var(--global-selected-color));
 	height: 2px !important;
 }
 
@@ -455,7 +456,7 @@ html.skin-active #tsa_app_body.layui-body {
 	bottom: 30px;
 	z-index: 400000;
 	position: absolute;
-	background-color: var(--global-selected-color) !important;
+	background-color: var(--tsa-indicator, var(--global-selected-color)) !important;
 	box-shadow: 2px 0 6px rgba(0, 21, 41, 0.2);
 	text-align: center;
 	border-radius: 4px;
@@ -715,7 +716,7 @@ html.skin-active #tsa_app_body.layui-body {
 }
 
 .layout-preset-list li.layout-preset-primary {
-	background-color: var(--global-selected-color);
+	background-color: var(--tsa-surface, var(--global-selected-color));
 	color: #fff;
 }
 

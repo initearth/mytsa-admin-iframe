@@ -51,7 +51,7 @@
 	left: 0;
 	width: 0;
 	height: 2px;
-	background-color: var(--global-selected-color);
+	background-color: var(--tsa-indicator-tabs, var(--global-selected-color));
 	opacity: 0;
 	pointer-events: none;
 	z-index: 2;
