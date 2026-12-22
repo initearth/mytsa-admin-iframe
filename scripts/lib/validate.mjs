@@ -20,29 +20,50 @@ export const TSA_GROUP_COLOR_FIELDS = [
 	'sideText',
 	'menuText',
 	'hrefText',
+	'sideIndicator',
 	'sideLightText',
 	'sideLightMenuText',
 	'sideLightHrefText',
+	'sideLightIndicator',
 	'sideDarkText',
 	'sideDarkMenuText',
 	'sideDarkHrefText',
+	'sideDarkIndicator',
 	'headerLightText',
 	'headerLightHrefText',
+	'headerLightIndicator',
 	'headerDarkText',
 	'headerDarkHrefText',
+	'headerDarkIndicator',
+	'headerIndicator',
 	'headerSwitchFg',
 	'headerSwitchBorder',
 	'headerSwitchThumb',
 	'headerSwitchOnBg',
+	'headerSwitchLightFg',
+	'headerSwitchLightBorder',
+	'headerSwitchLightThumb',
+	'headerSwitchLightOnBg',
+	'headerSwitchDarkFg',
+	'headerSwitchDarkBorder',
+	'headerSwitchDarkThumb',
+	'headerSwitchDarkOnBg',
 	'logoLightText',
 	'logoDarkText',
 	'tabLightText',
 	'tabLightChecked',
+	'tabLightIndicator',
 	'tabDarkText',
 	'tabDarkChecked',
+	'tabDarkIndicator',
+	'tabIndicator',
 	'headerHrefText',
 	'tabText',
 	'tabChecked',
+	'rolesSelectedText',
+	'rolesSelectedFg',
+	'rolesContentText',
+	'rolesIndicatorPanel',
 ];
 export const TSA_META_FIELDS = ['cardBg'];
 // 具名十色：对应 light.css 的 --global-color-1 ~ --global-color-10
@@ -82,6 +103,9 @@ export function expandColor(color) {
 	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
 	const logoLight = logo.light || {};
 	const logoDark = logo.dark || {};
+	const roles = color.roles || {};
+	const headerSwitchLight = headerSwitch.light || {};
+	const headerSwitchDark = headerSwitch.dark || {};
 	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
 	// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text，tabs 另提供 checked。
 	const primary = color.primary || global.primary || global.selected;
@@ -92,22 +116,31 @@ export function expandColor(color) {
 		sideText: side.text || color.sideText || '',
 		menuText: side.menuText || color.menuText || side.text || '',
 		hrefText: side.hrefText || color.hrefText || side.text || '',
+		sideIndicator: side.indicator || '',
 		sideLightText: sideLight.text || '',
 		sideLightMenuText: sideLight.menuText || sideLight.text || '',
 		sideLightHrefText: sideLight.hrefText || sideLight.text || '',
+		sideLightIndicator: sideLight.indicator || '',
 		sideDarkText: sideDark.text || '',
 		sideDarkMenuText: sideDark.menuText || sideDark.text || '',
 		sideDarkHrefText: sideDark.hrefText || sideDark.text || '',
+		sideDarkIndicator: sideDark.indicator || '',
 		headerLightText: headerLight.text || '',
 		headerLightHrefText: headerLight.hrefText || headerLight.text || '',
+		headerLightIndicator: headerLight.indicator || '',
 		headerDarkText: headerDark.text || '',
 		headerDarkHrefText: headerDark.hrefText || headerDark.text || '',
+		headerDarkIndicator: headerDark.indicator || '',
+		headerIndicator: header.indicator || '',
 		logoLightText: logoLight.text || '',
 		logoDarkText: logoDark.text || '',
 		tabLightText: tabsLight.text || '',
 		tabLightChecked: tabsLight.checked || tabsLight.text || '',
+		tabLightIndicator: tabsLight.indicator || '',
 		tabDarkText: tabsDark.text || '',
 		tabDarkChecked: tabsDark.checked || tabsDark.text || '',
+		tabDarkIndicator: tabsDark.indicator || '',
+		tabIndicator: tabs.indicator || '',
 		sidePrimary: primary,
 		sideSelected: primary,
 		headerPrimary: primary,
@@ -127,11 +160,19 @@ export function expandColor(color) {
 		logoText: logo.text || color.logoText || '',
 		header: header.bg,
 		headerText: header.text,
-		headerHrefText: header.hrefText || header.text || '',
+		headerHrefText: header.hrefText || header.text || color.headerHrefText || '',
 		headerSwitchFg: headerSwitch.fg || '',
 		headerSwitchBorder: headerSwitch.border || '',
 		headerSwitchThumb: headerSwitch.thumb || '',
 		headerSwitchOnBg: headerSwitch.onBg || '',
+		headerSwitchLightFg: headerSwitchLight.fg || '',
+		headerSwitchLightBorder: headerSwitchLight.border || '',
+		headerSwitchLightThumb: headerSwitchLight.thumb || '',
+		headerSwitchLightOnBg: headerSwitchLight.onBg || '',
+		headerSwitchDarkFg: headerSwitchDark.fg || '',
+		headerSwitchDarkBorder: headerSwitchDark.border || '',
+		headerSwitchDarkThumb: headerSwitchDark.thumb || '',
+		headerSwitchDarkOnBg: headerSwitchDark.onBg || '',
 		tab: tabs.bg,
 		tabText: tabs.text || color.tabText || '',
 		tabChecked: tabs.checked || tabs.text || color.tabChecked || '',
@@ -140,6 +181,11 @@ export function expandColor(color) {
 		color: global.color || primary,
 		maskColor: global.maskColor,
 		cardBg: body.cardBg,
+		defaultLayout: global.defaultLayout,
+		rolesSelectedText: roles.selectedText || '',
+		rolesSelectedFg: roles.selectedFg || '',
+		rolesContentText: roles.contentText || '',
+		rolesIndicatorPanel: roles.indicatorPanel || '',
 	};
 }
 
@@ -396,12 +442,12 @@ export const LAYOUT_TARGETS = ['side', 'header', 'tabs', 'logo'];
 export const LAYOUT_PRESET_VALUES = ['light', 'dark', 'primary'];
 // 各区域在布局预设中需要的字段，与 colors.json 的区域分组保持一致
 export const LAYOUT_TEXT_FIELDS = {
-	side: ['text', 'menuText', 'hrefText'],
-	header: ['text', 'hrefText'],
-	tabs: ['text', 'checked'],
+	side: ['text', 'menuText', 'hrefText', 'indicator'],
+	header: ['text', 'hrefText', 'indicator'],
+	tabs: ['text', 'checked', 'indicator'],
 	logo: ['text'],
 };
-// 布局预设允许引用的语义 token：bg 与 text 共用同一份白名单
+// 布局预设允许引用的语义 token：bg、text 与 indicator 共用同一份白名单
 export const LAYOUT_TOKENS = new Set([
 	'tsa',
 	'primary',
@@ -413,33 +459,59 @@ export const LAYOUT_TOKENS = new Set([
 	'tsa-side-text',
 	'tsa-side-menu-text',
 	'tsa-side-href-text',
+	'tsa-side-indicator',
 	'tsa-menu-text',
 	'tsa-href-text',
 	'tsa-side-light-text',
 	'tsa-side-light-menu-text',
 	'tsa-side-light-href-text',
+	'tsa-side-light-indicator',
 	'tsa-side-dark-text',
 	'tsa-side-dark-menu-text',
 	'tsa-side-dark-href-text',
+	'tsa-side-dark-indicator',
 	'tsa-header-text',
 	'tsa-header-href-text',
+	'tsa-header-indicator',
 	'tsa-header-light-text',
 	'tsa-header-light-href-text',
+	'tsa-header-light-indicator',
 	'tsa-header-dark-text',
 	'tsa-header-dark-href-text',
+	'tsa-header-dark-indicator',
+	'tsa-header-switch',
+	'tsa-header-switch-light',
+	'tsa-header-switch-dark',
 	'tsa-tabs-text',
 	'tsa-tabs-checked',
+	'tsa-tabs-indicator',
 	'tsa-tabs-light-text',
 	'tsa-tabs-light-checked',
+	'tsa-tabs-light-indicator',
 	'tsa-tabs-dark-text',
 	'tsa-tabs-dark-checked',
+	'tsa-tabs-dark-indicator',
 	'tsa-logo-text',
 	'tsa-logo-light-text',
 	'tsa-logo-dark-text',
 ]);
-// 中性亮色/暗色表面：与 light.css 的 --global-color-white / --global-color-bg-1 保持一致
+// 中性亮色/暗色表面兜底：正常从 layouts.json 的 light/dark 预设读取，
+// 与 light.css 的 --global-color-white / --global-color-bg-1 保持一致
 export const NEUTRAL_LIGHT = '#FAFAFA';
 export const NEUTRAL_DARK = '#17171A';
+// 右侧主题面板固定表面色（admin.css 的 --panel-surface-bg）
+export const PANEL_SURFACE = '#f2f2f2';
+
+// 从 layouts.json 的 side 预设取中性亮/暗表面，避免校验与配置双源漂移
+export function getNeutralSurfaces(layouts) {
+	const presets = layouts && Array.isArray(layouts.side) ? layouts.side : [];
+	const light = presets.find((item) => item && item.value === 'light');
+	const dark = presets.find((item) => item && item.value === 'dark');
+	return {
+		light: light && isColorValue(light.bg) ? light.bg : NEUTRAL_LIGHT,
+		dark: dark && isColorValue(dark.bg) ? dark.bg : NEUTRAL_DARK,
+	};
+}
 // 非正文文字（标签、菜单项）的最低可辨识度，用于亮/暗文字组的阻断校验
 export const MIN_VARIANT_TEXT_CONTRAST = 3;
 // 指示色（导航条、选中态等 UI 图形）的最低可辨识度
@@ -491,6 +563,9 @@ export function validateLayouts(layouts, layoutsPath, errors, colors) {
 			if (!isLayoutToken(preset.bg)) {
 				errors.push(`${label} 的 bg 必须是合法颜色或受支持的语义 token`);
 			}
+			if (preset.switch !== undefined && !isLayoutToken(preset.switch)) {
+				errors.push(`${label} 的 switch 必须是受支持的语义 token`);
+			}
 			for (const field of LAYOUT_TEXT_FIELDS[target]) {
 				const value = preset[field];
 				if (typeof value !== 'string' || !value.trim()) {
@@ -514,7 +589,7 @@ export function validateLayouts(layouts, layoutsPath, errors, colors) {
 			(key) => !['light', 'dark', 'switch'].includes(key)
 		);
 		const presetFields = Object.keys((layouts[target] || [])[0] || {}).filter(
-			(key) => !['value', 'label'].includes(key)
+			(key) => !['value', 'label', 'switch'].includes(key)
 		);
 		if (!colorFields.length) {
 			errors.push(`${layoutsPath} 无法与配色方案对齐：colors.json 缺少 ${target} 分组`);
@@ -538,10 +613,11 @@ export function validateLayouts(layouts, layoutsPath, errors, colors) {
  * 主色预设的对比度因方案而异（饱和底色配白字是既有设计），
  * 由 auditColorContrast 统一体检并由单测锁定已知结论。
  */
-export function validateColorContrast(colors, colorsPath, errors) {
+export function validateColorContrast(colors, colorsPath, errors, layouts) {
 	if (!Array.isArray(colors)) {
 		return;
 	}
+	const surfaces = getNeutralSurfaces(layouts);
 	for (const [index, rawColor] of colors.entries()) {
 		if (!rawColor || typeof rawColor !== 'object') {
 			continue;
@@ -553,13 +629,13 @@ export function validateColorContrast(colors, colorsPath, errors) {
 			errors.push(`${label} 的 indicator 不是合法颜色`);
 		} else if (
 			isColorValue(primary) &&
-			contrastOn(primary, NEUTRAL_LIGHT) < NEAR_WHITE_RATIO &&
-			contrastOn(indicator, NEUTRAL_LIGHT) < MIN_INDICATOR_CONTRAST
+			contrastOn(primary, surfaces.light) < NEAR_WHITE_RATIO &&
+			contrastOn(indicator, surfaces.light) < MIN_INDICATOR_CONTRAST
 		) {
 			// 近白主色（如知予白）不能继续兼任指示色，否则顶栏导航条、选中菜单等在浅色面上不可见
-			const ratio = contrastOn(indicator, NEUTRAL_LIGHT);
+			const ratio = contrastOn(indicator, surfaces.light);
 			errors.push(
-				`${label} 的主色 ${primary} 在 ${NEUTRAL_LIGHT} 上几乎不可见，指示色 ${indicator} 对比度仅 ${ratio.toFixed(2)}:1，低于 ${MIN_INDICATOR_CONTRAST}:1`
+				`${label} 的主色 ${primary} 在 ${surfaces.light} 上几乎不可见，指示色 ${indicator} 对比度仅 ${ratio.toFixed(2)}:1，低于 ${MIN_INDICATOR_CONTRAST}:1`
 			);
 		}
 		for (const target of LAYOUT_TARGETS) {
@@ -568,7 +644,7 @@ export function validateColorContrast(colors, colorsPath, errors) {
 				continue;
 			}
 			for (const variant of ['light', 'dark']) {
-				const surface = variant === 'light' ? NEUTRAL_LIGHT : NEUTRAL_DARK;
+				const surface = variant === 'light' ? surfaces.light : surfaces.dark;
 				const variantGroup = group[variant];
 				if (!variantGroup || typeof variantGroup !== 'object') {
 					errors.push(`${label} 的 ${target}.${variant} 缺少文字色配置`);

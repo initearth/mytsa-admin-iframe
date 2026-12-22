@@ -132,6 +132,12 @@ const BUDGETS = [
 		limit: 80 * 1024,
 	},
 	{
+		label: '配色配置',
+		match: (path) => path === 'api/colors.json',
+		// 逐项写死全部配色角色，放宽到 32KB
+		limit: 32 * 1024,
+	},
+	{
 		label: 'JSON',
 		match: (path) => path.endsWith('.json'),
 		// component-request.json 含 10 组演示数据与配套代码示例，放宽到 20KB
@@ -215,6 +221,7 @@ if (config) {
 	const colorSource = resolveThemeSource(config, 'colors');
 	const colorData = colorSource && colorSource.data;
 	let colorList = null;
+	let colorLabel = '';
 	if (typeof colorData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(colorData)) {
 		const colorPath = colorData.split(/[?#]/)[0];
 		const colorFile = resolve(dist, colorPath.replace(/^\/+/, ''));
@@ -224,14 +231,15 @@ if (config) {
 			try {
 				const colors = JSON.parse(await readFile(colorFile, 'utf8'));
 				colorList = colors;
-				validateColorList(colors, pathLabel(colorFile), errors, config.theme.defaultColor);
-				validateColorContrast(colors, pathLabel(colorFile), errors);
+				colorLabel = pathLabel(colorFile);
+				validateColorList(colors, colorLabel, errors, config.theme.defaultColor);
 			} catch (error) {
 				errors.push(`${pathLabel(colorFile)} JSON 解析失败：${error.message}`);
 			}
 		}
 	}
 
+	let layouts = null;
 	const layoutSource = resolveThemeSource(config, 'layouts');
 	const layoutData = layoutSource && layoutSource.data;
 	if (typeof layoutData === 'string' && !/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(layoutData)) {
@@ -241,12 +249,15 @@ if (config) {
 			errors.push(`theme.layouts.data 指向的文件不存在：${layoutPath}`);
 		} else {
 			try {
-				const layouts = JSON.parse(await readFile(layoutFile, 'utf8'));
+				layouts = JSON.parse(await readFile(layoutFile, 'utf8'));
 				validateLayouts(layouts, pathLabel(layoutFile), errors, colorList);
 			} catch (error) {
 				errors.push(`${pathLabel(layoutFile)} JSON 解析失败：${error.message}`);
 			}
 		}
+	}
+	if (colorList) {
+		validateColorContrast(colorList, colorLabel, errors, layouts);
 	}
 
 	const skinSource = resolveThemeSource(config, 'skins');
@@ -358,5 +369,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
+	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

@@ -9,24 +9,10 @@ layui.define(function (exports) {
 		disabled: 'rgba(255, 255, 255, 0.3)',
 	};
 
+	// 统一颜色解析：所有新旧函数共用同一套 hex / rgb / rgba 解析与 WCAG 亮度口径
 	function parseRgb(color) {
-		var hex = String(color || '').replace('#', '');
-		if (hex.length === 3) {
-			hex = hex
-				.split('')
-				.map(function (value) {
-					return value + value;
-				})
-				.join('');
-		}
-		if (hex.length !== 6) {
-			return null;
-		}
-		return [
-			parseInt(hex.slice(0, 2), 16),
-			parseInt(hex.slice(2, 4), 16),
-			parseInt(hex.slice(4, 6), 16),
-		];
+		var parsed = parseColorValue(color);
+		return parsed ? parsed.rgb : null;
 	}
 
 	function hslToHex(h, s, l) {
@@ -85,24 +71,13 @@ layui.define(function (exports) {
 		return [hue, saturation * 100, lightness * 100];
 	}
 
+	// 表面明暗按 WCAG 相对亮度判定（半透明色先合成到白底），与角色解析同口径
 	function isLightColor(color) {
-		var rgb = parseRgb(color);
-		if (!rgb) {
-			return false;
-		}
-		return rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 > 160;
+		return isLightSurface(color);
 	}
 
 	function relativeLuminance(color) {
-		var rgb = parseRgb(color);
-		if (!rgb) {
-			return 0;
-		}
-		var channels = rgb.map(function (value) {
-			var channel = value / 255;
-			return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
-		});
-		return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+		return luminanceOn(color);
 	}
 
 	// 按 WCAG 相对亮度比较黑白文字对比度，避免亮色底上白字偏淡
@@ -114,9 +89,7 @@ layui.define(function (exports) {
 	}
 
 	function contrastRatio(first, second) {
-		var left = relativeLuminance(first);
-		var right = relativeLuminance(second);
-		return (Math.max(left, right) + 0.05) / (Math.min(left, right) + 0.05);
+		return contrastOnValue(first, second);
 	}
 
 	// 从配色方案的色阶中选同色相文字色，必要时沿该色相调整明度以满足对比度
@@ -160,15 +133,11 @@ layui.define(function (exports) {
 	}
 
 	function withAlpha(color, alpha) {
-		var rgb = parseRgb(color);
-		if (!rgb) {
-			var match = String(color || '').match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-			if (!match) {
-				return color;
-			}
-			rgb = [Number(match[1]), Number(match[2]), Number(match[3])];
+		var parsed = parseColorValue(color);
+		if (!parsed) {
+			return color;
 		}
-		return 'rgba(' + rgb.join(', ') + ', ' + alpha + ')';
+		return formatColorValue(parsed.rgb, alpha);
 	}
 
 	// 有主题色阶时优先使用同色相文字色；无外包配置时保留黑白兜底
@@ -309,218 +278,6 @@ layui.define(function (exports) {
 		return luminanceOn(color, '#FFFFFF') > 0.179;
 	}
 
-	// 从品牌色阶里挑一档在表面上达标的颜色：
-	// 浅色表面从浅到深扫描（取最浅的达标色），深色表面从深到浅扫描（取最深的达标色）
-	function pickRampTone(ramp, surface, minRatio) {
-		var list = (ramp || []).filter(function (value) {
-			return parseColorValue(value);
-		});
-		if (!list.length) {
-			return null;
-		}
-		var order = [];
-		if (isLightSurface(surface)) {
-			for (var i = 0; i < list.length; i += 1) {
-				order.push(i);
-			}
-		} else {
-			for (var j = list.length - 1; j >= 0; j -= 1) {
-				order.push(j);
-			}
-		}
-		for (var k = 0; k < order.length; k += 1) {
-			var value = list[order[k]];
-			if (contrastOnValue(value, surface) >= minRatio) {
-				return { color: value, index: order[k] };
-			}
-		}
-		return null;
-	}
-
-	// 文字色解析：声明值不达标时先在不透明度上做最小改动，再沿品牌色阶换色，最后用中性色兜底
-	function resolveTextTone(surface, declared, ramp, minRatio) {
-		var ratio = minRatio || 4.5;
-		if (!surface) {
-			return declared || '';
-		}
-		if (declared && contrastOnValue(declared, surface) >= ratio) {
-			return declared;
-		}
-		var parsed = parseColorValue(declared);
-		if (parsed && parsed.alpha < 1) {
-			for (var step = 0.05; step <= 1.0001; step += 0.05) {
-				var alpha = Math.round((parsed.alpha + step) * 100) / 100;
-				if (alpha > 1) {
-					break;
-				}
-				var candidate = formatColorValue(parsed.rgb, alpha);
-				if (contrastOnValue(candidate, surface) >= ratio) {
-					return candidate;
-				}
-			}
-		}
-		var tone = pickRampTone(ramp, surface, ratio);
-		if (tone) {
-			return tone.color;
-		}
-		return contrastOnValue('#1A1A1A', surface) >= contrastOnValue('#FFFFFF', surface)
-			? '#1A1A1A'
-			: '#FFFFFF';
-	}
-
-	// 在品牌色阶里取比当前色更强的一档：浅色表面往深色找，深色表面往浅色找
-	function pickStrongerRampTone(ramp, surface, current, minRatio) {
-		var list = (ramp || []).filter(function (value) {
-			return parseColorValue(value);
-		});
-		if (!list.length || !current) {
-			return null;
-		}
-		var index = -1;
-		for (var i = 0; i < list.length; i += 1) {
-			if (String(list[i]).toLowerCase() === String(current).toLowerCase()) {
-				index = i;
-				break;
-			}
-		}
-		if (index < 0) {
-			return null;
-		}
-		var step = isLightSurface(surface) ? 1 : -1;
-		for (var next = index + step; next >= 0 && next < list.length; next += step) {
-			if (contrastOnValue(list[next], surface) >= minRatio) {
-				return list[next];
-			}
-		}
-		return null;
-	}
-
-	// 成对解析（普通态 / 选中态）：选中态必须比普通态更突出
-	function resolveTonePair(surface, declaredText, declaredChecked, ramp, minRatio) {
-		var ratio = minRatio || 4.5;
-		var text = resolveTextTone(surface, declaredText, ramp, ratio);
-		var checked = resolveTextTone(surface, declaredChecked, ramp, ratio);
-		if (!surface) {
-			return { text: text, checked: checked };
-		}
-		var textRatio = contrastOnValue(text, surface);
-		var checkedRatio = contrastOnValue(checked, surface);
-		if (checkedRatio > textRatio) {
-			return { text: text, checked: checked };
-		}
-		// 选中态不够突出：先沿品牌色阶取更强的一档，再尝试提高不透明度
-		var stronger = pickStrongerRampTone(ramp, surface, checked, ratio);
-		if (stronger && contrastOnValue(stronger, surface) > textRatio) {
-			return { text: text, checked: stronger };
-		}
-		var parsed = parseColorValue(checked);
-		if (parsed && parsed.alpha < 1) {
-			for (var step = 0.05; step <= 1.0001; step += 0.05) {
-				var alpha = Math.round((parsed.alpha + step) * 100) / 100;
-				if (alpha > 1) {
-					break;
-				}
-				var candidate = formatColorValue(parsed.rgb, alpha);
-				if (
-					contrastOnValue(candidate, surface) >= ratio &&
-					contrastOnValue(candidate, surface) > textRatio
-				) {
-					return { text: text, checked: candidate };
-				}
-			}
-		}
-		return { text: text, checked: checked };
-	}
-
-	// 指示色解析：声明值不达标时，浅色表面沿品牌色阶取深色档，
-	// 深色表面优先沿用该表面的文字色，保证指示色始终可见
-	function resolveIndicatorTone(surface, declared, ramp, textTone, minRatio) {
-		var ratio = minRatio || 3;
-		if (!surface) {
-			return declared || '';
-		}
-		if (declared && contrastOnValue(declared, surface) >= ratio) {
-			return declared;
-		}
-		var light = isLightSurface(surface);
-		var tone = pickRampTone(ramp, surface, ratio);
-		if (tone && light) {
-			return tone.color;
-		}
-		if (textTone && contrastOnValue(textTone, surface) >= ratio) {
-			return textTone;
-		}
-		if (tone) {
-			return tone.color;
-		}
-		return contrastOnValue('#1A1A1A', surface) >= contrastOnValue('#FFFFFF', surface)
-			? '#1A1A1A'
-			: '#FFFFFF';
-	}
-
-	/* ------------------------------------------------------------------
-	 * 开关配色：按承载它的表面解析，保证关态与开态都可见
-	 * ---------------------------------------------------------------- */
-
-	// 把颜色按目标不透明度写成 color-mix 表达式：
-	// 与 transparent 混合后的实际不透明度 = 原色不透明度 × 混合比例
-	function mixWithAlpha(color, alpha) {
-		var parsed = parseColorValue(color);
-		var base = parsed && parsed.alpha ? parsed.alpha : 1;
-		var percent = Math.round(Math.min(1, Math.max(0.01, alpha / base)) * 100);
-		return 'color-mix(in srgb, ' + color + ' ' + percent + '%, transparent)';
-	}
-
-	// 求前景色在该表面上仍然达标的最小不透明度
-	function pickAlphaFor(surface, color, minRatio) {
-		var parsed = parseColorValue(color);
-		if (!parsed) {
-			return 0.55;
-		}
-		for (var alpha = 0.3; alpha <= 1.0001; alpha += 0.05) {
-			var candidate = formatColorValue(parsed.rgb, Math.round(alpha * 100) / 100);
-			if (contrastOnValue(candidate, surface) >= minRatio) {
-				return alpha;
-			}
-		}
-		return 1;
-	}
-
-	// 开关配色解析：
-	// 声明的前景色在承载表面上达标时整组保留（保住配色方案的设计意图）；
-	// 不达标时改用该表面已解析出的文字色，并同步推导滑块、描边与开态轨道底色，
-	// 保证开关在关态（透明轨道）与开态（填充轨道）下都清晰可见
-	function resolveSwitchTone(surface, declared, textTone, options) {
-		var config = options || {};
-		var minRatio = config.minRatio || 3;
-		var borderRatio = config.borderRatio || 3;
-		var source = declared || {};
-		var result = {
-			fg: source.fg || '',
-			border: source.border || '',
-			thumb: source.thumb || '',
-			onBg: source.onBg || '',
-		};
-		if (!surface) {
-			return result;
-		}
-		if (result.fg && contrastOnValue(result.fg, surface) >= minRatio) {
-			return result;
-		}
-		var fg =
-			textTone ||
-			(contrastOnValue('#1A1A1A', surface) >= contrastOnValue('#FFFFFF', surface)
-				? '#1A1A1A'
-				: '#FFFFFF');
-		result.fg = fg;
-		result.thumb = fg;
-		result.border = mixWithAlpha(fg, pickAlphaFor(surface, fg, borderRatio));
-		// 开态轨道是前景色的淡色调：浅表面上压深、深表面上提亮，
-		// 高对比的滑块与图标在两种表面上都清晰
-		result.onBg = mixWithAlpha(fg, config.onAlpha || 0.18);
-		return result;
-	}
-
 	exports('themeColor', {
 		DARK_TEXT: DARK_TEXT,
 		parseRgb: parseRgb,
@@ -540,13 +297,5 @@ layui.define(function (exports) {
 		luminanceOn: luminanceOn,
 		contrastOnValue: contrastOnValue,
 		isLightSurface: isLightSurface,
-		pickRampTone: pickRampTone,
-		pickStrongerRampTone: pickStrongerRampTone,
-		resolveTextTone: resolveTextTone,
-		resolveTonePair: resolveTonePair,
-		resolveIndicatorTone: resolveIndicatorTone,
-		mixWithAlpha: mixWithAlpha,
-		pickAlphaFor: pickAlphaFor,
-		resolveSwitchTone: resolveSwitchTone,
 	});
 });

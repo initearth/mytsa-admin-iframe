@@ -6,7 +6,8 @@
 			"bg": "#FAFAFA",
 			"text": "tsa-side-light-text",
 			"menuText": "tsa-side-light-menu-text",
-			"hrefText": "tsa-side-light-href-text"
+			"hrefText": "tsa-side-light-href-text",
+			"indicator": "tsa-side-light-indicator"
 		},
 		{
 			"value": "dark",
@@ -14,7 +15,8 @@
 			"bg": "#17171A",
 			"text": "tsa-side-dark-text",
 			"menuText": "tsa-side-dark-menu-text",
-			"hrefText": "tsa-side-dark-href-text"
+			"hrefText": "tsa-side-dark-href-text",
+			"indicator": "tsa-side-dark-indicator"
 		},
 		{
 			"value": "primary",
@@ -22,7 +24,8 @@
 			"bg": "tsa-side",
 			"text": "tsa-side-text",
 			"menuText": "tsa-side-menu-text",
-			"hrefText": "tsa-side-href-text"
+			"hrefText": "tsa-side-href-text",
+			"indicator": "tsa-side-indicator"
 		}
 	],
 	"header": [
@@ -31,21 +34,27 @@
 			"label": "亮色顶栏",
 			"bg": "#FAFAFA",
 			"text": "tsa-header-light-text",
-			"hrefText": "tsa-header-light-href-text"
+			"hrefText": "tsa-header-light-href-text",
+			"indicator": "tsa-header-light-indicator",
+			"switch": "tsa-header-switch-light"
 		},
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
 			"bg": "#17171A",
 			"text": "tsa-header-dark-text",
-			"hrefText": "tsa-header-dark-href-text"
+			"hrefText": "tsa-header-dark-href-text",
+			"indicator": "tsa-header-dark-indicator",
+			"switch": "tsa-header-switch-dark"
 		},
 		{
 			"value": "primary",
 			"label": "主色顶栏",
 			"bg": "tsa-header",
 			"text": "tsa-header-text",
-			"hrefText": "tsa-header-href-text"
+			"hrefText": "tsa-header-href-text",
+			"indicator": "tsa-header-indicator",
+			"switch": "tsa-header-switch"
 		}
 	],
 	"tabs": [
@@ -54,21 +63,24 @@
 			"label": "亮色标签栏",
 			"bg": "#FAFAFA",
 			"text": "tsa-tabs-light-text",
-			"checked": "tsa-tabs-light-checked"
+			"checked": "tsa-tabs-light-checked",
+			"indicator": "tsa-tabs-light-indicator"
 		},
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
 			"bg": "#17171A",
 			"text": "tsa-tabs-dark-text",
-			"checked": "tsa-tabs-dark-checked"
+			"checked": "tsa-tabs-dark-checked",
+			"indicator": "tsa-tabs-dark-indicator"
 		},
 		{
 			"value": "primary",
 			"label": "主色标签栏",
 			"bg": "tsa-tabs",
 			"text": "tsa-tabs-text",
-			"checked": "tsa-tabs-checked"
+			"checked": "tsa-tabs-checked",
+			"indicator": "tsa-tabs-indicator"
 		}
 	],
 	"logo": [

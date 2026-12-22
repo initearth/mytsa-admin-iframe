@@ -1,9 +1,8 @@
 // Node 侧色彩工具：校验与对比度体检使用
 //
-// 与 src/component/mytsa/module/themeColor.js 的口径保持一致（WCAG 相对亮度），
-// 但这里额外支持 rgba() 与 color-mix()，因为浏览器能正确合成这两种写法，
-// 而 themeColor.js 的 parseRgb 只认十六进制，遇到 rgba() 会退化成 null。
-// 该差异是已知缺陷，待主题模型重构时统一。
+// 与 src/component/mytsa/module/themeColor.js 统一使用 WCAG 相对亮度口径，
+// 半透明前景先合成到承载表面再算对比度；这里额外支持 color-mix()，
+// 用于解析浏览器端推导出的开关描边与开态轨道底色。
 
 const HEX_PATTERN = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const RGB_PATTERN =
@@ -187,16 +186,10 @@ export function isColorValue(value) {
 }
 
 /**
- * 亮色判断，与 themeColor.isLightColor 同口径（加权 RGB 明度 > 160）
+ * 亮色判断，与 themeColor.isLightSurface 同口径（WCAG 相对亮度 > 0.179）
  * 半透明颜色先合成到白底上再判断
  */
 export function isLightColor(value) {
-	const parsed = typeof value === 'string' ? parseColor(value) : value;
-	if (!parsed) {
-		return false;
-	}
-	const base =
-		parsed.alpha < 1 ? compositeOver(parsed, { rgb: [255, 255, 255], alpha: 1 }) : parsed;
-	const [red, green, blue] = base.rgb;
-	return red * 0.299 + green * 0.587 + blue * 0.114 > 160;
+	const base = compositeOver(value, { rgb: [255, 255, 255], alpha: 1 });
+	return base ? relativeLuminance(base) > 0.179 : false;
 }

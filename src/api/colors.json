@@ -28,16 +28,31 @@
 				"fg": "rgba(26, 26, 26, 0.8)",
 				"border": "rgba(26, 26, 26, 0.5)",
 				"thumb": "#24262F",
-				"onBg": "rgba(36, 38, 47, 0.18)"
+				"onBg": "rgba(36, 38, 47, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#050505"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "rgba(255, 255, 255, 0.8)"
+			},
+			"indicator": "#050505"
 		},
 		"logo": {
 			"bg": "#FAFAFA",
@@ -55,12 +70,15 @@
 			"checked": "rgba(36, 38, 47, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#050505"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "rgba(255, 255, 255, 0.7)"
+			},
+			"indicator": "#050505"
 		},
 		"side": {
 			"bg": "#FFFFFF",
@@ -70,17 +88,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#050505"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "rgba(255, 255, 255, 0.8)"
+			},
+			"indicator": "#050505"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#EBEBEB",
+			"selectedFg": "#050505",
+			"contentText": "#171922",
+			"indicatorPanel": "#050505"
 		}
 	},
 	{
@@ -112,16 +139,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#2F363C"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "rgba(255, 255, 255, 0.8)"
+			},
+			"indicator": "rgba(255, 255, 255, 0.7)"
 		},
 		"logo": {
 			"bg": "#18293C",
@@ -139,12 +181,15 @@
 			"checked": "rgba(47, 54, 60, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#2F363C"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "rgba(255, 255, 255, 0.7)"
+			},
+			"indicator": "#2F363C"
 		},
 		"side": {
 			"bg": "#2F363C",
@@ -154,17 +199,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#2F363C"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "rgba(255, 255, 255, 0.8)"
+			},
+			"indicator": "rgba(255, 255, 255, 0.7)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#EBEBEB",
+			"selectedFg": "#2F363C",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#2F363C"
 		}
 	},
 	{
@@ -196,16 +250,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#1F95C4"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#31BDEC"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"logo": {
 			"bg": "#002F4D",
@@ -223,12 +292,15 @@
 			"checked": "rgba(49, 189, 236, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#1F95C4"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "#31BDEC"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"side": {
 			"bg": "#31BDEC",
@@ -238,17 +310,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#1F95C4"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#31BDEC"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#1A1A1A",
+			"selectedFg": "#1F95C4",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#1F95C4"
 		}
 	},
 	{
@@ -280,16 +361,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#1379D2"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#1E9FFF"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"logo": {
 			"bg": "#043A79",
@@ -307,12 +403,15 @@
 			"checked": "rgba(30, 159, 255, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#1379D2"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "#1E9FFF"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"side": {
 			"bg": "#1E9FFF",
@@ -322,17 +421,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#1379D2"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#1E9FFF"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#1A1A1A",
+			"selectedFg": "#1379D2",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#1379D2"
 		}
 	},
 	{
@@ -364,16 +472,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#0E9F95"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#16BAAA"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"logo": {
 			"bg": "#004A4D",
@@ -391,12 +514,15 @@
 			"checked": "rgba(22, 186, 170, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#0E9F95"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "#16BAAA"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"side": {
 			"bg": "#16BAAA",
@@ -406,17 +532,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#0E9F95"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#16BAAA"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#1A1A1A",
+			"selectedFg": "#0E9F95",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#08837F"
 		}
 	},
 	{
@@ -448,16 +583,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.7)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.7)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#A233C6"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#A233C6"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"logo": {
 			"bg": "#631289",
@@ -475,12 +625,15 @@
 			"checked": "rgba(162, 51, 198, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#A233C6"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "#A233C6"
+			},
+			"indicator": "#A233C6"
 		},
 		"side": {
 			"bg": "#A233C6",
@@ -490,17 +643,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#A233C6"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#A233C6"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#FFFFFF",
+			"selectedFg": "#A233C6",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#A233C6"
 		}
 	},
 	{
@@ -532,16 +694,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#FF5722"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#FF5722"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"logo": {
 			"bg": "#791404",
@@ -559,12 +736,15 @@
 			"checked": "rgba(255, 87, 34, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#FF5722"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "#FF5722"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"side": {
 			"bg": "#FF5722",
@@ -574,17 +754,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#FF5722"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#FF5722"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#1A1A1A",
+			"selectedFg": "#D23B15",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#D23B15"
 		}
 	},
 	{
@@ -616,16 +805,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#A66C00"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#FFB800"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"logo": {
 			"bg": "#4D2D00",
@@ -643,12 +847,15 @@
 			"checked": "rgba(255, 184, 0, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#A66C00"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "#FFB800"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"side": {
 			"bg": "#FFB800",
@@ -658,17 +865,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#A66C00"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "#FFB800"
+			},
+			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#1A1A1A",
+			"selectedFg": "#A66C00",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#A66C00"
 		}
 	},
 	{
@@ -700,16 +916,31 @@
 				"fg": "rgba(255, 255, 255, 0.85)",
 				"border": "rgba(255, 255, 255, 0.55)",
 				"thumb": "#FFFFFF",
-				"onBg": "rgba(255, 255, 255, 0.18)"
+				"onBg": "rgba(255, 255, 255, 0.18)",
+				"light": {
+					"fg": "rgba(26, 26, 26, 0.8)",
+					"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
+					"thumb": "rgba(26, 26, 26, 0.8)",
+					"onBg": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 22%, transparent)"
+				},
+				"dark": {
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)"
+				}
 			},
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#2F4056"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "rgba(255, 255, 255, 0.8)"
+			},
+			"indicator": "rgba(255, 255, 255, 0.7)"
 		},
 		"logo": {
 			"bg": "#223654",
@@ -727,12 +958,15 @@
 			"checked": "rgba(47, 64, 86, 0.7)",
 			"light": {
 				"text": "rgba(26, 26, 26, 0.5)",
-				"checked": "rgba(26, 26, 26, 0.7)"
+				"checked": "rgba(26, 26, 26, 0.7)",
+				"indicator": "#2F4056"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.5)",
-				"checked": "rgba(255, 255, 255, 0.7)"
-			}
+				"checked": "rgba(255, 255, 255, 0.7)",
+				"indicator": "rgba(255, 255, 255, 0.7)"
+			},
+			"indicator": "#2F4056"
 		},
 		"side": {
 			"bg": "#2F4056",
@@ -742,17 +976,26 @@
 			"light": {
 				"text": "rgba(26, 26, 26, 0.8)",
 				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)"
+				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"indicator": "#2F4056"
 			},
 			"dark": {
 				"text": "rgba(255, 255, 255, 0.8)",
 				"menuText": "rgba(255, 255, 255, 0.8)",
-				"hrefText": "rgba(255, 255, 255, 0.8)"
-			}
+				"hrefText": "rgba(255, 255, 255, 0.8)",
+				"indicator": "rgba(255, 255, 255, 0.8)"
+			},
+			"indicator": "rgba(255, 255, 255, 0.7)"
 		},
 		"body": {
 			"bg": "rgba(255, 255, 255, 0.7)",
 			"cardBg": "rgba(255, 255, 255, 0.8)"
+		},
+		"roles": {
+			"selectedText": "#D6EFFF",
+			"selectedFg": "#2F4056",
+			"contentText": "#1A1A1A",
+			"indicatorPanel": "#2F4056"
 		}
 	}
 ]

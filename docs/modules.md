@@ -133,16 +133,18 @@ layui.extend({
 
 不依赖 DOM 的配色工具函数，便于独立测试与复用。
 
-| 方法                                    | 说明                                            |
-| --------------------------------------- | ----------------------------------------------- |
-| `parseRgb(color)`                       | 解析十六进制颜色为 `[r, g, b]`，失败返回 `null` |
-| `hslToHex(h, s, l)`                     | HSL 转十六进制                                  |
-| `isLightColor(color)`                   | 判断颜色是否为浅色（亮度 > 160）                |
-| `getReadableTextColor(color)`           | 按 WCAG 相对亮度返回黑或白文字                  |
-| `getContrastText(color)`                | 暗底返回 `.8` 白，亮底返回黑                    |
-| `normalizeDarkText(value, bg)`          | 暗底上的 `#fff` 归一化为 `.8` 白                |
-| `isDarkHeaderText(value)`               | 判断文字色是否为白色系                          |
-| `getThemeTextColor(background, shades)` | 从色阶派生满足 WCAG 对比度的文字色              |
+| 方法                                    | 说明                                                          |
+| --------------------------------------- | ------------------------------------------------------------- |
+| `parseRgb(color)`                       | 解析十六进制或 `rgb()/rgba()` 为 `[r, g, b]`，失败返回 `null` |
+| `hslToHex(h, s, l)`                     | HSL 转十六进制                                                |
+| `isLightColor(color)`                   | 按 WCAG 相对亮度判断表面明暗（> 0.179，半透明先合成到白底）   |
+| `getReadableTextColor(color)`           | 按 WCAG 相对亮度返回黑或白文字                                |
+| `getContrastText(color)`                | 暗底返回 `.8` 白，亮底返回黑                                  |
+| `normalizeDarkText(value, bg)`          | 暗底上的 `#fff` 归一化为 `.8` 白                              |
+| `isDarkHeaderText(value)`               | 判断文字色是否为白色系                                        |
+| `getThemeTextColor(background, shades)` | 从色阶派生满足 WCAG 对比度的文字色                            |
+
+`themeColor` 仅提供纯颜色解析工具；角色文字色、指示色与开关配色全部由 `colors.json` 显式配置，模块不再导出 `resolveTextTone` / `resolveTonePair` / `resolveIndicatorTone` / `resolveSwitchTone` 等对比度兜底函数。
 
 ## scope（站点标识）
 

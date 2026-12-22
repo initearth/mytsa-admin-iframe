@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { expandColor } from '../scripts/lib/validate.mjs';
 import { runThemeModule } from '../scripts/lib/theme-runtime.mjs';
 import { computedStyle, parseStylesheet, resolveRootVariables } from '../scripts/lib/css-style.mjs';
 import { contrastOn } from '../scripts/lib/color.mjs';
@@ -46,9 +48,8 @@ describe('主题运行时桩', () => {
 		assert.equal(vars['--tsa-header'], scheme.header.bg);
 		assert.equal(vars['--tsa-header-text'], scheme.header.text);
 		assert.equal(vars['--tsa-tab'], scheme.tabs.bg);
-		// 标签栏文字声明值对比度不足时按最小改动提高不透明度
-		assert.equal(vars['--tsa-tab-text'], 'rgba(36, 38, 47, 0.65)');
-		assert.ok(contrastOn(vars['--tsa-tab-text'], vars['--tsa-tab']) >= 4.5);
+		// 标签栏文字直接取配置声明值，不做运行时对比度改写
+		assert.equal(vars['--tsa-tab-text'], scheme.tabs.text);
 		assert.equal(vars['--tsa-logo'], scheme.logo.bg);
 		assert.equal(vars['--global-color-1'], scheme.first);
 		assert.equal(vars['--global-color-10'], scheme.tenth);
@@ -148,13 +149,12 @@ describe('主题运行时桩', () => {
 		assert.equal(dark.vars['--tsa-indicator-header'], scheme.header.dark.text);
 	});
 
-	it('亮主色表面的文字不再压半透明白字', async () => {
+	it('亮主色表面保持 colors.json 的白字声明，不做对比度改写', async () => {
 		const { vars } = await runTheme({ storage: { 'mytsa:default:theme-color': '3' } });
 		const scheme = colors.find((item) => item.id === '3');
-		assert.notEqual(vars['--tsa-side-text'], scheme.side.text);
-		assert.notEqual(vars['--tsa-header-text'], scheme.header.text);
-		assert.ok(contrastOn(vars['--tsa-side-text'], vars['--tsa-side']) >= 4.5);
-		assert.ok(contrastOn(vars['--tsa-header-text'], vars['--tsa-header']) >= 4.5);
+		assert.equal(vars['--tsa-side-text'], scheme.side.text);
+		assert.equal(vars['--tsa-header-text'], scheme.header.text);
+		assert.equal(vars['--tsa-indicator-side'], scheme.side.indicator);
 	});
 
 	it('浅色表面上的指示色取品牌色阶的深一档', async () => {
@@ -234,5 +234,20 @@ describe('computed style 解析', () => {
 	it('color-mix 保留为可解析的颜色表达式', () => {
 		const value = computedStyle(rules, '.demo .panel', 'background-color', vars);
 		assert.equal(value, 'color-mix(in srgb, #31bdec 12%, transparent)');
+	});
+});
+
+describe('expandColor 口径一致性', () => {
+	it('运行时与校验侧展开结果一致', () => {
+		const match = themeSource.match(/function expandColor\(color\) \{[\s\S]*?\n\t\t\}/);
+		assert.ok(match, 'theme.js 未找到 expandColor');
+		const runtimeExpand = vm.runInNewContext(`(${match[0]})`);
+		for (const scheme of [...colors, ...fallback.colors]) {
+			assert.deepStrictEqual(
+				JSON.parse(JSON.stringify(expandColor(scheme))),
+				JSON.parse(JSON.stringify(runtimeExpand(scheme))),
+				`${scheme.label} 的展开结果在运行时与校验侧不一致`
+			);
+		}
 	});
 });
