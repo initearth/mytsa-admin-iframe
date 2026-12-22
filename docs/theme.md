@@ -1,6 +1,6 @@
 # 主题与皮肤
 
-主题系统由三个独立维度组成：**主题模式**（仅控制 iframe 明暗）、**配色方案**（后台外壳六处颜色）与**背景皮肤**（图片 + 透明度 + 蒙层）。皮肤始终独立；主题模式不改变后台外壳配色。
+主题系统由三个独立维度组成：**主题模式**（仅控制 iframe 明暗）、**配色方案**（后台外壳角色与强调色）与**背景皮肤**（图片 + 六区透明度 + 蒙层）。皮肤始终独立；主题模式不改变后台外壳配色。
 
 ## 主题模式
 
@@ -11,72 +11,64 @@
 
 暗黑模式作用于 iframe 子页：
 
-- 后台侧栏、顶栏、内容区与主题面板均保持所选配色；标签栏未显式选择预设时，暗黑模式默认暗色底，浅色模式默认取 `tabs.bg` / `tabs.text`
-- iframe 子页浅色样式由 `light.css` 提供并并入首屏样式，暗色样式由 `dark.css` 按需加载；样式就绪后再挂 `.dark` 类并移除 `.light`，避免闪烁
-- 配色方案不改写 iframe 的底色与文字，所有方案在 iframe 内保持一致；仅主色、按钮、进度等强调色继续联动
+- 后台侧栏、顶栏、内容区与主题面板保持所选配色；标签栏未显式选择预设时，深色模式默认暗色底，浅色模式默认取 `tabs.bg` / `tabs.text`
+- iframe 浅色样式由 `light.css` 提供并并入首屏样式，暗色样式由 `dark.css` 按需加载；样式就绪后再挂 `.dark` 类并移除 `.light`，避免闪烁
+- 配色方案不改写 iframe 的底色与文字，各方案在 iframe 内保持一致；仅主色、强调色等变量继续联动
 
 ## 配色方案
 
-配色方案决定后台外壳的侧栏、LOGO、顶栏、标签栏的背景、文字与主色，以及一组色阶。`header` / `logo` / `tabs` / `side` 四区均独立写全 `bg` / `text`，其中 `bg` 表示该区域背景色；`header` 另写 `hrefText` 表示顶栏链接文字色，缺省沿用 `header.text`；`side` 另写 `menuText` 表示左侧菜单文字色、`hrefText` 表示侧栏链接文字色，缺省时均沿用 `side.text`；`tabs` 另写 `checked` 表示选中标签文字色。四区均再分 `light` / `dark` 两组文字色，分别供亮色与暗色布局预设使用，避免亮底白字或暗底黑字：`header` 提供 `text` / `hrefText`，`logo` 提供 `text`，`tabs` 提供 `text` / `checked`，`side` 提供 `text` / `menuText` / `hrefText`；主色预设仍取区域本身的文字色。四区不再写 `primary`，主色取顶层 `primary`（旧版 `global.primary` / `global.selected` 兼容回退）。当前提供 9 组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「知予白」；配色方案完整作用于后台外壳，并继续联动 iframe 的强调色。中国传统色参考页继续使用独立的 `api/chinese-colors.json`。
+`src/api/colors.json` 提供 9 组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认「知予白」。每组方案写全品牌角色、内容角色与四区角色，所有值由配置直接指定，不做运行时对比度改写。
 
-色值参考 `src/theme/admin/css/light.css` 的“基础主题色”：知予白对应 gray，高级黑对应 black，拂晓蓝对应 lightblue，极客蓝对应 blue，极光绿对应 layuigreen，酱紫色对应 purple，火山红对应 red，日暮橙对应 orange，薄暮蓝对应 cyan。每套方案在顶层提供 `first` ~ `tenth` 十个具名色，依次取对应色阶族的第 1 ~ 10 档，运行时写入 `--global-color-1` ~ `--global-color-10`（`first` 对应 `-1`、`tenth` 对应 `-10`）；`primary` 仍是独立主色，不参与十色取值；顶层另提供 `accent`，取 `primary` 的 RGB 反色（每个通道 `255 - 原值`），写入 `--global-accent-color` 并随强调变量同步到 iframe。旧版 `global.shades`（依次取对应色阶的 1/3/6/7 档与固定深灰 `#1A1A1A`）保留作兼容回退：未配置具名十色时仍按 `shades` 顺序写入。`tabs.text` / `tabs.checked` 按主色 RGB 的 0.5 / 0.7 透明度生成。
+### 品牌与内容角色
 
-配色方案按使用区域分组：
+| 配置字段                            | CSS 变量                                                             | 用途                                          |
+| ----------------------------------- | -------------------------------------------------------------------- | --------------------------------------------- |
+| `primary`                           | `--global-selected-color`、`--tsa-surface`、`--tsa-side-selected` 等 | 品牌表面色与菜单激活底色                      |
+| `accent`                            | `--global-accent-color`                                              | `primary` 的 RGB 反色；右侧面板标题与勾选角标 |
+| `indicator`                         | `--tsa-indicator`                                                    | 品牌表面上的可读指示色，同步 iframe           |
+| `first` ~ `tenth`                   | `--global-color-1` ~ `--global-color-10`                             | 十色色阶                                      |
+| `global.bg` / `global.text`         | 设置面板色块内联 `background` / `color`                              | 配色方案色块                                  |
+| `body.bg` / `body.cardBg`           | `--tsa-body-bg`、`--tsa-card-bg`                                     | 内容区与卡片底色                              |
+| `roles.selectedText` / `selectedFg` | `--tsa-selected-text`、`--tsa-selected-fg`                           | 主按钮文字与前景                              |
+| `roles.contentText`                 | `--tsa-text`、`--tsa-text-strong` 等                                 | 主框架正文；其余层级由透明度变体派生          |
+| `roles.indicatorPanel`              | `--tsa-indicator-panel`                                              | 右侧面板关闭按钮与 hover 淡底                 |
 
-| 分组            | 字段                               | CSS 变量                                                                                                            | 说明                                                                                           |
-| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 顶层            | `primary`                          | `--global-selected-color`                                                                                           | 统一主色（旧版 `global.selected` 兼容回退）                                                    |
-| 顶层            | `accent`                           | `--global-accent-color`                                                                                             | 强调色（primary 的 RGB 反色，随强调变量同步 iframe）                                           |
-| `global`        | `bg` / `text`                      | 设置面板配色方案色块内联 `background` / `color`                                                                     | 色块背景与文字色（缺省取主色与白字）                                                           |
-| 顶层            | `first` ~ `tenth`                  | `--global-color-1` ~ `10`                                                                                           | 具名十色（由浅到深，优先写入；`global.shades` 作兼容回退）                                     |
-| `global`        | `shades`                           | `--global-color-1` ~ `5`（回退）                                                                                    | 旧版色阶（由浅到深，仅未配置具名十色时生效）                                                   |
-| `header`        | `bg`                               | `--tsa-header`                                                                                                      | 顶栏背景色                                                                                     |
-| `header`        | `text`                             | `--tsa-header-text`                                                                                                 | 顶栏文字色（缺省按背景色自动计算）                                                             |
-| `header`        | `hrefText`                         | `--tsa-header-href-text`                                                                                            | 顶栏链接文字色（缺省沿用 `header.text`）                                                       |
-| `header.switch` | `fg` / `border` / `thumb` / `onBg` | `--tsa-header-switch-fg` / `--tsa-header-switch-border` / `--tsa-header-switch-thumb` / `--tsa-header-switch-on-bg` | 顶栏明暗模式开关的文字、边框、滑块与开态背景色（按顶栏表面解析，声明值不达标时改用顶栏文字色） |
-| `header.light`  | `text` / `hrefText`                | `--tsa-header-text` / `--tsa-header-href-text`                                                                      | 亮色顶栏文字色与链接文字色（亮底深字）                                                         |
-| `header.dark`   | `text` / `hrefText`                | 同上                                                                                                                | 暗色顶栏文字色与链接文字色（暗底浅字）                                                         |
-| `tabs`          | `bg`                               | `--global-tab-color`                                                                                                | 标签栏背景色（主色标签栏预设沿用）                                                             |
-| `tabs`          | `text`                             | `--tsa-tab-text`                                                                                                    | 标签栏文字色                                                                                   |
-| `tabs`          | `checked`                          | `--tsa-tab-checked`                                                                                                 | 选中标签文字色（缺省沿用 `tabs.text`）                                                         |
-| `tabs.light`    | `text` / `checked`                 | `--tsa-tab-text` / `--tsa-tab-checked`                                                                              | 亮色标签文字色与选中文字色（亮底深字）                                                         |
-| `tabs.dark`     | `text` / `checked`                 | 同上                                                                                                                | 暗色标签文字色与选中文字色（暗底浅字）                                                         |
-| `side`          | `bg`                               | `--tsa-side`                                                                                                        | 侧栏背景色                                                                                     |
-| `side`          | `text`                             | `--tsa-side-text`                                                                                                   | 侧栏文字色                                                                                     |
-| `side`          | `menuText`                         | `--tsa-side-menu-text`                                                                                              | 左侧菜单文字色（缺省沿用 `side.text`）                                                         |
-| `side`          | `hrefText`                         | `--tsa-side-href-text`                                                                                              | 侧栏链接文字色（缺省沿用 `side.text`）                                                         |
-| `side.light`    | `text` / `menuText` / `hrefText`   | `--tsa-side-text` / `--tsa-side-menu-text` / `--tsa-side-href-text`                                                 | 亮色侧栏文字色（亮底深字）                                                                     |
-| `side.dark`     | `text` / `menuText` / `hrefText`   | 同上                                                                                                                | 暗色侧栏文字色（暗底浅字）                                                                     |
-| `logo`          | `bg`                               | `--tsa-logo`                                                                                                        | LOGO 背景色（主色深一档）                                                                      |
-| `logo`          | `text`                             | `--tsa-logo-text`                                                                                                   | LOGO 文字色                                                                                    |
-| `logo.light`    | `text`                             | `--tsa-logo-text`                                                                                                   | 亮色 LOGO 文字色（亮底深字）                                                                   |
-| `logo.dark`     | `text`                             | 同上                                                                                                                | 暗色 LOGO 文字色（暗底浅字）                                                                   |
-| `body`          | `bg`                               | `--tsa-body-bg`                                                                                                     | 内容区背景色                                                                                   |
+`primary` 表示品牌表面色，不直接充当文字色；`accent` 与 `indicator` 分离于品牌表面色，分别承载面板强调与可读指示。`accent` 随强调变量同步到 iframe。
 
-所有主题角色均由 `colors.json` 逐项写死，运行时不再按对比度改写声明值；例如五套亮主色方案显式保留 `rgba(255, 255, 255, 0.7)` 白字声明，不再自动切换为深色档。顶栏文字、链接分别取 `header.text` / `header.hrefText`，写入 `--tsa-header-text` / `--tsa-header-href-text`。顶栏明暗模式开关的四色由 `header.switch` 的 `fg` / `border` / `thumb` / `onBg` 提供，写入 `--tsa-header-switch-*` 后由 `admin.css` 的 `--header-switch-*` 别名读取；选择亮色/暗色/主色顶栏预设时，分别改取 `header.switch.light` / `header.switch.dark` / `header.switch` 的同名字段，避免浅底顶栏沿用白字开关。顶栏背景取 `header.bg`，启用背景皮肤后按右侧顶栏透明度滑块透出背景图，切换布局预设不会改写该底色。侧栏背景取 `side.bg`，文字、菜单与链接分别取 `side.text` / `side.menuText` / `side.hrefText`；启用背景皮肤后按左侧菜单透明度滑块透出背景图，切换布局预设不会改写该底色。切换侧栏布局预设时，亮色侧栏改取 `side.light.*`，暗色侧栏改取 `side.dark.*`，主色侧栏仍取当前方案的 `side.*`；切换顶栏预设时分别取 `header.light.*` / `header.dark.*` / `header.*`；切换标签栏预设时分别取 `tabs.light.*` / `tabs.dark.*` / `tabs.*`，均直接使用配置值。
-LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗色 LOGO 取 `logo.dark.text`，主色 LOGO 取 `logo.text`，写入 `--tsa-logo-text`。
-右侧设置面板的配色方案色块背景与文字色分别取 `global.bg` / `global.text`，写入色块内联 `background` / `color`，缺省沿用顶层 `primary` 与白字；例如「知予白」配置为白底深字，便于与深色方案区分。主色取顶层 `primary`（旧配置回退 `global.primary` / `global.selected`），四区 `bg` 只表示各区域背景色、不参与主色取值；统一主色展开为 `--tsa-side-selected` / `--tsa-header-selected` / `--tsa-logo-selected` / `--tsa-tab-selected`，菜单激活色取侧栏主色。
-`layouts.json` 的预设按分组键提供作用区域，不再重复写 `target`；每项写全与 `colors.json` 区域一致的 `bg` / `text` 两个字段。主色预设的 `bg` 使用 `tsa-side` / `tsa-header` / `tsa-tabs` / `tsa-logo` 语义 token，`text` 使用 `tsa-{area}-text` 引用当前配色方案对应区域的文字色，旧值 `primary` 仍兼容。亮色与暗色预设的背景分别取 `light.css` 的 `--global-color-white`（`#FAFAFA`）与 `--global-color-bg-1`（`#17171A`），文字色仍沿用 `tsa-*` token；`side` 预设另写 `text` / `menuText` / `hrefText`：主色预设取 `tsa-side-text` / `tsa-side-menu-text` / `tsa-side-href-text`，沿用 `colors.json` 的 `side.text` / `side.menuText` / `side.hrefText`；亮色预设取 `tsa-side-light-*`、暗色预设取 `tsa-side-dark-*`，分别解析到 `colors.json` 的 `side.light.*` / `side.dark.*`（旧值 `tsa-menu-text` / `tsa-href-text` 仍兼容）；`header` 预设另写 `text` / `hrefText`：主色取 `tsa-header-text` / `tsa-header-href-text`，亮色取 `tsa-header-light-text` / `tsa-header-light-href-text`，暗色取 `tsa-header-dark-text` / `tsa-header-dark-href-text`；`tabs` 预设另写 `text` / `checked`：主色取 `tsa-tabs-text` / `tsa-tabs-checked`，亮色取 `tsa-tabs-light-text` / `tsa-tabs-light-checked`，暗色取 `tsa-tabs-dark-text` / `tsa-tabs-dark-checked`；`logo` 预设的 `text` 主色取 `tsa-logo-text`，亮色取 `tsa-logo-light-text`，暗色取 `tsa-logo-dark-text`。这些 token 分别解析到 `colors.json` 对应区域的主色字段与 `light` / `dark` 分组。`side` / `header` / `tabs` 预设还包含 `indicator` 字段（主色取 `tsa-{area}-indicator`，亮色取 `tsa-{area}-light-indicator`，暗色取 `tsa-{area}-dark-indicator`），`header` 预设另含 `switch` 字段（`tsa-header-switch` / `tsa-header-switch-light` / `tsa-header-switch-dark`），分别解析到 `colors.json` 的对应角色分组。
-标签栏底色与文字色取当前方案的 `tabs.bg` / `tabs.text`，选中标签文字取 `tabs.checked`（缺省沿用 `tabs.text`），分别写入 `--tsa-tab`、`--tsa-tab-text` 与 `--tsa-tab-checked`；“主色标签栏”预设同样取底色、文字色与选中标签文字色（`tsa-tabs-checked`），保证与配色方案配置一致。该预设色块使用独立的 `--tsa-tab-source` / `--tsa-tab-source-text`，点击“亮色标签栏”或“暗色标签栏”时不会跟着改变。未显式选择标签栏预设时，暗黑模式默认“暗色标签栏”，浅色模式默认“主色标签栏”，切换主题模式会同步面板选中态。
+### 四区角色
 
-## 配色角色与承载面
+`header` / `logo` / `tabs` / `side` 四区各自独立写全 `bg` / `text`，并按需追加文字、指示与开关配色；四区均分 `light` / `dark` 分组，供亮色 / 暗色布局预设取色，主色预设取区域本身的字段。
 
-`primary` 只表示品牌表面色，不直接充当文字色；`accent` 为 `primary` 的 RGB 反色，用于右侧面板标题与勾选角标；`indicator` 表示承载面上的可读指示/操作前景。所有角色变量由 `applyTsa()` 与 `applyLayoutPreset()` 共用 `applyConfiguredRoles()` 写入，值全部来自 `colors.json` 与 `layouts.json` 的 token 映射，不做运行时对比度归一化或派生。
+| 区域                    | 配置字段                                              | CSS 变量                                                                                                | 说明                                    |
+| ----------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `header`                | `bg` / `text` / `hrefText` / `indicator`              | `--tsa-header`、`--tsa-header-text`、`--tsa-header-href-text`、`--tsa-indicator-header`                 | 顶栏背景、文字、链接与导航条            |
+| `header.switch`         | `fg` / `border` / `thumb` / `onBg`                    | `--tsa-header-switch-fg` / `-border` / `-thumb` / `-on-bg`                                              | 顶栏明暗开关外观                        |
+| `header.light` / `dark` | `text` / `hrefText` / `indicator`                     | 对应 `--tsa-header-text` 等                                                                             | 亮色 / 暗色顶栏预设                     |
+| `logo`                  | `bg` / `text`                                         | `--tsa-logo`、`--tsa-logo-text`                                                                         | LOGO 背景与文字                         |
+| `logo.light` / `dark`   | `text`                                                | `--tsa-logo-text`                                                                                       | 亮色 / 暗色 LOGO 预设                   |
+| `tabs`                  | `bg` / `text` / `checked` / `indicator`               | `--tsa-tab`、`--tsa-tab-text`、`--tsa-tab-checked`、`--tsa-indicator-tabs`                              | 标签栏背景、普通/选中文字与滑动色条     |
+| `tabs.light` / `dark`   | `text` / `checked` / `indicator`                      | 对应 `--tsa-tab-text` 等                                                                                | 亮色 / 暗色标签栏预设                   |
+| `side`                  | `bg` / `text` / `menuText` / `hrefText` / `indicator` | `--tsa-side`、`--tsa-side-text`、`--tsa-side-menu-text`、`--tsa-side-href-text`、`--tsa-indicator-side` | 侧栏背景、文字、菜单、链接与色条/激活态 |
+| `side.light` / `dark`   | `text` / `menuText` / `hrefText` / `indicator`        | 对应 `--tsa-side-text` 等                                                                               | 亮色 / 暗色侧栏预设                     |
 
-| 承载面              | 前景 / 指示变量                                                                                                                    | 用途                                                | 配置来源                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| 品牌表面            | `--global-selected-color`、`--global-accent-color`、`--tsa-surface`、`--tsa-indicator`、`--tsa-selected-text`、`--tsa-selected-fg` | 品牌底色、反色强调、主按钮文字、iframe/登录页强调色 | `primary`、`accent`、`indicator`、`roles.selectedText` / `selectedFg`                |
-| 正文内容            | `--tsa-text`、`--tsa-text-strong`（`--tsa-text-muted` / `disabled` / `--tsa-dropdown-text` 为透明度层级）                          | 主框架正文与弱化文字                                | `roles.contentText`；透明度变体仅做 alpha 格式化                                     |
-| 侧栏 `--tsa-side`   | `--tsa-side-text`、`--tsa-side-menu-text`、`--tsa-side-href-text`、`--tsa-indicator-side`                                          | 侧栏正文、菜单、链接与色条/激活态                   | `side.*`、`side.light.*` / `side.dark.*` 的 `text`/`menuText`/`hrefText`/`indicator` |
-| 顶栏 `--tsa-header` | `--tsa-header-text`、`--tsa-header-href-text`、`--tsa-indicator-header`                                                            | 顶栏文字、链接与导航条/设置图标                     | `header.*`、`header.light.*` / `header.dark.*` 的 `text`/`hrefText`/`indicator`      |
-| 标签栏 `--tsa-tab`  | `--tsa-tab-text`、`--tsa-tab-checked`、`--tsa-indicator-tabs`                                                                      | 普通/选中标签文字与标签滑动色条                     | `tabs.*`、`tabs.light.*` / `tabs.dark.*` 的 `text`/`checked`/`indicator`             |
-| LOGO `--tsa-logo`   | `--tsa-logo-text`                                                                                                                  | LOGO 文字                                           | `logo.text` / `logo.light.text` / `logo.dark.text`                                   |
-| 右侧面板 `#f2f2f2`  | `--tsa-indicator-panel`                                                                                                            | 面板关闭按钮与 hover 淡底                           | `roles.indicatorPanel`                                                               |
-| 顶栏开关            | `--tsa-header-switch-fg` / `border` / `thumb` / `on-bg`                                                                            | 明暗开关关态与开态                                  | `header.switch` / `header.switch.light` / `header.switch.dark`                       |
+顶栏开关的 `fg` / `border` / `thumb` / `onBg` 写入 `--tsa-header-switch-*` 后由 `admin.css` 的 `--header-switch-*` 别名读取。除「知予白」外，其余 8 组方案的顶层 `header.switch` 统一为白色系 `rgba(255, 255, 255, 0.85)`；选择亮色 / 暗色 / 主色顶栏预设时，分别取 `header.switch.light` / `header.switch.dark` / `header.switch`。
 
-`layouts.json` 为四区预设新增 `indicator` token（`tsa-{area}-{variant}-indicator`），`header` 预设新增 `switch` token（`tsa-header-switch` / `-light` / `-dark`），与 `colors.json` 的角色分组一一对应。`themeColor.js` 仅保留纯颜色解析工具（hex/rgb/rgba、WCAG 相对亮度、透明度合成等），不再导出角色对比度兜底函数。
+`applyTsa()` 与 `applyLayoutPreset()` 共用 `applyConfiguredRoles()` 写入全部角色变量，值全部来自 `colors.json` 与 `layouts.json` 的 token 映射。`themeColor.js` 仅提供纯颜色解析工具（hex / rgb / rgba、WCAG 相对亮度、透明度合成等）。
 
-构建校验（`validateColorList()` / `validateLayouts()`）检查全部角色字段完整、颜色合法与 token 对齐；`validateColorContrast()` 的中性亮/暗表面从 `layouts.json` 的 `side` 预设读取，阻断亮底白字、暗底黑字与近白主色误作指示色等配置错误。品牌表面上的文字与指示色由配置自行决定，不在运行时纠正。
+构建校验（`validateColorList()` / `validateLayouts()` / `validateColorContrast()`）检查角色字段完整、颜色合法、token 对齐与中性亮 / 暗表面上的文字可读性；品牌表面上的文字与指示色完全由 `colors.json` 决定。
+
+## 布局预设
+
+`src/api/layouts.json` 按 `side` / `header` / `tabs` / `logo` 分组，每区提供 `light`、`dark`、`primary` 三个预设，通过 `tsa-*` 语义 token 引用 `colors.json` 的角色分组：
+
+| 区域     | 预设字段                                          | token 规则                                                                                          |
+| -------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `side`   | `bg`、`text`、`menuText`、`hrefText`、`indicator` | 主色 `tsa-side-*`，亮色 `tsa-side-light-*`，暗色 `tsa-side-dark-*`                                  |
+| `header` | `bg`、`text`、`hrefText`、`indicator`、`switch`   | 主色 `tsa-header-*`，亮色 `tsa-header-light-*`，暗色 `tsa-header-dark-*`；开关 `tsa-header-switch*` |
+| `tabs`   | `bg`、`text`、`checked`、`indicator`              | 主色 `tsa-tabs-*`，亮色 `tsa-tabs-light-*`，暗色 `tsa-tabs-dark-*`                                  |
+| `logo`   | `bg`、`text`                                      | 主色 `tsa-logo-*`，亮色 `tsa-logo-light-*`，暗色 `tsa-logo-dark-*`                                  |
+
+亮色 / 暗色预设的底色固定为 `#FAFAFA` / `#17171A`，文字与指示色取 `colors.json` 对应 `light` / `dark` 分组；主色预设的底色取当前方案的四区 `bg`，文字与指示色取区域本身的配置。标签栏未显式选择预设时，深色模式默认暗色标签栏，浅色模式默认主色标签栏；切换主题模式会同步面板选中态。LOGO 默认跟随配色方案；切换配色方案会清除四区显式预设并恢复跟随。
 
 ## 背景皮肤
 
@@ -84,7 +76,7 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 
 ### 皮肤配置
 
-皮肤清单位于 `src/api/skins.json`，由 `mytsa.config.json` 的 `theme.skins.data` 引用；每项字段如下：
+皮肤清单位于 `src/api/skins.json`，由 `theme.skins.data` 引用：
 
 ```json
 {
@@ -96,6 +88,7 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 		"logo": 15,
 		"side": 15,
 		"header": 15,
+		"tabs": 15,
 		"body": 15,
 		"iframe": 15
 	},
@@ -103,53 +96,47 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 }
 ```
 
-| 字段      | 说明                                             |
-| --------- | ------------------------------------------------ |
-| `src`     | 全尺寸原图，作为页面背景                         |
-| `thumb`   | 缩略图，仅用于设置面板列表，缺省回退到 `src`     |
-| `opacity` | 六区默认透明度对象；旧版数字写法会同时应用到六区 |
-| `mask`    | 默认整页蒙层颜色                                 |
+| 字段      | 说明                           |
+| --------- | ------------------------------ |
+| `src`     | 全尺寸原图，作为页面背景       |
+| `thumb`   | 缩略图，仅用于设置面板列表     |
+| `opacity` | 六区默认透明度对象，取值 0-100 |
+| `mask`    | 默认整页蒙层颜色               |
 
-`opacity` 对象支持六个独立字段：`logo`（左侧标识）、`side`（侧栏）、`header`（顶栏）、`tabs`（标签）、`body`（框架主题）、`iframe`（内容组件），取值均为 0-100。旧配置缺少 `tabs` 时沿用 `header`，缺少 `logo` 时沿用 `side`。
+`src` / `thumb` 在清单中写为以 `/` 开头的站点根路径；部署到子路径时需按实际部署根路径调整前缀。
 
 ### 透明度
 
-设置面板提供六个独立滑块：
+设置面板提供六个独立滑块，按「左侧标识 → 左侧菜单 → 右侧顶栏 → 右上标签 → 框架主题 → 内容组件」排列：
 
-- **左侧标识**（`skin-logo-opacity`）— 控制 LOGO 背景的不透明度，位于第一项
-- **左侧菜单**（`skin-menu-opacity`）— 控制 `.layui-side-scroll` 菜单区背景的不透明度，外层 `.layui-side` 不设底色，由标识与菜单区分别控制
-- **右侧顶栏**（`skin-header-opacity`）— 控制右侧顶栏背景的不透明度
-- **右上标签**（`skin-tabs-opacity`）— 控制右上标签栏背景的不透明度
-- **框架主题**（`skin-body-opacity`）— 控制 `layui-body` 背景的不透明度
-- **内容组件**（`skin-iframe-opacity`）— 控制 iframe 背景的不透明度
+| 滑块     | 存储键                | CSS 变量              | 作用区域                    |
+| -------- | --------------------- | --------------------- | --------------------------- |
+| 左侧标识 | `skin-logo-opacity`   | `--skin-logo-alpha`   | LOGO 背景                   |
+| 左侧菜单 | `skin-menu-opacity`   | `--skin-menu-alpha`   | `.layui-side-scroll` 菜单区 |
+| 右侧顶栏 | `skin-header-opacity` | `--skin-header-alpha` | 顶栏背景                    |
+| 右上标签 | `skin-tabs-opacity`   | `--skin-tabs-alpha`   | 标签栏背景                  |
+| 框架主题 | `skin-body-opacity`   | `--skin-body-alpha`   | `layui-body` 背景           |
+| 内容组件 | `skin-iframe-opacity` | `--iframe-skin-alpha` | iframe 背景                 |
 
-透明度取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明。选中皮肤后分别按 `--skin-logo-alpha`、`--skin-menu-alpha`、`--skin-header-alpha`、`--skin-tabs-alpha`、`--skin-body-alpha`、`--iframe-skin-alpha` 半透明，背景图透出。`--skin-header-tab-alpha` 保留为旧版兼容变量，继续跟随右侧顶栏透明度。未选皮肤时 `#tsa_app_body.layui-body` 保持浅色 `#f2f2f2` 实底；选中皮肤后该区域以同一固定默认色为基色，仅按 `--skin-body-alpha` 变透明，不随配色方案改变。标签栏左右滚动箭头使用 `--tsa-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容；标签页操作仅保留右键菜单（关闭当前/其它/全部）。
+滑块取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明，CSS 变量值为 `1 - 滑块值 / 100`。选中皮肤时按配置中的六个 `opacity` 字段初始化对应滑块；未选皮肤时主框架内容区保持固定浅色实底，选中皮肤后按 `--skin-body-alpha` 透出背景图。标签栏左右滚动箭头使用 `--tsa-tab` 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容。
 
-选中皮肤时按配置中的六个 `opacity` 字段分别初始化对应滑块；旧版数字写法会同时初始化六区，旧版四区对象缺少的 `tabs` 沿用 `header`、`logo` 沿用 `side`。滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。
-
-切换配色方案时背景皮肤自动还原为「无背景」：清除皮肤选择并重新应用皮肤状态，面板同步切到「无背景」选中态并禁用透明度滑块；各区透明度偏好保留，下次选中皮肤时继续沿用。
+滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见 iframe；松手后全量同步所有 iframe。切换配色方案时背景皮肤自动还原为「无背景」：清除皮肤选择、禁用透明度滑块并同步面板选中态，各区透明度偏好保留。
 
 ### 整页蒙层
 
-由 `body::after` 实现，蒙层取色器开启 `alpha` 通道。存于 `skin-mask-color`。未设置时取当前内容区背景色派生默认蒙层。
+由 `body::after` 实现，蒙层取色器开启 `alpha` 通道，颜色与透明度合并存于 `skin-mask-color`。未设置时使用默认蒙层 `rgba(222, 242, 249, 0.4)`。
 
 ## iframe 主题同步
 
 主框架通过 `postMessage` 向 iframe 推送主题变化，消息类型 `mytsa-theme`。
 
-### 同步范围
+### 同步变量
 
-主框架维护三组 CSS 变量：
+主框架向 iframe 推送三组变量（仅强调与透明度相关，不透传后台外壳底色与文字）：
 
-**背景变量**（`full` / `reset` 同步）：
-
-- `--tsa-body-bg`、`--tsa-card-bg`、`--tsa-text`、`--tsa-border-muted`
-
-**强调变量**（每次都同步）：
-
-- `--skin-alpha`（取 iframe 专用的 `--iframe-skin-alpha`）、`--tsa-side-border`、`--tsa-selected-text`
-- `--global-selected-color`、`--global-accent-color`、`--global-tab-color`、`--global-header-color`
-- `--global-color-1` ~ `--global-color-10`
+- `--skin-alpha`（取父页面 `--iframe-skin-alpha`）、`--tsa-side-border`、`--tsa-selected-text`
+- `--global-selected-color`、`--global-accent-color`、`--tsa-indicator`、`--global-tab-color`、`--global-header-color`
+- `--global-color-1` ~ `--global-color-5`
 
 ### 同步模式
 
@@ -162,7 +149,7 @@ LOGO 文字色优先级：亮色 LOGO 取 `colors.json[].logo.light.text`，暗�
 
 ### 子页首屏
 
-iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars` 缓存，避免等待 `postMessage` 造成的明暗闪烁。皮肤透明度则直接读取父页面的 `--iframe-skin-alpha`。
+iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars` 缓存，避免等待 `postMessage` 造成的明暗闪烁；皮肤透明度直接读取父页面的 `--iframe-skin-alpha`。子页只接受父窗口下发的同源消息（同时校验 `event.origin` 与 `event.source`）。
 
 ## 存储键
 
@@ -176,6 +163,10 @@ iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars`
 | `theme-color-color`   | 当前主色          |
 | `theme-color-second`  | 当前标签栏色      |
 | `theme-iframe-vars`   | iframe 主题缓存   |
+| `theme-layout-side`   | 侧栏布局预设      |
+| `theme-layout-header` | 顶栏布局预设      |
+| `theme-layout-tabs`   | 标签栏布局预设    |
+| `theme-layout-logo`   | LOGO 布局预设     |
 | `skin-background`     | 当前皮肤 id       |
 | `skin-logo-opacity`   | 左侧标识透明度    |
 | `skin-menu-opacity`   | 左侧菜单透明度    |
@@ -185,4 +176,4 @@ iframe 子页加载时同步读取同源 localStorage 中的 `theme-iframe-vars`
 | `skin-iframe-opacity` | 内容组件透明度    |
 | `skin-mask-color`     | 整页蒙层颜色      |
 
-面板底部的“主题重置”会清除以上全部键并刷新页面，恢复配置中的默认模式、配色与皮肤；iframe 主题缓存会一并清除。
+面板底部的「主题重置」会清除以上全部键并刷新页面，恢复配置中的默认模式、配色与皮肤；iframe 主题缓存会一并清除。

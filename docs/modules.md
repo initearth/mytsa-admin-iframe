@@ -79,7 +79,7 @@ layui.extend({
 | `error`         | `function` | —            | 加载失败回调                      |
 | `done`          | `function` | —            | 渲染完成回调                      |
 
-菜单加载优先使用 `layui.request`（携带鉴权头），缺席时回退 `jQuery.ajax`。折叠侧栏时子菜单以悬浮形式展示。
+菜单数据通过 `layui.request` 加载；折叠侧栏时子菜单以悬浮形式展示。
 
 ## tabPage（多标签页）
 
@@ -118,33 +118,41 @@ layui.extend({
 - **按需创建 iframe**：标签首次激活时才写入 iframe，会话恢复时只加载当前页，其余保持空容器
 - **加载守卫**：每个 iframe 有 15 秒超时，失败时显示带「重新加载」按钮的错误遮罩
 - **会话恢复**：`session: true` 时，标签列表与当前激活 id 存于 sessionStorage
-- **关闭操作**：支持关闭按钮、鼠标中键、键盘 Enter/Space，以及右键菜单（关闭当前/其他/全部）
+- **官方 tabs API**：由 `layui.tabs` 的 `render` / `add` / `change` / `refresh` 驱动，监听 `afterChange` / `afterClose` 同步状态与会话
+- **关闭操作**：支持关闭按钮、鼠标中键、键盘 Enter / Space，以及右键菜单（关闭当前 / 其他 / 全部）
 - **标签滚动**：支持鼠标滚轮与触摸滑动滚动标签栏
 
 ## theme（主题与皮肤）
 
 模块名：`theme`，路径：`src/component/mytsa/module/theme.js`
 
-详见 [主题与皮肤](./theme.md)。
+`render(option, options)` 加载配色、布局预设与皮肤数据并应用主题；`options.styleTarget = 'stylesheet'` 时将变量写入独立 `#mytsa-theme-vars` 样式节点。详见 [主题与皮肤](./theme.md)。
 
 ## themeColor（配色纯函数）
 
 模块名：`themeColor`，路径：`src/component/mytsa/module/themeColor.js`
 
-不依赖 DOM 的配色工具函数，便于独立测试与复用。
+不依赖 DOM 的颜色解析工具，便于独立测试与复用：
 
-| 方法                                    | 说明                                                          |
-| --------------------------------------- | ------------------------------------------------------------- |
-| `parseRgb(color)`                       | 解析十六进制或 `rgb()/rgba()` 为 `[r, g, b]`，失败返回 `null` |
-| `hslToHex(h, s, l)`                     | HSL 转十六进制                                                |
-| `isLightColor(color)`                   | 按 WCAG 相对亮度判断表面明暗（> 0.179，半透明先合成到白底）   |
-| `getReadableTextColor(color)`           | 按 WCAG 相对亮度返回黑或白文字                                |
-| `getContrastText(color)`                | 暗底返回 `.8` 白，亮底返回黑                                  |
-| `normalizeDarkText(value, bg)`          | 暗底上的 `#fff` 归一化为 `.8` 白                              |
-| `isDarkHeaderText(value)`               | 判断文字色是否为白色系                                        |
-| `getThemeTextColor(background, shades)` | 从色阶派生满足 WCAG 对比度的文字色                            |
+| 方法                                                | 说明                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| `parseRgb(color)`                                   | 解析十六进制或 `rgb()/rgba()` 为 `[r, g, b]`，失败返回 `null` |
+| `parseColorValue(color)`                            | 解析为 `{ rgb, alpha }`，无法识别时返回 `null`                |
+| `formatColorValue(rgb, alpha)`                      | 将 rgb 与不透明度格式化为 CSS 颜色值                          |
+| `hslToHex(h, s, l)` / `rgbToHsl(rgb)`               | HSL 与十六进制 / RGB 互转                                     |
+| `relativeLuminance(color)`                          | WCAG 相对亮度                                                 |
+| `luminanceOn(color, backdrop)`                      | 半透明前景合成到背景后的相对亮度                              |
+| `contrastRatio(first, second)`                      | 前景在背景上的 WCAG 对比度                                    |
+| `contrastOnValue(foreground, background)`           | 按合成后的颜色计算对比度                                      |
+| `isLightColor(color)` / `isLightSurface(color)`     | 按相对亮度判断表面明暗（阈值 0.179）                          |
+| `isDarkHeaderText(value)`                           | 判断文字色是否为白色系                                        |
+| `getReadableTextColor(color)`                       | 按对比度返回黑或白文字                                        |
+| `withAlpha(color, alpha)`                           | 替换颜色 alpha 通道                                           |
+| `getThemeTextColor(background, shades, forceLight)` | 从色阶派生满足 4.5 对比度的同色相文字色                       |
+| `getContrastText(color, shades, forceLight)`        | 有 shades 时取同色相文字色，否则返回黑 / 白                   |
+| `normalizeDarkText(value, background, shades)`      | 归一化暗底上的纯白文字                                        |
 
-`themeColor` 仅提供纯颜色解析工具；角色文字色、指示色与开关配色全部由 `colors.json` 显式配置，模块不再导出 `resolveTextTone` / `resolveTonePair` / `resolveIndicatorTone` / `resolveSwitchTone` 等对比度兜底函数。
+主题角色文字色、指示色与开关配色全部由 `colors.json` 显式配置，运行时不调用对比度改写逻辑。
 
 ## scope（站点标识）
 
@@ -183,15 +191,15 @@ layui.extend({
 
 ## iframe（子页入口）
 
-入口文件：`src/component/iframe/iframe.js`
+入口文件：`src/component/iframe/iframe.js`，首屏预置：`src/component/iframe/theme-bootstrap.js`
 
-iframe 子页引入此脚本后自动完成：
+iframe 子页引入后自动完成：
 
 1. 判断是否嵌入主框架（`window.self !== window.top`），是则添加 `mytsa-embedded` 类使背景透明
 2. 同步读取父页面的 iframe 专用皮肤透明度（`--iframe-skin-alpha`）
 3. 同步读取同源 localStorage 中的主题缓存（`theme-iframe-vars`），首屏无闪烁
 4. 监听 `message` 事件，仅接受**父窗口**下发的同源 `mytsa-theme` 消息
-5. 按需加载 `dark.css`（暗黑模式才下载），样式就绪后再挂 `.dark` 类
+5. 按需加载 `dark.css`（深色模式才下载），样式就绪后再挂 `.dark` 类
 
 ### postMessage 协议
 
