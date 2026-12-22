@@ -176,8 +176,9 @@ try {
 	);
 	ok(
 		'panel.html 进入时校验登录状态',
-		/http\.get\(['"]\/admin\/me['"]\)/.test(index.text) &&
-			/location\.href\s*=\s*loginUrl\(\)/.test(index.text)
+		/http\.get\(['"]\/admin\/me['"]/.test(index.text) &&
+			/location\.href\s*=\s*loginUrl\(\)/.test(index.text) &&
+			/auth\.onUnauthorized/.test(index.text)
 	);
 	ok(
 		'panel.html 保留站点标识跳转登录',
@@ -276,9 +277,10 @@ try {
 		/<script>[\s\S]*submit\(login\)[\s\S]*<\/script>/.test(login.text)
 	);
 	ok(
-		'login.html 按认证模式保存凭据后跳转',
-		/if \(requireToken && !token\)[\s\S]*?return;/.test(login.text) &&
-			/localStorage\.setItem[\s\S]*?window\.location\.href = panelUrl\(\)/.test(login.text)
+		'login.html 通过统一策略保存凭据后跳转',
+		/MYTSA_AUTH\.acceptLogin/.test(login.text) &&
+			/window\.location\.href = panelUrl\(\)/.test(login.text) &&
+			!/requireToken/.test(login.text)
 	);
 	ok(
 		'login.html 按站点跳转到后台',
@@ -473,26 +475,32 @@ try {
 		'Mock 数据包含可用账号',
 		Boolean(mockData.accounts && mockData.accounts.admin && mockData.accounts.demo)
 	);
-	const requestConfigAsset = await request(base, '/theme/request/js/request.config.js');
+	const authAsset = await request(base, '/theme/request/js/auth.js');
+	const mockAsset = await request(base, '/theme/request/js/mock-adapter.js');
 	ok(
-		'request.config.js 内置静态 Mock 适配器',
-		/api\/mock\/api\.json/.test(requestConfigAsset.text) &&
-			/\/admin\/me/.test(requestConfigAsset.text) &&
-			/\/admin\/login/.test(requestConfigAsset.text)
+		'mock-adapter.js 内置静态 Mock 适配器',
+		/api\/mock\/api\.json/.test(mockAsset.text) &&
+			/\/admin\/me/.test(mockAsset.text) &&
+			/\/admin\/login/.test(mockAsset.text) &&
+			/AbortController/.test(mockAsset.text) &&
+			/\.signal/.test(mockAsset.text) &&
+			/\.timeout/.test(mockAsset.text)
 	);
 	ok(
-		'request.config.js 支持 token/session/both 认证模式',
-		/['"]token['"]/.test(requestConfigAsset.text) &&
-			/['"]session['"]/.test(requestConfigAsset.text) &&
-			/['"]both['"]/.test(requestConfigAsset.text) &&
-			/\/admin\/logout/.test(requestConfigAsset.text)
+		'auth.js 分开配置 token/session 且 both 默认任一有效',
+		/['"]token['"]/.test(authAsset.text) &&
+			/['"]session['"]/.test(authAsset.text) &&
+			/['"]both['"]/.test(authAsset.text) &&
+			/\/admin\/logout/.test(mockAsset.text) &&
+			/resolveSubject/.test(authAsset.text) &&
+			/revokeCredential/.test(authAsset.text)
 	);
 	ok(
-		'request.config.js 显式拒绝 Mock 失败响应',
-		/AxiosError/.test(requestConfigAsset.text) &&
-			/Promise\.reject\(/.test(requestConfigAsset.text) &&
-			/(?:isAxiosError\s*=\s*!0|isAxiosError\s*=\s*true)/.test(requestConfigAsset.text) &&
-			/ERR_BAD_REQUEST/.test(requestConfigAsset.text)
+		'mock-adapter.js 显式拒绝 Mock 失败响应',
+		/AxiosError/.test(mockAsset.text) &&
+			/Promise\.reject\(/.test(mockAsset.text) &&
+			/(?:isAxiosError\s*=\s*!0|isAxiosError\s*=\s*true)/.test(mockAsset.text) &&
+			/ERR_BAD_REQUEST/.test(mockAsset.text)
 	);
 
 	const menu = await request(base, '/api/menu.json');
@@ -998,28 +1006,33 @@ try {
 	);
 	const requestIndex = await request(base, '/component/request/module/index.js');
 	ok(
-		'request 模块直接导出 window.axios',
+		'request 模块导出项目自有实例，不污染全局 axios',
 		requestIndex.status === 200 &&
 			/window\.axios/.test(requestIndex.text) &&
-			/\(['"]request['"],\s*[a-zA-Z$_]+\)/.test(requestIndex.text) &&
+			/window\.MYTSA_HTTP/.test(requestIndex.text) &&
+			/\(['"]request['"],\s*window\.MYTSA_HTTP\|\|/.test(requestIndex.text) &&
 			!/createHttp/.test(requestIndex.text),
 		`HTTP ${requestIndex.status}`
 	);
 	const requestConfig = await request(base, '/theme/request/js/request.config.js');
 	ok(
-		'request.config.js 使用 axios 原生拦截器配置默认值与鉴权',
+		'request.config.js 在独立实例上注册原生拦截器与 401 处理',
 		requestConfig.status === 200 &&
-			/window\.axios/.test(requestConfig.text) &&
+			/\.create\(\{/.test(requestConfig.text) &&
 			/interceptors\.request\.use/.test(requestConfig.text) &&
-			/MYTSA_AUTH_STORAGE_KEY/.test(requestConfig.text) &&
-			!/REQUEST_GLOBAL_DEFAULTS/.test(requestConfig.text),
+			/interceptors\.response\.use/.test(requestConfig.text) &&
+			/notifyUnauthorized/.test(requestConfig.text) &&
+			!/axios\.defaults/.test(requestConfig.text),
 		`HTTP ${requestConfig.status}`
 	);
+	const authConfig = await request(base, '/theme/request/js/auth.js');
 	ok(
-		'request.config.js 按站点隔离令牌键',
-		/MYTSA_SITE_SCOPE/.test(requestConfig.text) &&
-			/mytsa_scope/.test(requestConfig.text) &&
-			/MYTSA_AUTH_STORAGE_KEY/.test(requestConfig.text)
+		'auth.js 按站点隔离令牌键并统一双凭据判定',
+		/MYTSA_SITE_SCOPE/.test(authConfig.text) &&
+			/mytsa_scope/.test(authConfig.text) &&
+			/MYTSA_AUTH_STORAGE_KEY/.test(authConfig.text) &&
+			/resolveSubject/.test(authConfig.text) &&
+			/attach/.test(authConfig.text)
 	);
 	const mytsaBundle = await request(base, '/component/mytsa/css/mytsa.bundle.css');
 	ok('mytsa 合并样式可访问', mytsaBundle.status === 200, `HTTP ${mytsaBundle.status}`);

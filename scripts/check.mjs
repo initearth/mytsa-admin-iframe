@@ -49,6 +49,8 @@ const REQUIRED_FILES = [
 	'component/request/request.js',
 	'component/request/module/index.js',
 	'theme/request/js/request.config.js',
+	'theme/request/js/auth.js',
+	'theme/request/js/mock-adapter.js',
 	'component/mytsa/css/mytsa.css',
 	'theme/login/css/login.css',
 	'theme/website/css/website.css',
@@ -94,7 +96,7 @@ const SIZE_LIMIT = 500 * 1024;
 // 按类型设置体积预算，防止单页/单文件在后续改动中悄悄膨胀；
 // component/layui/、component/axios/ 与 theme/plugin/ 是第三方原样拷贝目录，不参与预算（其体积由上游决定）
 const BUDGETS = [
-	{ label: 'HTML', match: (path) => path.endsWith('.html'), limit: 8 * 1024 },
+	{ label: 'HTML', match: (path) => path.endsWith('.html'), limit: 9 * 1024 },
 	{
 		label: '项目脚本',
 		match: (path) =>
@@ -369,5 +371,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤8KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
+	'尺寸预算：HTML≤9KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

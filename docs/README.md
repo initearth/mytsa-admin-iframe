@@ -12,7 +12,7 @@ MyTSA 是基于 [Layui](https://layui.dev/) 的 iframe 后台管理系统前端�
 | [配置说明](./configuration.md)     | `mytsa.config.json` 与 `menu.json` 的字段说明                         |
 | [核心模块](./modules.md)           | admin、menu、tabPage、theme、scope、storage、frame、iframe、watermark |
 | [主题与皮肤](./theme.md)           | 主题模式、配色方案、背景皮肤与 iframe 同步机制                        |
-| [请求模块](./request.md)           | `createHttp` 实例、拦截器、取消、上传下载与鉴权插件                   |
+| [请求模块](./request.md)           | 自有 axios 实例、双凭据认证策略、拦截器、取消与静态 Mock              |
 | [构建与部署](./build-deploy.md)    | 构建流程、产物校验、静态服务器部署示例                                |
 | [开发与质量保障](./development.md) | 脚本、测试、Lint、CI 与提交规范                                       |
 

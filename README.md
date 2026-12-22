@@ -223,17 +223,19 @@ Mock 由 `theme/request/js/request.config.js` 中的 axios 适配器提供，接
 
 ## 请求模块
 
-请求模块基于 axios 原生 API：浏览器全局 `window.axios` 由 `component/axios/axios.min.js` 提供，Layui 模块 `layui.request` 直接导出这个 axios 对象。页面中先引入 axios 与请求入口，再通过 `layui.use` 获取；全局默认配置在 `theme/request/js/request.config.js`：
+请求模块基于 axios 原生 API：浏览器全局 `window.axios` 保持原始状态，项目自有实例由 `theme/request/js/request.config.js` 通过 `axios.create()` 创建并导出为 `window.MYTSA_HTTP`，Layui 模块 `layui.request` 直接导出该实例。认证策略在 `theme/request/js/auth.js`（token 与 session 分开配置，默认 `both` 任一有效），静态 Mock 在 `theme/request/js/mock-adapter.js`：
 
 ```html
 <script src="component/layui/layui.js"></script>
 <script src="component/axios/axios.min.js"></script>
 <script src="component/request/request.js"></script>
+<script src="theme/request/js/auth.js"></script>
+<script src="theme/request/js/mock-adapter.js"></script>
 <script src="theme/request/js/request.config.js"></script>
 <script>
 	layui.use(['request'], function () {
-		var http = layui.request; // 即 window.axios
-		var api = axios.create({ baseURL: '/api', timeout: 8000 });
+		var http = layui.request; // 即 window.MYTSA_HTTP
+		var api = http.create({ baseURL: '/api', timeout: 8000 });
 	});
 </script>
 ```
@@ -261,7 +263,7 @@ http.request({ url: '/users', method: 'POST', data: { name: 'new' } });
 
 ```js
 {
-	data,        // 响应体（经 transformResponse 处理）
+	data,        // 响应体（受控 API 的成功信封已解包）
 	status,      // HTTP 状态码
 	statusText,  // 状态文本
 	headers,     // 响应头
@@ -420,7 +422,7 @@ api.interceptors.response.use(undefined, function (error) {
 });
 ```
 
-登录成功后把令牌写入 `localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token)`；401 时在响应拦截器里刷新并重试原请求。
+登录成功后由 `window.MYTSA_AUTH.acceptLogin(response.data)` 按当前模式保存凭据；受控 API 返回 401 时，响应拦截器调用 `window.MYTSA_AUTH.notifyUnauthorized()` 统一清理 token 与 session 并通知页面（通过 `window.MYTSA_AUTH.onUnauthorized(handler)` 注册跳转）。
 
 ## 构建说明
 
@@ -468,7 +470,7 @@ location = /404.html {
 
 ## 响应信封
 
-全局 `transformResponse`（`src/theme/request/js/request.config.js`）统一处理后端响应信封：成功响应取 `data`，失败信封保留完整内容供业务读取 `code / message`，非信封响应（本地 JSON、第三方接口）原样返回。信封格式约定：成功为 2xx 状态码 + `{ status: 'success', code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: 'fail', ... }`，不存在"全部 200 + code"模式。
+`src/theme/request/js/request.config.js` 的响应拦截器仅对受控 API（`/admin`、`/api`）解包信封：成功响应取 `data`，失败信封保留完整内容供业务读取 `code / message`，非信封响应（本地 JSON、第三方接口）原样返回。信封格式约定：成功为 2xx 状态码 + `{ status: 'success', code, message, data, error }`；失败为 4xx/5xx 状态码 + `{ status: 'fail', ... }`，不存在"全部 200 + code"模式。
 
 业务是否失败由调用方读取 `response.data.status === 'fail'` 判断；HTTP 与网络异常仍按 axios 原生错误方式处理（`axios.isAxiosError(error)`、`error.response && error.response.status`）。
 

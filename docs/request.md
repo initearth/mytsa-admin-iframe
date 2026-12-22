@@ -1,19 +1,21 @@
 # 请求模块
 
-请求模块基于 [axios](https://axios-http.com/docs/intro) 原生 API：浏览器全局 `window.axios` 由 `src/component/axios/axios.min.js` 提供，Layui 模块 `layui.request` 直接导出这个 axios 对象，不再额外包装实例方法。全局默认配置集中在 `src/theme/request/js/request.config.js`。
+请求模块基于 [axios](https://axios-http.com/docs/intro) 原生 API：全局 `window.axios` 保持原始状态，`src/theme/request/js/request.config.js` 通过 `axios.create()` 创建项目自有实例 `window.MYTSA_HTTP`，`layui.request` 导出该实例。认证策略在 `src/theme/request/js/auth.js`，静态 Mock 在 `src/theme/request/js/mock-adapter.js`。
 
 ## 引入方式
 
-请求页按以下顺序引入资源：`layui.js` → `axios.min.js` → `request.js` → `request.config.js`，之后即可在业务脚本中使用：
+请求页按以下顺序引入资源：`layui.js` → `axios.min.js` → `request.js` → `auth.js` → `mock-adapter.js` → `request.config.js`，之后即可在业务脚本中使用：
 
 ```html
 <script src="component/layui/layui.js"></script>
 <script src="component/axios/axios.min.js"></script>
 <script src="component/request/request.js"></script>
+<script src="theme/request/js/auth.js"></script>
+<script src="theme/request/js/mock-adapter.js"></script>
 <script src="theme/request/js/request.config.js"></script>
 <script>
 	layui.use(['request'], function () {
-		var http = layui.request; // 即 window.axios
+		var http = layui.request; // 即 window.MYTSA_HTTP
 		http.get('/api/users', { params: { page: 1 } });
 	});
 </script>
@@ -24,7 +26,7 @@
 `layui.request` 就是 axios 实例，直接调用 axios 原生方法：
 
 ```js
-var http = layui.request; // 或 window.axios
+var http = layui.request; // 或 window.MYTSA_HTTP
 
 http.get('/users', { params: { page: 1 } }).then(function (response) {
 	console.log(response.data, response.status, response.headers);
@@ -50,7 +52,7 @@ var api = axios.create({ baseURL: '/api', timeout: 8000 });
 
 ```js
 {
-  data,        // 响应体（经 transformResponse 处理）
+  data,        // 响应体（受控 API 的成功信封已解包）
   status,      // HTTP 状态码
   statusText,  // 状态文本
   headers,     // 响应头
@@ -208,56 +210,36 @@ axios
 
 ## 鉴权
 
-全局鉴权由 `theme/request/js/request.config.js` 的 axios 拦截器完成，支持三种模式：
+`src/theme/request/js/auth.js` 将 token 与 session 分开配置，由统一策略执行；默认 `both`，**二者满足一项即可**：
 
 | 模式 | 配置值    | 前端行为                                                                      | 后端校验           |
 | ---- | --------- | ----------------------------------------------------------------------------- | ------------------ |
 | 令牌 | `token`   | 从 `window.MYTSA_AUTH_STORAGE_KEY` 读取令牌，注入 `Authorization: Bearer ...` | 校验 Bearer 令牌   |
 | 会话 | `session` | 不读写令牌，开启 `withCredentials: true`，由浏览器携带 Cookie                 | 校验服务端 Session |
-| 两者 | `both`    | 同时携带令牌和 Cookie                                                         | 任一有效即通过     |
+| 两者 | `both`    | 同时尝试 token 与 session 两条通道                                            | 任一有效即通过     |
 
-不配置时默认值为 `both`。如需覆盖，必须在加载 `request.config.js` 前声明：
+配置入口 `window.MYTSA_AUTH_CONFIG` 分开给出 `token`（`storageKey`、`header`、`scheme`、`ttl`）与 `session`（`cookieName`、`withCredentials`、`ttl`）参数，以及受控 API 前缀 `apiPrefixes: ['/admin', '/api']`。仅在受控 API 上同时注入双凭据；静态资源与第三方地址不注入凭据、不改写 `withCredentials`。`meta.auth === false` 可跳过注入。
 
-```html
-<script>
-	window.MYTSA_AUTH_MODE = 'session';
-</script>
-<script src="theme/request/js/request.config.js"></script>
-```
+如需覆盖默认模式，须在加载 `auth.js` 前声明 `window.MYTSA_AUTH_MODE = 'token' | 'session' | 'both'`。
 
-如需覆盖默认模式，可在 `login.html`、`panel.html`、`website.html` 与 `iframe/request.html` 中设置 `window.MYTSA_AUTH_MODE`。
+统一策略接口：
 
-业务侧仍使用统一接口：
+- `window.MYTSA_AUTH.acceptLogin(response.data)`：登录成功后按模式保存凭据；`both` 下后端只下发 Cookie（不返回 token）也算成功
+- `window.MYTSA_AUTH.resolveSubject(credentials, verifyToken, verifySession)`：both 的唯一 OR 判定点
+- `window.MYTSA_AUTH.revoke()`：同时清理 token 与 session Cookie
+- `window.MYTSA_AUTH.onUnauthorized(handler)`：受控 API 返回 401 时，响应拦截器先清理双凭据再回调页面（如 `panel.html` 注册跳转登录）
+
+业务侧接口：
 
 - `POST /admin/login`：`token` / `both` 模式返回 `token`，`session` 模式只依赖 Cookie
-- `GET /admin/me`：进入后台前校验登录状态，失败返回 401
-- `POST /admin/logout`：退出登录，前端会清除本地令牌并跳转登录页
+- `GET /admin/me`：进入后台前校验登录状态，任一凭据有效即通过
+- `POST /admin/logout`：同时撤销 token 与 session，前端再清理本地凭据并跳转登录页
 
-`token` 成功后写入 `localStorage.setItem(window.MYTSA_AUTH_STORAGE_KEY, token)`；`session` 模式下登录页不要求返回令牌，也不写 localStorage。请求拦截器统一处理凭据注入：
-
-```js
-axios.interceptors.request.use(function (config) {
-	var meta = config.meta || {};
-	if (meta.auth !== false) {
-		if (useToken) {
-			var token = readToken();
-			if (token && !hasAuthHeader(config.headers)) {
-				config.headers.Authorization = 'Bearer ' + token;
-			}
-		}
-		if (useSession) {
-			config.withCredentials = true;
-		}
-	}
-	return config;
-});
-```
-
-接入真实后端时，在加载 `request.config.js` 前设置 `window.MYTSA_MOCK_API = false`。Session Cookie 必须由后端设置 `HttpOnly`、`Secure`、`SameSite`；跨域时后端需要返回 `Access-Control-Allow-Credentials: true` 且不能将 `Access-Control-Allow-Origin` 设为 `*`。
+接入真实后端时，在加载 `mock-adapter.js` 前设置 `window.MYTSA_MOCK_API = false`。Session Cookie 必须由后端设置 `HttpOnly`、`Secure`、`SameSite`；跨域时后端需要返回 `Access-Control-Allow-Credentials: true` 且不能将 `Access-Control-Allow-Origin` 设为 `*`。
 
 ## 响应信封
 
-全局 `transformResponse` 在 `src/theme/request/js/request.config.js` 中统一处理后端信封：成功响应取 `data`，失败信封保留完整内容供业务读取 `code / message`，非信封响应（本地 JSON、第三方接口）原样返回。
+`src/theme/request/js/request.config.js` 的响应拦截器仅对受控 API 解包信封：成功响应取 `data`，失败信封保留完整内容供业务读取 `code / message`，非信封响应（本地 JSON、第三方接口）原样返回。
 
 信封格式约定：
 

@@ -6,6 +6,8 @@ import vm from 'node:vm';
 const MENU_URL = new URL('../src/component/mytsa/module/menu.js', import.meta.url);
 const source = await readFile(MENU_URL, 'utf8');
 
+const AUTH_SOURCE = new URL('../src/theme/request/js/auth.js', import.meta.url);
+const MOCK_SOURCE = new URL('../src/theme/request/js/mock-adapter.js', import.meta.url);
 const REQUEST_CONFIG = new URL('../src/theme/request/js/request.config.js', import.meta.url);
 const REQUEST_ENTRY = new URL('../src/component/request/module/index.js', import.meta.url);
 
@@ -169,6 +171,9 @@ async function loadMenuWithRequest(options = {}) {
 	const responseInterceptors = [];
 	const axios = {
 		defaults: { headers: { common: {} } },
+		create() {
+			return axios;
+		},
 		interceptors: {
 			request: {
 				use(onFulfilled) {
@@ -231,8 +236,13 @@ async function loadMenuWithRequest(options = {}) {
 		layui,
 		window: { axios },
 		Promise,
+		Set,
 		Error,
 		JSON,
+		TextEncoder,
+		TextDecoder,
+		btoa,
+		atob,
 		Object,
 		Array,
 		String,
@@ -254,6 +264,10 @@ async function loadMenuWithRequest(options = {}) {
 		console,
 	};
 	vm.createContext(sandbox);
+	vm.runInContext(await readFile(AUTH_SOURCE, 'utf8'), sandbox, { filename: 'auth.js' });
+	vm.runInContext(await readFile(MOCK_SOURCE, 'utf8'), sandbox, {
+		filename: 'mock-adapter.js',
+	});
 	vm.runInContext(await readFile(REQUEST_CONFIG, 'utf8'), sandbox, {
 		filename: 'request.config.js',
 	});
@@ -352,7 +366,7 @@ describe('menu 渲染', () => {
 });
 
 describe('menu 菜单请求', () => {
-	it('经 axios 发起请求并携带全局鉴权头', async () => {
+	it('经 axios 发起请求且静态资源不注入凭据', async () => {
 		const env = await loadMenuWithRequest({
 			data: [{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }],
 		});
@@ -372,13 +386,27 @@ describe('menu 菜单请求', () => {
 		assert.equal(env.state.ajax.length, 0, '不应再使用裸 $.ajax');
 		assert.equal(env.calls.length, 1, '菜单请求应经 axios 发出');
 		assert.equal(env.calls[0].url, 'api/menu.json');
-		assert.equal(
-			env.calls[0].headers.Authorization,
-			'Bearer abc123',
-			'菜单请求应携带全局鉴权头'
-		);
+		assert.equal(env.calls[0].headers.Authorization, undefined);
+		assert.notEqual(env.calls[0].withCredentials, true);
 		assert.match(env.state.html, /首页/);
 		assert.equal(done, 1);
+	});
+
+	it('受控 API 路径经 axios 注入双凭据', async () => {
+		const env = await loadMenuWithRequest({
+			data: [{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }],
+		});
+		env.localStorage.setItem(env.authKey, 'abc123');
+
+		env.api.render({
+			elem: 'nav',
+			url: '/api/menu.json',
+			parseData: false,
+		});
+		await flush();
+
+		assert.equal(env.calls[0].headers.Authorization, 'Bearer abc123');
+		assert.equal(env.calls[0].withCredentials, true);
 	});
 
 	it('axios 报错时给出可读文案', async () => {

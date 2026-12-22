@@ -7,5 +7,5 @@ layui.define([], function (exports) {
 		throw new Error('axios 未加载：请先引入 component/axios/axios.min.js');
 	}
 
-	exports('request', axios);
+	exports('request', window.MYTSA_HTTP || axios);
 });
