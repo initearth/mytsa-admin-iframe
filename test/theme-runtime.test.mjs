@@ -157,7 +157,7 @@ describe('主题运行时桩', () => {
 		assert.equal(vars['--tsa-indicator-side'], scheme.side.indicator);
 	});
 
-	it('浅色表面上的指示色取品牌色阶的深一档', async () => {
+	it('浅色表面上的指示色取 colors.json 的 light 分组配置', async () => {
 		const { vars } = await runTheme({
 			storage: {
 				'mytsa:default:theme-color': '3',
@@ -165,7 +165,8 @@ describe('主题运行时桩', () => {
 				'mytsa:default:theme-layout-header': 'light',
 			},
 		});
-		assert.equal(vars['--tsa-indicator-side'], '#1379D2');
+		const scheme = colors.find((item) => item.id === '3');
+		assert.equal(vars['--tsa-indicator-side'], scheme.side.light.indicator);
 		assert.ok(contrastOn(vars['--tsa-indicator-side'], vars['--tsa-side']) >= 3);
 	});
 

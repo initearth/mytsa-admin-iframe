@@ -2771,13 +2771,13 @@ try {
 			[
 				'#FAFAFA',
 				'#2F363C',
-				'#31BDEC',
-				'#1E9FFF',
-				'#16BAAA',
-				'#A233C6',
-				'#FF5722',
-				'#FFB800',
-				'#2F4056',
+				'#1677FF',
+				'#2F54EB',
+				'#1AB394',
+				'#9333EA',
+				'#F5686F',
+				'#F59B00',
+				'#5F80C7',
 			].every(
 				(primary, index) => String(themeData[index].primary).toUpperCase() === primary
 			) &&
