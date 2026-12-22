@@ -1511,20 +1511,23 @@ try {
 		'右侧面板仍显示缩放手柄或滚动条箭头'
 	);
 	ok(
-		'右侧主题面板分组无边框零间距、标题整块带下划线且文字取主色',
+		'右侧主题面板分组无边框零间距、标题整块带下划线且文字取强调色',
 		/\.layui-layer\.layer-anim-right \.mytsaone-color\{margin:0;padding:0;border:0;border-radius:0;background-color:transparent;box-shadow:none\}/.test(
 			mytsaBundle.text
 		) &&
 			!/\.theme-panel-header\+\.mytsaone-color\{margin-top:12px\}/.test(mytsaBundle.text) &&
 			!/\.mytsaone-color\+\.mytsaone-color\{[^}]*border-top:/.test(adminBundle.text) &&
 			!/\.mytsaone-color\+\.mytsaone-color\{[^}]*border-top:/.test(mytsaBundle.text) &&
-			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{color:var\(--global-selected-color\)\}/.test(
+			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{color:var\(--global-accent-color\)\}/.test(
+				adminBundle.text
+			) &&
+			/\.mytsaone-color \.color-title:before\{[^}]*background-color:var\(--global-accent-color\)/.test(
 				adminBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.mytsaone-color \.color-title\{[^}]*border-bottom:1px solid var\(--tsa-side-border\)[^}]*font-size:13px[^}]*font-weight:300/.test(
 				mytsaBundle.text
 			),
-		'主题面板分组仍有边框或间距，或标题缺少整块下划线、文字未取主色'
+		'主题面板分组仍有边框或间距，或标题缺少整块下划线、文字未取强调色'
 	);
 	ok(
 		'右侧主题面板滚动条不进入标题区域',
@@ -2476,7 +2479,7 @@ try {
 			)
 	);
 	ok(
-		'右侧面板顶部包含主题风格设置标题与关闭按钮且取主色',
+		'右侧面板顶部包含主题风格设置标题取强调色、关闭按钮取主色',
 		/function buildPanelHeaderHtml\(\)/.test(themeSource) &&
 			/主题风格设置/.test(themeModule.text) &&
 			/theme-panel-close/.test(themeModule.text) &&
@@ -2487,13 +2490,13 @@ try {
 			) &&
 			/\.theme-panel-header\{[^}]*position:sticky/.test(mytsaBundle.text) &&
 			/\.theme-panel-close\{[^}]*font-size:18px/.test(mytsaBundle.text) &&
-			/\.theme-panel-title[^{}]*\{[^}]*color:var\(--global-selected-color\)/.test(
+			/\.theme-panel-title[^{}]*\{[^}]*color:var\(--global-accent-color\)/.test(
 				mytsaBundle.text
 			) &&
 			/\.theme-panel-close[^{}]*\{[^}]*color:var\(--global-selected-color\)/.test(
 				mytsaBundle.text
 			),
-		'右侧面板标题、关闭图标、取色或关闭事件缺失'
+		'右侧面板标题取强调色、关闭图标取主色或关闭事件缺失'
 	);
 	ok(
 		'面板关闭按钮 hover 使用主色淡底与放大反馈',
@@ -2572,10 +2575,16 @@ try {
 			/\.tsa-content li:hover:after\{border-color:color-mix\(in srgb,var\(--global-selected-color\) 35%,transparent\)\}/.test(
 				adminBundle.text
 			) &&
-			/\.tsa-content li\.layui-this \.palette-swatch:after[^}]*content:['"]✓['"][^}]*background-color:var\(--global-selected-color\)[^}]*color:var\(--palette-fg/.test(
+			/\.tsa-content li\.layui-this \.palette-swatch:after[^}]*content:['"]✓['"][^}]*color:var\(--global-accent-color\)/.test(
 				adminBundle.text
 			) &&
-			/\.tsa-content li\.layui-this \.layout-swatch:after[^}]*content:['"]✓['"][^}]*background-color:var\(--global-selected-color\)[^}]*color:var\(--palette-fg/.test(
+			!/\.tsa-content li\.layui-this \.palette-swatch:after\{[^}]*background-color:/.test(
+				adminBundle.text
+			) &&
+			/\.tsa-content li\.layui-this \.layout-swatch:after[^}]*content:['"]✓['"][^}]*color:var\(--global-accent-color\)/.test(
+				adminBundle.text
+			) &&
+			!/\.tsa-content li\.layui-this \.layout-swatch:after\{[^}]*background-color:/.test(
 				adminBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.layout-swatch,\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb\{[^}]*position:relative[^}]*width:100%[^}]*height:100%[^}]*border-radius:3px/.test(
@@ -2604,13 +2613,16 @@ try {
 			/\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb\{box-sizing:border-box[^}]*border:1px solid var\(--tsa-side-border\)[^}]*background-clip:padding-box[^}]*background-size:cover[^}]*overflow:hidden/.test(
 				mytsaBundle.text
 			) &&
-			/\.skin-content \.skin-list li\.layui-this \.skin-thumb\{border-color:var\(--global-selected-color\)\}/.test(
+			/\.skin-content \.skin-list li\.layui-this \.skin-thumb\{border-color:var\(--global-accent-color\)\}/.test(
 				mytsaBundle.text
 			) &&
 			!/\.skin-content \.skin-list li\.layui-this \.skin-thumb\{[^}]*outline:/.test(
 				mytsaBundle.text
 			) &&
-			/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*content:['"]✓['"][^}]*position:absolute[^}]*z-index:20[^}]*top:0[^}]*right:0[^}]*box-sizing:border-box[^}]*width:18px[^}]*height:18px[^}]*background-color:var\(--global-selected-color\)[^}]*color:var\(--palette-fg/.test(
+			/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*content:['"]✓['"][^}]*position:absolute[^}]*z-index:20[^}]*top:0[^}]*right:0[^}]*box-sizing:border-box[^}]*width:18px[^}]*height:18px[^}]*color:var\(--global-accent-color\)/.test(
+				mytsaBundle.text
+			) &&
+			!/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*background-color:/.test(
 				mytsaBundle.text
 			) &&
 			!/\.layui-layer\.layer-anim-right \.layout-swatch:after/.test(mytsaBundle.text),
@@ -2722,7 +2734,7 @@ try {
 			) &&
 			/\.layout-preset-light \.layout-swatch\{[^}]*color:#1a1a1a\}/.test(mytsaBundle.text) &&
 			/\.layout-preset-primary \.layout-swatch\{[^}]*color:#fff\}/.test(mytsaBundle.text) &&
-			/\.skin-thumb\.skin-empty\{color:var\(--global-selected-color\)\}/.test(
+			/\.skin-thumb\.skin-empty\{color:var\(--global-accent-color\)\}/.test(
 				mytsaBundle.text
 			) &&
 			/\.layui-layer\.layer-anim-right \.theme-panel-footer \.reset-theme\{[^}]*background-color:var\(--palette-bg[^}]*!important/.test(

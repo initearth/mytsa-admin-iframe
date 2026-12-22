@@ -108,7 +108,7 @@
 }
 
 .layui-layer.layer-anim-right .theme-panel-title {
-	color: var(--global-selected-color);
+	color: var(--global-accent-color);
 }
 
 .layui-layer.layer-anim-right .theme-panel-close {
@@ -280,7 +280,7 @@
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-list li.layui-this .skin-thumb {
-	border-color: var(--global-selected-color);
+	border-color: var(--global-accent-color);
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-list li.layui-this .skin-thumb:after {
@@ -294,9 +294,7 @@
 	width: 18px;
 	height: 18px;
 	border: 0;
-	border-radius: 0 3px 0 8px;
-	background-color: var(--global-selected-color);
-	color: var(--palette-fg, #fff);
+	color: var(--global-accent-color);
 	font-size: 12px;
 	line-height: 18px;
 	text-align: center;
@@ -308,5 +306,5 @@
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-thumb.skin-empty {
-	color: var(--global-selected-color);
+	color: var(--global-accent-color);
 }
