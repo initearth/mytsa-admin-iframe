@@ -174,8 +174,9 @@
 
 				function setLoading(loading) {
 					submitButton.disabled = loading;
-					submitButton.classList.toggle('layui-btn-disabled', loading);
-					submitButton.textContent = loading ? '登录中...' : '登 录';
+					submitButton.innerHTML = loading
+						? '<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop"></i>'
+						: '登 录';
 					document
 						.querySelector('.login-page')
 						.classList.toggle('is-logging-in', loading);

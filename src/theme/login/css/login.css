@@ -315,12 +315,12 @@ body {
 	font-size: 14px;
 }
 
-.login-submit:not(.layui-btn-disabled):hover {
+.login-submit:not(:disabled):hover {
 	border-color: var(--login-primary-hover) !important;
 	background-color: var(--login-primary-hover) !important;
 }
 
-.login-submit:not(.layui-btn-disabled):active {
+.login-submit:not(:disabled):active {
 	border-color: var(--login-primary-active) !important;
 	background-color: var(--login-primary-active) !important;
 }
