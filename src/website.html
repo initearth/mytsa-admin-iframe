@@ -77,10 +77,10 @@
 
 		<script src="component/layui/layui.js"></script>
 		<script src="component/axios/axios.min.js"></script>
-		<script src="component/request/request.js"></script>
 		<script src="theme/request/js/auth.js"></script>
 		<script src="theme/request/js/mock-adapter.js"></script>
 		<script src="theme/request/js/request.config.js"></script>
+		<script src="component/request/request.js"></script>
 		<script src="component/mytsa/mytsa.js"></script>
 		<script>
 			layui.use(['request', 'theme'], function () {
@@ -97,21 +97,7 @@
 				);
 
 				function hasCredential(siteScope) {
-					try {
-						if (localStorage.getItem('mytsa:' + siteScope + ':mytsa-token')) {
-							return true;
-						}
-					} catch (error) {
-						// 存储不可用时继续检查 Cookie
-					}
-					var name = encodeURIComponent('mytsa:' + siteScope + ':mytsa-session') + '=';
-					var parts = String(document.cookie || '').split(';');
-					for (var i = 0; i < parts.length; i += 1) {
-						if (parts[i].trim().indexOf(name) === 0) {
-							return true;
-						}
-					}
-					return false;
+					return Boolean(window.MYTSA_AUTH.readSession(siteScope));
 				}
 
 				function createSiteCard(site) {

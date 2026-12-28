@@ -52,7 +52,7 @@
 			data: data,
 			status: status,
 			statusText: status === 200 ? 'OK' : status === 401 ? 'Unauthorized' : 'Error',
-			headers: status === 401 ? { 'WWW-Authenticate': 'Bearer' } : {},
+			headers: {},
 			config: config,
 			request: null,
 		};
@@ -167,24 +167,12 @@
 			return Promise.reject(error);
 		}
 
-		function verifyToken(value, data) {
-			return auth.verify(value, 'mock', data, MOCK_TOKEN_SECRET);
-		}
-
 		function verifySession(value, data) {
-			return auth.verify(value, 'session', data, MOCK_TOKEN_SECRET);
+			return auth.verify(value, data, MOCK_TOKEN_SECRET);
 		}
 
-		function resolveSubject(config, data) {
-			return auth.resolveSubject(
-				{
-					token: auth.getBearer(config),
-					session: auth.readSession(),
-					data: data,
-				},
-				verifyToken,
-				verifySession
-			);
+		function resolveSubject(data) {
+			return auth.resolveSubject({ session: auth.readSession(), data: data }, verifySession);
 		}
 
 		var routes = {
@@ -201,8 +189,7 @@
 				}
 				var cfg = auth.getConfig();
 				var result = {
-					tokenType: cfg.token.scheme,
-					expiresIn: cfg.token.ttl / 1000,
+					expiresIn: cfg.session.ttl / 1000,
 					user: {
 						id: account.id,
 						username: username,
@@ -210,21 +197,15 @@
 						group: account.group,
 					},
 				};
-				if (cfg.token.enabled) {
-					result.token = auth.issue(username, 'mock', MOCK_TOKEN_SECRET);
-				}
-				if (cfg.session.enabled) {
-					auth.writeSession(username, MOCK_TOKEN_SECRET);
-				}
+				auth.writeSession(username, MOCK_TOKEN_SECRET);
 				return makeResponse(config, 200, envelope('登录成功', result));
 			},
 			'/admin/logout': function (config) {
-				auth.revokeCredential(auth.getBearer(config));
 				auth.revoke();
 				return makeResponse(config, 200, envelope('退出成功', null));
 			},
 			'/admin/me': function (config, data) {
-				var subject = resolveSubject(config, data);
+				var subject = resolveSubject(data);
 				if (!subject) {
 					return rejectResponse(config, 401, '登录状态无效或已过期');
 				}
@@ -240,14 +221,14 @@
 				);
 			},
 			'/api/dashboard': function (config, data) {
-				var subject = resolveSubject(config, data);
+				var subject = resolveSubject(data);
 				if (!subject) {
 					return rejectResponse(config, 401, '登录状态无效或已过期');
 				}
 				return makeResponse(config, 200, envelope('ok', data.dashboard || {}));
 			},
 			'/api/user.json': function (config, data) {
-				var subject = resolveSubject(config, data);
+				var subject = resolveSubject(data);
 				if (!subject) {
 					return rejectResponse(config, 401, '登录状态无效或已过期');
 				}

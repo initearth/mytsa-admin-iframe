@@ -87,7 +87,10 @@ npm run lint:fix      # ESLint 检查并自动修复</code></pre>
 							</tr>
 							<tr>
 								<td><code>request-axios.test.mjs</code></td>
-								<td>自有 axios 实例、双凭据策略、Mock、401 与取消（真实 axios）</td>
+								<td>
+									自有 axios 实例、session 认证、Mock、401 跳转登录页与取消（真实
+									axios）
+								</td>
 							</tr>
 							<tr>
 								<td><code>scope.test.mjs</code></td>
@@ -111,7 +114,7 @@ npm run lint:fix      # ESLint 检查并自动修复</code></pre>
 							</tr>
 							<tr>
 								<td><code>theme-layouts.test.mjs</code></td>
-								<td>布局预设与 token 校验</td>
+								<td>布局预设与配色 token 校验</td>
 							</tr>
 							<tr>
 								<td><code>theme-runtime.test.mjs</code></td>
@@ -270,7 +273,8 @@ npm run e2e</code></pre>
 						菜单 <code>_blank</code> 链接添加 <code>rel="noopener noreferrer"</code>
 					</li>
 					<li>
-						受控 API 之外的请求不注入 token 与 session；401 统一清理双凭据并通知页面
+						受控 API 开启 withCredentials 携带 session Cookie；401
+						统一清理会话并跳转登录页
 					</li>
 				</ul>
 				<h3>性能</h3>

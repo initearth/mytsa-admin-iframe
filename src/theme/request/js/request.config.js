@@ -1,7 +1,7 @@
 /**
  * 请求客户端：创建项目自有 axios 实例，装配认证策略与静态 Mock 适配器。
  *
- * 加载顺序：axios.min.js → request.js → auth.js → mock-adapter.js → request.config.js。
+ * 加载顺序：axios.min.js → auth.js → mock-adapter.js → request.config.js → request.js。
  * layui.request 导出本实例，全局 window.axios 保持原始状态。
  */
 (function () {
@@ -24,7 +24,7 @@
 	var defaults = {
 		baseURL: '',
 		timeout: 10000,
-		// session 凭据只在受控 API 上由 auth.attach 按配置开启
+		// 受控 API 由 auth.attach 统一开启 session Cookie 凭据
 		headers: {
 			common: {
 				'X-Requested-With': 'XMLHttpRequest',

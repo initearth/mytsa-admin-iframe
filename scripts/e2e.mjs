@@ -181,10 +181,12 @@ try {
 			!index.text.includes('theme/admin/js/bootstrap.js')
 	);
 	ok(
-		'panel.html 进入时校验登录状态',
+		'panel.html 通过 session 进入时校验登录状态并在 401 时跳转登录页',
 		/http\.get\(['"]\/admin\/me['"]/.test(index.text) &&
-			/location\.href\s*=\s*loginUrl\(\)/.test(index.text) &&
-			/auth\.onUnauthorized/.test(index.text)
+			/auth\.onUnauthorized\(function \(\) \{[\s\S]*?location\.href\s*=\s*loginUrl\(\)/.test(
+				index.text
+			) &&
+			!/token|Bearer/.test(index.text)
 	);
 	ok(
 		'panel.html 保留站点标识跳转登录',
@@ -464,11 +466,9 @@ try {
 			/class="login-panel layui-col-sm6 layui-col-xs12"/.test(login.text)
 	);
 	ok(
-		// 登录页不做前端会话守卫：禁止 sessionStorage 与读取 localStorage；
-		// token/both 模式写入令牌（localStorage.setItem）不受限，session 模式由 Cookie 承载
+		// session 认证由 Cookie 承载，登录页不读写浏览器本地存储
 		'login.html 无前端会话代码',
-		!/sessionStorage|data-guard-login/.test(login.text) &&
-			!/localStorage\s*\.\s*(?:get|remove|key|clear)/i.test(login.text)
+		!/sessionStorage|data-guard-login/.test(login.text) && !/localStorage/i.test(login.text)
 	);
 	const mockDataResponse = await request(base, '/api/mock/api.json');
 	ok(
@@ -493,13 +493,13 @@ try {
 			/\.timeout/.test(mockAsset.text)
 	);
 	ok(
-		'auth.js 分开配置 token/session 且 both 默认任一有效',
-		/['"]token['"]/.test(authAsset.text) &&
-			/['"]session['"]/.test(authAsset.text) &&
-			/['"]both['"]/.test(authAsset.text) &&
+		'auth.js 仅采用 session Cookie 认证且无令牌模式',
+		/cookieName/.test(authAsset.text) &&
+			/withCredentials/.test(authAsset.text) &&
+			/notifyUnauthorized/.test(authAsset.text) &&
 			/\/admin\/logout/.test(mockAsset.text) &&
 			/resolveSubject/.test(authAsset.text) &&
-			/revokeCredential/.test(authAsset.text)
+			!/['"]token['"]|['"]both['"]|Authorization|Bearer|MYTSA_AUTH_MODE/.test(authAsset.text)
 	);
 	ok(
 		'mock-adapter.js 显式拒绝 Mock 失败响应',
@@ -978,24 +978,14 @@ try {
 	);
 	const requestEntry = await request(base, '/component/request/request.js');
 	ok(
-		'request.js 仅注册 axios 模块入口',
+		'request/request.js 将项目自有实例导出为 layui.request',
 		requestEntry.status === 200 &&
-			/layui\.extend\(/.test(requestEntry.text) &&
-			/\{\/\}/.test(requestEntry.text) &&
-			/module\/index/.test(requestEntry.text) &&
-			!/module\/adapter/.test(requestEntry.text) &&
-			!/module\/plugins/.test(requestEntry.text),
+			/layui\.define\(/.test(requestEntry.text) &&
+			/window\.axios/.test(requestEntry.text) &&
+			/window\.MYTSA_HTTP/.test(requestEntry.text) &&
+			/\(['"]request['"],\s*window\.MYTSA_HTTP\)/.test(requestEntry.text) &&
+			!/createHttp|module\/adapter|module\/plugins/.test(requestEntry.text),
 		`HTTP ${requestEntry.status}`
-	);
-	const requestIndex = await request(base, '/component/request/module/index.js');
-	ok(
-		'request 模块导出项目自有实例，不污染全局 axios',
-		requestIndex.status === 200 &&
-			/window\.axios/.test(requestIndex.text) &&
-			/window\.MYTSA_HTTP/.test(requestIndex.text) &&
-			/\(['"]request['"],\s*window\.MYTSA_HTTP\)/.test(requestIndex.text) &&
-			!/createHttp/.test(requestIndex.text),
-		`HTTP ${requestIndex.status}`
 	);
 	const requestConfig = await request(base, '/theme/request/js/request.config.js');
 	ok(
@@ -1010,12 +1000,13 @@ try {
 	);
 	const authConfig = await request(base, '/theme/request/js/auth.js');
 	ok(
-		'auth.js 按站点隔离令牌键并统一双凭据判定',
+		'auth.js 按站点隔离会话 Cookie 并统一 401 通知',
 		/MYTSA_SITE_SCOPE/.test(authConfig.text) &&
 			/mytsa_scope/.test(authConfig.text) &&
-			/MYTSA_AUTH_STORAGE_KEY/.test(authConfig.text) &&
-			/resolveSubject/.test(authConfig.text) &&
-			/attach/.test(authConfig.text)
+			/cookieName/.test(authConfig.text) &&
+			/notifyUnauthorized/.test(authConfig.text) &&
+			/attach/.test(authConfig.text) &&
+			!/MYTSA_AUTH_STORAGE_KEY/.test(authConfig.text)
 	);
 	const mytsaBundle = await request(base, '/component/mytsa/css/mytsa.bundle.css');
 	ok('mytsa 合并样式可访问', mytsaBundle.status === 200, `HTTP ${mytsaBundle.status}`);

@@ -46,15 +46,16 @@
 				<h2>引入方式</h2>
 				<p>
 					请求页按以下顺序引入资源：<code>layui.js</code> → <code>axios.min.js</code> →
-					<code>request.js</code> → <code>auth.js</code> → <code>mock-adapter.js</code> →
-					<code>request.config.js</code>，之后即可在业务脚本中使用：
+					<code>auth.js</code> → <code>mock-adapter.js</code> →
+					<code>request.config.js</code> →
+					<code>component/request/request.js</code>，之后即可在业务脚本中使用：
 				</p>
 				<pre><code>&lt;script src=&quot;component/layui/layui.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;component/axios/axios.min.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;component/request/request.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;theme/request/js/auth.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;theme/request/js/mock-adapter.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;theme/request/js/request.config.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;component/request/request.js&quot;&gt;&lt;/script&gt;
 &lt;script&gt;
 	layui.use(['request'], function () {
 		var http = layui.request; // 即 window.MYTSA_HTTP
@@ -358,54 +359,15 @@ axios.post('/upload', formData, {
 	});</code></pre>
 				<h2>鉴权</h2>
 				<p>
-					<code>src/theme/request/js/auth.js</code> 将 token 与 session
-					分开配置，登录判定统一为
-					<code>both</code>（二者满足一项即可），也支持单一通道模式：
+					<code>src/theme/request/js/auth.js</code> 统一采用
+					<strong>session 认证</strong>：前端不保存令牌、不注入
+					<code>Authorization</code>，受控 API 仅开启
+					<code>withCredentials: true</code>，由浏览器自动携带会话 Cookie。
 				</p>
-				<div class="docs-table-wrap">
-					<table>
-						<thead>
-							<tr>
-								<th>模式</th>
-								<th>配置值</th>
-								<th>前端行为</th>
-								<th>后端校验</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td>令牌</td>
-								<td><code>token</code></td>
-								<td>
-									从 <code>window.MYTSA_AUTH_STORAGE_KEY</code> 读取令牌，注入
-									<code>Authorization: Bearer ...</code>
-								</td>
-								<td>校验 Bearer 令牌</td>
-							</tr>
-							<tr>
-								<td>会话</td>
-								<td><code>session</code></td>
-								<td>
-									不读写令牌，开启
-									<code>withCredentials: true</code>，由浏览器携带 Cookie
-								</td>
-								<td>校验服务端 Session</td>
-							</tr>
-							<tr>
-								<td>两者</td>
-								<td><code>both</code></td>
-								<td>同时尝试 token 与 session 两条通道</td>
-								<td>任一有效即通过</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
 				<p>
-					配置入口 <code>window.MYTSA_AUTH_CONFIG</code> 分开给出
-					<code>token</code
-					>（<code>storageKey</code>、<code>header</code>、<code>scheme</code>、<code>ttl</code>）与
+					配置入口 <code>window.MYTSA_AUTH_CONFIG</code> 给出按站点隔离的
 					<code>session</code
-					>（<code>cookieName</code>、<code>withCredentials</code>、<code>ttl</code>），以及受控
+					>（<code>cookieName</code>、<code>withCredentials</code>、<code>ttl</code>）以及受控
 					API 前缀 <code>apiPrefixes: ['/admin', '/api']</code>。
 				</p>
 				<ul>
@@ -414,13 +376,12 @@ axios.post('/upload', formData, {
 						及其同源路径），静态 JSON 与第三方地址不注入凭据、不改写
 						<code>withCredentials</code>
 					</li>
+					<li><code>meta.auth === false</code> 可跳过单次请求的凭据注入</li>
 					<li>
-						<code>meta.auth === false</code> 可跳过单次请求的凭据注入；请求已有显式
-						<code>Authorization</code> 头时不被覆盖
-					</li>
-					<li>
-						如需指定模式，在加载 <code>auth.js</code> 前声明
-						<code>window.MYTSA_AUTH_MODE = 'token' | 'session' | 'both'</code>
+						任意受控 API 返回 <code>401</code> 时，响应拦截器调用
+						<code>auth.notifyUnauthorized()</code> 清理会话 Cookie 并触发
+						<code>onUnauthorized</code>，由 <code>panel.html</code> 跳转到当前站点的
+						<code>login.html?mytsa_scope=...</code>
 					</li>
 				</ul>
 				<p>统一策略接口 <code>window.MYTSA_AUTH</code>：</p>
@@ -439,27 +400,23 @@ axios.post('/upload', formData, {
 							</tr>
 							<tr>
 								<td><code>attach(requestConfig, controlled)</code></td>
-								<td>对受控 API 注入 token 与 session 通道</td>
+								<td>对受控 API 开启 session Cookie 凭据</td>
 							</tr>
 							<tr>
-								<td>
-									<code
-										>resolveSubject(credentials, verifyToken,
-										verifySession)</code
-									>
-								</td>
-								<td><code>both</code> 的唯一 OR 判定点</td>
+								<td><code>readSession(scope)</code></td>
+								<td>读取指定站点（默认当前站点）的会话 Cookie</td>
 							</tr>
 							<tr>
-								<td><code>acceptLogin(payload)</code></td>
-								<td>
-									登录成功后按模式保存凭据；<code>both</code> 下只下发 Cookie
-									也算成功
-								</td>
+								<td><code>resolveSubject(credentials, verifySession)</code></td>
+								<td>校验会话凭据并返回用户标识</td>
+							</tr>
+							<tr>
+								<td><code>acceptLogin()</code></td>
+								<td>登录成功后确认；Cookie 由服务端下发，前端无需保存凭据</td>
 							</tr>
 							<tr>
 								<td><code>revoke()</code></td>
-								<td>同时清理 token 与 session Cookie</td>
+								<td>清理会话 Cookie</td>
 							</tr>
 							<tr>
 								<td><code>onUnauthorized(handler)</code></td>
@@ -467,22 +424,18 @@ axios.post('/upload', formData, {
 							</tr>
 							<tr>
 								<td><code>notifyUnauthorized()</code></td>
-								<td>清理双凭据并通知页面，去重触发</td>
+								<td>清理会话并通知页面，去重触发</td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 				<p>业务接口约定：</p>
 				<ul>
+					<li><code>POST /admin/login</code>：校验账号密码并下发 session Cookie</li>
+					<li><code>GET /admin/me</code>：进入后台前校验 session 是否有效</li>
 					<li>
-						<code>POST /admin/login</code>：校验账号密码，<code>token</code> /
-						<code>both</code> 签发 <code>token</code>，<code>session</code> 通道写入
-						Cookie
-					</li>
-					<li><code>GET /admin/me</code>：进入后台前校验登录状态，任一凭据有效即通过</li>
-					<li>
-						<code>POST /admin/logout</code>：撤销 token 与
-						session，前端再清理本地凭据并跳转登录页
+						<code>POST /admin/logout</code>：服务端撤销 session，前端再清理 Cookie
+						并跳转登录页
 					</li>
 				</ul>
 				<p>

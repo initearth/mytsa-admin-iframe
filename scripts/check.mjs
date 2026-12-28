@@ -45,7 +45,6 @@ const REQUIRED_FILES = [
 	'component/iframe/module/watermark.js',
 	'theme/iframe/js/component-demo.js',
 	'component/request/request.js',
-	'component/request/module/index.js',
 	'theme/request/js/request.config.js',
 	'theme/request/js/auth.js',
 	'theme/request/js/mock-adapter.js',

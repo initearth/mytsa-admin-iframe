@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const load = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const [entrySource, axiosSource, authSource, mockSource, configSource] = await Promise.all([
-	load('../src/component/request/module/index.js'),
+	load('../src/component/request/request.js'),
 	load('../src/component/axios/axios.min.js'),
 	load('../src/theme/request/js/auth.js'),
 	load('../src/theme/request/js/mock-adapter.js'),
@@ -32,7 +32,6 @@ const mockApiData = {
 };
 
 function makeSandbox(options = {}) {
-	const store = new Map();
 	const cookies = new Map();
 	const fetchCalls = [];
 	const document = {
@@ -55,9 +54,6 @@ function makeSandbox(options = {}) {
 	const search = options.search || '';
 	const scopeMatch = /(?:^|[?&])mytsa_scope=([^&]*)/.exec(search);
 	const scope = scopeMatch ? decodeURIComponent(scopeMatch[1]) : 'default';
-	if (options.token) {
-		store.set(`mytsa:${scope}:mytsa-token`, options.token);
-	}
 	if (options.cookie) {
 		cookies.set(encodeURIComponent(`mytsa:${scope}:mytsa-session`), options.cookie);
 	}
@@ -102,11 +98,6 @@ function makeSandbox(options = {}) {
 		encodeURIComponent,
 		decodeURIComponent,
 		document,
-		localStorage: {
-			getItem: (key) => (store.has(key) ? store.get(key) : null),
-			setItem: (key, value) => store.set(key, String(value)),
-			removeItem: (key) => store.delete(key),
-		},
 		location: {
 			search,
 			pathname: options.pathname || '/panel.html',
@@ -124,9 +115,6 @@ function makeSandbox(options = {}) {
 	sandbox.window = sandbox;
 	sandbox.globalThis = sandbox;
 	sandbox.self = sandbox;
-	if (options.authMode) {
-		sandbox.MYTSA_AUTH_MODE = options.authMode;
-	}
 	vm.createContext(sandbox);
 	vm.runInContext(axiosSource, sandbox, { filename: 'axios.min.js' });
 	vm.runInContext(authSource, sandbox, { filename: 'auth.js' });
@@ -134,7 +122,6 @@ function makeSandbox(options = {}) {
 	vm.runInContext(configSource, sandbox, { filename: 'request.config.js' });
 	return {
 		sandbox,
-		store,
 		cookies,
 		fetchCalls,
 		axios: sandbox.axios,
@@ -153,7 +140,7 @@ function runEntry(sandbox) {
 		},
 	};
 	vm.runInContext(entrySource, Object.assign(sandbox, { layui }), {
-		filename: 'request/index.js',
+		filename: 'request/request.js',
 	});
 	return exported;
 }
@@ -174,32 +161,32 @@ describe('request 模块入口与实例隔离', () => {
 		const sandbox = { window: {}, layui: { define: (deps, factory) => factory(() => {}) } };
 		vm.createContext(sandbox);
 		assert.throws(
-			() => vm.runInContext(entrySource, sandbox, { filename: 'request/index.js' }),
+			() => vm.runInContext(entrySource, sandbox, { filename: 'request/request.js' }),
 			/axios 未加载/
 		);
 	});
 });
 
-describe('双凭据认证策略', () => {
-	it('默认 both 模式分开配置 token 与 session', () => {
+describe('session 认证策略', () => {
+	it('仅配置按站点隔离的 session Cookie，不保存令牌', () => {
 		const { auth, sandbox } = makeSandbox();
-		assert.equal(auth.getConfig().mode, 'both');
-		assert.equal(auth.getConfig().token.enabled, true);
-		assert.equal(auth.getConfig().session.enabled, true);
-		assert.equal(auth.getConfig().token.storageKey, 'mytsa:default:mytsa-token');
+		assert.equal(auth.getConfig().mode, undefined);
+		assert.equal(auth.getConfig().token, undefined);
 		assert.equal(auth.getConfig().session.cookieName, 'mytsa:default:mytsa-session');
-		assert.equal(sandbox.MYTSA_AUTH_STORAGE_KEY, 'mytsa:default:mytsa-token');
+		assert.equal(auth.getConfig().session.withCredentials, true);
+		assert.equal(sandbox.MYTSA_SITE_SCOPE, 'default');
+		assert.equal(sandbox.MYTSA_AUTH_STORAGE_KEY, undefined);
 	});
 
-	it('按站点 scope 隔离令牌键与 Cookie 名', () => {
+	it('按站点 scope 隔离会话 Cookie 名', () => {
 		const { auth, sandbox } = makeSandbox({ search: '?mytsa_scope=demo' });
 		assert.equal(sandbox.MYTSA_SITE_SCOPE, 'demo');
-		assert.equal(auth.getConfig().token.storageKey, 'mytsa:demo:mytsa-token');
 		assert.equal(auth.getConfig().session.cookieName, 'mytsa:demo:mytsa-session');
+		assert.equal(auth.readSession('demo'), '');
 	});
 
-	it('仅对受控 API 同时注入 token 与 session，且不覆盖显式 withCredentials', async () => {
-		const { http, auth } = makeSandbox({ token: 'abc123' });
+	it('仅对受控 API 开启 withCredentials，且不注入 Authorization', async () => {
+		const { http } = makeSandbox();
 		const seen = [];
 		await http.request({
 			url: 'https://example.com/admin/me',
@@ -212,8 +199,8 @@ describe('双凭据认证策略', () => {
 				};
 			},
 		});
-		assert.equal(seen[0].headers.get('Authorization'), 'Bearer abc123');
 		assert.equal(seen[0].withCredentials, true);
+		assert.equal(seen[0].headers.get('Authorization'), undefined);
 
 		await http.request({
 			url: 'https://example.com/admin/me',
@@ -232,8 +219,8 @@ describe('双凭据认证策略', () => {
 				return { data: {}, status: 200, headers: {} };
 			},
 		});
-		assert.equal(seen[2].headers.get('Authorization'), undefined);
 		assert.equal(seen[2].withCredentials, undefined);
+		assert.equal(seen[2].headers.get('Authorization'), undefined);
 
 		await http.request({
 			url: 'https://other.com/api/health',
@@ -242,138 +229,79 @@ describe('双凭据认证策略', () => {
 				return { data: {}, status: 200, headers: {} };
 			},
 		});
-		assert.equal(seen[3].headers.get('Authorization'), undefined);
-		assert.equal(auth.getConfig().mode, 'both');
+		assert.equal(seen[3].withCredentials, undefined);
 	});
 
 	it('meta.auth=false 跳过注入', async () => {
-		const { http } = makeSandbox({ token: 'abc123' });
+		const { http } = makeSandbox();
 		const res = await http.request({
 			url: '/admin/me',
 			meta: { auth: false },
 			adapter: async (config) => ({
-				data: { headers: config.headers.get('Authorization') || '' },
+				data: { withCredentials: config.withCredentials || false },
 				status: 200,
 				headers: {},
 			}),
 		});
-		assert.equal(res.data.headers, '');
+		assert.equal(res.data.withCredentials, false);
 	});
 });
 
-describe('Mock 静态后端与信封', () => {
-	it('Mock 登录在 both 模式下同时签发 token 与 session', async () => {
+describe('Mock 静态后端与 401 拦截', () => {
+	it('Mock 登录写入 session Cookie，不签发 token', async () => {
 		const { http, auth, cookies, fetchCalls } = makeSandbox();
 		const response = await http.post('/admin/login', {
 			username: 'admin',
 			password: 'admin123',
 		});
 		assert.equal(response.status, 200);
-		assert.match(response.data.token, /^mock\./);
+		assert.equal(response.data.token, undefined);
+		assert.match(auth.readSession(), /^session\./);
 		assert.equal(auth.acceptLogin(response.data).ok, true);
-		assert.match(auth.readToken(), /^mock\./);
 		assert.match(Array.from(cookies.values()).join(';'), /session\./);
 		assert.equal(fetchCalls[0].init.cache, 'no-store');
 		assert.ok(fetchCalls[0].init.signal);
 	});
 
-	it('acceptLogin 在 both 模式下不要求响应必须返回 token', () => {
-		const { auth, store } = makeSandbox();
-		assert.equal(auth.acceptLogin({ status: 'success', data: { user: 'admin' } }).ok, true);
-		assert.equal(store.size, 0);
-	});
-
-	it('token 模式下 acceptLogin 仍要求返回令牌', () => {
-		const { auth } = makeSandbox({ authMode: 'token' });
-		const result = auth.acceptLogin({ status: 'success', data: {} });
-		assert.equal(result.ok, false);
-		assert.match(result.message, /有效令牌/);
-	});
-
-	it('both 模式仅 token 有效即通过', async () => {
-		const { http, auth } = makeSandbox();
-		const login = await http.post('/admin/login', {
-			username: 'admin',
-			password: 'admin123',
-		});
-		auth.acceptLogin(login.data);
-		auth.clearSession();
-		const response = await http.get('/admin/me');
-		assert.equal(response.data.username, 'admin');
-		assert.equal(login.status, 200);
-	});
-
-	it('both 模式仅 session 有效即通过', async () => {
-		const { http, auth } = makeSandbox();
+	it('session 失效时返回 401 并触发跳转登录回调', async () => {
+		const { http, auth, cookies } = makeSandbox();
 		const login = await http.post('/admin/login', { username: 'admin', password: 'admin123' });
 		auth.acceptLogin(login.data);
-		auth.clearToken();
 		const response = await http.get('/admin/me');
 		assert.equal(response.data.username, 'admin');
+
+		let redirected = 0;
+		auth.onUnauthorized(() => {
+			redirected += 1;
+		});
+		auth.clearSession();
+		await assert.rejects(http.get('/admin/me'), (error) => error.response.status === 401);
+		assert.equal(redirected, 1);
+		assert.equal(cookies.size, 0);
 	});
 
-	it('both 模式双凭据均无效时返回 401', async () => {
-		const { http } = makeSandbox({ token: 'invalid-token' });
-		await assert.rejects(http.get('/admin/me'), (error) => {
-			assert.equal(error.isAxiosError, true);
-			assert.equal(error.response.status, 401);
-			assert.equal(error.code, 'ERR_BAD_REQUEST');
-			return true;
+	it('401 响应统一清理会话并去重通知页面', async () => {
+		const { http, auth, cookies, sandbox } = makeSandbox();
+		sandbox.document.cookie =
+			encodeURIComponent('mytsa:default:mytsa-session') + '=session.invalid.bad; Path=/';
+		let notified = 0;
+		auth.onUnauthorized(() => {
+			notified += 1;
+			auth.notifyUnauthorized();
 		});
+		await assert.rejects(http.get('/admin/me'), (error) => error.response.status === 401);
+		assert.equal(notified, 1, '回调内重入通知应去重');
+		assert.equal(cookies.size, 0);
 	});
 
-	it('token 模式仅 session 无效，session 模式仅 token 无效', async () => {
-		const tokenOnly = makeSandbox({ authMode: 'token' });
-		const tokenResp = await tokenOnly.http.post('/admin/login', {
-			username: 'admin',
-			password: 'admin123',
-		});
-		assert.ok(tokenResp.data.token);
-		tokenOnly.auth.clearToken();
-		tokenOnly.cookies.set(
-			encodeURIComponent('mytsa:default:mytsa-session'),
-			tokenOnly.auth.issue('admin', 'session', 'mytsa-static-mock-secret')
-		);
-		await assert.rejects(
-			tokenOnly.http.get('/admin/me'),
-			(error) => error.response.status === 401
-		);
-
-		const sessionOnly = makeSandbox({ authMode: 'session' });
-		const sessionResp = await sessionOnly.http.post('/admin/login', {
-			username: 'admin',
-			password: 'admin123',
-		});
-		assert.equal(sessionResp.data.token, undefined);
-		sessionOnly.auth.clearSession();
-		sessionOnly.store.set(
-			'mytsa:default:mytsa-token',
-			sessionOnly.auth.issue('admin', 'mock', 'mytsa-static-mock-secret')
-		);
-		await assert.rejects(
-			sessionOnly.http.get('/admin/me'),
-			(error) => error.response.status === 401
-		);
-	});
-
-	it('登出同时撤销 token 与 session，旧 token 不再可用', async () => {
+	it('登出撤销 session，旧 Cookie 不再可用', async () => {
 		const { http, auth, cookies } = makeSandbox();
-		const login = await http.post('/admin/login', {
-			username: 'admin',
-			password: 'admin123',
-		});
-		const oldToken = login.data.token;
+		const login = await http.post('/admin/login', { username: 'admin', password: 'admin123' });
 		auth.acceptLogin(login.data);
 		await http.post('/admin/logout');
-		assert.equal(auth.readToken(), '');
+		assert.equal(auth.readSession(), '');
 		assert.equal(cookies.size, 0);
-		await assert.rejects(
-			http.request({
-				url: '/admin/me',
-				headers: { Authorization: 'Bearer ' + oldToken },
-			}),
-			(error) => error.response.status === 401
-		);
+		await assert.rejects(http.get('/admin/me'), (error) => error.response.status === 401);
 	});
 
 	it('非信封响应与第三方同名路径不被 Mock 或解包逻辑误处理', async () => {
@@ -388,18 +316,6 @@ describe('Mock 静态后端与信封', () => {
 		});
 		assert.deepEqual(response.data, { status: 'success', data: { from: 'third-party' } });
 		assert.equal(fetchCalls.length, 0);
-	});
-
-	it('401 响应统一清理双凭据并通知页面', async () => {
-		const { http, auth, cookies } = makeSandbox({ token: 'abc123' });
-		let notified = 0;
-		auth.onUnauthorized(() => {
-			notified += 1;
-		});
-		await assert.rejects(http.get('/admin/me'), (error) => error.response.status === 401);
-		assert.equal(notified, 1);
-		assert.equal(auth.readToken(), '');
-		assert.equal(cookies.size, 0);
 	});
 
 	it('已取消的 signal 在 Mock 适配器内被拒绝', async () => {

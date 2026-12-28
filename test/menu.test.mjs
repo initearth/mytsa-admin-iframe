@@ -9,7 +9,7 @@ const source = await readFile(MENU_URL, 'utf8');
 const AUTH_SOURCE = new URL('../src/theme/request/js/auth.js', import.meta.url);
 const MOCK_SOURCE = new URL('../src/theme/request/js/mock-adapter.js', import.meta.url);
 const REQUEST_CONFIG = new URL('../src/theme/request/js/request.config.js', import.meta.url);
-const REQUEST_ENTRY = new URL('../src/component/request/module/index.js', import.meta.url);
+const REQUEST_ENTRY = new URL('../src/component/request/request.js', import.meta.url);
 
 function createJQuery(state) {
 	function $() {
@@ -355,8 +355,6 @@ describe('menu 菜单请求', () => {
 		const env = await loadMenuWithRequest({
 			data: [{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }],
 		});
-		env.localStorage.setItem(env.authKey, 'abc123');
-
 		let done = 0;
 		env.api.render({
 			elem: 'nav',
@@ -375,11 +373,10 @@ describe('menu 菜单请求', () => {
 		assert.equal(done, 1);
 	});
 
-	it('受控 API 路径经 axios 注入双凭据', async () => {
+	it('受控 API 路径经 axios 开启 session Cookie 凭据', async () => {
 		const env = await loadMenuWithRequest({
 			data: [{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }],
 		});
-		env.localStorage.setItem(env.authKey, 'abc123');
 
 		env.api.render({
 			elem: 'nav',
@@ -387,8 +384,8 @@ describe('menu 菜单请求', () => {
 		});
 		await flush();
 
-		assert.equal(env.calls[0].headers.Authorization, 'Bearer abc123');
 		assert.equal(env.calls[0].withCredentials, true);
+		assert.equal(env.calls[0].headers.Authorization, undefined);
 	});
 
 	it('axios 报错时给出可读文案', async () => {
