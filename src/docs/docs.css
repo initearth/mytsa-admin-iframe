@@ -1,6 +1,7 @@
 .docs-page {
-	max-width: 1080px;
-	margin: 0 auto;
+	width: 100%;
+	max-width: none;
+	margin: 0;
 	--docs-border: var(--iframe-border-muted, var(--tsa-border-muted, #e6e6e6));
 	--docs-fill: var(--iframe-fill, var(--tsa-card-bg, #f6f6f6));
 	--docs-muted: var(--iframe-muted-text, var(--tsa-text-muted, #777));
