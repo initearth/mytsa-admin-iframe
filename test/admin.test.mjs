@@ -144,7 +144,6 @@ function loadAdmin(options = {}) {
 						throw new Error('主题渲染失败');
 					}
 				},
-				changeTheme() {},
 			},
 			scope: {
 				appendScope(url) {

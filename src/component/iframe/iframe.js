@@ -20,12 +20,32 @@
 		document.documentElement.classList.add('light');
 	}
 
-	// 仅读取背景皮肤透明度（不含主题配色与明暗模式），由 iframe 自身应用
-	var skinData = layui.sessionData('mytsa-skin');
-	var skinAlpha = skinData && skinData.alpha !== undefined ? Number(skinData.alpha) : 1;
-	if (!isNaN(skinAlpha) && skinAlpha >= 0 && skinAlpha < 1) {
-		document.documentElement.style.setProperty('--skin-alpha', String(skinAlpha));
+	// 仅同步背景皮肤透明度（不含主题配色与明暗模式），作用于组件表面而不影响文字
+	function applySkinAlpha(alpha) {
+		var value = Number(alpha);
+		if (!isNaN(value) && value >= 0 && value < 1) {
+			document.documentElement.style.setProperty('--skin-alpha', String(value));
+		} else {
+			document.documentElement.style.removeProperty('--skin-alpha');
+		}
 	}
+
+	var skinData = layui.sessionData('mytsa-skin');
+	applySkinAlpha(skinData && skinData.alpha);
+
+	// 父页面每次写入会话键时同源 iframe 即时收到 storage 事件，无需重载即可平滑调整透明度
+	window.addEventListener('storage', function (event) {
+		if (event.key !== 'mytsa-skin') {
+			return;
+		}
+		var data;
+		try {
+			data = JSON.parse(event.newValue || '{}');
+		} catch (error) {
+			data = {};
+		}
+		applySkinAlpha(data && data.alpha);
+	});
 
 	// iframe 使用自身静态样式，不接收父窗口的配色方案或明暗切换同步
 	layui

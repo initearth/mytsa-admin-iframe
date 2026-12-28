@@ -30,10 +30,8 @@
 	--skin-menu-alpha: 1;
 	--skin-header-alpha: 1;
 	--skin-tabs-alpha: 1;
-	--skin-header-tab-alpha: 1;
 	--skin-body-alpha: 1;
 	--skin-alpha: 1;
-	--iframe-skin-alpha: 1;
 
 	/* 配色方案 · 顶栏 header */
 	--tsa-header: #ffffff;
@@ -50,6 +48,16 @@
 	--tsa-menu-hover-bg: rgba(0, 0, 0, 0.04);
 	--tsa-menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
 	--tsa-menu-active-fg: var(--global-selected-color);
+	--tsa-menu-level2-text: color-mix(
+		in srgb,
+		var(--tsa-side-menu-text, var(--tsa-side-text)) 85%,
+		transparent
+	);
+	--tsa-menu-level3-text: color-mix(
+		in srgb,
+		var(--tsa-side-menu-text, var(--tsa-side-text)) 68%,
+		transparent
+	);
 
 	/* 配色方案 · 标签栏 tabs */
 	--tsa-tab: #ffffff;

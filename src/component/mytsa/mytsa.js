@@ -23,7 +23,6 @@
 			tabPage: '{/}' + rootPath + 'module/tabPage',
 			menu: '{/}' + rootPath + 'module/menu',
 			scope: '{/}' + rootPath + 'module/scope',
-			storage: '{/}' + rootPath + 'module/storage',
 			frame: '{/}' + rootPath + 'module/frame',
 			themeColor: '{/}' + rootPath + 'module/themeColor',
 

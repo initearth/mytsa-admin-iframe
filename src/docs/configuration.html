@@ -7,8 +7,6 @@
 		<meta name="color-scheme" content="light" />
 		<meta name="referrer" content="no-referrer" />
 		<title>配置说明 - MyTSA 文档</title>
-		<meta name="renderer" content="webkit" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
 		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
@@ -34,7 +32,7 @@
 					站点、菜单、标签页、主题与皮肤配置集中在
 					<code>src/api/mytsa.config.json</code>。数据分别存放于
 					<code>src/api/menu.json</code
-					>、<code>src/api/colors.json</code>、<code>src/api/colors.fallback.json</code>、<code>src/api/layouts.json</code>、<code>src/api/skins.json</code>，由
+					>、<code>src/api/colors.json</code>、<code>src/api/layouts.json</code>、<code>src/api/skins.json</code>，由
 					<code>mytsa.config.json</code> 中的数据源字段引用。
 				</p>
 				<h2>mytsa.config.json</h2>
@@ -347,10 +345,7 @@
 					</table>
 				</div>
 				<p>
-					数据源均为本地 JSON 时可替换为后端接口；配色加载失败时读取
-					<code>src/api/colors.fallback.json</code> 中的兜底配色与默认区域色。<code
-						>admin.getConfiguration()</code
-					>
+					数据源均为本地 JSON 时可替换为后端接口。<code>admin.getConfiguration()</code>
 					返回本次加载的
 					<code>mytsa.config</code> 配置（未加载时为空对象），供业务模块直接读取站点配置。
 				</p>
@@ -546,9 +541,9 @@
 							</tr>
 							<tr>
 								<td><code>body</code></td>
-								<td><code>bg</code> / <code>cardBg</code></td>
+								<td><code>bg</code></td>
 								<td><code>string</code></td>
-								<td>内容区背景与卡片皮肤态背景</td>
+								<td>内容区背景</td>
 							</tr>
 							<tr>
 								<td><code>roles</code></td>

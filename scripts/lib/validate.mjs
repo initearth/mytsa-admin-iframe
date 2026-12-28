@@ -13,10 +13,10 @@ export const SKIP_URL_PATTERN = /^(?:var\(|\$\{)/i;
 
 export const TSA_FIELDS = ['id', 'label'];
 
-export const TSA_COLOR_FIELDS = ['side', 'selected', 'logo', 'header', 'headerText', 'tab'];
-export const TSA_GROUP_COLOR_FIELDS = [
-	'paletteBg',
-	'paletteText',
+// 展开后的配色字段必须全部在 colors.json 中显式声明
+export const TSA_COLOR_FIELDS = [
+	'primary',
+	'side',
 	'sideText',
 	'menuText',
 	'hrefText',
@@ -29,13 +29,16 @@ export const TSA_GROUP_COLOR_FIELDS = [
 	'sideDarkMenuText',
 	'sideDarkHrefText',
 	'sideDarkIndicator',
+	'header',
+	'headerText',
+	'headerHrefText',
+	'headerIndicator',
 	'headerLightText',
 	'headerLightHrefText',
 	'headerLightIndicator',
 	'headerDarkText',
 	'headerDarkHrefText',
 	'headerDarkIndicator',
-	'headerIndicator',
 	'headerSwitchFg',
 	'headerSwitchBorder',
 	'headerSwitchThumb',
@@ -48,24 +51,29 @@ export const TSA_GROUP_COLOR_FIELDS = [
 	'headerSwitchDarkBorder',
 	'headerSwitchDarkThumb',
 	'headerSwitchDarkOnBg',
+	'logo',
+	'logoBg',
+	'logoText',
 	'logoLightText',
 	'logoDarkText',
+	'tab',
+	'tabText',
+	'tabChecked',
+	'tabIndicator',
 	'tabLightText',
 	'tabLightChecked',
 	'tabLightIndicator',
 	'tabDarkText',
 	'tabDarkChecked',
 	'tabDarkIndicator',
-	'tabIndicator',
-	'headerHrefText',
-	'tabText',
-	'tabChecked',
+	'paletteBg',
+	'paletteText',
+	'body',
 	'rolesSelectedText',
 	'rolesSelectedFg',
 	'rolesContentText',
 	'rolesIndicatorPanel',
 ];
-export const TSA_META_FIELDS = ['cardBg'];
 // 具名十色：对应 light.css 的 --global-color-1 ~ --global-color-10
 export const TSA_SHADE_FIELDS = [
 	'first',
@@ -81,13 +89,22 @@ export const TSA_SHADE_FIELDS = [
 ];
 export const SKIN_FIELDS = ['id', 'label', 'src'];
 export const SKIN_OPACITY_KEYS = ['logo', 'side', 'header', 'tabs', 'body', 'iframe'];
-export const SKIN_OPACITY_REQUIRED_KEYS = ['side', 'header', 'body', 'iframe'];
 
-// 将分组 colors.json 展开为校验使用的扁平结构，同时兼容旧版扁平配置。
+// 将 colors.json 的分组结构展开为校验用的扁平结构，与 theme.js 的 expandColor 保持一致
 export function expandColor(color) {
 	if (!color) return color;
-	if (typeof color.side === 'string') return color;
-
+	const shadeVars = [
+		color.first,
+		color.second,
+		color.third,
+		color.fourth,
+		color.fifth,
+		color.sixth,
+		color.seventh,
+		color.eighth,
+		color.ninth,
+		color.tenth,
+	].filter(Boolean);
 	const global = color.global || {};
 	const header = color.header || {};
 	const headerSwitch = header.switch || {};
@@ -100,22 +117,22 @@ export function expandColor(color) {
 	const sideLight = side.light || {};
 	const sideDark = side.dark || {};
 	const body = color.body || {};
-	const logo = color.logo && typeof color.logo === 'object' ? color.logo : {};
+	const logo = color.logo || {};
 	const logoLight = logo.light || {};
 	const logoDark = logo.dark || {};
 	const roles = color.roles || {};
 	const headerSwitchLight = headerSwitch.light || {};
 	const headerSwitchDark = headerSwitch.dark || {};
-	const legacyLogo = typeof color.logo === 'string' ? color.logo : side.logo;
-	// 主色取顶层 primary，兼容旧版 global.primary / global.selected；四区只提供 bg/text，tabs 另提供 checked。
-	const primary = color.primary || global.primary || global.selected;
 
 	return {
 		...color,
+		shadeVars,
+		paletteBg: global.bg || color.primary,
+		paletteText: global.text || '#FFFFFF',
 		side: side.bg,
-		sideText: side.text || color.sideText || '',
-		menuText: side.menuText || color.menuText || side.text || '',
-		hrefText: side.hrefText || color.hrefText || side.text || '',
+		sideText: side.text || '',
+		menuText: side.menuText || side.text || '',
+		hrefText: side.hrefText || side.text || '',
 		sideIndicator: side.indicator || '',
 		sideLightText: sideLight.text || '',
 		sideLightMenuText: sideLight.menuText || sideLight.text || '',
@@ -125,42 +142,16 @@ export function expandColor(color) {
 		sideDarkMenuText: sideDark.menuText || sideDark.text || '',
 		sideDarkHrefText: sideDark.hrefText || sideDark.text || '',
 		sideDarkIndicator: sideDark.indicator || '',
+		header: header.bg,
+		headerText: header.text || '',
+		headerHrefText: header.hrefText || header.text || '',
+		headerIndicator: header.indicator || '',
 		headerLightText: headerLight.text || '',
 		headerLightHrefText: headerLight.hrefText || headerLight.text || '',
 		headerLightIndicator: headerLight.indicator || '',
 		headerDarkText: headerDark.text || '',
 		headerDarkHrefText: headerDark.hrefText || headerDark.text || '',
 		headerDarkIndicator: headerDark.indicator || '',
-		headerIndicator: header.indicator || '',
-		logoLightText: logoLight.text || '',
-		logoDarkText: logoDark.text || '',
-		tabLightText: tabsLight.text || '',
-		tabLightChecked: tabsLight.checked || tabsLight.text || '',
-		tabLightIndicator: tabsLight.indicator || '',
-		tabDarkText: tabsDark.text || '',
-		tabDarkChecked: tabsDark.checked || tabsDark.text || '',
-		tabDarkIndicator: tabsDark.indicator || '',
-		tabIndicator: tabs.indicator || '',
-		sidePrimary: primary,
-		sideSelected: primary,
-		headerPrimary: primary,
-		headerSelected: primary,
-		logoPrimary: primary,
-		logoSelected: primary,
-		tabPrimary: primary,
-		tabSelected: primary,
-		primary,
-		selected: primary,
-		// 指示色角色：与品牌表面色分离，缺省沿用主色
-		indicator: color.indicator || primary,
-		paletteBg: global.bg || primary,
-		paletteText: global.text || '#FFFFFF',
-		logo: logo.bg || legacyLogo,
-		logoBg: logo.bg || side.logoBg || legacyLogo,
-		logoText: logo.text || color.logoText || '',
-		header: header.bg,
-		headerText: header.text,
-		headerHrefText: header.hrefText || header.text || color.headerHrefText || '',
 		headerSwitchFg: headerSwitch.fg || '',
 		headerSwitchBorder: headerSwitch.border || '',
 		headerSwitchThumb: headerSwitch.thumb || '',
@@ -173,15 +164,22 @@ export function expandColor(color) {
 		headerSwitchDarkBorder: headerSwitchDark.border || '',
 		headerSwitchDarkThumb: headerSwitchDark.thumb || '',
 		headerSwitchDarkOnBg: headerSwitchDark.onBg || '',
+		logo: logo.bg || side.bg,
+		logoBg: logo.bg || side.bg,
+		logoText: logo.text || '',
+		logoLightText: logoLight.text || '',
+		logoDarkText: logoDark.text || '',
 		tab: tabs.bg,
-		tabText: tabs.text || color.tabText || '',
-		tabChecked: tabs.checked || tabs.text || color.tabChecked || '',
+		tabText: tabs.text || '',
+		tabChecked: tabs.checked || tabs.text || '',
+		tabIndicator: tabs.indicator || '',
+		tabLightText: tabsLight.text || '',
+		tabLightChecked: tabsLight.checked || tabsLight.text || '',
+		tabLightIndicator: tabsLight.indicator || '',
+		tabDarkText: tabsDark.text || '',
+		tabDarkChecked: tabsDark.checked || tabsDark.text || '',
+		tabDarkIndicator: tabsDark.indicator || '',
 		body: body.bg,
-		shades: global.shades,
-		color: global.color || primary,
-		maskColor: global.maskColor,
-		cardBg: body.cardBg,
-		defaultLayout: global.defaultLayout,
 		rolesSelectedText: roles.selectedText || '',
 		rolesSelectedFg: roles.selectedFg || '',
 		rolesContentText: roles.contentText || '',
@@ -246,50 +244,20 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 	const colorIds = new Set();
 	for (const [index, rawColor] of colors.entries()) {
 		const color = expandColor(rawColor);
-		if (!color.id || !(color.primary || color.selected)) {
+		if (!color.id || !color.primary) {
 			errors.push(`${colorsPath} 的 colors[${index}] 缺少 id 或 primary`);
 		}
-		const requiredFields =
-			typeof rawColor.side === 'string'
-				? TSA_COLOR_FIELDS
-				: TSA_COLOR_FIELDS.concat(TSA_GROUP_COLOR_FIELDS);
-		for (const field of requiredFields) {
+		for (const field of TSA_COLOR_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
 				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
 			}
-		}
-		if (color.logoBg !== undefined && (typeof color.logoBg !== 'string' || !color.logoBg)) {
-			errors.push(`${colorsPath} 的 colors[${index}] 的 logoBg 应为颜色字符串`);
-		}
-		if (
-			color.logoText !== undefined &&
-			(typeof color.logoText !== 'string' || !color.logoText)
-		) {
-			errors.push(`${colorsPath} 的 colors[${index}] 的 logoText 应为颜色字符串`);
-		}
-		for (const field of TSA_META_FIELDS) {
-			if (typeof color[field] !== 'string' || !color[field]) {
-				errors.push(`${colorsPath} 的 colors[${index}] 缺少 ${field}`);
-			}
-		}
-		if (
-			color.shades !== undefined &&
-			(!Array.isArray(color.shades) ||
-				color.shades.some((value) => typeof value !== 'string'))
-		) {
-			errors.push(`${colorsPath} 的 colors[${index}] 的 shades 应为颜色字符串数组`);
 		}
 		if (typeof color.accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(color.accent)) {
 			errors.push(`${colorsPath} 的 colors[${index}] 的 accent 应为六位十六进制颜色`);
 		}
-		if (typeof rawColor.side !== 'string') {
-			// 指示色必须显式声明，避免白色方案把主色继续当指示色导致不可见
-			if (
-				typeof rawColor.indicator !== 'string' ||
-				!/^#[0-9a-f]{6}$/i.test(rawColor.indicator)
-			) {
-				errors.push(`${colorsPath} 的 colors[${index}] 的 indicator 应为六位十六进制颜色`);
-			}
+		// 指示色必须显式声明，避免白色方案把主色继续当指示色导致不可见
+		if (typeof rawColor.indicator !== 'string' || !/^#[0-9a-f]{6}$/i.test(rawColor.indicator)) {
+			errors.push(`${colorsPath} 的 colors[${index}] 的 indicator 应为六位十六进制颜色`);
 		}
 		for (const field of TSA_SHADE_FIELDS) {
 			if (typeof color[field] !== 'string' || !color[field]) {
@@ -308,22 +276,12 @@ export function validateColorList(colors, colorsPath, errors, defaultColor) {
 }
 
 function validateSkinOpacity(value, opacityPath, errors) {
-	if (typeof value === 'number') {
-		if (!Number.isFinite(value) || value < 0 || value > 100) {
-			errors.push(`${opacityPath} 应为 0-100 的数字`);
-		}
-		return;
-	}
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		errors.push(`${opacityPath} 应为数字或包含 logo/side/header/tabs/body/iframe 的对象`);
+		errors.push(`${opacityPath} 应为包含 ${SKIN_OPACITY_KEYS.join('/')} 的对象`);
 		return;
 	}
 	for (const key of SKIN_OPACITY_KEYS) {
 		const item = value[key];
-		// tabs/logo 为拆分后的新字段，旧配置可缺省并分别沿用 header/side
-		if (item === undefined && !SKIN_OPACITY_REQUIRED_KEYS.includes(key)) {
-			continue;
-		}
 		if (typeof item !== 'number' || !Number.isFinite(item) || item < 0 || item > 100) {
 			errors.push(`${opacityPath}.${key} 应为 0-100 的数字`);
 		}
@@ -362,14 +320,8 @@ export function validateSkinList(skins, skinsPath, errors) {
 }
 
 export function resolveThemeSource(config, key) {
-	const theme = config && config.theme && typeof config.theme === 'object' ? config.theme : {};
-	if (theme[key] !== undefined) {
-		return theme[key];
-	}
-	if (key === 'colors' && config && config.colors !== undefined) {
-		return config.colors;
-	}
-	return null;
+	const theme = config && config.theme;
+	return theme && theme[key] !== undefined ? theme[key] : null;
 }
 
 export function validateThemeConfig(config, configPath, errors) {
@@ -380,17 +332,13 @@ export function validateThemeConfig(config, configPath, errors) {
 		errors.push(`${configPath} 缺少 theme 配置`);
 	}
 	const colors = resolveThemeSource(config, 'colors');
-	if (Array.isArray(colors)) {
-		validateColorList(colors, configPath, errors, config.theme.defaultColor);
-	} else if (!colors || typeof colors.data !== 'string' || !colors.data) {
-		errors.push(`${configPath} 的 theme.colors.data（旧版 colors.data）必须指向配色数据文件`);
+	if (!colors || typeof colors.data !== 'string' || !colors.data) {
+		errors.push(`${configPath} 的 theme.colors.data 必须指向配色数据文件`);
 	}
 
 	const theme = config.theme || {};
 	const skins = resolveThemeSource(config, 'skins');
-	if (Array.isArray(skins)) {
-		validateSkinList(skins, configPath, errors);
-	} else if (!skins || typeof skins.data !== 'string' || !skins.data) {
+	if (!skins || typeof skins.data !== 'string' || !skins.data) {
 		errors.push(`${configPath} 的 theme.skins.data 必须指向皮肤数据文件`);
 	}
 	if (!Array.isArray(theme.modes) || !theme.modes.length) {
@@ -623,7 +571,7 @@ export function validateColorContrast(colors, colorsPath, errors, layouts) {
 			continue;
 		}
 		const label = `${colorsPath} 的 colors[${index}]（${rawColor.label || rawColor.id}）`;
-		const primary = rawColor.primary || rawColor.selected;
+		const primary = rawColor.primary;
 		const indicator = rawColor.indicator || primary;
 		if (!isColorValue(indicator)) {
 			errors.push(`${label} 的 indicator 不是合法颜色`);

@@ -8,13 +8,38 @@
 	);
 }
 
-/* 子菜单默认使用极浅叠层，且叠层透明度随左侧菜单滑块一起变化 */
+/* 子菜单按层级加深叠层，且叠层透明度随左侧菜单滑块一起变化 */
 .mytsa-nav-tree .layui-nav-child {
 	background-color: color-mix(
 		in srgb,
-		rgba(0, 0, 0, 0.02) calc(var(--skin-menu-alpha, 1) * 100%),
+		rgba(0, 0, 0, 0.08) calc(var(--skin-menu-alpha, 1) * 100%),
 		transparent
 	);
+}
+
+/* 三级菜单容器叠层更深，与二级菜单形成层次区分 */
+.mytsa-nav-tree .layui-nav-child .layui-nav-child {
+	background-color: color-mix(
+		in srgb,
+		rgba(0, 0, 0, 0.18) calc(var(--skin-menu-alpha, 1) * 100%),
+		transparent
+	);
+}
+
+/* 展开态逐层缩进并缩小字号，折叠悬浮菜单保持平铺 */
+.mytsa-nav-tree .layui-nav-child:not(.layui-nav-hover) > dd > a span {
+	margin-left: 22px !important;
+	font-size: 13px;
+}
+
+.mytsa-nav-tree
+	.layui-nav-child:not(.layui-nav-hover)
+	.layui-nav-child:not(.layui-nav-hover)
+	> dd
+	> a
+	span {
+	margin-left: 44px !important;
+	font-size: 12.5px;
 }
 
 .mytsa-nav-tree .layui-nav-item > a {
@@ -66,17 +91,6 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-itemed > a:hover,
 html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover {
 	color: var(--tsa-menu-active-fg) !important;
-}
-
-.mytsa-nav-tree .toast {
-	font-size: 14px;
-	margin: 5px;
-	margin-right: 8px;
-	text-align: center;
-	height: 40px;
-	line-height: 40px;
-	color: var(--tsa-side-text);
-	opacity: 0.65;
 }
 
 .mytsa-nav-tree .layui-nav-item a i {

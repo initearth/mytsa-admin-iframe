@@ -429,7 +429,7 @@ try {
 		/id="ID-header-theme-mode-nav"/.test(login.text) &&
 			/lay-filter="header-theme-mode"/.test(login.text) &&
 			/theme\.render\(/.test(login.text) &&
-			/styleTarget:\s*['"]stylesheet['"]/.test(login.text)
+			!/styleTarget/.test(login.text)
 	);
 	ok(
 		'login.html 声明 theme-color',
@@ -583,12 +583,6 @@ try {
 	const configData = parseJson('mytsa.config.json', config.text);
 	const themeResponse = await request(base, '/api/colors.json');
 	ok('api/colors.json 可访问', themeResponse.status === 200, `HTTP ${themeResponse.status}`);
-	const fallbackResponse = await request(base, '/api/colors.fallback.json');
-	ok(
-		'api/colors.fallback.json 可访问',
-		fallbackResponse.status === 200,
-		`HTTP ${fallbackResponse.status}`
-	);
 	const skinsResponse = await request(base, '/api/skins.json');
 	ok('api/skins.json 可访问', skinsResponse.status === 200, `HTTP ${skinsResponse.status}`);
 	const skinData = parseJson('api/skins.json', skinsResponse.text);
@@ -625,23 +619,7 @@ try {
 		'皮肤数据缺少 id/label/src、四区 opacity 或 rgba 蒙层'
 	);
 	const rawThemeData = parseJson('api/colors.json', themeResponse.text);
-	const fallbackData = parseJson('api/colors.fallback.json', fallbackResponse.text);
 	const themeData = Array.isArray(rawThemeData) ? rawThemeData.map(expandColor) : rawThemeData;
-	ok(
-		'兜底配色与默认方案一致',
-		fallbackData &&
-			Array.isArray(fallbackData.colors) &&
-			fallbackData.colors.length === 1 &&
-			JSON.stringify(fallbackData.colors) ===
-				JSON.stringify([
-					rawThemeData.find(
-						(color) => String(color.id) === String(configData?.theme?.defaultColor)
-					),
-				]) &&
-			fallbackData.defaults?.side === '#263238' &&
-			fallbackData.defaults?.header === '#263238',
-		'兜底配色或默认区域色与配置不一致'
-	);
 	ok(
 		'api/colors.json 是非空数组',
 		Boolean(Array.isArray(themeData) && themeData.length > 0),
@@ -823,11 +801,12 @@ try {
 			themeData.every(
 				(color) =>
 					/^#[0-9a-f]{6}$/i.test(color.header || '') &&
-					Array.isArray(color.shades) &&
-					color.shades.every((value) => /^#[0-9a-f]{6}$/i.test(value))
+					Array.isArray(color.shadeVars) &&
+					color.shadeVars.length === 10 &&
+					color.shadeVars.every((value) => /^#[0-9a-f]{6}$/i.test(value))
 			)
 		),
-		'colors[].header / shades 缺失'
+		'colors[].header / shadeVars 缺失'
 	);
 	const shadeNames = [
 		'first',
@@ -1072,7 +1051,6 @@ try {
 				'api/colors.json': rawThemeData,
 				'api/layouts.json': layoutData,
 				'api/skins.json': skinData,
-				'api/colors.fallback.json': fallbackData,
 			},
 			storage,
 		});
@@ -1377,6 +1355,30 @@ try {
 		'菜单文字未取 side.menuText 或顶栏 hover 未接入明暗 token'
 	);
 	ok(
+		'左侧二级与三级菜单颜色、缩进与背景分层',
+		/--tsa-menu-level2-text:\s*color-mix\(\s*in srgb\s*,\s*var\(--tsa-side-menu-text,\s*var\(--tsa-side-text\)\)\s*85%,\s*transparent\s*\)/.test(
+			adminBundle.text
+		) &&
+			/--tsa-menu-level3-text:\s*color-mix\(\s*in srgb\s*,\s*var\(--tsa-side-menu-text,\s*var\(--tsa-side-text\)\)\s*68%,\s*transparent\s*\)/.test(
+				adminBundle.text
+			) &&
+			/\.mytsa-admin \.layui-side \.layui-nav-tree>\.layui-nav-item>\.layui-nav-child>dd:not\(\.layui-this\)>a:not\(:hover\)\{color:var\(--tsa-menu-level2-text\)!important\}/.test(
+				adminBundle.text
+			) &&
+			/\.mytsa-admin \.layui-side \.layui-nav-tree \.layui-nav-child \.layui-nav-child>dd:not\(\.layui-this\)>a:not\(:hover\)\{color:var\(--tsa-menu-level3-text\)!important\}/.test(
+				adminBundle.text
+			) &&
+			/\.mytsa-nav-tree \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.08\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
+				mytsaBundle.text
+			) &&
+			/\.mytsa-nav-tree \.layui-nav-child \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.18\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
+				mytsaBundle.text
+			) &&
+			/margin-left:22px!important;font-size:13px/.test(mytsaBundle.text) &&
+			/margin-left:44px!important;font-size:12\.5px/.test(mytsaBundle.text),
+		'左侧二级/三级菜单未按层级区分颜色、缩进与背景'
+	);
+	ok(
 		'选中菜单文字使用明暗分流 token',
 		styleOf(
 			mytsaRules,
@@ -1413,8 +1415,8 @@ try {
 		'主题模块不再内置兜底配色与默认区域色',
 		!/COLOR_FALLBACK\s*=\s*\[/.test(themeModule.text) &&
 			!/#23292E/.test(themeModule.text) &&
-			/api\/colors\.fallback\.json/.test(themeModule.text),
-		'theme.js 仍写死兜底配色/默认区域色或未引用独立 JSON'
+			!/colors\.fallback\.json/.test(themeModule.text),
+		'theme.js 仍写死兜底配色/默认区域色或引用兜底 JSON'
 	);
 	const panelSource = await readFile(resolve(root, 'src', 'panel.html'), 'utf8');
 	const adminLightCss = await readFile(
@@ -1681,7 +1683,6 @@ try {
 		/--skin-image/.test(adminBundle.text) &&
 			/--skin-logo-alpha/.test(adminBundle.text) &&
 			/--skin-menu-alpha/.test(adminBundle.text) &&
-			/--skin-header-tab-alpha/.test(adminBundle.text) &&
 			/--skin-body-alpha/.test(adminBundle.text) &&
 			/--skin-alpha/.test(adminBundle.text) &&
 			/skin-background/.test(themeModule.text) &&
@@ -1709,7 +1710,6 @@ try {
 			/skin-header-opacity/.test(themeModule.text) &&
 			/skin-tabs-opacity/.test(themeModule.text) &&
 			/skin-body-opacity/.test(themeModule.text) &&
-			/skin-header-tab-opacity/.test(themeModule.text) &&
 			/左侧标识/.test(themeModule.text) &&
 			/左侧菜单/.test(themeModule.text) &&
 			/右侧顶栏/.test(themeModule.text) &&
@@ -1727,14 +1727,12 @@ try {
 			/var\(--skin-header-alpha/.test(adminBundle.text) &&
 			/var\(--skin-tabs-alpha/.test(mytsaBundle.text) &&
 			/var\(--skin-body-alpha/.test(adminBundle.text) &&
-			/var\(--skin-menu-alpha/.test(mytsaBundle.text) &&
-			!/var\(--skin-header-tab-alpha/.test(adminBundle.text) &&
-			!/var\(--skin-header-tab-alpha/.test(mytsaBundle.text),
+			/var\(--skin-menu-alpha/.test(mytsaBundle.text),
 		'六区背景透明度未独立配置、左侧标识不在首位或样式未按区域消费'
 	);
 	ok(
 		'左侧子菜单透明度跟随左侧菜单滑块',
-		/\.mytsa-nav-tree \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.02\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
+		/\.mytsa-nav-tree \.layui-nav-child\{background-color:color-mix\(in srgb,rgba\(0,0,0,\.08\) calc\(var\(--skin-menu-alpha,1\) \* 100%\),transparent\)\}/.test(
 			mytsaBundle.text
 		),
 		'左侧子菜单背景未按左侧菜单透明度缩放'
@@ -1771,15 +1769,13 @@ try {
 		'背景蒙层未合并为带 alpha 的取色器'
 	);
 	ok(
-		'背景皮肤由底层背景图与整页蒙层叠加组成',
-		/body::before\{[^}]*background:var\(--skin-image,none\) center\/100% 100%/.test(
+		'背景皮肤使用渐变叠层与背景图双层写法',
+		/body::before\{[^}]*background:linear-gradient\(var\(--skin-mask-color,rgba\(222,242,249,\.4\)\),var\(--skin-mask-color,rgba\(222,242,249,\.4\)\)\) center\/102% 102%,var\(--skin-image,none\) center\/100% 100%/.test(
 			adminBundle.text
 		) &&
-			/html\.skin-active body::after\{[^}]*z-index:1000000[^}]*pointer-events:none[^}]*background:var\(--skin-mask-color,rgba\(222,242,249,\.4\)\)/.test(
-				adminBundle.text
-			) &&
+			!/body::after\{/.test(adminBundle.text) &&
 			/rgba\(222, 242, 249, 0\.4\)/.test(themeModule.text),
-		'背景皮肤或整页蒙层未按双层结构输出'
+		'背景皮肤未按渐变叠层 + 背景图双层写法输出'
 	);
 	ok(
 		'背景皮肤与透明度/蒙层在配置中联动',
@@ -2038,23 +2034,11 @@ try {
 		'utf8'
 	);
 	ok(
-		'内容组件透明度写入皮肤变量并共享给 iframe',
-		/--iframe-skin-alpha/.test(themeModule.text) &&
-			/mytsa-skin/.test(themeModule.text) &&
-			/querySelectorAll\(["']iframe["']\)/.test(themeModule.text) &&
-			/contentWindow\.location\.reload\(\)/.test(themeModule.text) &&
-			/mytsa-skin/.test(iframeEntry.text) &&
-			/--skin-alpha/.test(iframeEntry.text) &&
-			/--skin-alpha/.test(iframeBundle.text) &&
-			!/postMessage/.test(themeSource + iframeSource),
-		'内容组件透明度未生效或未以皮肤透明度方式共享给 iframe'
-	);
-	ok(
-		'主题模块兼容分组与扁平配色',
+		'主题模块按分组结构展开配色字段',
 		/function expandColor\(/.test(themeSource) &&
 			/color\.global/.test(themeSource) &&
 			/color\.tabs/.test(themeSource) &&
-			/typeof color\.side === 'string'/.test(themeSource),
+			/side\.bg/.test(themeSource),
 		'主题模块缺少分组配置展开逻辑'
 	);
 	ok(
@@ -2087,20 +2071,17 @@ try {
 	);
 	ok(
 		'主题模块按 theme.colors.data 加载配色方案',
-		/function loadColors\(/.test(themeSource) &&
-			/function loadDataList\(/.test(themeSource) &&
-			/function resolveThemeSource\(/.test(themeSource) &&
+		/function loadList\(/.test(themeSource) &&
+			/function loadLayouts\(/.test(themeSource) &&
 			/function loadThemeData\(/.test(themeSource) &&
-			/THEME_SOURCE_KEYS/.test(themeSource) &&
-			/THEME_LOADERS/.test(themeSource) &&
+			/loadList\(theme\.colors/.test(themeSource) &&
 			/layui\.request/.test(themeSource) &&
 			/data-select-color/.test(themeModule.text),
 		'主题模块未从配置的数据源加载配色方案'
 	);
 	ok(
 		'主题模块按 theme.skins.data 加载皮肤',
-		/function loadSkins\(/.test(themeSource) &&
-			/function resolveThemeSource\(/.test(themeSource) &&
+		/loadList\(theme\.skins/.test(themeSource) &&
 			/config\.theme\.skins = data\.skins/.test(themeSource),
 		'主题模块未从皮肤数据文件加载皮肤'
 	);
@@ -2197,8 +2178,8 @@ try {
 			/LAYOUT_TARGETS\.forEach/.test(themeSource) &&
 			/Object\.assign\(\{\}, item, \{ target: target \}\)/.test(themeSource) &&
 			/function loadLayouts\(source\)/.test(themeSource) &&
-			/source && source\.data/.test(themeSource) &&
-			/config\.theme\.layouts = normalizeLayouts\(data\.layouts\)/.test(themeSource) &&
+			/var url = source && source\.data/.test(themeSource) &&
+			/config\.theme\.layouts = data\.layouts/.test(themeSource) &&
 			/function getLayoutPresets\(/.test(themeSource) &&
 			/getLayoutPresets\(\)/.test(themeSource) &&
 			/LAYOUT_LOGO_KEY = 'theme-layout-logo'/.test(themeSource) &&
@@ -2421,13 +2402,9 @@ try {
 		'主题模块支持皮肤六区独立透明度',
 		/function getSkinOpacity\(/.test(themeSource) &&
 			/SKIN_ALL_OPACITY_AREAS/.test(themeSource) &&
-			/skin\.opacity\[name\]/.test(themeSource) &&
-			/name === 'logo'/.test(themeSource) &&
-			/name === 'tabs'/.test(themeSource) &&
-			/skin\.opacity\.side/.test(themeSource) &&
-			/skin\.opacity\.header/.test(themeSource) &&
-			/typeof skin\.opacity !== 'object'/.test(themeSource),
-		'主题模块未按六区读取皮肤透明度或未兼容数字写法'
+			/SKIN_AREA_OPACITIES/.test(themeSource) &&
+			/skin && skin\.opacity && skin\.opacity\[name\]/.test(themeSource),
+		'主题模块未按六区读取皮肤透明度'
 	);
 	ok(
 		'标签滚动容器四边无边框',
@@ -2488,6 +2465,29 @@ try {
 				iframeSource
 			),
 		'iframe 仍写入主题变量或动态加载暗色样式'
+	);
+	ok(
+		'内容组件透明度经会话键共享为 --skin-alpha 且只作用于组件底色',
+		/IFRAME_SKIN_OPACITY_KEY/.test(themeModule.raw) &&
+			/getSkinOpacity\(skin, 'iframe', fallbackOpacity\)/.test(themeModule.raw) &&
+			/var iframeAlpha = skin \? 1 - iframeOpacity \/ 100 : 1/.test(themeModule.raw) &&
+			/style\.setProperty\('--skin-alpha', String\(iframeAlpha\)\)/.test(themeModule.raw) &&
+			/layui\.sessionData\(SKIN_ALPHA_TABLE, \{/.test(themeModule.raw) &&
+			!/refreshEmbeddedFrames|contentWindow\.location\.reload/.test(themeModule.raw) &&
+			/layui\.sessionData\(['"]mytsa-skin['"]\)/.test(iframeEntry.text) &&
+			/window\.addEventListener\(['"]storage['"]/.test(iframeEntry.text) &&
+			/document\.documentElement\.style\.setProperty\(['"]--skin-alpha['"], String\(value\)\)/.test(
+				iframeSource
+			) &&
+			/document\.documentElement\.style\.removeProperty\(['"]--skin-alpha['"]\)/.test(
+				iframeSource
+			) &&
+			/color-mix\(\s*in srgb\s*,\s*var\(--iframe-card-bg,\s*#fff(?:fff)?\)\s*calc\(var\(--skin-alpha,\s*1\)\s*\*\s*100%\)\s*,\s*transparent\s*\)/.test(
+				iframeBundle.text
+			) &&
+			!/\.mytsa-tabs-body iframe\s*\{\s*opacity/.test(adminBundle.raw) &&
+			!/postMessage/.test(themeModule.raw),
+		'内容组件透明度未生效、影响了文字或恢复了 iframe 主题同步'
 	);
 	ok(
 		'iframe 暗黑示例页由静态 dark.css 驱动',
@@ -2564,7 +2564,9 @@ try {
 				themeSource
 			) &&
 			/root\.classList\.remove\(['"]dark['"]\)/.test(themeSource) &&
-			/darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
+			/isDarkTsa\(\) \? DARK_LAYOUT_COLOR : current\.tab \|\| LIGHT_LAYOUT_COLOR/.test(
+				themeSource
+			) &&
 			!/syncToIframe|postMessage|loadDarkStyles\(\)/.test(themeSource + iframeSource) &&
 			/:root\.dark/.test(darkCss.text) &&
 			!/html\.dark/.test(adminBundle.text),
@@ -2732,6 +2734,16 @@ try {
 			/function buildLayoutHtml\(\)/.test(themeSource) &&
 			/<div class="color-title">界面布局<\/div>/.test(themeSource) &&
 			/buildLayoutColorRows\(\)/.test(themeSource) &&
+			/function updateLayoutColorInfo\(target, value\)/.test(themeSource) &&
+			/function syncLayoutColorLabels\(colors\)/.test(themeSource) &&
+			/"\] \.layui-colorpicker-trigger-i'\s*\)\.css\('color', color\)/.test(themeSource) &&
+			/<div class="layout-color-info" data-layout-color-swatch="/.test(themeSource) &&
+			/<span class="layout-color-label" data-layout-color-label="/.test(themeSource) &&
+			!/class="layout-color-swatch"/.test(themeSource) &&
+			/<div class="layout-color-control">/.test(themeSource) &&
+			/change: function \(value\) \{\s*updateLayoutColorInfo\(target, value\)/.test(
+				themeSource
+			) &&
 			/var layoutHtml = buildLayoutHtml\(\);/.test(themeSource) &&
 			/LAYOUT_COLOR_LABELS = \{/.test(themeSource) &&
 			/侧栏色[\s\S]*顶栏色[\s\S]*标签栏色[\s\S]*LOGO 色/.test(themeSource) &&
@@ -2739,6 +2751,8 @@ try {
 			!/layout-swatch/.test(themeSource) &&
 			!/data-layout-target/.test(themeSource) &&
 			!/data-layout-value/.test(themeSource) &&
+			!/layout-color-value/.test(themeSource) &&
+			!/layout-color-value/.test(adminBundle.text) &&
 			!/syncLayoutPresets/.test(themeSource) &&
 			!/applyDarkSwatchVars/.test(themeSource) &&
 			!/layout-preset-list/.test(themeModule.text) &&
@@ -2748,8 +2762,23 @@ try {
 			/removeTheme\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
 			/removeTheme\(LAYOUT_TABS_KEY\)/.test(themeSource) &&
 			/removeTheme\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
-			/\.layout-color-row/.test(adminBundle.text),
-		'界面布局仍保留预设色块或四区自定义色值控件缺失'
+			/\.layout-color-row\{[^}]*justify-content:space-between/.test(adminBundle.text) &&
+			!/\.layout-color-row\{[^}]*border:/.test(adminBundle.text) &&
+			/\.layout-color-info\{[^}]*flex:1[^}]*height:38px[^}]*box-shadow:inset 0 0 0 6px var\(--tsa-side-border\),inset 0 0 0 5px #fff/.test(
+				adminBundle.text
+			) &&
+			!/\.layout-color-label\{[^}]*mix-blend-mode/.test(adminBundle.text) &&
+			!/\.layout-colorpicker-trigger-i\{[^}]*mix-blend-mode/.test(mytsaBundle.text) &&
+			!/\.layout-color-swatch/.test(adminBundle.text) &&
+			/--tsa-side-text/.test(adminBundle.text) &&
+			/--tsa-header-text/.test(adminBundle.text) &&
+			/--tsa-tab-text/.test(adminBundle.text) &&
+			/--tsa-logo-text/.test(adminBundle.text) &&
+			/\.layout-color-control\{[^}]*justify-content:flex-end[^}]*background-color:#fff/.test(
+				adminBundle.text
+			) &&
+			/\.layout-color-picker/.test(adminBundle.text),
+		'界面布局仍保留预设色块或色值文字，或四区左右布局与色块预览缺失'
 	);
 	ok(
 		'皮肤色块复用配色方案尺寸且无阴影，选中描边不外扩、皮肤图片不越界',
@@ -2832,7 +2861,11 @@ try {
 			) &&
 			themeData.every(
 				(color) =>
-					color.label && color.primary && color.body && color.shades && color.cardBg
+					color.label &&
+					color.primary &&
+					color.body &&
+					Array.isArray(color.shadeVars) &&
+					color.shadeVars.length === 10
 			) &&
 			rawThemeData.every(
 				(color) =>
@@ -2876,7 +2909,7 @@ try {
 			/'theme-layout-color-header'/.test(themeSource) &&
 			/'theme-layout-color-tabs'/.test(themeSource) &&
 			/'theme-layout-color-logo'/.test(themeSource) &&
-			/'theme-iframe-vars'/.test(themeSource) &&
+			/'skin-logo-opacity'/.test(themeSource) &&
 			/'skin-mask-color'/.test(themeSource) &&
 			/window\.location\.reload\(\)/.test(themeSource) &&
 			/theme-panel-footer/.test(themeModule.text) &&
@@ -2891,11 +2924,9 @@ try {
 			rawThemeData.every(
 				(color) => isColorValue(color.global?.bg) && isColorValue(color.global?.text)
 			) &&
-			/paletteBg: global\.bg \|\| primary/.test(themeSource) &&
+			/paletteBg: global\.bg \|\| color\.primary/.test(themeSource) &&
 			/paletteText: global\.text \|\| '#FFFFFF'/.test(themeSource) &&
-			/paletteBg = color\.paletteBg \|\| colorPrimary \|\| color\.selected/.test(
-				themeSource
-			) &&
+			/var paletteBg = color\.paletteBg;/.test(themeSource) &&
 			/var paletteText = color\.paletteText;/.test(themeSource) &&
 			/style\.setProperty\('--palette-bg', paletteBg\)/.test(themeSource) &&
 			/style\.setProperty\('--palette-fg', paletteText\)/.test(themeSource) &&
@@ -2921,9 +2952,8 @@ try {
 	const adminModule = await request(base, '/component/mytsa/module/admin.js');
 	ok(
 		'后台主题变量写入独立样式节点',
-		/themeRender=function\([^)]*\)\{return\s+\w+\.render\([^)]*styleTarget:\s*['"]stylesheet['"]/.test(
-			adminModule.text
-		) && /:root\{/.test(themeModule.text),
+		/themeRender=function\([^)]*\)\{return\s+\w+\.render\([^)]*\)\}/.test(adminModule.text) &&
+			/:root\{/.test(themeModule.text),
 		'后台主题仍写入 html style 或样式表选择器不是 :root'
 	);
 	ok(

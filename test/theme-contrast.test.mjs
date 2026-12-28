@@ -12,7 +12,6 @@ const colors = JSON.parse(await read('src/api/colors.json'));
 const config = JSON.parse(await read('src/api/mytsa.config.json'));
 const layouts = JSON.parse(await read('src/api/layouts.json'));
 const skins = JSON.parse(await read('src/api/skins.json'));
-const fallback = JSON.parse(await read('src/api/colors.fallback.json'));
 const themeSource = await read('src/component/mytsa/module/theme.js');
 const themeColorSource = await read('src/component/mytsa/module/themeColor.js');
 
@@ -20,7 +19,6 @@ const data = {
 	'api/colors.json': colors,
 	'api/layouts.json': layouts,
 	'api/skins.json': skins,
-	'api/colors.fallback.json': fallback,
 };
 
 const scope = `mytsa:${config.site.scope}`;

@@ -109,7 +109,14 @@ describe('构建子步骤', () => {
 
 	it('stampHtmlAssets 只给本地 link/script/img 追加 ?t=', async () => {
 		fixtureDir = await createFixture();
-		await stampHtmlAssets(fixtureDir, 'abc');
+		await stampHtmlAssets(
+			fixtureDir,
+			new Map([
+				['theme/admin/css/admin.css', 'abc'],
+				['theme/admin/js/app.js', 'abc'],
+				['theme/admin/images/a.png', 'abc'],
+			])
+		);
 		const html = await readFile(join(fixtureDir, 'panel.html'), 'utf8');
 
 		assert.match(html, /admin\.css\?t=abc/);
@@ -154,14 +161,15 @@ describe('构建子步骤', () => {
 			'utf8'
 		);
 
-		const stamped = await stampMenuData(fixtureDir, 'abc', 'api/menu.json');
+		const hashes = new Map([['home.html', 'abc']]);
+		const stamped = await stampMenuData(fixtureDir, hashes, 'api/menu.json');
 		const menu = JSON.parse(await readFile(join(fixtureDir, 'api', 'menu.json'), 'utf8'));
 		assert.equal(menu[0].children[0].href, 'home.html?t=abc');
 		assert.equal(menu[1].href, 'https://example.com/a.html', '外链不应追加构建戳');
 		assert.equal(menu[2].href, 'api/data', '非 html 地址不应追加构建戳');
 		assert.equal(stamped, 1);
 
-		await stampMenuData(fixtureDir, 'def', 'api/menu.json');
+		await stampMenuData(fixtureDir, new Map([['home.html', 'def']]), 'api/menu.json');
 		const again = JSON.parse(await readFile(join(fixtureDir, 'api', 'menu.json'), 'utf8'));
 		assert.equal(again[0].children[0].href, 'home.html?t=abc', '已带戳的地址不应重复追加');
 	});
@@ -169,8 +177,12 @@ describe('构建子步骤', () => {
 	it('stampConfiguration 给本地菜单与配色数据地址追加 ?t=', async () => {
 		fixtureDir = await createFixture();
 		const configPath = join(fixtureDir, 'api', 'mytsa.config.json');
+		const hashes = new Map([
+			['api/menu.json', 'abc'],
+			['api/colors.json', 'abc'],
+		]);
 
-		await stampConfiguration(fixtureDir, 'abc');
+		await stampConfiguration(fixtureDir, hashes);
 		let config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'api/menu.json?t=abc');
 		assert.equal(config.theme.colors.data, 'api/colors.json?t=abc');
@@ -178,7 +190,13 @@ describe('构建子步骤', () => {
 		config.menu.data = 'api/menu.json?t=abc';
 		config.theme.colors.data = 'api/colors.json?t=abc';
 		await writeFile(configPath, JSON.stringify(config), 'utf8');
-		await stampConfiguration(fixtureDir, 'def');
+		await stampConfiguration(
+			fixtureDir,
+			new Map([
+				['api/menu.json', 'def'],
+				['api/colors.json', 'def'],
+			])
+		);
 		config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'api/menu.json?t=abc', '已带戳的地址不应重复追加');
 		assert.equal(config.theme.colors.data, 'api/colors.json?t=abc', '已带戳的地址不应重复追加');
@@ -186,7 +204,13 @@ describe('构建子步骤', () => {
 		config.menu.data = 'https://example.com/menu.json';
 		config.theme.colors.data = 'https://example.com/colors.json';
 		await writeFile(configPath, JSON.stringify(config), 'utf8');
-		await stampConfiguration(fixtureDir, 'ghi');
+		await stampConfiguration(
+			fixtureDir,
+			new Map([
+				['api/menu.json', 'ghi'],
+				['api/colors.json', 'ghi'],
+			])
+		);
 		config = JSON.parse(await readFile(configPath, 'utf8'));
 		assert.equal(config.menu.data, 'https://example.com/menu.json', '外部接口应交给服务端缓存');
 		assert.equal(
@@ -194,19 +218,6 @@ describe('构建子步骤', () => {
 			'https://example.com/colors.json',
 			'外部配色接口应交给服务端缓存'
 		);
-	});
-
-	it('stampConfiguration 兼容旧版顶层 colors 数据源', async () => {
-		fixtureDir = await createFixture();
-		const configPath = join(fixtureDir, 'api', 'mytsa.config.json');
-		const config = JSON.parse(await readFile(configPath, 'utf8'));
-		config.colors = config.theme.colors;
-		delete config.theme.colors;
-		await writeFile(configPath, JSON.stringify(config), 'utf8');
-
-		await stampConfiguration(fixtureDir, 'abc');
-		const stamped = JSON.parse(await readFile(configPath, 'utf8'));
-		assert.equal(stamped.colors.data, 'api/colors.json?t=abc');
 	});
 
 	it('withStamp 只给本地资源加戳，外链/锚点/已带戳保持原样', () => {

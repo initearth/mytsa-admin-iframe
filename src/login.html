@@ -181,30 +181,14 @@
 				}
 
 				// 与 panel.html 共用主题配置和存储前缀，保证明暗模式双向同步
-				var themeFallback = {
-					site: { scope: siteScope },
-					theme: {
-						defaultMode: 'light',
-						defaultColor: '1',
-						modes: [
-							{ id: 'light', label: '浅色模式', mode: 'light' },
-							{ id: 'dark', label: '深色模式', mode: 'dark' },
-						],
-					},
-					colors: [],
-				};
-				http.get('api/mytsa.config.json', { meta: { auth: false } })
-					.then(function (response) {
-						var config = response.data || themeFallback;
+				http.get('api/mytsa.config.json', { meta: { auth: false } }).then(
+					function (response) {
+						var config = response.data;
 						config.site = config.site || {};
 						config.site.scope = siteScope;
-						return theme.render(config, {
-							styleTarget: 'stylesheet',
-						});
-					})
-					.catch(function () {
-						return theme.render(themeFallback, { styleTarget: 'stylesheet' });
-					});
+						return theme.render(config);
+					}
+				);
 
 				Array.prototype.forEach.call(
 					document.querySelectorAll('.login-account-hint'),

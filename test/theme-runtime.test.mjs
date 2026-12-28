@@ -18,13 +18,11 @@ const config = JSON.parse(await readFile(new URL('src/api/mytsa.config.json', ro
 const colors = JSON.parse(await readFile(new URL('src/api/colors.json', root), 'utf8'));
 const layouts = JSON.parse(await readFile(new URL('src/api/layouts.json', root), 'utf8'));
 const skins = JSON.parse(await readFile(new URL('src/api/skins.json', root), 'utf8'));
-const fallback = JSON.parse(await readFile(new URL('src/api/colors.fallback.json', root), 'utf8'));
 
 const data = {
 	'api/colors.json': colors,
 	'api/layouts.json': layouts,
 	'api/skins.json': skins,
-	'api/colors.fallback.json': fallback,
 };
 
 async function runTheme(options = {}) {
@@ -129,6 +127,19 @@ describe('主题运行时桩', () => {
 		assert.equal(fields['theme-layout-logo'], undefined);
 		assert.equal(fields['skin-background'], undefined);
 		assert.equal(fields['theme-color'], '2');
+	});
+
+	it('内容组件透明度经会话键共享给 iframe 表面且不跟随框架主题', async () => {
+		const { vars, storage } = await runTheme({
+			storage: {
+				'mytsa:default:skin-background': '01',
+				'mytsa:default:skin-body-opacity': '20',
+				'mytsa:default:skin-iframe-opacity': '60',
+			},
+		});
+		assert.equal(vars['--skin-body-alpha'], '0.8');
+		assert.equal(vars['--skin-alpha'], '0.4');
+		assert.equal(JSON.parse(storage['mytsa-skin'] || '{}').alpha, '0.4');
 	});
 
 	it('默认深色方案的指示色与品牌表面色独立配置', async () => {
@@ -237,6 +248,18 @@ describe('主题运行时桩', () => {
 		const pickerOf = (target) =>
 			pickers.find((item) => item.elem.__attrs['data-layout-color-target'] === target);
 		const scheme = colors.find((item) => item.id === '1');
+		assert.equal(runtime.swatches.side, '#1B2226');
+		assert.equal(runtime.swatches.header, '#283238');
+		assert.equal(runtime.swatches.tabs, '#364248');
+		assert.equal(runtime.swatches.logo, '#0F1316');
+		pickerOf('side').change('#654321');
+		assert.equal(runtime.swatches.side, '#654321');
+		assert.equal(
+			JSON.parse(runtime.storage['mytsa:default:mytsa-theme'] || '{}')[
+				'theme-layout-color-side'
+			],
+			undefined
+		);
 		pickerOf('side').done('#123456');
 		assert.equal(runtime.vars['--tsa-side'], '#123456');
 		assert.equal(runtime.vars['--tsa-side-text'], scheme.side.dark.text);
@@ -256,6 +279,20 @@ describe('主题运行时桩', () => {
 		assert.equal(fields['theme-layout-color-header'], '#F8FAFC');
 		assert.equal(fields['theme-layout-color-tabs'], '#1F2933');
 		assert.equal(fields['theme-layout-color-logo'], '#FFFFFF');
+		assert.deepEqual(runtime.swatches, {
+			side: '#123456',
+			header: '#F8FAFC',
+			tabs: '#1F2933',
+			logo: '#FFFFFF',
+		});
+		const expectedText = {
+			side: runtime.vars['--tsa-side-text'],
+			header: runtime.vars['--tsa-header-text'],
+			tabs: runtime.vars['--tsa-tab-text'],
+			logo: runtime.vars['--tsa-logo-text'],
+		};
+		assert.deepEqual(runtime.labelColors, expectedText);
+		assert.deepEqual(runtime.iconColors, expectedText);
 	});
 
 	it('切换配色方案保留四区自定义色值并按新方案刷新明暗角色', async () => {
@@ -327,7 +364,7 @@ describe('expandColor 口径一致性', () => {
 		const match = themeSource.match(/function expandColor\(color\) \{[\s\S]*?\n\t\t\}/);
 		assert.ok(match, 'theme.js 未找到 expandColor');
 		const runtimeExpand = vm.runInNewContext(`(${match[0]})`);
-		for (const scheme of [...colors, ...fallback.colors]) {
+		for (const scheme of colors) {
 			assert.deepStrictEqual(
 				JSON.parse(JSON.stringify(expandColor(scheme))),
 				JSON.parse(JSON.stringify(runtimeExpand(scheme))),

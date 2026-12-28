@@ -330,7 +330,7 @@ layui.define(
 						parseData: false,
 						defaultMenu: 0,
 						change: function () {
-							compatible();
+							collapseOnNarrowScreen();
 						},
 						error: function (error) {
 							logError('菜单加载失败', error);
@@ -443,7 +443,7 @@ layui.define(
 				}
 				mytsaAdmin.loadFinished = true;
 
-				compatible();
+				collapseOnNarrowScreen();
 
 				var other = (param && param.other) || {};
 				var maxWait =
@@ -473,22 +473,13 @@ layui.define(
 				]).then(done, done);
 			};
 
-			/***
-			 * @since MyTSA Admin 4.0
-			 *
-			 * 切换主题色
-			 */
-			this.changeTheme = function () {
-				theme.changeTheme();
-			};
-
 			/**
 			 * @since MyTSA Admin 4.0
 			 *
 			 * 主题配置
 			 */
 			this.themeRender = function (option) {
-				return theme.render(option, { styleTarget: 'stylesheet' });
+				return theme.render(option);
 			};
 
 			/**
@@ -617,7 +608,7 @@ layui.define(
 			);
 		});
 
-		function compatible() {
+		function collapseOnNarrowScreen() {
 			if ($(window).width() <= 768) {
 				collapse();
 			}

@@ -15,14 +15,13 @@ import {
 	expandColor,
 	collectLeafMenus,
 	TSA_COLOR_FIELDS,
-	TSA_META_FIELDS,
 	TSA_SHADE_FIELDS,
 	SKIN_OPACITY_KEYS,
 } from '../scripts/lib/validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const src = resolve(__dirname, '..', 'src');
-const COLOR_PATTERN = /^(?:#[0-9a-f]{3,8}|rgba?\([^)]+\))$/i;
+const COLOR_PATTERN = /^(?:#[0-9a-f]{3,8}|rgba?\([^)]+\)|color-mix\(.*\))$/i;
 
 function colorBrightness(value) {
 	const rgba = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
@@ -95,32 +94,18 @@ describe('菜单数据', () => {
 describe('主题配置', () => {
 	it('结构合法且主键、label 唯一', async () => {
 		const config = await readJson('api/mytsa.config.json');
-		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
+		const rawColors = await readJson(resolveThemeSource(config, 'colors').data);
 		const skins = await readJson(config.theme.skins.data);
 		const errors = [];
 		validateThemeConfig(config, 'api/mytsa.config.json', errors);
 		validateColorList(
-			colors,
+			rawColors,
 			resolveThemeSource(config, 'colors').data,
 			errors,
 			config.theme.defaultColor
 		);
 		validateSkinList(skins, config.theme.skins.data, errors);
 		validateRuntimeConfig(config, 'api/mytsa.config.json', errors);
-		assert.deepEqual(errors, [], errors.join('\n'));
-	});
-
-	it('兼容旧版顶层 colors 配置', () => {
-		const config = {
-			menu: {},
-			theme: {
-				skins: { data: 'api/skins.json' },
-				modes: [{ id: 'light', label: '浅色模式', mode: 'light' }],
-			},
-			colors: { data: 'api/colors.json' },
-		};
-		const errors = [];
-		validateThemeConfig(config, 'api/mytsa.config.json', errors);
 		assert.deepEqual(errors, [], errors.join('\n'));
 	});
 
@@ -175,42 +160,6 @@ describe('主题配置', () => {
 		);
 	});
 
-	it('皮肤透明度兼容旧版数字写法', () => {
-		const errors = [];
-		validateSkinList(
-			[
-				{
-					id: 'legacy',
-					label: '旧皮肤',
-					src: '/theme/skins/legacy/full.webp',
-					opacity: 20,
-					mask: 'rgba(0, 0, 0, 0.2)',
-				},
-			],
-			'api/skins.json',
-			errors
-		);
-		assert.deepEqual(errors, [], errors.join('\n'));
-	});
-
-	it('皮肤透明度兼容旧版四区对象写法', () => {
-		const errors = [];
-		validateSkinList(
-			[
-				{
-					id: 'legacy',
-					label: '旧皮肤',
-					src: '/theme/skins/legacy/full.webp',
-					opacity: { side: 15, header: 15, body: 15, iframe: 15 },
-					mask: 'rgba(0, 0, 0, 0.15)',
-				},
-			],
-			'api/skins.json',
-			errors
-		);
-		assert.deepEqual(errors, [], errors.join('\n'));
-	});
-
 	it('主题色提供完整色阶', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = (await readJson(resolveThemeSource(config, 'colors').data)).map(expandColor);
@@ -223,8 +172,9 @@ describe('主题配置', () => {
 				/^#(?:fff(?:fff)?|000(?:000)?)$/i,
 				`${color.id} 的 headerText 不应为纯黑或纯白`
 			);
-			assert.ok(Array.isArray(color.shades), `${color.id} 缺少 shades 色阶`);
-			for (const value of color.shades) {
+			assert.ok(Array.isArray(color.shadeVars), `${color.id} 缺少 shadeVars 色阶`);
+			assert.equal(color.shadeVars.length, TSA_SHADE_FIELDS.length);
+			for (const value of color.shadeVars) {
 				assert.match(value, /^#[0-9a-f]{3,8}$/i, `${color.id} 的色阶值不是颜色值`);
 			}
 			for (const field of TSA_SHADE_FIELDS) {
@@ -249,16 +199,10 @@ describe('主题配置', () => {
 				inverted,
 				`${color.id} 的 accent 不是 primary 的 RGB 反色`
 			);
-			for (const field of TSA_META_FIELDS) {
-				assert.ok(
-					typeof color[field] === 'string' && color[field],
-					`${color.id} 缺少 ${field}`
-				);
-			}
 		}
 	});
 
-	it('分组配色可展开为旧版扁平结构', async () => {
+	it('分组配色可展开为校验字段', async () => {
 		const config = await readJson('api/mytsa.config.json');
 		const colors = await readJson(resolveThemeSource(config, 'colors').data);
 		const grouped = colors[0];
@@ -285,13 +229,8 @@ describe('主题配置', () => {
 		assert.equal(flat.tabDarkText, grouped.tabs.dark.text);
 		assert.equal(flat.tabDarkChecked, grouped.tabs.dark.checked);
 		assert.equal(flat.primary, grouped.primary);
-		assert.equal(flat.selected, grouped.primary);
 		assert.equal(flat.paletteBg, grouped.global.bg);
 		assert.equal(flat.paletteText, grouped.global.text);
-		assert.equal(flat.sidePrimary, grouped.primary);
-		assert.equal(flat.headerPrimary, grouped.primary);
-		assert.equal(flat.logoPrimary, grouped.primary);
-		assert.equal(flat.tabPrimary, grouped.primary);
 		assert.equal(flat.logo, grouped.logo.bg);
 		assert.equal(flat.logoBg, grouped.logo.bg);
 		assert.equal(flat.logoText, grouped.logo.text);
@@ -306,7 +245,7 @@ describe('主题配置', () => {
 		assert.equal(flat.tabText, grouped.tabs.text);
 		assert.equal(flat.tabChecked, grouped.tabs.checked);
 		assert.equal(flat.body, grouped.body.bg);
-		assert.equal(flat.shades, grouped.global.shades);
+		assert.equal(flat.shadeVars.length, TSA_SHADE_FIELDS.length);
 
 		const layouts = await readJson(resolveThemeSource(config, 'layouts').data);
 		const primaryTabs = layouts.tabs.find((item) => item.value === 'primary');
@@ -489,41 +428,6 @@ describe('主题配置', () => {
 				`${color.id} 的 tabs.dark 文字色应为浅色，避免暗底黑字`
 			);
 		}
-
-		const legacy = {
-			id: 'legacy',
-			side: '#ffffff',
-			selected: '#000000',
-			logo: '#ffffff',
-			header: '#ffffff',
-			headerText: '#141414',
-			tab: '#ffffff',
-			body: '#f7f7f9',
-			shades: [],
-		};
-		assert.strictEqual(expandColor(legacy), legacy, '旧扁平配置应原样返回');
-	});
-
-	it('兜底配色与默认方案一致', async () => {
-		const config = await readJson('api/mytsa.config.json');
-		const colors = await readJson(resolveThemeSource(config, 'colors').data);
-		const fallback = await readJson('api/colors.fallback.json');
-
-		assert.deepStrictEqual(
-			fallback.colors,
-			[colors.find((color) => String(color.id) === String(config.theme.defaultColor))],
-			'兜底配色应与 colors.json 默认方案一致'
-		);
-		assert.equal(fallback.defaults.side, '#263238', '默认侧栏色应写入兜底配置');
-		assert.equal(fallback.defaults.header, '#263238', '默认顶栏色应写入兜底配置');
-		const errors = [];
-		validateColorList(
-			fallback.colors,
-			'api/colors.fallback.json',
-			errors,
-			config.theme.defaultColor
-		);
-		assert.deepStrictEqual(errors, [], `兜底配色校验失败：${errors.join('；')}`);
 	});
 
 	it('主色统一来自顶层 primary', async () => {
@@ -531,22 +435,7 @@ describe('主题配置', () => {
 		const colors = await readJson(resolveThemeSource(config, 'colors').data);
 		const grouped = JSON.parse(JSON.stringify(colors[0]));
 		grouped.primary = '#000000';
-
-		const flat = expandColor(grouped);
-		assert.equal(flat.primary, '#000000');
-		assert.equal(flat.selected, '#000000');
-		assert.equal(flat.sidePrimary, '#000000');
-		assert.equal(flat.headerPrimary, '#000000');
-		assert.equal(flat.logoPrimary, '#000000');
-		assert.equal(flat.tabPrimary, '#000000');
-
-		delete grouped.primary;
-		grouped.global.primary = '#123456';
-		assert.equal(expandColor(grouped).primary, '#123456', '旧配置应回退到 global.primary');
-
-		delete grouped.global.primary;
-		grouped.global.selected = '#654321';
-		assert.equal(expandColor(grouped).primary, '#654321', '旧配置应回退到 global.selected');
+		assert.equal(expandColor(grouped).primary, '#000000');
 	});
 
 	it('首页标签指向存在的页面', async () => {

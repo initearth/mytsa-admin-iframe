@@ -14,6 +14,7 @@ function loadIframe(options = {}) {
 		classes: options.initialClasses || [],
 		created: [],
 		storageRead: 0,
+		sessionTables: [],
 	};
 
 	const documentElement = {
@@ -21,6 +22,9 @@ function loadIframe(options = {}) {
 			vars: {},
 			setProperty(name, value) {
 				this.vars[name] = String(value);
+			},
+			removeProperty(name) {
+				delete this.vars[name];
 			},
 		},
 		getAttribute(name) {
@@ -73,7 +77,7 @@ function loadIframe(options = {}) {
 				return {};
 			},
 			sessionData(table) {
-				state.sessionTables = (state.sessionTables || []).concat(table);
+				state.sessionTables.push(table);
 				return table === 'mytsa-skin' ? options.skinData || {} : {};
 			},
 			config() {
@@ -136,7 +140,7 @@ describe('iframe 入口脚本', () => {
 		assert.deepEqual(env.state.created, []);
 	});
 
-	it('仅读取皮肤透明度并自行应用 --skin-alpha', () => {
+	it('仅读取内容组件表面透明度并自行应用 --skin-alpha，不读取主题缓存', () => {
 		const env = loadIframe({ skinData: { alpha: '0.85' } });
 		assert.deepEqual(Array.from(env.state.sessionTables), ['mytsa-skin']);
 		assert.equal(env.sandbox.document.documentElement.style.vars['--skin-alpha'], '0.85');
@@ -145,6 +149,22 @@ describe('iframe 入口脚本', () => {
 
 		const plain = loadIframe();
 		assert.equal(plain.sandbox.document.documentElement.style.vars['--skin-alpha'], undefined);
+	});
+
+	it('监听同源 storage 事件实时更新 --skin-alpha 且不重载子页', () => {
+		const env = loadIframe({ skinData: { alpha: '0.85' } });
+		const handler = env.state.listeners.storage;
+		assert.equal(typeof handler, 'function', '应注册 storage 监听');
+
+		handler({ key: 'other-table', newValue: '{"alpha":"0.2"}' });
+		assert.equal(env.sandbox.document.documentElement.style.vars['--skin-alpha'], '0.85');
+
+		handler({ key: 'mytsa-skin', newValue: '{"alpha":"0.4"}' });
+		assert.equal(env.sandbox.document.documentElement.style.vars['--skin-alpha'], '0.4');
+
+		handler({ key: 'mytsa-skin', newValue: '{}' });
+		assert.equal(env.sandbox.document.documentElement.style.vars['--skin-alpha'], undefined);
+		assert.deepEqual(env.state.created, []);
 	});
 
 	it('仍按需渲染水印', () => {

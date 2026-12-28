@@ -38,7 +38,7 @@ function createStorage(initial) {
 	};
 }
 
-function createJquery(handlers) {
+function createJquery(handlers, swatches, labelColors, iconColors) {
 	function createCollection(element) {
 		const collection = {
 			0: element || null,
@@ -82,6 +82,19 @@ function createJquery(handlers) {
 		for (const name of chain) {
 			collection[name] = () => collection;
 		}
+		collection.css = function (name, value) {
+			var attrs = element && element.__attrs;
+			if (attrs && attrs['data-layout-color-swatch'] && name === 'background-color') {
+				swatches[attrs['data-layout-color-swatch']] = value;
+			}
+			if (attrs && attrs['data-layout-color-label'] && name === 'color') {
+				labelColors[attrs['data-layout-color-label']] = value;
+			}
+			if (attrs && attrs['data-layout-color-icon'] && name === 'color') {
+				iconColors[attrs['data-layout-color-icon']] = value;
+			}
+			return collection;
+		};
 		collection.attr = function (name) {
 			if (!element || !element.__attrs) {
 				return undefined;
@@ -122,6 +135,26 @@ function createJquery(handlers) {
 			target.match(/^\.layout-color-picker\[data-layout-color-target="(\w+)"\]$/);
 		if (match) {
 			return createCollection({ __attrs: { 'data-layout-color-target': match[1] } });
+		}
+		const swatch =
+			typeof target === 'string' &&
+			target.match(/^\.layout-color-info\[data-layout-color-swatch="(\w+)"\]$/);
+		if (swatch) {
+			return createCollection({ __attrs: { 'data-layout-color-swatch': swatch[1] } });
+		}
+		const label =
+			typeof target === 'string' &&
+			target.match(/^\.layout-color-label\[data-layout-color-label="(\w+)"\]$/);
+		if (label) {
+			return createCollection({ __attrs: { 'data-layout-color-label': label[1] } });
+		}
+		const icon =
+			typeof target === 'string' &&
+			target.match(
+				/^\.layout-color-picker\[data-layout-color-target="(\w+)"\] \.layui-colorpicker-trigger-i$/
+			);
+		if (icon) {
+			return createCollection({ __attrs: { 'data-layout-color-icon': icon[1] } });
 		}
 		return createCollection(null);
 	};
@@ -203,13 +236,39 @@ function createEnvironment({ vars, data, storage }) {
 		},
 	};
 
+	let styleText = '';
+	const styleElement = {
+		id: '',
+		setAttribute() {},
+		appendChild() {},
+	};
+	Object.defineProperty(styleElement, 'textContent', {
+		get() {
+			return styleText;
+		},
+		set(value) {
+			styleText = String(value);
+			const match = styleText.match(/^:root\{(.*)\}$/);
+			if (match) {
+				for (const declaration of match[1].split(';')) {
+					const colon = declaration.indexOf(':');
+					if (colon > 0) {
+						vars[declaration.slice(0, colon).trim()] = declaration
+							.slice(colon + 1)
+							.trim();
+					}
+				}
+			}
+		},
+	});
+
 	const document = {
 		documentElement: root,
 		createElement() {
-			return { id: '', textContent: '', attributes: {}, setAttribute() {}, appendChild() {} };
+			return styleElement;
 		},
-		getElementById() {
-			return null;
+		getElementById(id) {
+			return styleElement.id === id ? styleElement : null;
 		},
 		querySelector(selector) {
 			const text = String(selector || '');
@@ -247,6 +306,9 @@ function createEnvironment({ vars, data, storage }) {
 	const modules = {};
 	const handlers = [];
 	const pickers = [];
+	const swatches = {};
+	const labelColors = {};
+	const iconColors = {};
 	const storageApi = createStorage(storage);
 	const layero = {
 		find() {
@@ -283,7 +345,7 @@ function createEnvironment({ vars, data, storage }) {
 			};
 			callback(exportsFn, ...deps.map((name) => modules[name]));
 		},
-		jquery: createJquery(handlers),
+		jquery: createJquery(handlers, swatches, labelColors, iconColors),
 		form: {
 			render() {},
 			on() {},
@@ -316,7 +378,19 @@ function createEnvironment({ vars, data, storage }) {
 		},
 	};
 
-	return { layui, modules, document, window, metaElements, handlers, pickers, storageApi };
+	return {
+		layui,
+		modules,
+		document,
+		window,
+		metaElements,
+		handlers,
+		pickers,
+		swatches,
+		labelColors,
+		iconColors,
+		storageApi,
+	};
 }
 
 /**
@@ -338,12 +412,23 @@ export async function runThemeModule({
 	storage = {},
 }) {
 	const vars = {};
-	const { layui, modules, document, window, metaElements, handlers, pickers, storageApi } =
-		createEnvironment({
-			vars,
-			data,
-			storage,
-		});
+	const {
+		layui,
+		modules,
+		document,
+		window,
+		metaElements,
+		handlers,
+		pickers,
+		swatches,
+		labelColors,
+		iconColors,
+		storageApi,
+	} = createEnvironment({
+		vars,
+		data,
+		storage,
+	});
 
 	const sandbox = {
 		layui,
@@ -363,7 +448,7 @@ export async function runThemeModule({
 	}
 
 	const runtimeConfig = JSON.parse(JSON.stringify(config));
-	await theme.render(runtimeConfig, { styleTarget: 'inline' });
+	await theme.render(runtimeConfig);
 
 	/**
 	 * 触发注册过的事件处理器，用于模拟真实交互
@@ -389,6 +474,9 @@ export async function runThemeModule({
 		metaElements,
 		fire,
 		pickers,
+		swatches,
+		labelColors,
+		iconColors,
 		storage: storageApi.storage,
 		config: runtimeConfig,
 	};

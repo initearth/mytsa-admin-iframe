@@ -166,7 +166,6 @@
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .tsa-content,
-.layui-layer.layer-anim-right .mytsaone-color .color-content,
 .layui-layer.layer-anim-right .mytsaone-color .skin-content {
 	padding: 6px 10px 0 16px;
 }
@@ -268,9 +267,4 @@
 
 .layui-layer.layer-anim-right .layout-color-row .layui-colorpicker-trigger-span {
 	border-color: var(--tsa-side-border);
-}
-
-.layui-layer.layer-anim-right .layout-color-row .layui-colorpicker-trigger-i {
-	color: #fff;
-	mix-blend-mode: difference;
 }

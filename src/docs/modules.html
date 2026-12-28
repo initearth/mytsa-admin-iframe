@@ -7,8 +7,6 @@
 		<meta name="color-scheme" content="light" />
 		<meta name="referrer" content="no-referrer" />
 		<title>核心模块 - MyTSA 文档</title>
-		<meta name="renderer" content="webkit" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
 		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
@@ -40,7 +38,6 @@
 	tabPage: '{/}module/tabPage',
 	menu: '{/}module/menu',
 	scope: '{/}module/scope',
-	storage: '{/}module/storage',
 	frame: '{/}module/frame',
 	themeColor: '{/}module/themeColor',
 	theme: '{/}module/theme',
@@ -90,10 +87,6 @@
 							<tr>
 								<td><code>setConfigurationProvider(provider)</code></td>
 								<td>替换配置加载实现（返回 Promise）</td>
-							</tr>
-							<tr>
-								<td><code>changeTheme()</code></td>
-								<td>切换主题（委托给 theme 模块）</td>
 							</tr>
 							<tr>
 								<td><code>refresh()</code></td>
@@ -422,11 +415,8 @@
 					>
 				</p>
 				<p>
-					<code>render(option, options)</code>
-					加载配色、布局预设与皮肤数据并应用主题；<code
-						>options.styleTarget = 'stylesheet'</code
-					>
-					时将变量写入独立 <code>#mytsa-theme-vars</code> 样式节点。详见
+					<code>render(option)</code> 加载配色、布局预设与皮肤数据，并将变量写入独立
+					<code>#mytsa-theme-vars</code> 样式节点。详见
 					<a href="./theme.html">主题与皮肤</a>。
 				</p>
 				<h2>themeColor（配色纯函数）</h2>
@@ -446,75 +436,16 @@
 						</thead>
 						<tbody>
 							<tr>
-								<td><code>parseRgb(color)</code></td>
-								<td>
-									解析十六进制或 <code>rgb()/rgba()</code> 为
-									<code>[r, g, b]</code>，失败返回 <code>null</code>
-								</td>
-							</tr>
-							<tr>
-								<td><code>parseColorValue(color)</code></td>
-								<td>
-									解析为 <code>{ rgb, alpha }</code>，无法识别时返回
-									<code>null</code>
-								</td>
-							</tr>
-							<tr>
-								<td><code>formatColorValue(rgb, alpha)</code></td>
-								<td>将 rgb 与不透明度格式化为 CSS 颜色值</td>
-							</tr>
-							<tr>
-								<td><code>hslToHex(h, s, l)</code> / <code>rgbToHsl(rgb)</code></td>
-								<td>HSL 与十六进制 / RGB 互转</td>
-							</tr>
-							<tr>
-								<td><code>relativeLuminance(color)</code></td>
-								<td>WCAG 相对亮度</td>
-							</tr>
-							<tr>
-								<td><code>luminanceOn(color, backdrop)</code></td>
-								<td>半透明前景合成到背景后的相对亮度</td>
-							</tr>
-							<tr>
-								<td><code>contrastRatio(first, second)</code></td>
-								<td>前景在背景上的 WCAG 对比度</td>
-							</tr>
-							<tr>
-								<td><code>contrastOnValue(foreground, background)</code></td>
-								<td>按合成后的颜色计算对比度</td>
-							</tr>
-							<tr>
-								<td>
-									<code>isLightColor(color)</code> /
-									<code>isLightSurface(color)</code>
-								</td>
-								<td>按相对亮度判断表面明暗（阈值 0.179）</td>
-							</tr>
-							<tr>
-								<td><code>isDarkHeaderText(value)</code></td>
-								<td>判断文字色是否为白色系</td>
-							</tr>
-							<tr>
-								<td><code>getReadableTextColor(color)</code></td>
-								<td>按对比度返回黑或白文字</td>
+								<td><code>isLightColor(color)</code></td>
+								<td>按 WCAG 相对亮度判断表面明暗（阈值 0.179）</td>
 							</tr>
 							<tr>
 								<td><code>withAlpha(color, alpha)</code></td>
 								<td>替换颜色 alpha 通道</td>
 							</tr>
 							<tr>
-								<td>
-									<code>getThemeTextColor(background, shades, forceLight)</code>
-								</td>
-								<td>从色阶派生满足 4.5 对比度的同色相文字色</td>
-							</tr>
-							<tr>
-								<td><code>getContrastText(color, shades, forceLight)</code></td>
-								<td>有 shades 时取同色相文字色，否则返回黑 / 白</td>
-							</tr>
-							<tr>
-								<td><code>normalizeDarkText(value, background, shades)</code></td>
-								<td>归一化暗底上的纯白文字</td>
+								<td><code>isDarkHeaderText(value)</code></td>
+								<td>判断文字色是否为白色系</td>
 							</tr>
 						</tbody>
 					</table>

@@ -7,8 +7,6 @@
 		<meta name="color-scheme" content="light" />
 		<meta name="referrer" content="no-referrer" />
 		<title>主题与皮肤 - MyTSA 文档</title>
-		<meta name="renderer" content="webkit" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
 		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
@@ -132,7 +130,7 @@
 								<td>配色方案色块</td>
 							</tr>
 							<tr>
-								<td><code>body.bg</code> / <code>body.cardBg</code></td>
+								<td><code>body.bg</code></td>
 								<td><code>--tsa-body-bg</code>、<code>--tsa-card-bg</code></td>
 								<td>内容区与卡片底色</td>
 							</tr>
@@ -278,6 +276,16 @@
 					</table>
 				</div>
 				<p>
+					侧栏菜单按层级区分：一级使用
+					<code>--tsa-side-menu-text</code>，二级与三级分别使用
+					<code>--tsa-menu-level2-text</code>（85% 侧栏菜单文字色）与
+					<code>--tsa-menu-level3-text</code>（68%
+					侧栏菜单文字色），二级/三级容器叠层分别为 <code>rgba(0, 0, 0, 0.08)</code> /
+					<code>rgba(0, 0, 0, 0.18)</code>，并逐层缩进（22px / 44px）与缩小字号（13px /
+					12.5px）；叠层随左侧菜单透明度滑块缩放，选中与悬停仍使用统一的
+					<code>--tsa-menu-active-fg</code>。
+				</p>
+				<p>
 					顶栏开关的 <code>fg</code> / <code>border</code> / <code>thumb</code> /
 					<code>onBg</code> 写入 <code>--tsa-header-switch-*</code> 后由
 					<code>admin.css</code> 的 <code>--header-switch-*</code> 别名读取。6
@@ -316,8 +324,11 @@
 				</figure>
 				<h2>四区自定义色值</h2>
 				<p>
-					「界面布局」只包含侧栏、顶栏、标签栏、LOGO 四个取色器，不再提供亮色 / 暗色 /
-					主色预设色块；未设置自定义色值时，四区底色默认取当前配色方案的四区
+					「界面布局」每一行采用左右布局：左侧为与右侧颜色选择框等高的区域色块（显示区域名称与当前底色），右侧为颜色选择器；只包含侧栏、顶栏、标签栏、LOGO
+					四个取色器，不再提供亮色 / 暗色 /
+					主色预设色块，也不显示十六进制色值文字；拖拽选色时左侧色块背景即时同步，区域文字与右侧取色器图标颜色均取自侧栏、顶栏、标签栏与
+					LOGO
+					的字体色（<code>--tsa-side-text</code>、<code>--tsa-header-text</code>、<code>--tsa-tab-text</code>、<code>--tsa-logo-text</code>）。未设置自定义色值时，四区底色默认取当前配色方案的四区
 					<code>bg</code>（深色模式下标签栏默认暗色底
 					<code>#364248</code>）。暗色层次基线见 <code>src/api/layouts.json</code>：LOGO
 					<code>#0F1316</code> → 侧栏 <code>#1B2226</code> → 顶栏 <code>#283238</code> →
@@ -442,8 +453,8 @@
 							<tr>
 								<td>内容组件</td>
 								<td><code>skin-iframe-opacity</code></td>
-								<td><code>--iframe-skin-alpha</code></td>
-								<td>iframe 背景</td>
+								<td><code>--skin-alpha</code></td>
+								<td>iframe 卡片、表格等组件表面透明度（文字保持不透明）</td>
 							</tr>
 						</tbody>
 					</table>
@@ -457,25 +468,30 @@
 					<code>--tsa-tab</code> 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容。
 				</p>
 				<p>
-					滑块拖拽期间按帧（requestAnimationFrame）合并更新；内容组件松手后刷新
-					iframe，使其按会话共享的皮肤透明度重绘。切换配色方案时背景皮肤自动还原为「无背景」：清除皮肤选择、禁用透明度滑块并同步面板选中态，各区透明度偏好保留。
+					滑块拖拽期间按帧（requestAnimationFrame）合并更新并写入会话键，同源 iframe 通过
+					<code>storage</code> 事件即时更新
+					<code>--skin-alpha</code>，不重载子页、无闪屏；透明度只作用于
+					<code>.iframe-container</code>、<code>.layui-card</code>、<code
+						>.layui-table</code
+					>
+					等组件底色，文字颜色不受影响。切换配色方案时背景皮肤自动还原为「无背景」：清除皮肤选择、禁用透明度滑块并同步面板选中态，各区透明度偏好保留。
 				</p>
 				<h3>整页蒙层</h3>
 				<p>
-					由 <code>html.skin-active body::after</code> 实现顶层覆盖（<code
-						>pointer-events: none</code
-					>），蒙层取色器开启 <code>alpha</code> 通道，颜色与透明度合并存于
+					由 <code>body::before</code> 的渐变叠层实现，蒙层取色器开启
+					<code>alpha</code> 通道，颜色与透明度合并存于
 					<code>skin-mask-color</code>。未设置时使用默认蒙层
-					<code>rgba(222, 242, 249, 0.4)</code>；取消皮肤后蒙层不再显示。
+					<code>rgba(222, 242, 249, 0.4)</code>。
 				</p>
 				<h2>iframe 样式独立</h2>
 				<p>
 					主框架不通过 <code>postMessage</code> 向 iframe / 文档页注入 CSS；配色方案调整与
 					light/dark 切换只重绘后台外壳，子页始终使用自身静态 <code>light.css</code> /
 					<code>docs.css</code> 与
-					<code>iframe.bundle.css</code>。仅背景皮肤透明度通过会话键
-					<code>mytsa-skin</code> 共享，由 iframe 入口自行写入
-					<code>--skin-alpha</code> 以透出背景与蒙层。
+					<code>iframe.bundle.css</code>，无需同步适配。仅背景皮肤透明度通过会话键
+					<code>mytsa-skin</code> 共享，iframe 入口监听同源
+					<code>storage</code> 事件实时写入 <code>--skin-alpha</code>，以
+					<code>color-mix</code> 调整组件底色而不降低文字不透明度。
 				</p>
 				<h2>存储键</h2>
 				<p>
@@ -500,18 +516,6 @@
 								<td>当前配色方案 id</td>
 							</tr>
 							<tr>
-								<td><code>theme-color-value</code></td>
-								<td>当前配色方案 JSON</td>
-							</tr>
-							<tr>
-								<td><code>theme-color-color</code></td>
-								<td>当前主色</td>
-							</tr>
-							<tr>
-								<td><code>theme-color-second</code></td>
-								<td>当前标签栏色</td>
-							</tr>
-							<tr>
 								<td><code>theme-layout-side</code></td>
 								<td>侧栏布局预设</td>
 							</tr>
@@ -526,6 +530,22 @@
 							<tr>
 								<td><code>theme-layout-logo</code></td>
 								<td>LOGO 布局预设</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-color-side</code></td>
+								<td>侧栏自定义色</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-color-header</code></td>
+								<td>顶栏自定义色</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-color-tabs</code></td>
+								<td>标签栏自定义色</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-color-logo</code></td>
+								<td>LOGO 自定义色</td>
 							</tr>
 							<tr>
 								<td><code>skin-background</code></td>
@@ -561,7 +581,7 @@
 							</tr>
 							<tr>
 								<td><code>mytsa-skin.alpha</code></td>
-								<td>会话级皮肤透明度，供 iframe 入口读取</td>
+								<td>会话级内容组件表面透明度，供 iframe 入口读取</td>
 							</tr>
 						</tbody>
 					</table>

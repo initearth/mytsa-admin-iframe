@@ -83,11 +83,6 @@ body {
 	border-bottom: 2px solid var(--global-selected-color, #24262f);
 }
 
-.title-colorpicker {
-	height: 26px;
-	width: 38px;
-}
-
 .layui-bg-white {
 	background: color-mix(
 		in srgb,

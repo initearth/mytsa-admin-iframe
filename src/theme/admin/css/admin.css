@@ -29,18 +29,14 @@ body::before {
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background: var(--skin-image, none) center / 100% 100%;
+	background:
+		linear-gradient(
+				var(--skin-mask-color, rgba(222, 242, 249, 0.4)),
+				var(--skin-mask-color, rgba(222, 242, 249, 0.4))
+			)
+			center / 102% 102%,
+		var(--skin-image, none) center / 100% 100%;
 	background-attachment: fixed;
-}
-
-html.skin-active body::after {
-	content: '';
-	position: fixed;
-	inset: 0;
-	z-index: 1000000;
-	pointer-events: none;
-	background: var(--skin-mask-color, rgba(222, 242, 249, 0.4));
-	transition: opacity 0.2s;
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-child {
@@ -189,6 +185,27 @@ html.skin-active body::after {
 
 .mytsa-admin .layui-side .layui-nav-tree .layui-nav-item a {
 	color: var(--tsa-side-menu-text, var(--tsa-side-text)) !important;
+}
+
+/* 二级与三级菜单按层级使用不同文字色，选中与悬停仍沿用统一角色 */
+.mytsa-admin
+	.layui-side
+	.layui-nav-tree
+	> .layui-nav-item
+	> .layui-nav-child
+	> dd:not(.layui-this)
+	> a:not(:hover) {
+	color: var(--tsa-menu-level2-text) !important;
+}
+
+.mytsa-admin
+	.layui-side
+	.layui-nav-tree
+	.layui-nav-child
+	.layui-nav-child
+	> dd:not(.layui-this)
+	> a:not(:hover) {
+	color: var(--tsa-menu-level3-text) !important;
 }
 
 .mytsa-admin .layui-header .layui-nav .layui-nav-item > a {
@@ -474,7 +491,7 @@ html.skin-active #tsa_app_body.layui-body {
 	color: var(--tsa-selected-text, #073b26) !important;
 }
 
-/** 新增兼容 */
+/** 窄屏折叠 */
 @media screen and (max-width: 768px) {
 	.mytsa-admin {
 		--mytsa-body-left: 0px;
@@ -715,19 +732,29 @@ html.skin-active #tsa_app_body.layui-body {
 	gap: 10px;
 	min-height: 42px;
 	padding: 0 10px;
-	border: 1px solid var(--tsa-side-border);
 	border-radius: 4px;
 	color: var(--tsa-side-text);
 	font-size: 12px;
 	background-color: rgba(255, 255, 255, 0.03);
-	transition:
-		border-color 0.2s,
-		background-color 0.2s;
+	transition: background-color 0.2s;
 }
 
 .layout-color-row:hover {
-	border-color: var(--global-selected-color);
 	background-color: rgba(255, 255, 255, 0.06);
+}
+
+.layout-color-info {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	height: 38px;
+	padding: 0 15px;
+	border-radius: 4px;
+	box-shadow:
+		inset 0 0 0 6px var(--tsa-side-border),
+		inset 0 0 0 5px #fff;
 }
 
 .layout-color-label {
@@ -738,21 +765,13 @@ html.skin-active #tsa_app_body.layui-body {
 .layout-color-control {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	justify-content: flex-end;
+	background-color: #fff;
 }
 
 .layout-color-picker {
 	flex: 0 0 auto;
 	line-height: 0;
-}
-
-.layout-color-value {
-	flex: 0 0 62px;
-	text-align: right;
-	font-size: 12px;
-	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
-	opacity: 0.75;
 }
 
 /** 背景皮肤设置（独立于主题模式与配色方案） */
@@ -842,10 +861,6 @@ html.skin-active #tsa_app_body.layui-body {
 	line-height: 0;
 }
 
-.skin-content .skin-opacity.skin-mask-opacity {
-	margin-top: 4px;
-}
-
 .layui-layer.layer-anim-right .skin-content .skin-mask-color .layui-colorpicker {
 	border-color: var(--tsa-side-border);
 }
@@ -921,11 +936,6 @@ html.skin-active #tsa_app_body.layui-body {
 	) !important;
 }
 
-.mytsaone-color .set-text {
-	height: 42px;
-	line-height: 42px;
-}
-
 .mytsaone-color .color-title {
 	position: relative;
 	padding: 18px 20px 8px;
@@ -945,54 +955,6 @@ html.skin-active #tsa_app_body.layui-body {
 	height: 12px;
 	border-radius: 2px;
 	background-color: var(--global-selected-color);
-}
-
-.mytsaone-color .color-content {
-	padding: 15px 10px 0 20px;
-}
-
-.mytsaone-color .color-content ul {
-	list-style: none;
-	padding: 0px;
-}
-
-.mytsaone-color .color-content ul li {
-	position: relative;
-	display: inline-block;
-	vertical-align: top;
-	width: 70px;
-	height: 50px;
-	margin: 0 20px 20px 0;
-	background-color: #f2f2f2;
-	cursor: pointer;
-	font-size: 12px;
-	color: #666;
-}
-
-.mytsaone-color .color-content li.layui-this:after,
-.mytsaone-color .color-content li:hover:after {
-	width: 100%;
-	height: 100%;
-	padding: 4px;
-	top: -6px;
-	left: -6px;
-	border: var(--global-selected-color) 2px solid;
-	opacity: 1;
-	border-radius: 4px;
-}
-
-.mytsaone-color .color-content li:after {
-	content: '';
-	position: absolute;
-	z-index: 20;
-	top: 50%;
-	left: 50%;
-	width: 1px;
-	height: 0;
-	border: 2px solid #f2f2f2;
-	transition: all 0.3s;
-	-webkit-transition: all 0.3s;
-	opacity: 0;
 }
 
 /** 首屏加载 */

@@ -110,23 +110,15 @@ export function withStamp(url, stamp) {
 	return `${url}${separator}t=${stamp}`;
 }
 
-function stampForUrl(stampOrMap, key) {
-	if (typeof stampOrMap === 'string') {
-		return stampOrMap;
-	}
-	return key && stampOrMap instanceof Map ? stampOrMap.get(key) : '';
-}
-
 // 给 HTML 中引用的本地脚本、样式、图片按文件内容哈希加戳，避免发布后缓存未刷新。
-// 第二个参数既支持旧的统一字符串（测试/兼容），也支持 hashTree 生成的文件哈希表。
-export async function stampHtmlAssets(distDir, stampOrMap) {
+export async function stampHtmlAssets(distDir, hashes) {
 	const files = (await walk(distDir)).filter((file) => extname(file).toLowerCase() === '.html');
 	for (const file of files) {
 		let content = await readFile(file, 'utf8');
 		for (const pattern of MARKUP_PATTERNS) {
 			content = content.replace(pattern, (match, open, url, close) => {
 				const key = assetKey(distDir, file, url);
-				const stamp = stampForUrl(stampOrMap, key);
+				const stamp = key ? hashes.get(key) : '';
 				return open + (stamp ? withStamp(url, stamp) : url) + close;
 			});
 		}
@@ -142,35 +134,16 @@ export async function getMenuDataUrl(distDir) {
 	return typeof data === 'string' ? data : null;
 }
 
-function collectConfigurationSources(config) {
-	const sources = [config.menu];
-	const theme = config.theme && typeof config.theme === 'object' ? config.theme : {};
-
-	['colors', 'layouts', 'skins'].forEach((key) => {
-		if (theme[key]) {
-			sources.push(theme[key]);
-		}
-	});
-
-	// 兼容旧配置：顶层 colors 仍是合法的数据源入口
-	if (config.colors && !theme.colors) {
-		sources.push(config.colors);
-	}
-
-	return sources;
-}
-
 // 给 mytsa.config.json 中指向本地静态 JSON 的菜单与主题数据源地址追加标记；
 // 后端接口地址保持原样，缓存交给服务端 ETag 控制。
-// 返回原始菜单地址（未加戳），供后续处理菜单数据本身。
-export async function stampConfiguration(distDir, stampOrMap) {
+export async function stampConfiguration(distDir, hashes) {
 	const configPath = join(distDir, 'api', 'mytsa.config.json');
-	const content = await readFile(configPath, 'utf8');
-	const config = JSON.parse(content);
-	let menuData = null;
+	const config = JSON.parse(await readFile(configPath, 'utf8'));
+	const theme = config.theme || {};
+	const sources = [config.menu, theme.colors, theme.layouts, theme.skins];
 	let changed = false;
 
-	collectConfigurationSources(config).forEach((source) => {
+	sources.forEach((source) => {
 		if (!source || typeof source !== 'object') {
 			return;
 		}
@@ -182,12 +155,9 @@ export async function stampConfiguration(distDir, stampOrMap) {
 		) {
 			return;
 		}
-		const stamp = stampForUrl(stampOrMap, rootKey(data));
+		const stamp = hashes.get(rootKey(data));
 		if (!stamp) {
 			return;
-		}
-		if (source === config.menu) {
-			menuData = data;
 		}
 		source.data = withStamp(data, stamp);
 		changed = true;
@@ -196,12 +166,11 @@ export async function stampConfiguration(distDir, stampOrMap) {
 	if (changed) {
 		await writeFile(configPath, `${JSON.stringify(config, null, '\t')}\n`);
 	}
-	return menuData;
 }
 
 // 给菜单数据中指向本地页面的 href 按页面内容哈希加戳，避免 iframe 子页命中旧缓存 HTML；
 // 外链、非 html 地址与已带标记的地址保持原样。
-export async function stampMenuData(distDir, stampOrMap, dataUrl) {
+export async function stampMenuData(distDir, hashes, dataUrl) {
 	if (
 		typeof dataUrl !== 'string' ||
 		EXTERNAL_URL.test(dataUrl) ||
@@ -236,7 +205,7 @@ export async function stampMenuData(distDir, stampOrMap, dataUrl) {
 		}
 		if (typeof node.href === 'string' && /\.html(?:$|[?#])/i.test(node.href)) {
 			const before = node.href;
-			const stamp = stampForUrl(stampOrMap, rootKey(node.href));
+			const stamp = hashes.get(rootKey(node.href));
 			if (stamp) {
 				node.href = withStamp(node.href, stamp);
 			}

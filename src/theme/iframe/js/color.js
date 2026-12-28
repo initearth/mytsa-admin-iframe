@@ -1,4 +1,4 @@
-// 中国传统色参考页：兼容 chinese-colors.json 的对象数组与旧版压缩字符串
+// 中国传统色参考页：数据源为 chinese-colors.json 对象数组
 (function () {
 	var DATA_URL = '../api/chinese-colors.json';
 	var search = document.getElementById('color-search');
@@ -196,36 +196,15 @@
 
 	function parseColors(source) {
 		var result = [];
-		if (Array.isArray(source)) {
-			source.forEach(function (item) {
-				if (!item || typeof item !== 'object') {
-					return;
-				}
-				var color = makeColor(
-					item.name,
-					item.pinyin,
-					item.hex,
-					item.RGB || item.rgb,
-					item.CMYK || item.cmyk
-				);
-				if (color) {
-					result.push(color);
-				}
-			});
-		} else {
-			String(source || '')
-				.split(';')
-				.forEach(function (row) {
-					var parts = row.split(',');
-					if (parts.length < 3) {
-						return;
-					}
-					var color = makeColor(parts[0], parts[1], parts[2].trim());
-					if (color) {
-						result.push(color);
-					}
-				});
-		}
+		(source || []).forEach(function (item) {
+			if (!item || typeof item !== 'object') {
+				return;
+			}
+			var color = makeColor(item.name, item.pinyin, item.hex, item.RGB, item.CMYK);
+			if (color) {
+				result.push(color);
+			}
+		});
 		result.forEach(function (color, index) {
 			color.index = index;
 		});

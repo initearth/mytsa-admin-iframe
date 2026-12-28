@@ -17,8 +17,7 @@
 		"tenth": "#263238",
 		"global": {
 			"bg": "#263238",
-			"text": "#FFFFFF",
-			"shades": ["#FAFAFA", "#B0BEC5", "#263238", "#172026", "#1A1A1A"]
+			"text": "#FFFFFF"
 		},
 		"header": {
 			"bg": "#263238",
@@ -100,8 +99,7 @@
 			"indicator": "rgba(255, 255, 255, 0.7)"
 		},
 		"body": {
-			"bg": "rgba(255, 255, 255, 0.7)",
-			"cardBg": "rgba(255, 255, 255, 0.8)"
+			"bg": "rgba(255, 255, 255, 0.7)"
 		},
 		"roles": {
 			"selectedText": "#EBEBEB",
@@ -128,8 +126,7 @@
 		"tenth": "#B71C1C",
 		"global": {
 			"bg": "#E53935",
-			"text": "#FFFFFF",
-			"shades": ["#FFEBEE", "#EF9A9A", "#E53935", "#C62828", "#1A1A1A"]
+			"text": "#FFFFFF"
 		},
 		"header": {
 			"bg": "#E53935",
@@ -211,8 +208,7 @@
 			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
-			"bg": "rgba(255, 255, 255, 0.7)",
-			"cardBg": "rgba(255, 255, 255, 0.8)"
+			"bg": "rgba(255, 255, 255, 0.7)"
 		},
 		"roles": {
 			"selectedText": "#050505",
@@ -239,8 +235,7 @@
 		"tenth": "#E65100",
 		"global": {
 			"bg": "#FB8C00",
-			"text": "#FFFFFF",
-			"shades": ["#FFF3E0", "#FFCC80", "#FB8C00", "#EF6C00", "#1A1A1A"]
+			"text": "#FFFFFF"
 		},
 		"header": {
 			"bg": "#FB8C00",
@@ -322,8 +317,7 @@
 			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
-			"bg": "rgba(255, 255, 255, 0.7)",
-			"cardBg": "rgba(255, 255, 255, 0.8)"
+			"bg": "rgba(255, 255, 255, 0.7)"
 		},
 		"roles": {
 			"selectedText": "#050505",
@@ -350,8 +344,7 @@
 		"tenth": "#1B5E20",
 		"global": {
 			"bg": "#43A047",
-			"text": "#FFFFFF",
-			"shades": ["#E8F5E9", "#A5D6A7", "#43A047", "#2E7D32", "#1A1A1A"]
+			"text": "#FFFFFF"
 		},
 		"header": {
 			"bg": "#43A047",
@@ -433,8 +426,7 @@
 			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
-			"bg": "rgba(255, 255, 255, 0.7)",
-			"cardBg": "rgba(255, 255, 255, 0.8)"
+			"bg": "rgba(255, 255, 255, 0.7)"
 		},
 		"roles": {
 			"selectedText": "#050505",
@@ -461,8 +453,7 @@
 		"tenth": "#0D47A1",
 		"global": {
 			"bg": "#1E88E5",
-			"text": "#FFFFFF",
-			"shades": ["#E3F2FD", "#90CAF9", "#1E88E5", "#1565C0", "#1A1A1A"]
+			"text": "#FFFFFF"
 		},
 		"header": {
 			"bg": "#1E88E5",
@@ -544,8 +535,7 @@
 			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
-			"bg": "rgba(255, 255, 255, 0.7)",
-			"cardBg": "rgba(255, 255, 255, 0.8)"
+			"bg": "rgba(255, 255, 255, 0.7)"
 		},
 		"roles": {
 			"selectedText": "#050505",
@@ -572,8 +562,7 @@
 		"tenth": "#4A148C",
 		"global": {
 			"bg": "#8E24AA",
-			"text": "#FFFFFF",
-			"shades": ["#F3E5F5", "#CE93D8", "#8E24AA", "#6A1B9A", "#1A1A1A"]
+			"text": "#FFFFFF"
 		},
 		"header": {
 			"bg": "#8E24AA",
@@ -655,8 +644,7 @@
 			"indicator": "rgba(255, 255, 255, 0.9)"
 		},
 		"body": {
-			"bg": "rgba(255, 255, 255, 0.7)",
-			"cardBg": "rgba(255, 255, 255, 0.8)"
+			"bg": "rgba(255, 255, 255, 0.7)"
 		},
 		"roles": {
 			"selectedText": "#EBEBEB",
