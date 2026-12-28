@@ -174,5 +174,77 @@
 				"href": "iframe/light.html"
 			}
 		]
+	},
+	{
+		"id": "docs",
+		"title": "项目文档",
+		"icon": "layui-icon layui-icon-read",
+		"type": 0,
+		"children": [
+			{
+				"id": "docs-index",
+				"title": "文档导航",
+				"icon": "layui-icon layui-icon-read",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/index.html"
+			},
+			{
+				"id": "docs-getting-started",
+				"title": "快速开始",
+				"icon": "layui-icon layui-icon-home",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/getting-started.html"
+			},
+			{
+				"id": "docs-configuration",
+				"title": "配置说明",
+				"icon": "layui-icon layui-icon-set",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/configuration.html"
+			},
+			{
+				"id": "docs-modules",
+				"title": "核心模块",
+				"icon": "layui-icon layui-icon-component",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/modules.html"
+			},
+			{
+				"id": "docs-theme",
+				"title": "主题与皮肤",
+				"icon": "layui-icon layui-icon-light",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/theme.html"
+			},
+			{
+				"id": "docs-request",
+				"title": "请求模块",
+				"icon": "layui-icon layui-icon-engine",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/request.html"
+			},
+			{
+				"id": "docs-build-deploy",
+				"title": "构建与部署",
+				"icon": "layui-icon layui-icon-upload",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/build-deploy.html"
+			},
+			{
+				"id": "docs-development",
+				"title": "开发与质量保障",
+				"icon": "layui-icon layui-icon-code-circle",
+				"type": 1,
+				"openType": "_iframe",
+				"href": "docs/development.html"
+			}
+		]
 	}
 ]

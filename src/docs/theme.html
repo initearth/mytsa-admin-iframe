@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="theme-color" content="#20222A" />
+		<meta name="color-scheme" content="light" />
+		<meta name="referrer" content="no-referrer" />
+		<title>主题与皮肤 - MyTSA 文档</title>
+		<meta name="renderer" content="webkit" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+		<link href="./docs.css" rel="stylesheet" media="all" />
+		<script src="../component/iframe/theme-bootstrap.js"></script>
+	</head>
+	<body class="iframe-container">
+		<div class="layui-card watermark docs-page">
+			<div class="layui-card-header docs-nav">
+				<a href="./index.html">文档导航</a>
+				<a href="./getting-started.html">快速开始</a>
+				<a href="./configuration.html">配置说明</a>
+				<a href="./modules.html">核心模块</a>
+				<a href="./theme.html" class="is-active">主题与皮肤</a>
+				<a href="./request.html">请求模块</a>
+				<a href="./build-deploy.html">构建与部署</a>
+				<a href="./development.html">开发与质量保障</a>
+			</div>
+			<div class="layui-card-body docs-body">
+				<h1>主题与皮肤</h1>
+				<p>
+					主题系统由三个独立维度组成：<strong>主题模式</strong>（仅控制 iframe
+					明暗）、<strong>配色方案</strong>（后台外壳角色与强调色）与<strong>背景皮肤</strong>（图片
+					+ 六区透明度 + 蒙层）。皮肤始终独立；主题模式不改变后台外壳配色。
+				</p>
+				<h2>主题模式</h2>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>id</th>
+								<th>名称</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>light</code></td>
+								<td>浅色模式</td>
+								<td>
+									默认；后台外壳按配色方案着色，iframe 使用
+									<code>light.css</code> 浅色样式，仅强调色随配色方案变化
+								</td>
+							</tr>
+							<tr>
+								<td><code>dark</code></td>
+								<td>深色模式</td>
+								<td>
+									后台外壳保持不变；iframe 按需加载 <code>dark.css</code> 并挂
+									<code>.dark</code>，强调色仍随配色方案变化
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>暗黑模式作用于 iframe 子页：</p>
+				<ul>
+					<li>
+						后台侧栏、顶栏、内容区与主题面板保持所选配色；标签栏未显式选择预设时，深色模式默认暗色底，浅色模式默认取
+						<code>tabs.bg</code> / <code>tabs.text</code>
+					</li>
+					<li>
+						iframe 浅色样式由 <code>light.css</code> 提供并并入首屏样式，暗色样式由
+						<code>dark.css</code> 按需加载；样式就绪后再挂 <code>.dark</code> 类并移除
+						<code>.light</code>，避免闪烁
+					</li>
+					<li>
+						配色方案不改写 iframe 的底色与文字，各方案在 iframe
+						内保持一致；仅主色、强调色等变量继续联动
+					</li>
+				</ul>
+				<h2>配色方案</h2>
+				<p>
+					<code>src/api/colors.json</code> 提供 9
+					组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认「知予白」。每组方案写全品牌角色、内容角色与四区角色，所有值由配置直接指定，不做运行时对比度改写。
+				</p>
+				<h3>品牌与内容角色</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>配置字段</th>
+								<th>CSS 变量</th>
+								<th>用途</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>primary</code></td>
+								<td>
+									<code>--global-selected-color</code
+									>、<code>--tsa-surface</code>、<code>--tsa-side-selected</code>
+									等
+								</td>
+								<td>品牌表面色与菜单激活底色</td>
+							</tr>
+							<tr>
+								<td><code>accent</code></td>
+								<td><code>--global-accent-color</code></td>
+								<td><code>primary</code> 的 RGB 反色；右侧面板标题与勾选角标</td>
+							</tr>
+							<tr>
+								<td><code>indicator</code></td>
+								<td><code>--tsa-indicator</code></td>
+								<td>品牌表面上的可读指示色，同步 iframe</td>
+							</tr>
+							<tr>
+								<td><code>first</code> ~ <code>tenth</code></td>
+								<td>
+									<code>--global-color-1</code> ~ <code>--global-color-10</code>
+								</td>
+								<td>十色色阶</td>
+							</tr>
+							<tr>
+								<td><code>global.bg</code> / <code>global.text</code></td>
+								<td>
+									设置面板色块内联 <code>background</code> / <code>color</code>
+								</td>
+								<td>配色方案色块</td>
+							</tr>
+							<tr>
+								<td><code>body.bg</code> / <code>body.cardBg</code></td>
+								<td><code>--tsa-body-bg</code>、<code>--tsa-card-bg</code></td>
+								<td>内容区与卡片底色</td>
+							</tr>
+							<tr>
+								<td><code>roles.selectedText</code> / <code>selectedFg</code></td>
+								<td>
+									<code>--tsa-selected-text</code>、<code>--tsa-selected-fg</code>
+								</td>
+								<td>主按钮文字与前景</td>
+							</tr>
+							<tr>
+								<td><code>roles.contentText</code></td>
+								<td><code>--tsa-text</code>、<code>--tsa-text-strong</code> 等</td>
+								<td>主框架正文；其余层级由透明度变体派生</td>
+							</tr>
+							<tr>
+								<td><code>roles.indicatorPanel</code></td>
+								<td><code>--tsa-indicator-panel</code></td>
+								<td>右侧面板关闭按钮与 hover 淡底</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					<code>primary</code> 表示品牌表面色，不直接充当文字色；<code>accent</code> 与
+					<code>indicator</code> 分离于品牌表面色，分别承载面板强调与可读指示。<code
+						>accent</code
+					>
+					随强调变量同步到 iframe。
+				</p>
+				<h3>四区角色</h3>
+				<p>
+					<code>header</code> / <code>logo</code> / <code>tabs</code> /
+					<code>side</code> 四区各自独立写全 <code>bg</code> /
+					<code>text</code>，并按需追加文字、指示与开关配色；四区均分 <code>light</code> /
+					<code>dark</code> 分组，供亮色 / 暗色布局预设取色，主色预设取区域本身的字段。
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>区域</th>
+								<th>配置字段</th>
+								<th>CSS 变量</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>header</code></td>
+								<td>
+									<code>bg</code> / <code>text</code> / <code>hrefText</code> /
+									<code>indicator</code>
+								</td>
+								<td>
+									<code>--tsa-header</code
+									>、<code>--tsa-header-text</code>、<code>--tsa-header-href-text</code>、<code
+										>--tsa-indicator-header</code
+									>
+								</td>
+								<td>顶栏背景、文字、链接与导航条</td>
+							</tr>
+							<tr>
+								<td><code>header.switch</code></td>
+								<td>
+									<code>fg</code> / <code>border</code> / <code>thumb</code> /
+									<code>onBg</code>
+								</td>
+								<td>
+									<code>--tsa-header-switch-fg</code> / <code>-border</code> /
+									<code>-thumb</code> / <code>-on-bg</code>
+								</td>
+								<td>顶栏明暗开关外观</td>
+							</tr>
+							<tr>
+								<td><code>header.light</code> / <code>dark</code></td>
+								<td>
+									<code>text</code> / <code>hrefText</code> /
+									<code>indicator</code>
+								</td>
+								<td>对应 <code>--tsa-header-text</code> 等</td>
+								<td>亮色 / 暗色顶栏预设</td>
+							</tr>
+							<tr>
+								<td><code>logo</code></td>
+								<td><code>bg</code> / <code>text</code></td>
+								<td><code>--tsa-logo</code>、<code>--tsa-logo-text</code></td>
+								<td>LOGO 背景与文字</td>
+							</tr>
+							<tr>
+								<td><code>logo.light</code> / <code>dark</code></td>
+								<td><code>text</code></td>
+								<td><code>--tsa-logo-text</code></td>
+								<td>亮色 / 暗色 LOGO 预设</td>
+							</tr>
+							<tr>
+								<td><code>tabs</code></td>
+								<td>
+									<code>bg</code> / <code>text</code> / <code>checked</code> /
+									<code>indicator</code>
+								</td>
+								<td>
+									<code>--tsa-tab</code
+									>、<code>--tsa-tab-text</code>、<code>--tsa-tab-checked</code>、<code
+										>--tsa-indicator-tabs</code
+									>
+								</td>
+								<td>标签栏背景、普通/选中文字与滑动色条</td>
+							</tr>
+							<tr>
+								<td><code>tabs.light</code> / <code>dark</code></td>
+								<td>
+									<code>text</code> / <code>checked</code> /
+									<code>indicator</code>
+								</td>
+								<td>对应 <code>--tsa-tab-text</code> 等</td>
+								<td>亮色 / 暗色标签栏预设</td>
+							</tr>
+							<tr>
+								<td><code>side</code></td>
+								<td>
+									<code>bg</code> / <code>text</code> / <code>menuText</code> /
+									<code>hrefText</code> / <code>indicator</code>
+								</td>
+								<td>
+									<code>--tsa-side</code
+									>、<code>--tsa-side-text</code>、<code>--tsa-side-menu-text</code>、<code>--tsa-side-href-text</code>、<code
+										>--tsa-indicator-side</code
+									>
+								</td>
+								<td>侧栏背景、文字、菜单、链接与色条/激活态</td>
+							</tr>
+							<tr>
+								<td><code>side.light</code> / <code>dark</code></td>
+								<td>
+									<code>text</code> / <code>menuText</code> /
+									<code>hrefText</code> / <code>indicator</code>
+								</td>
+								<td>对应 <code>--tsa-side-text</code> 等</td>
+								<td>亮色 / 暗色侧栏预设</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					顶栏开关的 <code>fg</code> / <code>border</code> / <code>thumb</code> /
+					<code>onBg</code> 写入 <code>--tsa-header-switch-*</code> 后由
+					<code>admin.css</code> 的
+					<code>--header-switch-*</code> 别名读取。除「知予白」外，其余 8 组方案的顶层
+					<code>header.switch</code> 统一为白色系
+					<code>rgba(255, 255, 255, 0.85)</code>；选择亮色 / 暗色 / 主色顶栏预设时，分别取
+					<code>header.switch.light</code> / <code>header.switch.dark</code> /
+					<code>header.switch</code>。
+				</p>
+				<figure class="docs-figure">
+					<img src="./images/theme-switch-on.png" alt="顶栏开关开态" />
+					<img src="./images/theme-switch-off.png" alt="顶栏开关关态" />
+					<figcaption>顶栏开关开态（亮色）与关态（暗色）外观</figcaption>
+				</figure>
+				<p>
+					<code>applyTsa()</code> 与 <code>applyLayoutPreset()</code> 共用
+					<code>applyConfiguredRoles()</code> 写入全部角色变量，值全部来自
+					<code>colors.json</code> 与 <code>layouts.json</code> 的 token 映射。<code
+						>themeColor.js</code
+					>
+					仅提供纯颜色解析工具（hex / rgb / rgba、WCAG 相对亮度、透明度合成等）。
+				</p>
+				<p>
+					构建校验（<code>validateColorList()</code> / <code>validateLayouts()</code> /
+					<code>validateColorContrast()</code>）检查角色字段完整、颜色合法、token
+					对齐与中性亮 / 暗表面上的文字可读性；品牌表面上的文字与指示色完全由
+					<code>colors.json</code> 决定。
+				</p>
+				<figure class="docs-figure">
+					<img
+						src="./images/theme-logo-contrast.webp"
+						alt="9 组配色方案 LOGO 块渲染核验"
+					/>
+					<figcaption>
+						9 组配色方案 LOGO 块渲染核验：皮肤透明度 15%，WCAG AA 正文下限 4.5:1
+					</figcaption>
+				</figure>
+				<h2>布局预设</h2>
+				<p>
+					<code>src/api/layouts.json</code> 按 <code>side</code> / <code>header</code> /
+					<code>tabs</code> / <code>logo</code> 分组，每区提供
+					<code>light</code>、<code>dark</code>、<code>primary</code> 三个预设，通过
+					<code>tsa-*</code> 语义 token 引用 <code>colors.json</code> 的角色分组：
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>区域</th>
+								<th>预设字段</th>
+								<th>token 规则</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>side</code></td>
+								<td>
+									<code>bg</code
+									>、<code>text</code>、<code>menuText</code>、<code>hrefText</code>、<code
+										>indicator</code
+									>
+								</td>
+								<td>
+									主色 <code>tsa-side-*</code>，亮色
+									<code>tsa-side-light-*</code>，暗色 <code>tsa-side-dark-*</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>header</code></td>
+								<td>
+									<code>bg</code
+									>、<code>text</code>、<code>hrefText</code>、<code>indicator</code>、<code
+										>switch</code
+									>
+								</td>
+								<td>
+									主色 <code>tsa-header-*</code>，亮色
+									<code>tsa-header-light-*</code>，暗色
+									<code>tsa-header-dark-*</code>；开关
+									<code>tsa-header-switch*</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>tabs</code></td>
+								<td>
+									<code>bg</code>、<code>text</code>、<code>checked</code>、<code
+										>indicator</code
+									>
+								</td>
+								<td>
+									主色 <code>tsa-tabs-*</code>，亮色
+									<code>tsa-tabs-light-*</code>，暗色 <code>tsa-tabs-dark-*</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>logo</code></td>
+								<td><code>bg</code>、<code>text</code></td>
+								<td>
+									主色 <code>tsa-logo-*</code>，亮色
+									<code>tsa-logo-light-*</code>，暗色 <code>tsa-logo-dark-*</code>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					亮色 / 暗色预设的底色固定为 <code>#FAFAFA</code> /
+					<code>#17171A</code>，文字与指示色取 <code>colors.json</code> 对应
+					<code>light</code> / <code>dark</code> 分组；主色预设的底色取当前方案的四区
+					<code>bg</code
+					>，文字与指示色取区域本身的配置。标签栏未显式选择预设时，深色模式默认暗色标签栏，浅色模式默认主色标签栏；切换主题模式会同步面板选中态。LOGO
+					默认跟随配色方案；切换配色方案会清除四区显式预设并恢复跟随。
+				</p>
+				<h2>背景皮肤</h2>
+				<p>
+					背景皮肤独立于主题模式与配色方案，<strong>默认不加载</strong>（<code
+						>--skin-image: none</code
+					>）。
+				</p>
+				<h3>皮肤配置</h3>
+				<p>
+					皮肤清单位于 <code>src/api/skins.json</code>，由
+					<code>theme.skins.data</code> 引用：
+				</p>
+				<pre><code>{
+	&quot;id&quot;: &quot;01&quot;,
+	&quot;label&quot;: &quot;皮肤 1&quot;,
+	&quot;src&quot;: &quot;/theme/skins/01/full.webp&quot;,
+	&quot;thumb&quot;: &quot;/theme/skins/01/thumb.webp&quot;,
+	&quot;opacity&quot;: {
+		&quot;logo&quot;: 15,
+		&quot;side&quot;: 15,
+		&quot;header&quot;: 15,
+		&quot;tabs&quot;: 15,
+		&quot;body&quot;: 15,
+		&quot;iframe&quot;: 15
+	},
+	&quot;mask&quot;: &quot;rgba(0, 0, 0, 0.15)&quot;
+}</code></pre>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>src</code></td>
+								<td>全尺寸原图，作为页面背景</td>
+							</tr>
+							<tr>
+								<td><code>thumb</code></td>
+								<td>缩略图，仅用于设置面板列表</td>
+							</tr>
+							<tr>
+								<td><code>opacity</code></td>
+								<td>六区默认透明度对象，取值 0-100</td>
+							</tr>
+							<tr>
+								<td><code>mask</code></td>
+								<td>默认整页蒙层颜色</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					<code>src</code> / <code>thumb</code> 在清单中写为以
+					<code>/</code> 开头的站点根路径；部署到子路径时需按实际部署根路径调整前缀。
+				</p>
+				<h3>透明度</h3>
+				<p>
+					设置面板提供六个独立滑块，按「左侧标识 → 左侧菜单 → 右侧顶栏 → 右上标签 →
+					框架主题 → 内容组件」排列：
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>滑块</th>
+								<th>存储键</th>
+								<th>CSS 变量</th>
+								<th>作用区域</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>左侧标识</td>
+								<td><code>skin-logo-opacity</code></td>
+								<td><code>--skin-logo-alpha</code></td>
+								<td>LOGO 背景</td>
+							</tr>
+							<tr>
+								<td>左侧菜单</td>
+								<td><code>skin-menu-opacity</code></td>
+								<td><code>--skin-menu-alpha</code></td>
+								<td><code>.layui-side-scroll</code> 菜单区</td>
+							</tr>
+							<tr>
+								<td>右侧顶栏</td>
+								<td><code>skin-header-opacity</code></td>
+								<td><code>--skin-header-alpha</code></td>
+								<td>顶栏背景</td>
+							</tr>
+							<tr>
+								<td>右上标签</td>
+								<td><code>skin-tabs-opacity</code></td>
+								<td><code>--skin-tabs-alpha</code></td>
+								<td>标签栏背景</td>
+							</tr>
+							<tr>
+								<td>框架主题</td>
+								<td><code>skin-body-opacity</code></td>
+								<td><code>--skin-body-alpha</code></td>
+								<td><code>layui-body</code> 背景</td>
+							</tr>
+							<tr>
+								<td>内容组件</td>
+								<td><code>skin-iframe-opacity</code></td>
+								<td><code>--iframe-skin-alpha</code></td>
+								<td>iframe 背景</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					滑块取值 0% 表示完全不透明（不透出皮肤），100% 表示完全透明，CSS 变量值为
+					<code>1 - 滑块值 / 100</code>。选中皮肤时按配置中的六个
+					<code>opacity</code>
+					字段初始化对应滑块；未选皮肤时主框架内容区保持固定浅色实底，选中皮肤后按
+					<code>--skin-body-alpha</code> 透出背景图。标签栏左右滚动箭头使用
+					<code>--tsa-tab</code> 实底并置于 tab 列表之上，不随右上标签透明度透出下方内容。
+				</p>
+				<p>
+					滑块拖拽期间按帧（requestAnimationFrame）合并更新，只同步可见
+					iframe；松手后全量同步所有
+					iframe。切换配色方案时背景皮肤自动还原为「无背景」：清除皮肤选择、禁用透明度滑块并同步面板选中态，各区透明度偏好保留。
+				</p>
+				<h3>整页蒙层</h3>
+				<p>
+					由 <code>body::after</code> 实现，蒙层取色器开启
+					<code>alpha</code> 通道，颜色与透明度合并存于
+					<code>skin-mask-color</code>。未设置时使用默认蒙层
+					<code>rgba(222, 242, 249, 0.4)</code>。
+				</p>
+				<h2>iframe 主题同步</h2>
+				<p>
+					主框架通过 <code>postMessage</code> 向 iframe 推送主题变化，消息类型
+					<code>mytsa-theme</code>。
+				</p>
+				<h3>同步变量</h3>
+				<p>
+					主框架向 iframe 推送三组变量（仅强调与透明度相关，不透传后台外壳底色与文字）：
+				</p>
+				<ul>
+					<li>
+						<code>--skin-alpha</code>（取父页面
+						<code>--iframe-skin-alpha</code>）、<code>--tsa-side-border</code>、<code
+							>--tsa-selected-text</code
+						>
+					</li>
+					<li>
+						<code>--global-selected-color</code
+						>、<code>--global-accent-color</code>、<code>--tsa-indicator</code>、<code>--global-tab-color</code>、<code
+							>--global-header-color</code
+						>
+					</li>
+					<li><code>--global-color-1</code> ~ <code>--global-color-5</code></li>
+				</ul>
+				<h3>同步模式</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>模式</th>
+								<th>触发场景</th>
+								<th>行为</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>full</code></td>
+								<td>切换主题模式</td>
+								<td>推送模式意图 + 强调变量，写缓存</td>
+							</tr>
+							<tr>
+								<td><code>accent</code></td>
+								<td>配色 / 透明度变化</td>
+								<td>只推强调变量，合并缓存</td>
+							</tr>
+							<tr>
+								<td><code>reset</code></td>
+								<td>重置主题偏好</td>
+								<td>清除 iframe 主题缓存并恢复默认模式</td>
+							</tr>
+							<tr>
+								<td><code>visible</code></td>
+								<td>滑块拖拽</td>
+								<td>只推可见 iframe，不写缓存</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<h3>子页首屏</h3>
+				<p>
+					iframe 子页加载时同步读取同源 localStorage 中的
+					<code>theme-iframe-vars</code> 缓存，避免等待
+					<code>postMessage</code> 造成的明暗闪烁；皮肤透明度直接读取父页面的
+					<code>--iframe-skin-alpha</code>。子页只接受父窗口下发的同源消息（同时校验
+					<code>event.origin</code> 与 <code>event.source</code>）。
+				</p>
+				<h2>存储键</h2>
+				<p>
+					所有主题与皮肤偏好按
+					<code>site.scope</code> 前缀隔离（<code>mytsa:&lt;scope&gt;:</code>）：
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>键</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>theme-mode</code></td>
+								<td>当前主题模式 id</td>
+							</tr>
+							<tr>
+								<td><code>theme-color</code></td>
+								<td>当前配色方案 id</td>
+							</tr>
+							<tr>
+								<td><code>theme-color-value</code></td>
+								<td>当前配色方案 JSON</td>
+							</tr>
+							<tr>
+								<td><code>theme-color-color</code></td>
+								<td>当前主色</td>
+							</tr>
+							<tr>
+								<td><code>theme-color-second</code></td>
+								<td>当前标签栏色</td>
+							</tr>
+							<tr>
+								<td><code>theme-iframe-vars</code></td>
+								<td>iframe 主题缓存</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-side</code></td>
+								<td>侧栏布局预设</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-header</code></td>
+								<td>顶栏布局预设</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-tabs</code></td>
+								<td>标签栏布局预设</td>
+							</tr>
+							<tr>
+								<td><code>theme-layout-logo</code></td>
+								<td>LOGO 布局预设</td>
+							</tr>
+							<tr>
+								<td><code>skin-background</code></td>
+								<td>当前皮肤 id</td>
+							</tr>
+							<tr>
+								<td><code>skin-logo-opacity</code></td>
+								<td>左侧标识透明度</td>
+							</tr>
+							<tr>
+								<td><code>skin-menu-opacity</code></td>
+								<td>左侧菜单透明度</td>
+							</tr>
+							<tr>
+								<td><code>skin-header-opacity</code></td>
+								<td>右侧顶栏透明度</td>
+							</tr>
+							<tr>
+								<td><code>skin-tabs-opacity</code></td>
+								<td>右上标签透明度</td>
+							</tr>
+							<tr>
+								<td><code>skin-body-opacity</code></td>
+								<td>框架主题透明度</td>
+							</tr>
+							<tr>
+								<td><code>skin-iframe-opacity</code></td>
+								<td>内容组件透明度</td>
+							</tr>
+							<tr>
+								<td><code>skin-mask-color</code></td>
+								<td>整页蒙层颜色</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					面板底部的「主题重置」会清除以上全部键并刷新页面，恢复配置中的默认模式、配色与皮肤；iframe
+					主题缓存会一并清除。
+				</p>
+			</div>
+		</div>
+		<script src="../component/layui/layui.js"></script>
+		<script src="../component/mytsa/module/storage.js"></script>
+		<script src="../component/iframe/iframe.js"></script>
+	</body>
+</html>

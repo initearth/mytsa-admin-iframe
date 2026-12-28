@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="theme-color" content="#20222A" />
+		<meta name="color-scheme" content="light" />
+		<meta name="referrer" content="no-referrer" />
+		<title>请求模块 - MyTSA 文档</title>
+		<meta name="renderer" content="webkit" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+		<link href="./docs.css" rel="stylesheet" media="all" />
+		<script src="../component/iframe/theme-bootstrap.js"></script>
+	</head>
+	<body class="iframe-container">
+		<div class="layui-card watermark docs-page">
+			<div class="layui-card-header docs-nav">
+				<a href="./index.html">文档导航</a>
+				<a href="./getting-started.html">快速开始</a>
+				<a href="./configuration.html">配置说明</a>
+				<a href="./modules.html">核心模块</a>
+				<a href="./theme.html">主题与皮肤</a>
+				<a href="./request.html" class="is-active">请求模块</a>
+				<a href="./build-deploy.html">构建与部署</a>
+				<a href="./development.html">开发与质量保障</a>
+			</div>
+			<div class="layui-card-body docs-body">
+				<h1>请求模块</h1>
+				<p>
+					请求模块基于
+					<a
+						href="https://axios-http.com/docs/intro"
+						target="_blank"
+						rel="noopener noreferrer"
+						>axios</a
+					>
+					原生 API：<code>src/theme/request/js/request.config.js</code> 通过
+					<code>axios.create()</code> 创建项目自有实例
+					<code>window.MYTSA_HTTP</code>，全局
+					<code>window.axios</code> 保持原始状态，<code>layui.request</code>
+					导出该实例。认证策略在 <code>src/theme/request/js/auth.js</code>，静态 Mock 在
+					<code>src/theme/request/js/mock-adapter.js</code>。
+				</p>
+				<h2>引入方式</h2>
+				<p>
+					请求页按以下顺序引入资源：<code>layui.js</code> → <code>axios.min.js</code> →
+					<code>request.js</code> → <code>auth.js</code> → <code>mock-adapter.js</code> →
+					<code>request.config.js</code>，之后即可在业务脚本中使用：
+				</p>
+				<pre><code>&lt;script src=&quot;component/layui/layui.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;component/axios/axios.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;component/request/request.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;theme/request/js/auth.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;theme/request/js/mock-adapter.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;theme/request/js/request.config.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+	layui.use(['request'], function () {
+		var http = layui.request; // 即 window.MYTSA_HTTP
+		http.get('/api/users', { params: { page: 1 } });
+	});
+&lt;/script&gt;</code></pre>
+				<h2>基本用法</h2>
+				<p><code>layui.request</code> 就是 axios 实例，直接调用 axios 原生方法：</p>
+				<pre><code>var http = layui.request; // 或 window.MYTSA_HTTP
+
+http.get('/users', { params: { page: 1 } }).then(function (response) {
+	console.log(response.data, response.status, response.headers);
+});
+
+http.post('/users', { name: 'new' }, { timeout: 5000 });
+http.put('/users/1', { name: 'updated' });
+http.patch('/users/1', { name: 'patched' });
+http.delete('/users/1');
+http.head('/users');
+http.options('/users');
+
+// 通用请求方法
+http.request({ url: '/users', method: 'POST', data: { name: 'new' } });
+
+// 创建独立实例，实例配置优先于全局默认配置
+var api = axios.create({ baseURL: '/api', timeout: 8000 });</code></pre>
+				<h3>响应结构</h3>
+				<p>成功时 Promise 解析为 axios 原生响应对象：</p>
+				<pre><code>{
+  data,        // 响应体（受控 API 的成功信封已解包）
+  status,      // HTTP 状态码
+  statusText,  // 状态文本
+  headers,     // 响应头
+  config,      // 最终生效的请求配置
+  request,     // 底层请求对象（浏览器为 XMLHttpRequest）
+}</code></pre>
+				<h3>错误判断</h3>
+				<p>失败时 reject axios 原生 <code>AxiosError</code>，按原生方式判断：</p>
+				<pre><code>axios.get('/api/not-exist').catch(function (error) {
+	if (!axios.isAxiosError(error)) {
+		console.error('非 axios 错误：', error);
+		return;
+	}
+	console.log(error.code, error.message);
+	console.log(error.response &amp;&amp; error.response.status);
+	if (error.code === 'ECONNABORTED') {
+		console.log('请求超时');
+	}
+});</code></pre>
+				<p>
+					常用原生错误码：<code>ECONNABORTED</code>（超时）、<code>ERR_NETWORK</code>（网络
+					/
+					CORS）、<code>ERR_BAD_REQUEST</code>（4xx）、<code>ERR_BAD_RESPONSE</code>（5xx
+					或解析失败）。判断取消请求使用 <code>axios.isCancel(error)</code>。
+				</p>
+				<h2>配置优先级</h2>
+				<p>配置按以下顺序合并，后者优先：</p>
+				<pre><code>axios 内置默认配置 &lt; request.config.js 实例默认配置 &lt; axios.create(config) &lt; 单次请求配置</code></pre>
+				<p>
+					<code>window.MYTSA_HTTP</code> 的默认配置：<code>baseURL: ''</code>、<code
+						>timeout: 10000</code
+					>、公共请求头 <code>X-Requested-With: XMLHttpRequest</code> 与
+					<code>Accept: application/json, text/plain, */*</code>。
+				</p>
+				<h3>常用配置</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>配置</th>
+								<th>类型</th>
+								<th>默认</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>url</code></td>
+								<td><code>string</code></td>
+								<td><code>''</code></td>
+								<td>请求地址；绝对地址不拼接 <code>baseURL</code></td>
+							</tr>
+							<tr>
+								<td><code>method</code></td>
+								<td><code>string</code></td>
+								<td><code>GET</code></td>
+								<td>HTTP 方法</td>
+							</tr>
+							<tr>
+								<td><code>baseURL</code></td>
+								<td><code>string</code></td>
+								<td><code>''</code></td>
+								<td>基础 URL 前缀</td>
+							</tr>
+							<tr>
+								<td><code>params</code></td>
+								<td><code>Object</code></td>
+								<td><code>null</code></td>
+								<td>URL 查询参数</td>
+							</tr>
+							<tr>
+								<td><code>paramsSerializer</code></td>
+								<td><code>function</code></td>
+								<td><code>null</code></td>
+								<td>自定义查询参数序列化</td>
+							</tr>
+							<tr>
+								<td><code>data</code></td>
+								<td><code>Object</code></td>
+								<td><code>null</code></td>
+								<td>请求体；普通对象默认序列化为 JSON</td>
+							</tr>
+							<tr>
+								<td><code>headers</code></td>
+								<td><code>Object</code></td>
+								<td><code>{}</code></td>
+								<td>请求头</td>
+							</tr>
+							<tr>
+								<td><code>timeout</code></td>
+								<td><code>number</code></td>
+								<td><code>10000</code></td>
+								<td>超时（毫秒），超时错误码 <code>ECONNABORTED</code></td>
+							</tr>
+							<tr>
+								<td><code>withCredentials</code></td>
+								<td><code>boolean</code></td>
+								<td>按凭据策略</td>
+								<td>受控 API 在 session 通道下自动开启</td>
+							</tr>
+							<tr>
+								<td><code>responseType</code></td>
+								<td><code>string</code></td>
+								<td><code>json</code></td>
+								<td>
+									<code>json</code
+									>/<code>text</code>/<code>blob</code>/<code>arraybuffer</code>/<code
+										>document</code
+									>
+								</td>
+							</tr>
+							<tr>
+								<td><code>validateStatus</code></td>
+								<td><code>function</code></td>
+								<td><code>200-299</code></td>
+								<td>状态判定函数</td>
+							</tr>
+							<tr>
+								<td><code>transformRequest</code></td>
+								<td><code>function</code></td>
+								<td>内置</td>
+								<td>请求数据转换</td>
+							</tr>
+							<tr>
+								<td><code>transformResponse</code></td>
+								<td><code>function</code></td>
+								<td>内置</td>
+								<td>响应数据转换</td>
+							</tr>
+							<tr>
+								<td><code>signal</code></td>
+								<td><code>object</code></td>
+								<td><code>null</code></td>
+								<td><code>AbortController</code> 的取消信号</td>
+							</tr>
+							<tr>
+								<td><code>adapter</code></td>
+								<td><code>function</code></td>
+								<td><code>xhr</code></td>
+								<td>
+									自定义适配器 <code>config =&gt; Promise&lt;response&gt;</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>onUploadProgress</code></td>
+								<td><code>function</code></td>
+								<td><code>null</code></td>
+								<td>上传进度回调</td>
+							</tr>
+							<tr>
+								<td><code>onDownloadProgress</code></td>
+								<td><code>function</code></td>
+								<td><code>null</code></td>
+								<td>下载进度回调</td>
+							</tr>
+							<tr>
+								<td><code>meta.auth</code></td>
+								<td><code>boolean</code></td>
+								<td>—</td>
+								<td>设为 <code>false</code> 跳过受控 API 凭据注入</td>
+							</tr>
+							<tr>
+								<td><code>meta.envelope</code></td>
+								<td><code>boolean</code></td>
+								<td>—</td>
+								<td>设为 <code>false</code> 跳过受控 API 成功信封解包</td>
+							</tr>
+							<tr>
+								<td><code>meta.handle401</code></td>
+								<td><code>boolean</code></td>
+								<td>—</td>
+								<td>设为 <code>false</code> 跳过 401 统一处理</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					自定义 <code>adapter</code> 返回的响应至少包含
+					<code>{ data, status, statusText, headers, config }</code
+					>。请求拦截器仅在没有显式函数型 <code>adapter</code> 时挂载 Mock
+					适配器，业务自定义函数适配器优先生效。
+				</p>
+				<h3>实例默认配置</h3>
+				<p>
+					<code>axios.create(config)</code> 返回的实例通过
+					<code>defaults</code> 读写实例级配置，写入对后续请求立即生效：
+				</p>
+				<pre><code>var api = axios.create({ baseURL: '/api' });
+api.defaults.timeout = 5000;
+api.defaults.headers.common['X-Env'] = 'dev';</code></pre>
+				<h2>拦截器</h2>
+				<p>
+					拦截器是 axios
+					原生能力，属于实例；请求拦截器后注册先执行，响应拦截器先注册先执行：
+				</p>
+				<pre><code>var api = axios.create();
+
+var id = api.interceptors.request.use(function (config) {
+	config.headers['X-Trace'] = 'trace-id';
+	return config;
+});
+
+api.interceptors.response.use(
+	function (response) {
+		return response;
+	},
+	function (error) {
+		return Promise.reject(error);
+	}
+);
+
+api.interceptors.request.eject(id);</code></pre>
+				<p>
+					请求链失败会进入响应错误链；<code>onRejected</code> 可以恢复为正常的
+					<code>response</code> 或 <code>config</code>。
+				</p>
+				<h2>取消请求</h2>
+				<p>
+					使用原生 <code>AbortController</code> + <code>signal</code>，并用
+					<code>axios.isCancel(error)</code> 判断：
+				</p>
+				<pre><code>var controller = new AbortController();
+
+axios.get('/slow', { signal: controller.signal }).catch(function (error) {
+	if (axios.isCancel(error)) {
+		console.log('请求已取消：' + error.message);
+	}
+});
+
+controller.abort();</code></pre>
+				<p>
+					静态 Mock 适配器同样响应 <code>config.signal</code> 与
+					<code>config.timeout</code>。
+				</p>
+				<h2>上传与下载</h2>
+				<h3>上传</h3>
+				<p>
+					用 <code>FormData</code>（或
+					<code>axios.toFormData</code>）组装文件与附加字段，直接传给 <code>post</code>：
+				</p>
+				<pre><code>var formData = axios.toFormData({ category: 'avatar' });
+formData.append('file', fileInput.files[0]);
+
+axios.post('/upload', formData, {
+	onUploadProgress: function (event) {
+		console.log(event.loaded + '/' + event.total);
+	},
+});</code></pre>
+				<p>不要手动设置 <code>Content-Type</code>，由浏览器生成 multipart boundary。</p>
+				<h3>下载</h3>
+				<p>
+					用 <code>responseType: 'blob'</code> 获取 <code>Blob</code>，再通过
+					<code>URL.createObjectURL</code> 触发浏览器保存：
+				</p>
+				<pre><code>axios
+	.get('/export', {
+		params: { id: 1 },
+		responseType: 'blob',
+		onDownloadProgress: function (event) {
+			console.log(event.loaded + '/' + event.total);
+		},
+	})
+	.then(function (response) {
+		var blob = response.data;
+		var url = URL.createObjectURL(blob);
+		var link = document.createElement('a');
+		link.href = url;
+		link.download = 'users.xlsx';
+		link.click();
+		URL.revokeObjectURL(url);
+	});</code></pre>
+				<h2>鉴权</h2>
+				<p>
+					<code>src/theme/request/js/auth.js</code> 将 token 与 session
+					分开配置，登录判定统一为
+					<code>both</code>（二者满足一项即可），也支持单一通道模式：
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>模式</th>
+								<th>配置值</th>
+								<th>前端行为</th>
+								<th>后端校验</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>令牌</td>
+								<td><code>token</code></td>
+								<td>
+									从 <code>window.MYTSA_AUTH_STORAGE_KEY</code> 读取令牌，注入
+									<code>Authorization: Bearer ...</code>
+								</td>
+								<td>校验 Bearer 令牌</td>
+							</tr>
+							<tr>
+								<td>会话</td>
+								<td><code>session</code></td>
+								<td>
+									不读写令牌，开启
+									<code>withCredentials: true</code>，由浏览器携带 Cookie
+								</td>
+								<td>校验服务端 Session</td>
+							</tr>
+							<tr>
+								<td>两者</td>
+								<td><code>both</code></td>
+								<td>同时尝试 token 与 session 两条通道</td>
+								<td>任一有效即通过</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					配置入口 <code>window.MYTSA_AUTH_CONFIG</code> 分开给出
+					<code>token</code
+					>（<code>storageKey</code>、<code>header</code>、<code>scheme</code>、<code>ttl</code>）与
+					<code>session</code
+					>（<code>cookieName</code>、<code>withCredentials</code>、<code>ttl</code>），以及受控
+					API 前缀 <code>apiPrefixes: ['/admin', '/api']</code>。
+				</p>
+				<ul>
+					<li>
+						凭据仅注入受控 API（<code>/admin</code>、<code>/api</code>
+						及其同源路径），静态 JSON 与第三方地址不注入凭据、不改写
+						<code>withCredentials</code>
+					</li>
+					<li>
+						<code>meta.auth === false</code> 可跳过单次请求的凭据注入；请求已有显式
+						<code>Authorization</code> 头时不被覆盖
+					</li>
+					<li>
+						如需指定模式，在加载 <code>auth.js</code> 前声明
+						<code>window.MYTSA_AUTH_MODE = 'token' | 'session' | 'both'</code>
+					</li>
+				</ul>
+				<p>统一策略接口 <code>window.MYTSA_AUTH</code>：</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>方法</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>getConfig()</code></td>
+								<td>返回当前认证配置</td>
+							</tr>
+							<tr>
+								<td><code>attach(requestConfig, controlled)</code></td>
+								<td>对受控 API 注入 token 与 session 通道</td>
+							</tr>
+							<tr>
+								<td>
+									<code
+										>resolveSubject(credentials, verifyToken,
+										verifySession)</code
+									>
+								</td>
+								<td><code>both</code> 的唯一 OR 判定点</td>
+							</tr>
+							<tr>
+								<td><code>acceptLogin(payload)</code></td>
+								<td>
+									登录成功后按模式保存凭据；<code>both</code> 下只下发 Cookie
+									也算成功
+								</td>
+							</tr>
+							<tr>
+								<td><code>revoke()</code></td>
+								<td>同时清理 token 与 session Cookie</td>
+							</tr>
+							<tr>
+								<td><code>onUnauthorized(handler)</code></td>
+								<td>注册 401 回调（<code>panel.html</code> 用于跳转登录页）</td>
+							</tr>
+							<tr>
+								<td><code>notifyUnauthorized()</code></td>
+								<td>清理双凭据并通知页面，去重触发</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>业务接口约定：</p>
+				<ul>
+					<li>
+						<code>POST /admin/login</code>：校验账号密码，<code>token</code> /
+						<code>both</code> 签发 <code>token</code>，<code>session</code> 通道写入
+						Cookie
+					</li>
+					<li><code>GET /admin/me</code>：进入后台前校验登录状态，任一凭据有效即通过</li>
+					<li>
+						<code>POST /admin/logout</code>：撤销 token 与
+						session，前端再清理本地凭据并跳转登录页
+					</li>
+				</ul>
+				<p>
+					接入真实后端时，在加载 <code>mock-adapter.js</code> 前设置
+					<code>window.MYTSA_MOCK_API = false</code>。Session Cookie 由服务端设置
+					<code>HttpOnly</code
+					>、<code>Secure</code>、<code>SameSite</code>；跨域时后端需要返回
+					<code>Access-Control-Allow-Credentials: true</code> 且不能将
+					<code>Access-Control-Allow-Origin</code> 设为 <code>*</code>。
+				</p>
+				<h2>响应信封</h2>
+				<p>
+					<code>request.config.js</code> 的响应拦截器仅对受控 API 解包信封：成功响应取
+					<code>data</code>，失败信封保留完整内容供业务读取
+					<code>code / message</code>，非信封响应（本地 JSON、第三方接口）原样返回。
+				</p>
+				<p>信封格式约定：</p>
+				<ul>
+					<li>
+						成功：2xx 状态码 +
+						<code>{ status: 'success', code, message, data, error }</code>
+					</li>
+					<li>
+						失败：4xx / 5xx 状态码 +
+						<code>{ status: 'fail', code, message, data, error }</code>
+					</li>
+				</ul>
+				<p>
+					不存在“全部 200 + code”模式。业务是否失败由调用方读取
+					<code>response.data.status === 'fail'</code> 判断；HTTP 与网络异常按 axios
+					原生错误方式处理。
+				</p>
+				<h2>静态 Mock 适配器</h2>
+				<p>
+					<code>src/theme/request/js/mock-adapter.js</code>
+					与认证策略共用凭据签发、校验与撤销逻辑，仅接管相对路径或同源的受控端点，不拦截第三方同名路径，也不修改全局
+					<code>axios</code>。
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>接口</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>GET /api/health</code></td>
+								<td>健康检查，无需登录</td>
+							</tr>
+							<tr>
+								<td><code>POST /admin/login</code></td>
+								<td>
+									校验 <code>src/api/mock/api.json</code> 中的账号密码并签发凭据
+								</td>
+							</tr>
+							<tr>
+								<td><code>POST /admin/logout</code></td>
+								<td>撤销当前 Bearer 令牌并清理双凭据</td>
+							</tr>
+							<tr>
+								<td><code>GET /admin/me</code></td>
+								<td>校验登录态并返回当前用户信息，任一凭据有效即通过</td>
+							</tr>
+							<tr>
+								<td><code>GET /api/dashboard</code></td>
+								<td>控制面板概览、待办与快捷入口，需登录</td>
+							</tr>
+							<tr>
+								<td><code>GET /api/user.json</code></td>
+								<td>
+									首页表格数据，Layui <code>{ code, msg, count, data }</code> 格式
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					Mock 数据地址默认为 <code>api/mock/api.json</code>（iframe 子页自动解析为
+					<code>../api/mock/api.json</code>），可通过
+					<code>window.MYTSA_MOCK_DATA_URL</code> 指定自定义地址。失败响应通过
+					<code>axios.AxiosError</code> 显式 reject，并附带完整
+					<code>{ status: 'fail', ... }</code> 信封。
+				</p>
+			</div>
+		</div>
+		<script src="../component/layui/layui.js"></script>
+		<script src="../component/mytsa/module/storage.js"></script>
+		<script src="../component/iframe/iframe.js"></script>
+	</body>
+</html>

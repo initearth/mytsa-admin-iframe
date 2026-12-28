@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { exists } from '../fs-utils.mjs';
 
 // 合并 MyTSA 样式为单文件，减少首页样式请求
 export async function bundleMytsaCss(distDir) {
@@ -86,31 +87,34 @@ export async function bundleIframeCss(distDir) {
 
 	// 子页统一改为引用合并后的样式；extend.css 没有其他引用后从产物删除
 	// light.css 留在产物中作为浅色模式样式源，暗色 dark.css 由 iframe.js 动态加载
-	const iframeDir = join(distDir, 'iframe');
-	const files = await readdir(iframeDir);
-	for (const file of files) {
-		if (!file.endsWith('.html')) {
-			continue;
-		}
-		const htmlPath = join(iframeDir, file);
-		const html = await readFile(htmlPath, 'utf8');
-		const withoutExtend = html.replace(EXTEND_LINK, '');
-		const withoutModeLinks = withoutExtend.replace(LIGHT_LINK, '');
-		const next = withoutModeLinks.replace(
-			IFRAME_LINK,
-			'$1../theme/iframe/css/iframe.bundle.css$2'
-		);
-		if (EXTEND_LINK.test(html) && withoutExtend === html) {
-			throw new Error(`构建失败：${file} 未能移除 extend.css 引用`);
-		}
-		if (LIGHT_LINK.test(withoutExtend) && withoutModeLinks === withoutExtend) {
-			throw new Error(`构建失败：${file} 未能移除 light.css 引用`);
-		}
-		if (IFRAME_LINK.test(withoutModeLinks) && next === withoutModeLinks) {
-			throw new Error(`构建失败：${file} 未能改写 iframe.css 引用`);
-		}
-		if (next !== html) {
-			await writeFile(htmlPath, next);
+	for (const dirName of ['iframe', 'docs']) {
+		const htmlDir = join(distDir, dirName);
+		if (!(await exists(htmlDir))) continue;
+		const files = await readdir(htmlDir);
+		for (const file of files) {
+			if (!file.endsWith('.html')) {
+				continue;
+			}
+			const htmlPath = join(htmlDir, file);
+			const html = await readFile(htmlPath, 'utf8');
+			const withoutExtend = html.replace(EXTEND_LINK, '');
+			const withoutModeLinks = withoutExtend.replace(LIGHT_LINK, '');
+			const next = withoutModeLinks.replace(
+				IFRAME_LINK,
+				'$1../theme/iframe/css/iframe.bundle.css$2'
+			);
+			if (EXTEND_LINK.test(html) && withoutExtend === html) {
+				throw new Error(`构建失败：${file} 未能移除 extend.css 引用`);
+			}
+			if (LIGHT_LINK.test(withoutExtend) && withoutModeLinks === withoutExtend) {
+				throw new Error(`构建失败：${file} 未能移除 light.css 引用`);
+			}
+			if (IFRAME_LINK.test(withoutModeLinks) && next === withoutModeLinks) {
+				throw new Error(`构建失败：${file} 未能改写 iframe.css 引用`);
+			}
+			if (next !== html) {
+				await writeFile(htmlPath, next);
+			}
 		}
 	}
 

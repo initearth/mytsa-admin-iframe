@@ -96,6 +96,12 @@ const SIZE_LIMIT = 500 * 1024;
 // 按类型设置体积预算，防止单页/单文件在后续改动中悄悄膨胀；
 // component/layui/、component/axios/ 与 theme/plugin/ 是第三方原样拷贝目录，不参与预算（其体积由上游决定）
 const BUDGETS = [
+	{
+		label: '文档 HTML',
+		match: (path) => /^docs\/.*\.html$/.test(path),
+		// 项目文档转为 HTML 后内容较长，单独放宽预算
+		limit: 24 * 1024,
+	},
 	{ label: 'HTML', match: (path) => path.endsWith('.html'), limit: 9 * 1024 },
 	{
 		label: '项目脚本',
@@ -371,5 +377,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：HTML≤9KB、项目脚本≤24KB（component-demo≤48KB）、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
+	'尺寸预算：文档 HTML≤24KB、HTML≤9KB、项目脚本≤48KB、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

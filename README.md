@@ -87,6 +87,7 @@ MyTSA
 │   │   ├── axios/                  # 浏览器端 axios 依赖
 │   │   └── request/                # Layui request 模块入口
 │   ├── iframe/                     # iframe 示例页面
+│   ├── docs/                       # 项目文档（HTML，已在菜单中接入）
 │   └── theme/
 │       ├── admin/                  # 后台样式与图片
 │       ├── iframe/                 # iframe 子页样式与脚本
@@ -102,7 +103,6 @@ MyTSA
 │   ├── e2e.mjs                     # 端到端链路检查
 │   └── lib/                        # 构建与校验工具
 ├── test/                           # 自动化测试
-├── docs/                           # 使用与开发文档
 ├── .github/workflows/              # CI、校验、部署与发布流程
 ├── vite.config.js                  # 开发服务器配置
 ├── eslint.config.js                # ESLint 配置
@@ -196,13 +196,13 @@ MyTSA
 </script>
 ```
 
-响应拦截器对受控 API 的成功信封（`{ status: 'success', code, message, data }`）解包 `data`，失败响应保留完整信封供业务读取 `code / message`；非受控请求返回原生 axios 响应。完整说明见 [请求模块](./docs/request.md)。
+响应拦截器对受控 API 的成功信封（`{ status: 'success', code, message, data }`）解包 `data`，失败响应保留完整信封供业务读取 `code / message`；非受控请求返回原生 axios 响应。完整说明见 [请求模块](./src/docs/request.html)（后台菜单「项目文档」中也可直接查看）。
 
 ## 构建与部署
 
 Layui 模块加载依赖 `document.currentScript` 与动态模块路径，构建采用静态拷贝、合并与压缩，Vite 仅用于本地开发服务。构建流程依次完成：构建标记注入 → CSS 合并 → 图标字体裁剪（仅保留 woff2 / woff）→ HTML / CSS / 脚本压缩 → iframe 样式哈希 → 资源内容哈希与 HTML 加戳 → 菜单与配置加戳 → 原子替换 `dist/`。
 
-将 `dist/` 部署到任意静态服务器，默认首页指向 `panel.html`，404 指向 `404.html`；HTML 使用短缓存，带哈希资源使用长期缓存。详见 [构建与部署](./docs/build-deploy.md)。
+将 `dist/` 部署到任意静态服务器，默认首页指向 `panel.html`，404 指向 `404.html`；HTML 使用短缓存，带哈希资源使用长期缓存。详见 [构建与部署](./src/docs/build-deploy.html)。
 
 ## 质量检查
 
@@ -226,14 +226,16 @@ npm run e2e
 
 ## 文档
 
-- [文档导航](./docs/README.md)
-- [快速开始](./docs/getting-started.md)
-- [配置说明](./docs/configuration.md)
-- [核心模块](./docs/modules.md)
-- [主题与皮肤](./docs/theme.md)
-- [请求模块](./docs/request.md)
-- [构建与部署](./docs/build-deploy.md)
-- [开发与质量保障](./docs/development.md)
+文档已转为 HTML 并接入后台「项目文档」菜单，可直接打开：
+
+- [文档导航](./src/docs/index.html)
+- [快速开始](./src/docs/getting-started.html)
+- [配置说明](./src/docs/configuration.html)
+- [核心模块](./src/docs/modules.html)
+- [主题与皮肤](./src/docs/theme.html)
+- [请求模块](./src/docs/request.html)
+- [构建与部署](./src/docs/build-deploy.html)
+- [开发与质量保障](./src/docs/development.html)
 
 ## 许可证
 

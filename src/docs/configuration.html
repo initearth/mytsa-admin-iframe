@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="theme-color" content="#20222A" />
+		<meta name="color-scheme" content="light" />
+		<meta name="referrer" content="no-referrer" />
+		<title>配置说明 - MyTSA 文档</title>
+		<meta name="renderer" content="webkit" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+		<link href="./docs.css" rel="stylesheet" media="all" />
+		<script src="../component/iframe/theme-bootstrap.js"></script>
+	</head>
+	<body class="iframe-container">
+		<div class="layui-card watermark docs-page">
+			<div class="layui-card-header docs-nav">
+				<a href="./index.html">文档导航</a>
+				<a href="./getting-started.html">快速开始</a>
+				<a href="./configuration.html" class="is-active">配置说明</a>
+				<a href="./modules.html">核心模块</a>
+				<a href="./theme.html">主题与皮肤</a>
+				<a href="./request.html">请求模块</a>
+				<a href="./build-deploy.html">构建与部署</a>
+				<a href="./development.html">开发与质量保障</a>
+			</div>
+			<div class="layui-card-body docs-body">
+				<h1>配置说明</h1>
+				<p>
+					站点、菜单、标签页、主题与皮肤配置集中在
+					<code>src/api/mytsa.config.json</code>。数据分别存放于
+					<code>src/api/menu.json</code
+					>、<code>src/api/colors.json</code>、<code>src/api/colors.fallback.json</code>、<code>src/api/layouts.json</code>、<code>src/api/skins.json</code>，由
+					<code>mytsa.config.json</code> 中的数据源字段引用。
+				</p>
+				<h2>mytsa.config.json</h2>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>site</code></td>
+								<td><code>Object</code></td>
+								<td>站点信息</td>
+							</tr>
+							<tr>
+								<td><code>logo</code></td>
+								<td><code>Object</code></td>
+								<td>LOGO 与标题</td>
+							</tr>
+							<tr>
+								<td><code>menu</code></td>
+								<td><code>Object</code></td>
+								<td>菜单加载配置</td>
+							</tr>
+							<tr>
+								<td><code>tab</code></td>
+								<td><code>Object</code></td>
+								<td>标签页配置</td>
+							</tr>
+							<tr>
+								<td><code>theme</code></td>
+								<td><code>Object</code></td>
+								<td>主题模式与数据源配置</td>
+							</tr>
+							<tr>
+								<td><code>other</code></td>
+								<td><code>Object</code></td>
+								<td>首屏等待时间与站点链接</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<h3>site</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>默认</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>scope</code></td>
+								<td><code>string</code></td>
+								<td><code>default</code></td>
+								<td>站点标识，用于同源多站点间的本地存储与主题隔离</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					<code>site.scope</code> 作为 localStorage / sessionStorage 的 key
+					前缀（<code>mytsa:&lt;scope&gt;:</code>），并通过
+					<code>mytsa_scope</code> 查询参数传递给 iframe
+					子页，确保子页读取同一站点的主题缓存。
+				</p>
+				<h3>logo</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>title</code></td>
+								<td><code>string</code></td>
+								<td>站点标题，显示在 LOGO 旁与浏览器标签</td>
+							</tr>
+							<tr>
+								<td><code>image</code></td>
+								<td><code>string</code></td>
+								<td>LOGO 图片路径（相对 <code>panel.html</code>）</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<h3>menu</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>默认</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>data</code></td>
+								<td><code>string</code></td>
+								<td>—</td>
+								<td>菜单数据源 URL，默认 <code>api/menu.json</code></td>
+							</tr>
+							<tr>
+								<td><code>method</code></td>
+								<td><code>string</code></td>
+								<td><code>GET</code></td>
+								<td>请求方法</td>
+							</tr>
+							<tr>
+								<td><code>accordion</code></td>
+								<td><code>boolean</code></td>
+								<td><code>true</code></td>
+								<td>是否手风琴模式（同级只展开一个）</td>
+							</tr>
+							<tr>
+								<td><code>collapse</code></td>
+								<td><code>boolean</code></td>
+								<td><code>false</code></td>
+								<td>是否默认折叠侧栏</td>
+							</tr>
+							<tr>
+								<td><code>select</code></td>
+								<td><code>string</code></td>
+								<td>—</td>
+								<td>默认选中的菜单 id</td>
+							</tr>
+							<tr>
+								<td><code>async</code></td>
+								<td><code>boolean</code></td>
+								<td><code>true</code></td>
+								<td>是否异步加载菜单数据</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					菜单通过 <code>layui.request</code>（项目自有 axios 实例）加载，受控 API
+					路径自动携带双凭据。
+				</p>
+				<h3>tab</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>默认</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>keepState</code></td>
+								<td><code>boolean</code></td>
+								<td><code>true</code></td>
+								<td>切换标签时是否保留 iframe 状态（不刷新）</td>
+							</tr>
+							<tr>
+								<td><code>session</code></td>
+								<td><code>boolean</code></td>
+								<td><code>true</code></td>
+								<td>是否在 sessionStorage 中保存标签会话</td>
+							</tr>
+							<tr>
+								<td><code>max</code></td>
+								<td><code>number</code></td>
+								<td><code>30</code></td>
+								<td>标签页数量上限，<code>false</code> 表示不限制</td>
+							</tr>
+							<tr>
+								<td><code>index</code></td>
+								<td><code>Object</code></td>
+								<td>—</td>
+								<td>首页标签配置</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p><code>tab.index</code> 字段：</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>id</code></td>
+								<td><code>string</code></td>
+								<td>首页标签 id</td>
+							</tr>
+							<tr>
+								<td><code>type</code></td>
+								<td><code>string</code></td>
+								<td>打开方式，固定 <code>_iframe</code></td>
+							</tr>
+							<tr>
+								<td><code>href</code></td>
+								<td><code>string</code></td>
+								<td>首页 URL</td>
+							</tr>
+							<tr>
+								<td><code>title</code></td>
+								<td><code>string</code></td>
+								<td>首页标题</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<h3>theme</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>默认</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>defaultMode</code></td>
+								<td><code>string</code></td>
+								<td><code>light</code></td>
+								<td>默认主题模式 id</td>
+							</tr>
+							<tr>
+								<td><code>defaultColor</code></td>
+								<td><code>string</code></td>
+								<td><code>0</code></td>
+								<td>默认配色方案 id</td>
+							</tr>
+							<tr>
+								<td><code>modes</code></td>
+								<td><code>Array</code></td>
+								<td>—</td>
+								<td>主题模式列表</td>
+							</tr>
+							<tr>
+								<td><code>colors</code></td>
+								<td><code>Object</code></td>
+								<td>—</td>
+								<td>配色数据加载配置</td>
+							</tr>
+							<tr>
+								<td><code>layouts</code></td>
+								<td><code>Object</code></td>
+								<td>—</td>
+								<td>侧栏、顶栏、标签栏与 LOGO 预设加载配置</td>
+							</tr>
+							<tr>
+								<td><code>skins</code></td>
+								<td><code>Object</code></td>
+								<td>—</td>
+								<td>皮肤数据加载配置</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					<code>theme.modes</code> 每项包含 <code>id</code>（<code>light</code> /
+					<code>dark</code>）、<code>label</code>（显示名称）与 <code>mode</code>（<code
+						>light</code
+					>
+					/ <code>dark</code>）。
+				</p>
+				<p>三个数据源配置结构一致：</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>data</code></td>
+								<td><code>string</code></td>
+								<td>
+									数据源 URL，分别是
+									<code>api/colors.json</code
+									>、<code>api/layouts.json</code>、<code>api/skins.json</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>method</code></td>
+								<td><code>string</code></td>
+								<td>请求方法，默认 <code>GET</code></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					数据源均为本地 JSON 时可替换为后端接口；配色加载失败时读取
+					<code>src/api/colors.fallback.json</code> 中的兜底配色与默认区域色。<code
+						>admin.getConfiguration()</code
+					>
+					返回本次加载的
+					<code>mytsa.config</code> 配置（未加载时为空对象），供业务模块直接读取站点配置。
+				</p>
+				<h3>other</h3>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>默认</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>keepLoad</code></td>
+								<td><code>number</code></td>
+								<td><code>3000</code></td>
+								<td>首屏 loading 最长等待时间（毫秒）</td>
+							</tr>
+							<tr>
+								<td><code>links.repository</code></td>
+								<td><code>string</code></td>
+								<td>—</td>
+								<td>仓库地址</td>
+							</tr>
+							<tr>
+								<td><code>links.preview</code></td>
+								<td><code>string</code></td>
+								<td>—</td>
+								<td>在线预览地址</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<h2>colors.json</h2>
+				<p>
+					配色数据为数组，每组方案的所有配色角色显式写死，运行时不做对比度改写。当前 9
+					组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「知予白」。
+				</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>分组</th>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>顶层</td>
+								<td><code>id</code> / <code>label</code></td>
+								<td><code>string</code></td>
+								<td>方案 id 与名称</td>
+							</tr>
+							<tr>
+								<td>顶层</td>
+								<td><code>primary</code></td>
+								<td><code>string</code></td>
+								<td>
+									品牌表面色，写入 <code>--global-selected-color</code>、<code
+										>--tsa-surface</code
+									>
+									等
+								</td>
+							</tr>
+							<tr>
+								<td>顶层</td>
+								<td><code>accent</code></td>
+								<td><code>string</code></td>
+								<td>
+									<code>primary</code> 的 RGB 反色，写入
+									<code>--global-accent-color</code>，用于面板标题与角标
+								</td>
+							</tr>
+							<tr>
+								<td>顶层</td>
+								<td><code>indicator</code></td>
+								<td><code>string</code></td>
+								<td>品牌表面上的可读指示色，写入 <code>--tsa-indicator</code></td>
+							</tr>
+							<tr>
+								<td>顶层</td>
+								<td><code>first</code> ~ <code>tenth</code></td>
+								<td><code>string</code></td>
+								<td>
+									十色色阶，依次写入 <code>--global-color-1</code> ~
+									<code>--global-color-10</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>global</code></td>
+								<td><code>bg</code> / <code>text</code></td>
+								<td><code>string</code></td>
+								<td>设置面板配色方案色块的背景色与文字色</td>
+							</tr>
+							<tr>
+								<td><code>global</code></td>
+								<td><code>shades</code></td>
+								<td><code>Array&lt;string&gt;</code></td>
+								<td>色阶数组</td>
+							</tr>
+							<tr>
+								<td><code>header</code></td>
+								<td>
+									<code>bg</code> / <code>text</code> / <code>hrefText</code> /
+									<code>indicator</code>
+								</td>
+								<td><code>string</code></td>
+								<td>顶栏背景、文字、链接文字与指示色</td>
+							</tr>
+							<tr>
+								<td><code>header.switch</code></td>
+								<td>
+									<code>fg</code> / <code>border</code> / <code>thumb</code> /
+									<code>onBg</code>
+								</td>
+								<td><code>string</code></td>
+								<td>
+									顶栏明暗开关的文字、边框、滑块与开态背景色，写入
+									<code>--tsa-header-switch-*</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>header.switch.light</code> / <code>dark</code></td>
+								<td>
+									<code>fg</code> / <code>border</code> / <code>thumb</code> /
+									<code>onBg</code>
+								</td>
+								<td><code>string</code></td>
+								<td>亮色 / 暗色顶栏预设下的开关配色</td>
+							</tr>
+							<tr>
+								<td><code>header.light</code> / <code>header.dark</code></td>
+								<td>
+									<code>text</code> / <code>hrefText</code> /
+									<code>indicator</code>
+								</td>
+								<td><code>string</code></td>
+								<td>亮色 / 暗色顶栏的文字、链接与指示色</td>
+							</tr>
+							<tr>
+								<td><code>logo</code></td>
+								<td><code>bg</code> / <code>text</code></td>
+								<td><code>string</code></td>
+								<td>LOGO 背景与文字</td>
+							</tr>
+							<tr>
+								<td><code>logo.light</code> / <code>logo.dark</code></td>
+								<td><code>text</code></td>
+								<td><code>string</code></td>
+								<td>亮色 / 暗色 LOGO 的文字色</td>
+							</tr>
+							<tr>
+								<td><code>tabs</code></td>
+								<td>
+									<code>bg</code> / <code>text</code> / <code>checked</code> /
+									<code>indicator</code>
+								</td>
+								<td><code>string</code></td>
+								<td>标签栏背景、文字、选中标签文字与指示色</td>
+							</tr>
+							<tr>
+								<td><code>tabs.light</code> / <code>tabs.dark</code></td>
+								<td>
+									<code>text</code> / <code>checked</code> /
+									<code>indicator</code>
+								</td>
+								<td><code>string</code></td>
+								<td>亮色 / 暗色标签栏的文字、选中文字与指示色</td>
+							</tr>
+							<tr>
+								<td><code>side</code></td>
+								<td>
+									<code>bg</code> / <code>text</code> / <code>menuText</code> /
+									<code>hrefText</code> / <code>indicator</code>
+								</td>
+								<td><code>string</code></td>
+								<td>侧栏背景、文字、菜单文字、链接文字与指示色</td>
+							</tr>
+							<tr>
+								<td><code>side.light</code> / <code>side.dark</code></td>
+								<td>
+									<code>text</code> / <code>menuText</code> /
+									<code>hrefText</code> / <code>indicator</code>
+								</td>
+								<td><code>string</code></td>
+								<td>亮色 / 暗色侧栏的文字、菜单、链接与指示色</td>
+							</tr>
+							<tr>
+								<td><code>body</code></td>
+								<td><code>bg</code> / <code>cardBg</code></td>
+								<td><code>string</code></td>
+								<td>内容区背景与卡片皮肤态背景</td>
+							</tr>
+							<tr>
+								<td><code>roles</code></td>
+								<td>
+									<code>selectedText</code> / <code>selectedFg</code> /
+									<code>contentText</code> / <code>indicatorPanel</code>
+								</td>
+								<td><code>string</code></td>
+								<td>主按钮文字、正文文字与右侧面板指示色</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					除「知予白」外，其余 8 组方案的顶层 <code>header.switch</code> 统一采用白色系
+					<code>rgba(255, 255, 255, 0.85)</code
+					>；「知予白」因顶栏为浅色，顶层开关采用深色系。切换亮色 / 暗色 /
+					主色顶栏预设时，分别取 <code>header.switch.light</code> /
+					<code>header.switch.dark</code> / <code>header.switch</code>。
+				</p>
+				<h2>layouts.json</h2>
+				<p>
+					布局预设为对象，包含 <code>side</code> / <code>header</code> /
+					<code>tabs</code> / <code>logo</code> 四个数组，每区提供
+					<code>light</code>、<code>dark</code>、<code>primary</code> 三个预设：
+				</p>
+				<pre><code>{
+	&quot;side&quot;: [
+		{
+			&quot;value&quot;: &quot;light&quot;,
+			&quot;label&quot;: &quot;亮色侧栏&quot;,
+			&quot;bg&quot;: &quot;#FAFAFA&quot;,
+			&quot;text&quot;: &quot;tsa-side-light-text&quot;,
+			&quot;menuText&quot;: &quot;tsa-side-light-menu-text&quot;,
+			&quot;hrefText&quot;: &quot;tsa-side-light-href-text&quot;,
+			&quot;indicator&quot;: &quot;tsa-side-light-indicator&quot;
+		}
+	],
+	&quot;header&quot;: [
+		{
+			&quot;value&quot;: &quot;dark&quot;,
+			&quot;label&quot;: &quot;暗色顶栏&quot;,
+			&quot;bg&quot;: &quot;#17171A&quot;,
+			&quot;text&quot;: &quot;tsa-header-dark-text&quot;,
+			&quot;hrefText&quot;: &quot;tsa-header-dark-href-text&quot;,
+			&quot;indicator&quot;: &quot;tsa-header-dark-indicator&quot;,
+			&quot;switch&quot;: &quot;tsa-header-switch-dark&quot;
+		}
+	],
+	&quot;tabs&quot;: [
+		{
+			&quot;value&quot;: &quot;primary&quot;,
+			&quot;label&quot;: &quot;主色标签栏&quot;,
+			&quot;bg&quot;: &quot;tsa-tabs&quot;,
+			&quot;text&quot;: &quot;tsa-tabs-text&quot;,
+			&quot;checked&quot;: &quot;tsa-tabs-checked&quot;,
+			&quot;indicator&quot;: &quot;tsa-tabs-indicator&quot;
+		}
+	],
+	&quot;logo&quot;: [
+		{
+			&quot;value&quot;: &quot;primary&quot;,
+			&quot;label&quot;: &quot;主色 LOGO&quot;,
+			&quot;bg&quot;: &quot;tsa-logo&quot;,
+			&quot;text&quot;: &quot;tsa-logo-text&quot;
+		}
+	]
+}</code></pre>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>value</code></td>
+								<td>
+									预设值（<code>light</code> / <code>dark</code> /
+									<code>primary</code>），需有对应的
+									<code>layout-preset-{value}</code> 样式
+								</td>
+							</tr>
+							<tr>
+								<td><code>label</code></td>
+								<td>设置面板显示名称</td>
+							</tr>
+							<tr>
+								<td><code>bg</code></td>
+								<td>
+									底色；亮色 / 暗色取 <code>#FAFAFA</code> /
+									<code>#17171A</code>，主色取 <code>tsa-{area}</code> 语义 token
+								</td>
+							</tr>
+							<tr>
+								<td><code>text</code></td>
+								<td>
+									文字色 token，主色取 <code>tsa-{area}-text</code>，亮色 / 暗色取
+									<code>tsa-{area}-{variant}-text</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>checked</code></td>
+								<td>
+									选中标签文字色，仅 <code>tabs</code> 使用，取
+									<code>tsa-tabs-{variant}-checked</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>menuText</code></td>
+								<td>
+									左侧菜单文字色，仅 <code>side</code> 使用，取
+									<code>tsa-side-{variant}-menu-text</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>hrefText</code></td>
+								<td>
+									链接文字色，<code>side</code> / <code>header</code> 使用，取
+									<code>tsa-{area}-{variant}-href-text</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>indicator</code></td>
+								<td>
+									指示色 token，<code>side</code> / <code>header</code> /
+									<code>tabs</code> 使用，取
+									<code>tsa-{area}-{variant}-indicator</code>
+								</td>
+							</tr>
+							<tr>
+								<td><code>switch</code></td>
+								<td>
+									顶栏开关配色 token，仅 <code>header</code> 使用，取
+									<code>tsa-header-switch</code> / <code>-light</code> /
+									<code>-dark</code>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					各 token 与 <code>colors.json</code> 的角色分组一一对应，由主题模块展开并写入
+					CSS 变量。<code>theme.defaultMode</code> 为
+					<code>dark</code> 且未显式选择标签栏预设时，标签栏默认「暗色标签栏」；<code
+						>light</code
+					>
+					时默认「主色标签栏」。切换配色方案会清除四区显式预设并恢复跟随方案。
+				</p>
+				<h2>skins.json</h2>
+				<p>皮肤数据为数组，每项字段：</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>id</code></td>
+								<td><code>string</code></td>
+								<td>皮肤 id</td>
+							</tr>
+							<tr>
+								<td><code>label</code></td>
+								<td><code>string</code></td>
+								<td>皮肤名称</td>
+							</tr>
+							<tr>
+								<td><code>src</code></td>
+								<td><code>string</code></td>
+								<td>
+									全尺寸原图路径（<code>/theme/skins/&lt;id&gt;/full.webp</code>）
+								</td>
+							</tr>
+							<tr>
+								<td><code>thumb</code></td>
+								<td><code>string</code></td>
+								<td>
+									缩略图路径（<code>/theme/skins/&lt;id&gt;/thumb.webp</code>）
+								</td>
+							</tr>
+							<tr>
+								<td><code>opacity</code></td>
+								<td><code>Object</code></td>
+								<td>六区默认透明度，取值 0-100</td>
+							</tr>
+							<tr>
+								<td><code>mask</code></td>
+								<td><code>string</code></td>
+								<td>默认整页蒙层颜色（<code>rgba(...)</code>）</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					<code>opacity</code>
+					对象包含六个独立字段：<code>logo</code>（左侧标识）、<code>side</code>（左侧菜单）、<code>header</code>（右侧顶栏）、<code>tabs</code>（右上标签）、<code>body</code>（框架主题）、<code>iframe</code>（内容组件）。皮肤详情见
+					<a href="./theme.html">主题与皮肤</a>。
+				</p>
+				<h2>menu.json</h2>
+				<p>菜单数据为数组，每项支持无限层级嵌套：</p>
+				<pre><code>[
+	{
+		&quot;id&quot;: &quot;1&quot;,
+		&quot;title&quot;: &quot;工作空间&quot;,
+		&quot;icon&quot;: &quot;layui-icon layui-icon-console&quot;,
+		&quot;type&quot;: 0,
+		&quot;children&quot;: [
+			{
+				&quot;id&quot;: &quot;10&quot;,
+				&quot;title&quot;: &quot;首页&quot;,
+				&quot;icon&quot;: &quot;layui-icon layui-icon-home&quot;,
+				&quot;type&quot;: 1,
+				&quot;openType&quot;: &quot;_iframe&quot;,
+				&quot;href&quot;: &quot;iframe/home.html&quot;
+			}
+		]
+	}
+]</code></pre>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>字段</th>
+								<th>类型</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><code>id</code></td>
+								<td><code>string</code></td>
+								<td>菜单唯一标识</td>
+							</tr>
+							<tr>
+								<td><code>title</code></td>
+								<td><code>string</code></td>
+								<td>菜单标题</td>
+							</tr>
+							<tr>
+								<td><code>icon</code></td>
+								<td><code>string</code></td>
+								<td>图标 class（Layui 图标）</td>
+							</tr>
+							<tr>
+								<td><code>type</code></td>
+								<td><code>number</code></td>
+								<td><code>0</code> = 目录，<code>1</code> = 菜单</td>
+							</tr>
+							<tr>
+								<td><code>openType</code></td>
+								<td><code>string</code></td>
+								<td>
+									打开方式：<code>_iframe</code>（标签页）、<code>_layer</code>（弹窗）、<code>_blank</code>（新窗口）
+								</td>
+							</tr>
+							<tr>
+								<td><code>href</code></td>
+								<td><code>string</code></td>
+								<td>菜单 URL</td>
+							</tr>
+							<tr>
+								<td><code>children</code></td>
+								<td><code>Array</code></td>
+								<td>子菜单（<code>type: 0</code> 时使用）</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p><code>openType</code> 未提供或非法时使用 <code>_iframe</code>。</p>
+			</div>
+		</div>
+		<script src="../component/layui/layui.js"></script>
+		<script src="../component/mytsa/module/storage.js"></script>
+		<script src="../component/iframe/iframe.js"></script>
+	</body>
+</html>

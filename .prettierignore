@@ -6,6 +6,7 @@ src/theme/plugin/
 src/theme/admin/images/
 src/theme/login/images/
 src/theme/skins/
+src/docs/images/
 src/robots.txt
 package-lock.json
 *.min.*

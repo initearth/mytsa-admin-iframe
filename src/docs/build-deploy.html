@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="theme-color" content="#20222A" />
+		<meta name="color-scheme" content="light" />
+		<meta name="referrer" content="no-referrer" />
+		<title>构建与部署 - MyTSA 文档</title>
+		<meta name="renderer" content="webkit" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+		<link href="./docs.css" rel="stylesheet" media="all" />
+		<script src="../component/iframe/theme-bootstrap.js"></script>
+	</head>
+	<body class="iframe-container">
+		<div class="layui-card watermark docs-page">
+			<div class="layui-card-header docs-nav">
+				<a href="./index.html">文档导航</a>
+				<a href="./getting-started.html">快速开始</a>
+				<a href="./configuration.html">配置说明</a>
+				<a href="./modules.html">核心模块</a>
+				<a href="./theme.html">主题与皮肤</a>
+				<a href="./request.html">请求模块</a>
+				<a href="./build-deploy.html" class="is-active">构建与部署</a>
+				<a href="./development.html">开发与质量保障</a>
+			</div>
+			<div class="layui-card-body docs-body">
+				<h1>构建与部署</h1>
+				<h2>构建说明</h2>
+				<p>
+					Layui 的模块加载依赖
+					<code>document.currentScript</code>
+					与动态模块路径，因此构建流程采用<strong>静态拷贝、合并与压缩</strong>，而不是将源码打入单个
+					bundle。Vite 仅用于本地开发服务。
+				</p>
+				<h3>构建流程</h3>
+				<p>构建入口：<code>scripts/build.mjs</code>，产物输出到 <code>dist/</code>。</p>
+				<ol>
+					<li>
+						<strong>拷贝</strong> — 将 <code>src/</code> 拷贝到临时目录
+						<code>dist.tmp/</code>
+					</li>
+					<li>
+						<strong>构建标记</strong> — <code>stampMytsaBuild</code> 注入构建时间戳到
+						Layui 配置，刷新模块缓存
+					</li>
+					<li>
+						<strong>合并 CSS</strong> — <code>bundleMytsaCss</code> /
+						<code>bundleAdminCss</code> /
+						<code>bundleIframeCss</code> 合并项目样式，减少请求
+					</li>
+					<li>
+						<strong>裁剪图标字体</strong> — <code>trimIconFont</code> 删除 eot / svg /
+						ttf，只保留 woff2 / woff（产物减少约 430KB）
+					</li>
+					<li>
+						<strong>压缩</strong> — <code>minify</code> 压缩 HTML、CSS
+						与项目脚本（terser / clean-css / html-minifier-terser）
+					</li>
+					<li>
+						<strong>iframe 样式哈希</strong> —
+						<code>stampIframeStyles</code> 为动态加载的
+						<code>dark.css</code> 注入内容哈希
+					</li>
+					<li>
+						<strong>资源哈希</strong> — <code>hashTree</code> 计算每文件内容哈希，<code
+							>stampHtmlAssets</code
+						>
+						给 HTML 引用的资源加戳
+					</li>
+					<li>
+						<strong>菜单与配置哈希</strong> —
+						<code>hashHtmlPages</code> 重算页面哈希，<code>stampMenuData</code> /
+						<code>stampConfiguration</code> 给菜单 href 与配置中的本地页面地址加戳
+					</li>
+					<li>
+						<strong>原子替换</strong> — <code>replaceDirectory</code> 将临时目录替换为
+						<code>dist/</code>，失败时自动回滚
+					</li>
+				</ol>
+				<p><code>src/component/layui/</code> 保持与 Layui 上游一致，便于后续整目录升级。</p>
+				<h3>构建命令</h3>
+				<pre><code>npm run build</code></pre>
+				<h2>产物校验</h2>
+				<p>构建完成后运行校验：</p>
+				<pre><code>npm run check</code></pre>
+				<p><code>scripts/check.mjs</code> 校验内容：</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>校验项</th>
+								<th>说明</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>必要文件</td>
+								<td>
+									19 个 HTML、主题与请求模块、配置、示例页面等 43
+									个必要文件必须存在
+								</td>
+							</tr>
+							<tr>
+								<td>图标字体</td>
+								<td>只保留 woff2 / woff，CSS 不得引用已裁剪格式</td>
+							</tr>
+							<tr>
+								<td>资源引用</td>
+								<td>HTML / CSS 中引用的本地资源必须存在</td>
+							</tr>
+							<tr>
+								<td>主题配置</td>
+								<td>
+									<code>mytsa.config.json</code
+									>、<code>colors.json</code>、<code>layouts.json</code>、<code
+										>skins.json</code
+									>
+									字段合法性、token 对齐与对比度校验
+								</td>
+							</tr>
+							<tr>
+								<td>构建标记</td>
+								<td><code>mytsa.js</code> 必须注入构建戳</td>
+							</tr>
+							<tr>
+								<td>页面规范</td>
+								<td>
+									每个 HTML 必须有带戳资源引用、<code>robots noindex</code>、<code
+										>referrer no-referrer</code
+									>
+								</td>
+							</tr>
+							<tr>
+								<td>菜单戳</td>
+								<td>菜单中指向本地页面的地址必须带构建戳</td>
+							</tr>
+							<tr>
+								<td>体积预算</td>
+								<td>单文件 ≤ 500KB，分类预算见下表</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>体积预算：</p>
+				<div class="docs-table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>类型</th>
+								<th>预算</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>文档 HTML（docs/*.html）</td>
+								<td>≤ 24KB</td>
+							</tr>
+							<tr>
+								<td>HTML</td>
+								<td>≤ 9KB</td>
+							</tr>
+							<tr>
+								<td>项目脚本（非 layui / axios / plugin）</td>
+								<td>≤ 48KB</td>
+							</tr>
+							<tr>
+								<td>项目 CSS（非 layui / plugin）</td>
+								<td>≤ 30KB</td>
+							</tr>
+							<tr>
+								<td>皮肤图片</td>
+								<td>≤ 80KB</td>
+							</tr>
+							<tr>
+								<td>图片（admin/images）</td>
+								<td>≤ 40KB</td>
+							</tr>
+							<tr>
+								<td>配色配置（api/colors.json）</td>
+								<td>≤ 32KB</td>
+							</tr>
+							<tr>
+								<td>中国传统色数据</td>
+								<td>≤ 80KB</td>
+							</tr>
+							<tr>
+								<td>其他 JSON</td>
+								<td>≤ 20KB</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					<code>component/layui/</code>、<code>component/axios/</code> 与
+					<code>theme/plugin/</code> 为第三方原样拷贝目录，不参与预算。
+				</p>
+				<h3>包体校验</h3>
+				<pre><code>npm run check:package</code></pre>
+				<p>校验 npm 包名、版本、文件清单（<code>files</code> 字段）与包体上限。</p>
+				<h3>端到端检查</h3>
+				<pre><code>npm run e2e</code></pre>
+				<p>在临时静态服务上执行 432 项页面、配置与资源链路检查，验证构建产物可正常访问。</p>
+				<h2>部署</h2>
+				<p>
+					将 <code>dist/</code> 部署到任意静态服务器，默认首页指向
+					<code>panel.html</code>，404 指向 <code>404.html</code>。
+				</p>
+				<h3>缓存策略建议</h3>
+				<ul>
+					<li>HTML 使用 <code>no-cache</code> 或较短缓存</li>
+					<li>带哈希的静态资源使用长期缓存</li>
+					<li>开启 gzip 或 Brotli 压缩</li>
+					<li>将 404 错误页指向 <code>404.html</code></li>
+				</ul>
+				<h3>Nginx 示例</h3>
+				<pre><code>root /path/to/dist;
+index panel.html;
+
+location ~* \.(js|css|webp|png|svg|gif|ico|woff|woff2|ttf|eot|jpg)$ {
+  add_header Cache-Control &quot;public, max-age=31536000, immutable&quot;;
+}
+
+location ~* \.html$ {
+  add_header Cache-Control &quot;no-cache&quot;;
+}
+
+error_page 404 /404.html;
+location = /404.html {
+  internal;
+}</code></pre>
+				<h3>GitHub Pages</h3>
+				<p>
+					在线预览部署在 GitHub Pages（项目站点），工作流见
+					<code>.github/workflows/deploy.yml</code>。资源路径使用相对路径（<code
+						>base: './'</code
+					>），皮肤清单中的 <code>src</code> / <code>thumb</code> 在
+					<code>src/api/skins.json</code> 中写为
+					<code>/theme/skins/&lt;id&gt;/...</code>
+					站点根路径；部署到子路径时按实际部署根路径调整皮肤图片前缀。
+				</p>
+				<h3>静态托管注意事项</h3>
+				<ul>
+					<li>后台入口为 <code>panel.html</code>，需配置服务器默认首页</li>
+					<li>
+						iframe 子页通过 <code>postMessage</code> 同步主题，需确保主框架与子页同源
+					</li>
+					<li>
+						菜单、配色、布局预设与皮肤数据默认从
+						<code>api/menu.json</code
+						>、<code>api/colors.json</code>、<code>api/layouts.json</code>、<code
+							>api/skins.json</code
+						>
+						加载，可在 <code>mytsa.config.json</code> 中改为后端接口地址
+					</li>
+					<li>
+						静态部署使用浏览器端 Mock；接入真实后端时在加载
+						<code>mock-adapter.js</code> 前设置
+						<code>window.MYTSA_MOCK_API = false</code>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<script src="../component/layui/layui.js"></script>
+		<script src="../component/mytsa/module/storage.js"></script>
+		<script src="../component/iframe/iframe.js"></script>
+	</body>
+</html>
