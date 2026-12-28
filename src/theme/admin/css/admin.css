@@ -29,14 +29,18 @@ body::before {
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background:
-		linear-gradient(
-				var(--skin-mask-color, rgba(222, 242, 249, 0.4)),
-				var(--skin-mask-color, rgba(222, 242, 249, 0.4))
-			)
-			center / 102% 102%,
-		var(--skin-image, none) center / 100% 100%;
+	background: var(--skin-image, none) center / 100% 100%;
 	background-attachment: fixed;
+}
+
+html.skin-active body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 1000000;
+	pointer-events: none;
+	background: var(--skin-mask-color, rgba(222, 242, 249, 0.4));
+	transition: opacity 0.2s;
 }
 
 .mytsa-admin .layui-layout-right .layui-nav-child {
@@ -618,7 +622,7 @@ html.skin-active #tsa_app_body.layui-body {
 }
 
 .layui-layer.layer-anim-right .mytsaone-color .color-title {
-	color: var(--global-accent-color);
+	color: var(--global-selected-color);
 }
 
 /** 主题面板 */
@@ -681,8 +685,7 @@ html.skin-active #tsa_app_body.layui-body {
 	pointer-events: none;
 }
 
-.tsa-content li.layui-this .palette-swatch:after,
-.tsa-content li.layui-this .layout-swatch:after {
+.tsa-content li.layui-this .palette-swatch:after {
 	content: '✓';
 	position: absolute;
 	z-index: 21;
@@ -697,47 +700,59 @@ html.skin-active #tsa_app_body.layui-body {
 	text-align: center;
 }
 
-/** 侧栏与顶栏布局预设（复用配色方案的三列网格与选中边框） */
-.layout-preset-list {
+/** 界面布局四区自定义色值 */
+.layout-color-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 10px 0 12px;
+}
+
+.layout-color-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 42px;
+	padding: 0 10px;
+	border: 1px solid var(--tsa-side-border);
+	border-radius: 4px;
 	color: var(--tsa-side-text);
 	font-size: 12px;
-	line-height: 38px;
-	text-align: center;
+	background-color: rgba(255, 255, 255, 0.03);
+	transition:
+		border-color 0.2s,
+		background-color 0.2s;
 }
 
-.layout-preset-list li.layout-preset-light {
-	background-color: #fff;
-	color: #1a1a1a;
+.layout-color-row:hover {
+	border-color: var(--global-selected-color);
+	background-color: rgba(255, 255, 255, 0.06);
 }
 
-.layout-preset-list li.layout-preset-dark {
-	background-color: #000;
-	color: #fff;
+.layout-color-label {
+	flex: 0 0 auto;
+	white-space: nowrap;
 }
 
-.layout-preset-list li.layout-preset-primary {
-	background-color: var(--tsa-surface, var(--global-selected-color));
-	color: #fff;
+.layout-color-control {
+	display: flex;
+	align-items: center;
+	gap: 10px;
 }
 
-.layout-preset-list li[data-layout-target='side'].layout-preset-primary {
-	background-color: var(--tsa-side-source);
-	color: var(--tsa-side-source-text);
+.layout-color-picker {
+	flex: 0 0 auto;
+	line-height: 0;
 }
 
-.layout-preset-list li[data-layout-target='header'].layout-preset-primary {
-	background-color: var(--tsa-header-source);
-	color: var(--tsa-header-source-text);
-}
-
-.layout-preset-list li[data-layout-target='logo'].layout-preset-primary {
-	background-color: var(--tsa-logo-source);
-	color: var(--tsa-logo-source-text);
-}
-
-.layout-preset-list li[data-layout-target='tabs'].layout-preset-primary {
-	background-color: var(--tsa-tab-source);
-	color: var(--tsa-tab-source-text);
+.layout-color-value {
+	flex: 0 0 62px;
+	text-align: right;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	opacity: 0.75;
 }
 
 /** 背景皮肤设置（独立于主题模式与配色方案） */
@@ -929,7 +944,7 @@ html.skin-active #tsa_app_body.layui-body {
 	width: 3px;
 	height: 12px;
 	border-radius: 2px;
-	background-color: var(--global-accent-color);
+	background-color: var(--global-selected-color);
 }
 
 .mytsaone-color .color-content {

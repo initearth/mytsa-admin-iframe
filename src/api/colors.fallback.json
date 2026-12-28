@@ -1,39 +1,39 @@
 {
 	"defaults": {
-		"side": "#23292E",
-		"header": "#FAFAFA"
+		"side": "#263238",
+		"header": "#263238"
 	},
 	"colors": [
 		{
-			"id": "0",
-			"label": "浅",
-			"primary": "#F4F6F8",
-			"indicator": "#0B0907",
-			"accent": "#0B0907",
-			"first": "#F4F6F8",
-			"second": "#ECEFF2",
-			"third": "#E2E6EA",
-			"fourth": "#D5DBE0",
-			"fifth": "#C4CCD3",
-			"sixth": "#AEB8C1",
-			"seventh": "#8E9BA7",
-			"eighth": "#6B7885",
-			"ninth": "#48545F",
+			"id": "1",
+			"label": "深",
+			"primary": "#263238",
+			"indicator": "#263238",
+			"accent": "#D9CDC7",
+			"first": "#ECEFF1",
+			"second": "#CFD8DC",
+			"third": "#B0BEC5",
+			"fourth": "#90A4AE",
+			"fifth": "#78909C",
+			"sixth": "#607D8B",
+			"seventh": "#546E7A",
+			"eighth": "#455A64",
+			"ninth": "#37474F",
 			"tenth": "#263238",
 			"global": {
-				"bg": "#FFFFFF",
-				"text": "#24262F",
-				"shades": ["#F4F6F8", "#E8E9ED", "#24262F", "#171922", "#1A1A1A"]
+				"bg": "#263238",
+				"text": "#FFFFFF",
+				"shades": ["#FAFAFA", "#B0BEC5", "#263238", "#172026", "#1A1A1A"]
 			},
 			"header": {
-				"bg": "#FFFFFF",
-				"text": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"bg": "#263238",
+				"text": "rgba(255, 255, 255, 0.7)",
+				"hrefText": "rgba(255, 255, 255, 0.7)",
 				"switch": {
-					"fg": "rgba(26, 26, 26, 0.8)",
-					"border": "rgba(26, 26, 26, 0.5)",
-					"thumb": "#24262F",
-					"onBg": "rgba(36, 38, 47, 0.18)",
+					"fg": "rgba(255, 255, 255, 0.85)",
+					"border": "rgba(255, 255, 255, 0.55)",
+					"thumb": "#FFFFFF",
+					"onBg": "rgba(255, 255, 255, 0.18)",
 					"light": {
 						"fg": "rgba(26, 26, 26, 0.8)",
 						"border": "color-mix(in srgb, rgba(26, 26, 26, 0.8) 62%, transparent)",
@@ -50,18 +50,18 @@
 				"light": {
 					"text": "rgba(26, 26, 26, 0.8)",
 					"hrefText": "rgba(26, 26, 26, 0.8)",
-					"indicator": "#0B0907"
+					"indicator": "#263238"
 				},
 				"dark": {
 					"text": "rgba(255, 255, 255, 0.8)",
 					"hrefText": "rgba(255, 255, 255, 0.8)",
 					"indicator": "rgba(255, 255, 255, 0.8)"
 				},
-				"indicator": "#0B0907"
+				"indicator": "rgba(255, 255, 255, 0.7)"
 			},
 			"logo": {
-				"bg": "#F4F6F8",
-				"text": "rgba(0, 0, 0, 0.8)",
+				"bg": "#172026",
+				"text": "rgba(255, 255, 255, 0.7)",
 				"light": {
 					"text": "rgba(26, 26, 26, 0.8)"
 				},
@@ -70,31 +70,31 @@
 				}
 			},
 			"tabs": {
-				"bg": "#F4F6F8",
-				"text": "rgba(36, 38, 47, 0.5)",
-				"checked": "rgba(36, 38, 47, 0.7)",
+				"bg": "#FAFAFA",
+				"text": "rgba(38, 50, 56, 0.5)",
+				"checked": "rgba(38, 50, 56, 0.7)",
 				"light": {
 					"text": "rgba(26, 26, 26, 0.5)",
 					"checked": "rgba(26, 26, 26, 0.7)",
-					"indicator": "#0B0907"
+					"indicator": "#263238"
 				},
 				"dark": {
 					"text": "rgba(255, 255, 255, 0.5)",
 					"checked": "rgba(255, 255, 255, 0.7)",
 					"indicator": "rgba(255, 255, 255, 0.7)"
 				},
-				"indicator": "#0B0907"
+				"indicator": "#263238"
 			},
 			"side": {
-				"bg": "#FFFFFF",
-				"text": "rgba(26, 26, 26, 0.8)",
-				"menuText": "rgba(26, 26, 26, 0.8)",
-				"hrefText": "rgba(26, 26, 26, 0.8)",
+				"bg": "#263238",
+				"text": "rgba(255, 255, 255, 0.7)",
+				"menuText": "rgba(255, 255, 255, 0.7)",
+				"hrefText": "rgba(255, 255, 255, 0.7)",
 				"light": {
 					"text": "rgba(26, 26, 26, 0.8)",
 					"menuText": "rgba(26, 26, 26, 0.8)",
 					"hrefText": "rgba(26, 26, 26, 0.8)",
-					"indicator": "#0B0907"
+					"indicator": "#263238"
 				},
 				"dark": {
 					"text": "rgba(255, 255, 255, 0.8)",
@@ -102,7 +102,7 @@
 					"hrefText": "rgba(255, 255, 255, 0.8)",
 					"indicator": "rgba(255, 255, 255, 0.8)"
 				},
-				"indicator": "#0B0907"
+				"indicator": "rgba(255, 255, 255, 0.7)"
 			},
 			"body": {
 				"bg": "rgba(255, 255, 255, 0.7)",
@@ -110,9 +110,9 @@
 			},
 			"roles": {
 				"selectedText": "#EBEBEB",
-				"selectedFg": "#0B0907",
-				"contentText": "#171922",
-				"indicatorPanel": "#0B0907"
+				"selectedFg": "#263238",
+				"contentText": "#1A1A1A",
+				"indicatorPanel": "#263238"
 			}
 		}
 	]

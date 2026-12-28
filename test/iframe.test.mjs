@@ -17,6 +17,12 @@ function loadIframe(options = {}) {
 	};
 
 	const documentElement = {
+		style: {
+			vars: {},
+			setProperty(name, value) {
+				this.vars[name] = String(value);
+			},
+		},
 		getAttribute(name) {
 			return name === 'data-theme-mode' ? options.themeMode || null : null;
 		},
@@ -65,6 +71,10 @@ function loadIframe(options = {}) {
 			data() {
 				state.storageRead += 1;
 				return {};
+			},
+			sessionData(table) {
+				state.sessionTables = (state.sessionTables || []).concat(table);
+				return table === 'mytsa-skin' ? options.skinData || {} : {};
 			},
 			config() {
 				return {
@@ -124,6 +134,17 @@ describe('iframe 入口脚本', () => {
 		const env = loadIframe({ themeMode: 'dark' });
 		assert.equal(env.state.classes.includes('light'), false);
 		assert.deepEqual(env.state.created, []);
+	});
+
+	it('仅读取皮肤透明度并自行应用 --skin-alpha', () => {
+		const env = loadIframe({ skinData: { alpha: '0.85' } });
+		assert.deepEqual(Array.from(env.state.sessionTables), ['mytsa-skin']);
+		assert.equal(env.sandbox.document.documentElement.style.vars['--skin-alpha'], '0.85');
+		assert.equal(env.state.storageRead, 0, '不应读取主题缓存');
+		assert.deepEqual(env.state.created, []);
+
+		const plain = loadIframe();
+		assert.equal(plain.sandbox.document.documentElement.style.vars['--skin-alpha'], undefined);
 	});
 
 	it('仍按需渲染水印', () => {

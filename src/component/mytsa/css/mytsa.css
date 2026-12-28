@@ -108,7 +108,7 @@
 }
 
 .layui-layer.layer-anim-right .theme-panel-title {
-	color: var(--global-accent-color);
+	color: var(--global-selected-color);
 }
 
 .layui-layer.layer-anim-right .theme-panel-close {
@@ -176,11 +176,10 @@
 }
 
 .layui-layer.layer-anim-right .layout-preset-content {
-	padding: 6px 10px 0 16px;
+	padding: 10px 12px 4px 16px;
 }
 
-/** 布局预设与背景皮肤可见色块复用配色方案尺寸与外描边 */
-.layui-layer.layer-anim-right .layout-preset-list,
+/** 背景皮肤可见色块复用配色方案尺寸与外描边 */
 .layui-layer.layer-anim-right .skin-content .skin-list {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
@@ -190,12 +189,10 @@
 	list-style: none;
 }
 
-.layui-layer.layer-anim-right .layout-preset-list li,
 .layui-layer.layer-anim-right .skin-content .skin-list li {
 	background-color: transparent;
 }
 
-.layui-layer.layer-anim-right .layout-swatch,
 .layui-layer.layer-anim-right .skin-content .skin-thumb {
 	position: relative;
 	display: flex;
@@ -209,58 +206,6 @@
 	line-height: 1;
 	white-space: nowrap;
 	overflow: visible;
-}
-
-.layui-layer.layer-anim-right .layout-swatch {
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.layui-layer.layer-anim-right .layout-preset-list li.layout-preset-light .layout-swatch {
-	background-color: #fff;
-	color: #1a1a1a;
-}
-
-.layui-layer.layer-anim-right .layout-preset-list li.layout-preset-dark .layout-swatch {
-	background-color: #000;
-	color: #fff;
-}
-
-.layui-layer.layer-anim-right .layout-preset-list li.layout-preset-primary .layout-swatch {
-	background-color: var(--tsa-surface, var(--global-selected-color));
-	color: #fff;
-}
-
-.layui-layer.layer-anim-right
-	.layout-preset-list
-	li[data-layout-target='side'].layout-preset-primary
-	.layout-swatch {
-	background-color: var(--tsa-side-source);
-	color: var(--tsa-side-source-text);
-}
-
-.layui-layer.layer-anim-right
-	.layout-preset-list
-	li[data-layout-target='header'].layout-preset-primary
-	.layout-swatch {
-	background-color: var(--tsa-header-source);
-	color: var(--tsa-header-source-text);
-}
-
-.layui-layer.layer-anim-right
-	.layout-preset-list
-	li[data-layout-target='logo'].layout-preset-primary
-	.layout-swatch {
-	background-color: var(--tsa-logo-source);
-	color: var(--tsa-logo-source-text);
-}
-
-.layui-layer.layer-anim-right
-	.layout-preset-list
-	li[data-layout-target='tabs'].layout-preset-primary
-	.layout-swatch {
-	background-color: var(--tsa-tab-source);
-	color: var(--tsa-tab-source-text);
 }
 
 .layui-layer.layer-anim-right .skin-content .skin-list li {
@@ -311,4 +256,21 @@
 
 .layui-layer.layer-anim-right .skin-content .skin-thumb.skin-empty {
 	color: var(--global-accent-color);
+}
+
+.layui-layer.layer-anim-right .layout-color-row .layui-colorpicker {
+	border-color: var(--tsa-side-border);
+}
+
+.layui-layer.layer-anim-right .layout-color-row .layui-colorpicker:hover {
+	border-color: var(--tsa-side-text);
+}
+
+.layui-layer.layer-anim-right .layout-color-row .layui-colorpicker-trigger-span {
+	border-color: var(--tsa-side-border);
+}
+
+.layui-layer.layer-anim-right .layout-color-row .layui-colorpicker-trigger-i {
+	color: #fff;
+	mix-blend-mode: difference;
 }

@@ -12,7 +12,7 @@
 		{
 			"value": "dark",
 			"label": "暗色侧栏",
-			"bg": "#17171A",
+			"bg": "#1B2226",
 			"text": "tsa-side-dark-text",
 			"menuText": "tsa-side-dark-menu-text",
 			"hrefText": "tsa-side-dark-href-text",
@@ -41,7 +41,7 @@
 		{
 			"value": "dark",
 			"label": "暗色顶栏",
-			"bg": "#17171A",
+			"bg": "#283238",
 			"text": "tsa-header-dark-text",
 			"hrefText": "tsa-header-dark-href-text",
 			"indicator": "tsa-header-dark-indicator",
@@ -69,7 +69,7 @@
 		{
 			"value": "dark",
 			"label": "暗色标签栏",
-			"bg": "#17171A",
+			"bg": "#364248",
 			"text": "tsa-tabs-dark-text",
 			"checked": "tsa-tabs-dark-checked",
 			"indicator": "tsa-tabs-dark-indicator"
@@ -93,7 +93,7 @@
 		{
 			"value": "dark",
 			"label": "暗色 LOGO",
-			"bg": "#17171A",
+			"bg": "#0F1316",
 			"text": "tsa-logo-dark-text"
 		},
 		{

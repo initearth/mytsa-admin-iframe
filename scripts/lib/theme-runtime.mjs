@@ -41,6 +41,7 @@ function createStorage(initial) {
 function createJquery(handlers) {
 	function createCollection(element) {
 		const collection = {
+			0: element || null,
 			length: element ? 1 : 0,
 			element: element || null,
 		};
@@ -114,6 +115,13 @@ function createJquery(handlers) {
 	const jquery = function (target) {
 		if (target && target.__attrs) {
 			return createCollection(target);
+		}
+		// 四区自定义取色容器按区域返回独立桩元素，便于记录 colorpicker 回调
+		const match =
+			typeof target === 'string' &&
+			target.match(/^\.layout-color-picker\[data-layout-color-target="(\w+)"\]$/);
+		if (match) {
+			return createCollection({ __attrs: { 'data-layout-color-target': match[1] } });
 		}
 		return createCollection(null);
 	};
@@ -238,7 +246,31 @@ function createEnvironment({ vars, data, storage }) {
 
 	const modules = {};
 	const handlers = [];
+	const pickers = [];
 	const storageApi = createStorage(storage);
+	const layero = {
+		find() {
+			return layero;
+		},
+		on() {
+			return layero;
+		},
+		css() {
+			return layero;
+		},
+		animate(_props, _duration, callback) {
+			if (typeof callback === 'function') {
+				callback();
+			}
+			return layero;
+		},
+		offset() {
+			return { left: 0 };
+		},
+		width() {
+			return 320;
+		},
+	};
 
 	const layui = {
 		define(dependencies, factory) {
@@ -257,11 +289,17 @@ function createEnvironment({ vars, data, storage }) {
 			on() {},
 		},
 		layer: {
-			open() {},
+			open(options) {
+				if (options && typeof options.success === 'function') {
+					options.success(layero, 1);
+				}
+			},
 			close() {},
 		},
 		colorpicker: {
-			render() {},
+			render(options) {
+				pickers.push(options);
+			},
 		},
 		data: storageApi.data,
 		sessionData: storageApi.sessionData,
@@ -278,7 +316,7 @@ function createEnvironment({ vars, data, storage }) {
 		},
 	};
 
-	return { layui, modules, document, window, metaElements, handlers, storageApi };
+	return { layui, modules, document, window, metaElements, handlers, pickers, storageApi };
 }
 
 /**
@@ -300,7 +338,7 @@ export async function runThemeModule({
 	storage = {},
 }) {
 	const vars = {};
-	const { layui, modules, document, window, metaElements, handlers, storageApi } =
+	const { layui, modules, document, window, metaElements, handlers, pickers, storageApi } =
 		createEnvironment({
 			vars,
 			data,
@@ -350,6 +388,7 @@ export async function runThemeModule({
 		modules,
 		metaElements,
 		fire,
+		pickers,
 		storage: storageApi.storage,
 		config: runtimeConfig,
 	};

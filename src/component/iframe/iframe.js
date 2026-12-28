@@ -20,6 +20,13 @@
 		document.documentElement.classList.add('light');
 	}
 
+	// 仅读取背景皮肤透明度（不含主题配色与明暗模式），由 iframe 自身应用
+	var skinData = layui.sessionData('mytsa-skin');
+	var skinAlpha = skinData && skinData.alpha !== undefined ? Number(skinData.alpha) : 1;
+	if (!isNaN(skinAlpha) && skinAlpha >= 0 && skinAlpha < 1) {
+		document.documentElement.style.setProperty('--skin-alpha', String(skinAlpha));
+	}
+
 	// iframe 使用自身静态样式，不接收父窗口的配色方案或明暗切换同步
 	layui
 		.config({

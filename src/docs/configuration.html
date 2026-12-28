@@ -389,8 +389,8 @@
 				</div>
 				<h2>colors.json</h2>
 				<p>
-					配色数据为数组，每组方案的所有配色角色显式写死，运行时不做对比度改写。当前 7
-					组方案：浅（#F4F6F8）、深（#263238）、红（#E53935）、橙（#FB8C00）、绿（#43A047）、蓝（#1E88E5）、紫（#8E24AA），默认方案为「浅」。
+					配色数据为数组，每组方案的所有配色角色显式写死，运行时不做对比度改写。当前 6
+					组方案：深（#263238）、红（#E53935）、橙（#FB8C00）、绿（#43A047）、蓝（#1E88E5）、紫（#8E24AA），默认方案为「深」。
 				</p>
 				<div class="docs-table-wrap">
 					<table>
@@ -426,7 +426,8 @@
 								<td><code>string</code></td>
 								<td>
 									<code>primary</code> 的 RGB 反色，写入
-									<code>--global-accent-color</code>，用于面板标题与角标
+									<code>--global-accent-color</code
+									>，用于右侧面板勾选角标与皮肤选中态
 								</td>
 							</tr>
 							<tr>
@@ -562,17 +563,18 @@
 					</table>
 				</div>
 				<p>
-					除「浅」外，其余 6 组方案的顶层 <code>header.switch</code> 统一采用白色系
-					<code>rgba(255, 255, 255, 0.85)</code
-					>；「浅」因顶栏为浅色，顶层开关采用深色系。切换亮色 / 暗色 /
-					主色顶栏预设时，分别取 <code>header.switch.light</code> /
-					<code>header.switch.dark</code> / <code>header.switch</code>。
+					6 组方案的顶层 <code>header.switch</code> 统一采用白色系
+					<code>rgba(255, 255, 255, 0.85)</code>。切换亮色 / 暗色 / 主色顶栏预设时，分别取
+					<code>header.switch.light</code> / <code>header.switch.dark</code> /
+					<code>header.switch</code>。
 				</p>
 				<h2>layouts.json</h2>
 				<p>
-					布局预设为对象，包含 <code>side</code> / <code>header</code> /
+					暗色层次与默认 token 基线为对象，包含 <code>side</code> / <code>header</code> /
 					<code>tabs</code> / <code>logo</code> 四个数组，每区提供
-					<code>light</code>、<code>dark</code>、<code>primary</code> 三个预设：
+					<code>light</code>、<code>dark</code>、<code>primary</code>
+					三个条目（设置面板不展示预设色块，仅用其底色与语义 token
+					作为默认和明暗分流依据）：
 				</p>
 				<pre><code>{
 	&quot;side&quot;: [
@@ -590,7 +592,7 @@
 		{
 			&quot;value&quot;: &quot;dark&quot;,
 			&quot;label&quot;: &quot;暗色顶栏&quot;,
-			&quot;bg&quot;: &quot;#17171A&quot;,
+			&quot;bg&quot;: &quot;#283238&quot;,
 			&quot;text&quot;: &quot;tsa-header-dark-text&quot;,
 			&quot;hrefText&quot;: &quot;tsa-header-dark-href-text&quot;,
 			&quot;indicator&quot;: &quot;tsa-header-dark-indicator&quot;,
@@ -628,20 +630,22 @@
 							<tr>
 								<td><code>value</code></td>
 								<td>
-									预设值（<code>light</code> / <code>dark</code> /
-									<code>primary</code>），需有对应的
-									<code>layout-preset-{value}</code> 样式
+									明暗档位（<code>light</code> / <code>dark</code> /
+									<code>primary</code>），供默认底色与角色 token 分流
 								</td>
 							</tr>
 							<tr>
 								<td><code>label</code></td>
-								<td>设置面板显示名称</td>
+								<td>条目名称</td>
 							</tr>
 							<tr>
 								<td><code>bg</code></td>
 								<td>
-									底色；亮色 / 暗色取 <code>#FAFAFA</code> /
-									<code>#17171A</code>，主色取 <code>tsa-{area}</code> 语义 token
+									底色；亮色统一取 <code>#FAFAFA</code>，暗色按区域层次取
+									<code>#0F1316</code>（LOGO）/ <code>#1B2226</code>（侧栏）/
+									<code>#283238</code>（顶栏）/
+									<code>#364248</code>（标签栏），主色取
+									<code>tsa-{area}</code> 语义 token
 								</td>
 							</tr>
 							<tr>
@@ -694,10 +698,20 @@
 				<p>
 					各 token 与 <code>colors.json</code> 的角色分组一一对应，由主题模块展开并写入
 					CSS 变量。<code>theme.defaultMode</code> 为
-					<code>dark</code> 且未显式选择标签栏预设时，标签栏默认「暗色标签栏」；<code
+					<code>dark</code> 且未设置自定义标签栏色时，标签栏默认暗色标签栏；<code
 						>light</code
 					>
-					时默认「主色标签栏」。切换配色方案会清除四区显式预设并恢复跟随方案。
+					时默认取方案的主色标签栏。
+				</p>
+				<p>
+					设置面板「界面布局」只提供四个区域分别自定义底色，对应本地存储键
+					<code>theme-layout-color-side</code> / <code>theme-layout-color-header</code> /
+					<code>theme-layout-color-tabs</code> /
+					<code>theme-layout-color-logo</code
+					>；自定义色值优先于默认底色，文字、指示与开关按底色明暗取
+					<code>colors.json</code> 的 <code>light</code> /
+					<code>dark</code>
+					分组。切换配色方案保留四区自定义色值并刷新角色，主题重置清除全部四区自定义色值。
 				</p>
 				<h2>skins.json</h2>
 				<p>皮肤数据为数组，每项字段：</p>

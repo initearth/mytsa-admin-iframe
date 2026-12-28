@@ -514,8 +514,8 @@ describe('主题配置', () => {
 			[colors.find((color) => String(color.id) === String(config.theme.defaultColor))],
 			'兜底配色应与 colors.json 默认方案一致'
 		);
-		assert.equal(fallback.defaults.side, '#23292E', '默认侧栏色应写入兜底配置');
-		assert.equal(fallback.defaults.header, '#FAFAFA', '默认顶栏色应写入兜底配置');
+		assert.equal(fallback.defaults.side, '#263238', '默认侧栏色应写入兜底配置');
+		assert.equal(fallback.defaults.header, '#263238', '默认顶栏色应写入兜底配置');
 		const errors = [];
 		validateColorList(
 			fallback.colors,

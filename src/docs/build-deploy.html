@@ -237,9 +237,7 @@ location = /404.html {
 				<h3>静态托管注意事项</h3>
 				<ul>
 					<li>后台入口为 <code>panel.html</code>，需配置服务器默认首页</li>
-					<li>
-						iframe 子页通过 <code>postMessage</code> 同步主题，需确保主框架与子页同源
-					</li>
+					<li>iframe 子页使用自身静态样式，不依赖父窗口主题同步或同源推送</li>
 					<li>
 						菜单、配色、布局预设与皮肤数据默认从
 						<code>api/menu.json</code

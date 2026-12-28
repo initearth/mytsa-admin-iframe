@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { expandColor } from '../scripts/lib/validate.mjs';
 import { runThemeModule, createThemeStorage } from '../scripts/lib/theme-runtime.mjs';
 import { computedStyle, parseStylesheet, resolveRootVariables } from '../scripts/lib/css-style.mjs';
-import { contrastOn } from '../scripts/lib/color.mjs';
+import { contrastOn, relativeLuminance } from '../scripts/lib/color.mjs';
 
 const root = new URL('../', import.meta.url);
 
@@ -46,7 +46,7 @@ async function runTheme(options = {}) {
 describe('主题运行时桩', () => {
 	it('默认方案下引擎写出与配色方案一致的变量', async () => {
 		const { vars } = await runTheme();
-		const scheme = colors.find((item) => item.id === '0');
+		const scheme = colors.find((item) => item.id === '1');
 		assert.equal(vars['--global-selected-color'], scheme.primary);
 		assert.equal(vars['--tsa-side'], scheme.side.bg);
 		assert.equal(vars['--tsa-side-text'], scheme.side.text);
@@ -62,9 +62,9 @@ describe('主题运行时桩', () => {
 
 	it('切换配色方案后四区取色跟随新方案', async () => {
 		const { vars } = await runTheme({
-			storage: { 'mytsa:default:theme-color': '1' },
+			storage: { 'mytsa:default:theme-color': '3' },
 		});
-		const scheme = colors.find((item) => item.id === '1');
+		const scheme = colors.find((item) => item.id === '3');
 		assert.equal(vars['--global-selected-color'], scheme.primary);
 		assert.equal(vars['--tsa-side'], scheme.side.bg);
 		assert.equal(vars['--tsa-tab'], scheme.tabs.bg);
@@ -86,7 +86,31 @@ describe('主题运行时桩', () => {
 
 	it('暗黑模式下标签栏默认切换为暗色底', async () => {
 		const { vars } = await runTheme({ storage: { 'mytsa:default:theme-mode': 'dark' } });
-		assert.equal(vars['--tsa-tab'], '#17171A');
+		assert.equal(vars['--tsa-tab'], '#364248');
+	});
+
+	it('四区暗色预设按 LOGO < 侧栏 < 顶栏 < 标签栏 提亮', async () => {
+		const { vars } = await runTheme({
+			storage: {
+				'mytsa:default:theme-layout-side': 'dark',
+				'mytsa:default:theme-layout-header': 'dark',
+				'mytsa:default:theme-layout-tabs': 'dark',
+				'mytsa:default:theme-layout-logo': 'dark',
+			},
+		});
+		const surfaces = [
+			vars['--tsa-logo'],
+			vars['--tsa-side'],
+			vars['--tsa-header'],
+			vars['--tsa-tab'],
+		];
+		assert.equal(new Set(surfaces).size, 4, '四区暗色底色应各不相同');
+		for (let i = 1; i < surfaces.length; i += 1) {
+			assert.ok(
+				relativeLuminance(surfaces[i]) > relativeLuminance(surfaces[i - 1]),
+				`${surfaces[i]} 应比 ${surfaces[i - 1]} 更亮以形成层次`
+			);
+		}
 	});
 
 	it('切换配色方案会清除各区域的显式预设与背景皮肤', async () => {
@@ -99,21 +123,20 @@ describe('主题运行时桩', () => {
 				'mytsa:default:skin-background': '0',
 			},
 		});
-		runtime.fire('click', '[data-select-color]', { 'data-select-color': '1' });
+		runtime.fire('click', '[data-select-color]', { 'data-select-color': '2' });
 		const fields = JSON.parse(runtime.storage['mytsa:default:mytsa-theme'] || '{}');
 		assert.equal(fields['theme-layout-side'], undefined);
 		assert.equal(fields['theme-layout-logo'], undefined);
 		assert.equal(fields['skin-background'], undefined);
-		assert.equal(fields['theme-color'], '1');
+		assert.equal(fields['theme-color'], '2');
 	});
 
-	it('白色方案的指示色与品牌表面色分离', async () => {
+	it('默认深色方案的指示色与品牌表面色独立配置', async () => {
 		const { vars } = await runTheme();
-		const scheme = colors.find((item) => item.id === '0');
+		const scheme = colors.find((item) => item.id === '1');
 		assert.equal(vars['--global-selected-color'], scheme.primary);
 		assert.equal(vars['--tsa-surface'], scheme.primary);
 		assert.equal(vars['--tsa-indicator'], scheme.indicator);
-		assert.notEqual(vars['--tsa-indicator'], vars['--global-selected-color']);
 	});
 
 	it('暗色布局预设的文字取方案 dark 文字色而不是主色', async () => {
@@ -135,24 +158,25 @@ describe('主题运行时桩', () => {
 	});
 
 	it('指示色按承载表面的明暗解析', async () => {
+		const lightScheme = colors.find((item) => item.id === '3');
 		const light = await runTheme({
 			storage: {
-				'mytsa:default:theme-color': '0',
+				'mytsa:default:theme-color': '3',
 				'mytsa:default:theme-layout-side': 'light',
 			},
 		});
-		assert.equal(light.vars['--tsa-indicator-side'], '#0B0907');
+		assert.equal(light.vars['--tsa-indicator-side'], lightScheme.side.light.indicator);
 
 		const dark = await runTheme({
 			storage: {
-				'mytsa:default:theme-color': '1',
+				'mytsa:default:theme-color': '2',
 				'mytsa:default:theme-layout-side': 'dark',
 				'mytsa:default:theme-layout-header': 'dark',
 			},
 		});
-		const scheme = colors.find((item) => item.id === '1');
-		assert.equal(dark.vars['--tsa-indicator-side'], scheme.side.dark.text);
-		assert.equal(dark.vars['--tsa-indicator-header'], scheme.header.dark.text);
+		const scheme = colors.find((item) => item.id === '2');
+		assert.equal(dark.vars['--tsa-indicator-side'], scheme.side.dark.indicator);
+		assert.equal(dark.vars['--tsa-indicator-header'], scheme.header.dark.indicator);
 	});
 
 	it('亮主色表面保持 colors.json 的白字声明，不做对比度改写', async () => {
@@ -193,6 +217,60 @@ describe('主题运行时桩', () => {
 				`${scheme.label} 的 LOGO 文字在 LOGO 底色上不可读`
 			);
 		}
+	});
+
+	it('界面布局四区自定义色值覆盖默认底色并按底色明暗分流角色', async () => {
+		const runtime = await runTheme({
+			storage: {
+				'mytsa:default:theme-layout-side': 'dark',
+				'mytsa:default:theme-layout-header': 'dark',
+				'mytsa:default:theme-layout-tabs': 'dark',
+				'mytsa:default:theme-layout-logo': 'dark',
+			},
+		});
+		assert.equal(runtime.fire('click', '.setting'), 1);
+		const pickers = runtime.pickers.filter(
+			(item) =>
+				item.elem && item.elem.__attrs && item.elem.__attrs['data-layout-color-target']
+		);
+		assert.equal(pickers.length, 4);
+		const pickerOf = (target) =>
+			pickers.find((item) => item.elem.__attrs['data-layout-color-target'] === target);
+		const scheme = colors.find((item) => item.id === '1');
+		pickerOf('side').done('#123456');
+		assert.equal(runtime.vars['--tsa-side'], '#123456');
+		assert.equal(runtime.vars['--tsa-side-text'], scheme.side.dark.text);
+		assert.equal(runtime.vars['--tsa-indicator-side'], scheme.side.dark.indicator);
+		pickerOf('header').done('#F8FAFC');
+		assert.equal(runtime.vars['--tsa-header'], '#F8FAFC');
+		assert.equal(runtime.vars['--tsa-header-text'], scheme.header.light.text);
+		assert.equal(runtime.vars['--tsa-header-switch-thumb'], scheme.header.switch.light.thumb);
+		pickerOf('tabs').done('#1F2933');
+		assert.equal(runtime.vars['--tsa-tab'], '#1F2933');
+		assert.equal(runtime.vars['--tsa-tab-text'], scheme.tabs.dark.text);
+		pickerOf('logo').done('#FFFFFF');
+		assert.equal(runtime.vars['--tsa-logo'], '#FFFFFF');
+		assert.equal(runtime.vars['--tsa-logo-text'], scheme.logo.light.text);
+		const fields = JSON.parse(runtime.storage['mytsa:default:mytsa-theme'] || '{}');
+		assert.equal(fields['theme-layout-color-side'], '#123456');
+		assert.equal(fields['theme-layout-color-header'], '#F8FAFC');
+		assert.equal(fields['theme-layout-color-tabs'], '#1F2933');
+		assert.equal(fields['theme-layout-color-logo'], '#FFFFFF');
+	});
+
+	it('切换配色方案保留四区自定义色值并按新方案刷新明暗角色', async () => {
+		const runtime = await runTheme({
+			storage: {
+				'mytsa:default:theme-layout-color-side': '#123456',
+			},
+		});
+		assert.equal(runtime.vars['--tsa-side'], '#123456');
+		assert.equal(runtime.vars['--tsa-side-text'], colors[0].side.dark.text);
+		runtime.fire('click', '[data-select-color]', { 'data-select-color': '2' });
+		const fields = JSON.parse(runtime.storage['mytsa:default:mytsa-theme'] || '{}');
+		assert.equal(fields['theme-layout-color-side'], '#123456');
+		assert.equal(runtime.vars['--tsa-side'], '#123456');
+		assert.equal(runtime.vars['--tsa-side-text'], colors[1].side.dark.text);
 	});
 });
 

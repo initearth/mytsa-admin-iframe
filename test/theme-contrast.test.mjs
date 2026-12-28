@@ -74,9 +74,12 @@ describe('配色方案对比度校验', () => {
 		assert.ok(errors.some((item) => item.includes('header.dark.text')));
 	});
 
-	it('白色方案的指示色写成主色时立即报错', () => {
+	it('近白主色把主色兼任指示色时立即报错', () => {
 		const broken = JSON.parse(JSON.stringify(colors));
-		broken[0].indicator = broken[0].primary;
+		const nearWhite = JSON.parse(JSON.stringify(broken[0]));
+		nearWhite.primary = '#F4F6F8';
+		nearWhite.indicator = '#F4F6F8';
+		broken.push(nearWhite);
 		const errors = [];
 		validateColorContrast(broken, 'api/colors.json', errors);
 		assert.ok(errors.some((item) => item.includes('指示色')));
@@ -149,12 +152,14 @@ describe('配色角色直接由 colors.json 写死', () => {
 		assert.notEqual(dark['--tsa-side-text'], scheme.primary);
 	});
 
-	it('白色方案的指示色与品牌表面色分离', async () => {
-		const scheme = colors.find((item) => String(item.id) === '0');
-		const vars = await runTheme(scheme.id);
-		assert.equal(vars['--tsa-indicator'], '#0B0907');
-		assert.notEqual(vars['--tsa-indicator'], vars['--global-selected-color']);
-		assert.ok(contrastOn(vars['--tsa-indicator'], '#F4F6F8') >= 3);
+	it('六套方案均非近白主色且顶层指示色取配置值', async () => {
+		assert.equal(colors.length, 6);
+		assert.ok(!colors.some((item) => String(item.label) === '浅'));
+		for (const scheme of colors) {
+			const vars = await runTheme(scheme.id);
+			assert.equal(vars['--tsa-indicator'], scheme.indicator);
+			assert.equal(vars['--global-selected-color'], scheme.primary);
+		}
 	});
 
 	it('标签栏普通态与选中态保持层级差', async () => {

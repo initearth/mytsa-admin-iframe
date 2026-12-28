@@ -103,17 +103,17 @@
 						iframe，支持会话恢复、状态保留与数量上限；恢复会话时只加载当前标签
 					</li>
 					<li>
-						主题模式（<code>light</code> / <code>dark</code>）与 7
-						组配色方案（浅、深、红、橙、绿、蓝、紫），角色全部由
+						主题模式（<code>light</code> / <code>dark</code>）与 6
+						组配色方案（深、红、橙、绿、蓝、紫），角色全部由
 						<code>colors.json</code> 显式声明
 					</li>
 					<li>
-						四区布局预设（侧栏、顶栏、标签栏、LOGO）与配色方案通过
+						四区自定义色值（侧栏、顶栏、标签栏、LOGO）与配色方案通过
 						<code>tsa-*</code> token 对齐
 					</li>
 					<li>背景皮肤独立于主题与配色，提供六区独立透明度与整页蒙层，默认不加载</li>
 					<li>
-						iframe 子页主题同步（<code>postMessage</code>），按
+						iframe 子页使用自身静态样式，不接收父窗口主题注入，按
 						<code>site.scope</code> 隔离本地存储
 					</li>
 					<li>iframe 水印组件，仅在存在 <code>.watermark</code> 容器时绘制</li>
