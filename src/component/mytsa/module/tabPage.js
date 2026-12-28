@@ -495,6 +495,30 @@ layui.define(
 			}
 		}
 
+		// 关闭除指定标签外的其他可关闭标签。
+		// 不使用 layui.tabs.closeMult：标签栏内包含 hover 滑动条等非 li 节点，
+		// Layui 的 closeMult 混用 DOM 兄弟索引与集合索引，会保留错标签甚至全部关闭。
+		function closeOtherTabs(elem, keepId) {
+			var $keep = findTabTitle(elem, keepId);
+			if (!$keep.length) {
+				return;
+			}
+			headerRoot(elem)
+				.children('li[lay-id]')
+				.each(function () {
+					var $item = $(this);
+					if (
+						$item.attr('lay-closable') !== 'false' &&
+						String($item.attr('lay-id')) !== String(keepId)
+					) {
+						tabs.close(elem, $item.attr('lay-id'));
+					}
+				});
+			if (findTabTitle(elem, keepId).length) {
+				tabs.change(elem, keepId, true);
+			}
+		}
+
 		function handleTabMenuAction(action, id, option) {
 			if (id === undefined || id === null || id === '') {
 				return;
@@ -516,10 +540,7 @@ layui.define(
 				return;
 			}
 			if (action === 2) {
-				tabs.closeMult(option.elem, 'other', $tab.index());
-				if (findTabTitle(option.elem, id).length) {
-					tabs.change(option.elem, id, true);
-				}
+				closeOtherTabs(option.elem, id);
 				return;
 			}
 			if (action === 3) {
@@ -807,7 +828,7 @@ layui.define(
 		 * 删除其他选项卡
 		 */
 		tabPage.prototype.removeOtherTab = function () {
-			tabs.closeMult(this.option.elem, 'other');
+			closeOtherTabs(this.option.elem, currentTabId(this.option.elem, this.state));
 		};
 
 		/**

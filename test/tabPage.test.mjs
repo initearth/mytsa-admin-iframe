@@ -92,6 +92,7 @@ function loadModule() {
 		storageWrites: [],
 		selectors: [],
 		tabsEvents: {},
+		dropdowns: [],
 		activeId: undefined,
 		refreshCalls: 0,
 		elem: 'content',
@@ -560,7 +561,8 @@ function loadModule() {
 			jquery: $,
 			tabs,
 			dropdown: {
-				render() {
+				render(options) {
+					state.dropdowns.push(options);
 					return { config: { id: 1 } };
 				},
 				close() {},
@@ -831,5 +833,46 @@ describe('tabPage 官方 tabs API', () => {
 			),
 			'lay-id 属性值必须加引号'
 		);
+	});
+});
+
+describe('标签右键菜单', () => {
+	function setupTabs(env) {
+		return render(env, {
+			session: true,
+			data: [
+				{ id: '10', title: '首页', url: 'iframe/home.html', close: false },
+				{ id: '20', title: '工作台', url: 'iframe/workbench.html', close: true },
+				{ id: '30', title: '请求模块', url: 'iframe/request.html', close: true },
+			],
+			index: 0,
+		});
+	}
+
+	it('关闭其他按 lay-id 保留目标标签，不使用受非 li 节点影响的索引口径', () => {
+		assert.doesNotMatch(source, /closeMult\([^)]*['"]other['"]/);
+		const env = loadModule();
+		setupTabs(env);
+		const menu = env.dropdowns.find((item) => item.elem.attr('lay-id') === '20');
+		assert.ok(menu, '应为标签渲染右键菜单');
+		menu.click({ id: 2 });
+		assert.deepEqual(
+			env.titles.map((item) => item.attrs['lay-id']),
+			['10', '20']
+		);
+		assert.equal(env.activeId, '20');
+	});
+
+	it('对最后一个标签关闭其他时不会把所有可关闭标签清空', () => {
+		const env = loadModule();
+		setupTabs(env);
+		const menu = env.dropdowns.find((item) => item.elem.attr('lay-id') === '30');
+		assert.ok(menu, '应为标签渲染右键菜单');
+		menu.click({ id: 2 });
+		assert.deepEqual(
+			env.titles.map((item) => item.attrs['lay-id']),
+			['10', '30']
+		);
+		assert.equal(env.activeId, '30');
 	});
 });
