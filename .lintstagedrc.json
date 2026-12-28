@@ -1,6 +1,0 @@
-{
-	"*.{js,mjs,cjs,css,html,json,md,yml,yaml}": [
-		"node ./node_modules/prettier/bin/prettier.cjs --write"
-	],
-	"*.{js,mjs,cjs}": ["node ./node_modules/eslint/bin/eslint.js --fix"]
-}

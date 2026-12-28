@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { expandColor } from '../scripts/lib/validate.mjs';
-import { runThemeModule } from '../scripts/lib/theme-runtime.mjs';
+import { runThemeModule, createThemeStorage } from '../scripts/lib/theme-runtime.mjs';
 import { computedStyle, parseStylesheet, resolveRootVariables } from '../scripts/lib/css-style.mjs';
 import { contrastOn } from '../scripts/lib/color.mjs';
 
@@ -28,13 +28,18 @@ const data = {
 };
 
 async function runTheme(options = {}) {
+	const { storage = {}, ...rest } = options;
+	const fields = {};
+	for (const [key, value] of Object.entries(storage)) {
+		fields[key.replace(/^mytsa:default:/, '')] = value;
+	}
 	return runThemeModule({
 		themeSource,
 		themeColorSource,
 		config,
 		data,
-		storage: {},
-		...options,
+		storage: createThemeStorage('mytsa:default', fields),
+		...rest,
 	});
 }
 
@@ -95,10 +100,11 @@ describe('主题运行时桩', () => {
 			},
 		});
 		runtime.fire('click', '[data-select-color]', { 'data-select-color': '1' });
-		assert.equal(runtime.storage['mytsa:default:theme-layout-side'], undefined);
-		assert.equal(runtime.storage['mytsa:default:theme-layout-logo'], undefined);
-		assert.equal(runtime.storage['mytsa:default:skin-background'], undefined);
-		assert.equal(runtime.storage['mytsa:default:theme-color'], '1');
+		const fields = JSON.parse(runtime.storage['mytsa:default:mytsa-theme'] || '{}');
+		assert.equal(fields['theme-layout-side'], undefined);
+		assert.equal(fields['theme-layout-logo'], undefined);
+		assert.equal(fields['skin-background'], undefined);
+		assert.equal(fields['theme-color'], '1');
 	});
 
 	it('白色方案的指示色与品牌表面色分离', async () => {

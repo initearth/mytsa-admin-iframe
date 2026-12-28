@@ -1,5 +1,6 @@
 layui.define(
-	['jquery', 'tabs', 'dropdown', 'layer', 'scope', 'storage', 'frame'],
+	// 依赖由 Layui 内核与本项目模块组成
+	['jquery', 'tabs', 'dropdown', 'layer', 'scope', 'frame'],
 	function (exports) {
 		'use strict';
 
@@ -9,7 +10,6 @@ layui.define(
 			dropdown = layui.dropdown,
 			layer = layui.layer,
 			scopeUtil = layui.scope,
-			storage = layui.storage,
 			frameUtil = layui.frame;
 
 		var tabPage = function (opt, state) {
@@ -133,8 +133,21 @@ layui.define(
 			}
 		}
 
-		// 标签缓存写入 sessionStorage，存储不可用时自动忽略
-		var tabStore = storage.session();
+		// 标签缓存写入 sessionStorage，直接使用 Layui 内置的 layui.sessionData
+		var TAB_TABLE = 'mytsa-tab-page';
+
+		function readTab(key) {
+			var table = layui.sessionData(TAB_TABLE);
+			return table && table[key] !== undefined ? table[key] : null;
+		}
+
+		function writeTab(key, value) {
+			layui.sessionData(TAB_TABLE, { key: key, value: value });
+		}
+
+		function removeTab(key) {
+			layui.sessionData(TAB_TABLE, { key: key, remove: true });
+		}
 
 		function findFrame(elem, id) {
 			return bodyContent(elem)
@@ -362,7 +375,7 @@ layui.define(
 		}
 
 		function readTabSession(elem) {
-			var stored = tabStore.get(elem + '-mytsa-tab-page-data');
+			var stored = readTab(elem + '-mytsa-tab-page-data');
 			try {
 				return stored ? JSON.parse(stored) : [];
 			} catch (error) {
@@ -374,9 +387,9 @@ layui.define(
 			if (!option.session) {
 				return;
 			}
-			tabStore.set(option.elem + '-mytsa-tab-page-data', JSON.stringify(state.tabs));
+			writeTab(option.elem + '-mytsa-tab-page-data', JSON.stringify(state.tabs));
 			if (currentId !== undefined) {
-				tabStore.set(option.elem + '-mytsa-tab-page-data-current', currentId);
+				writeTab(option.elem + '-mytsa-tab-page-data-current', currentId);
 			}
 		}
 
@@ -435,7 +448,7 @@ layui.define(
 				}
 				context.state.current = id;
 				if (context.option.session) {
-					tabStore.set(elem + '-mytsa-tab-page-data-current', id);
+					writeTab(elem + '-mytsa-tab-page-data-current', id);
 				}
 				fireTabChange(elem, id);
 			});
@@ -664,7 +677,7 @@ layui.define(
 					var restoredTabs = limitTabsByMax(storedTabs, option.tabMax);
 					state.tabs = restoredTabs;
 					option.data = restoredTabs;
-					state.current = tabStore.get(option.elem + '-mytsa-tab-page-data-current');
+					state.current = readTab(option.elem + '-mytsa-tab-page-data-current');
 					var matched = false;
 					state.tabs.forEach(function (item, index) {
 						if (item.id == state.current) {
@@ -675,7 +688,7 @@ layui.define(
 					if (!matched && state.tabs.length > 0) {
 						state.current = state.tabs[0].id;
 						option.index = 0;
-						tabStore.set(option.elem + '-mytsa-tab-page-data-current', state.current);
+						writeTab(option.elem + '-mytsa-tab-page-data-current', state.current);
 					}
 					if (restoredTabs.length !== storedTabs.length) {
 						saveTabSession(option, state);
@@ -728,7 +741,7 @@ layui.define(
 			});
 
 			bindTabUi(option);
-			option.success(tabStore.get(option.elem + '-mytsa-tab-page-data-current'));
+			option.success(readTab(option.elem + '-mytsa-tab-page-data-current'));
 			return new tabPage(option, state);
 		};
 
@@ -758,8 +771,8 @@ layui.define(
 		};
 
 		tabPage.prototype.clear = function () {
-			tabStore.remove(this.option.elem + '-mytsa-tab-page-data');
-			tabStore.remove(this.option.elem + '-mytsa-tab-page-data-current');
+			removeTab(this.option.elem + '-mytsa-tab-page-data');
+			removeTab(this.option.elem + '-mytsa-tab-page-data-current');
 			this.state.tabs = [];
 			this.state.current = 0;
 		};

@@ -8,6 +8,13 @@ const source = await readFile(
 	'utf8'
 );
 
+// 与 layui.data 的表结构一致：主题缓存字段存放在 mytsa-theme 表中
+function themeStorage(cached, table = 'mytsa-theme') {
+	return {
+		[table]: JSON.stringify({ 'theme-iframe-vars': JSON.stringify(cached) }),
+	};
+}
+
 function loadBootstrap(options = {}) {
 	const state = {
 		classes: options.initialClasses || ['light'],
@@ -110,12 +117,10 @@ describe('iframe 首屏主题预置', () => {
 	it('缓存为暗色时在首屏样式前挂 dark 并插入 dark.css', () => {
 		const env = loadBootstrap({
 			search: '?mytsa_scope=default',
-			storage: {
-				'mytsa:default:theme-iframe-vars': JSON.stringify({
-					mode: 'dark',
-					vars: { '--brand': '#123456' },
-				}),
-			},
+			storage: themeStorage(
+				{ mode: 'dark', vars: { '--brand': '#123456' } },
+				'mytsa:default:mytsa-theme'
+			),
 		});
 		assert.deepEqual(env.state.classes, ['dark']);
 		assert.equal(env.state.written.length, 1);
@@ -128,12 +133,10 @@ describe('iframe 首屏主题预置', () => {
 	it('锁定浅色时忽略缓存中的暗色模式', () => {
 		const env = loadBootstrap({
 			themeMode: 'light',
-			storage: {
-				'mytsa:default:theme-iframe-vars': JSON.stringify({
-					mode: 'dark',
-					vars: { '--brand': '#123456' },
-				}),
-			},
+			storage: themeStorage(
+				{ mode: 'dark', vars: { '--brand': '#123456' } },
+				'mytsa:default:mytsa-theme'
+			),
 		});
 		assert.deepEqual(env.state.classes, ['light']);
 		assert.equal(env.state.written.length, 0);
@@ -143,9 +146,7 @@ describe('iframe 首屏主题预置', () => {
 		const env = loadBootstrap({
 			themeMode: 'dark',
 			initialClasses: ['light'],
-			storage: {
-				'mytsa:default:theme-iframe-vars': JSON.stringify({ mode: 'light' }),
-			},
+			storage: themeStorage({ mode: 'light' }, 'mytsa:default:mytsa-theme'),
 		});
 		assert.deepEqual(env.state.classes, ['dark']);
 		assert.equal(env.state.written.length, 1);
@@ -158,11 +159,9 @@ describe('iframe 首屏主题预置', () => {
 		};
 		const env = loadBootstrap({
 			parent,
-			storage: {
-				'mytsa:default:theme-iframe-vars': JSON.stringify({ mode: 'dark' }),
-			},
+			storage: themeStorage({ mode: 'dark' }, 'mytsa:default:mytsa-theme'),
 		});
-		assert.deepEqual(env.state.storageKeys, ['mytsa:default:theme-iframe-vars']);
+		assert.deepEqual(env.state.storageKeys, ['mytsa:default:mytsa-theme']);
 		assert.deepEqual(env.state.classes, ['dark']);
 	});
 
@@ -175,7 +174,7 @@ describe('iframe 首屏主题预置', () => {
 		};
 		const env = loadBootstrap({
 			existingDarkLink,
-			storage: { 'theme-iframe-vars': JSON.stringify({ mode: 'dark' }) },
+			storage: themeStorage({ mode: 'dark' }),
 		});
 		assert.equal(env.state.written.length, 0);
 		assert.equal(attributes['data-mytsa-dark-style'], '1');

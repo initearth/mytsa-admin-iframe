@@ -6,30 +6,35 @@
 
 import vm from 'node:vm';
 
+// 与 Layui 内置的 layui.data / layui.sessionData 保持一致的表结构
 function createStorage(initial) {
-	const data = { ...(initial || {}) };
+	const storage = { ...(initial || {}) };
+
+	function data(table, settings) {
+		const name = table || 'layui';
+		let tableData;
+		try {
+			tableData = JSON.parse(storage[name] || '{}');
+		} catch (error) {
+			tableData = {};
+		}
+		if (settings === null || settings === undefined) {
+			return tableData;
+		}
+		if ('value' in settings) {
+			tableData[settings.key] = settings.value;
+		}
+		if (settings.remove) {
+			delete tableData[settings.key];
+		}
+		storage[name] = JSON.stringify(tableData);
+		return settings.key ? tableData[settings.key] : tableData;
+	}
+
 	return {
+		storage,
 		data,
-		local(scope) {
-			const prefix = scope || '';
-			return {
-				get(key) {
-					const full = prefix + key;
-					return Object.prototype.hasOwnProperty.call(data, full) ? data[full] : null;
-				},
-				set(key, value) {
-					data[prefix + key] = String(value);
-				},
-				setMany(values) {
-					for (const [key, value] of Object.entries(values || {})) {
-						data[prefix + key] = String(value);
-					}
-				},
-				remove(key) {
-					delete data[prefix + key];
-				},
-			};
-		},
+		sessionData: data,
 	};
 }
 
@@ -258,7 +263,8 @@ function createEnvironment({ vars, data, storage }) {
 		colorpicker: {
 			render() {},
 		},
-		storage: storageApi,
+		data: storageApi.data,
+		sessionData: storageApi.sessionData,
 		themeColor: null,
 		request: {
 			request(options) {
@@ -344,14 +350,21 @@ export async function runThemeModule({
 		modules,
 		metaElements,
 		fire,
-		storage: storageApi.data,
+		storage: storageApi.storage,
 		config: runtimeConfig,
 	};
 }
 
 /**
- * 生成存储键（与 layui storage.local(scope) 的作用域前缀一致）
+ * 生成主题表名（与 theme.js 的 layui.data 表名一致）
  */
-export function storageKey(scope, key) {
-	return scope ? `${scope}:${key}` : key;
+export function themeTableKey(scope) {
+	return scope ? `${scope}:mytsa-theme` : 'mytsa-theme';
+}
+
+/**
+ * 按表结构生成初始主题本地存储内容
+ */
+export function createThemeStorage(scope, fields = {}) {
+	return { [themeTableKey(scope)]: JSON.stringify(fields) };
 }

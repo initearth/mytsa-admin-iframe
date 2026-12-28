@@ -42,19 +42,14 @@
 		"lint:fix": "eslint . --fix",
 		"format": "prettier --write \"src/**/*\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"*.config.js\" \".github/workflows/*.yml\" README.md .github/PULL_REQUEST_TEMPLATE.md",
 		"format:check": "prettier --check \"src/**/*\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"*.config.js\" \".github/workflows/*.yml\" README.md .github/PULL_REQUEST_TEMPLATE.md",
-		"prepublishOnly": "npm run build && npm run check",
-		"prepare": "husky || true"
+		"prepublishOnly": "npm run build && npm run check"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^21.2.4",
-		"@commitlint/config-conventional": "^21.2.4",
 		"@eslint/js": "^10.0.1",
 		"clean-css": "^5.3.3",
 		"eslint": "^10.14.0",
 		"globals": "^17.14.0",
 		"html-minifier-terser": "^7.2.0",
-		"husky": "^9.1.7",
-		"lint-staged": "^17.6.0",
 		"prettier": "^3.9.10",
 		"terser": "^5.51.2",
 		"vite": "^8.3.5"

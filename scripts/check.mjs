@@ -38,7 +38,6 @@ const REQUIRED_FILES = [
 	'component/mytsa/module/admin.js',
 	'component/mytsa/module/menu.js',
 	'component/mytsa/module/scope.js',
-	'component/mytsa/module/storage.js',
 	'component/mytsa/module/frame.js',
 	'component/mytsa/module/themeColor.js',
 	'component/mytsa/module/tabPage.js',

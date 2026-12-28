@@ -550,48 +550,45 @@
 					<code>appendScope</code> 会跳过绝对 URL 与已含
 					<code>mytsa_scope</code> 的地址，保留 hash 片段。
 				</p>
-				<h2>storage（安全存储）</h2>
+				<h2>本地存储（Layui 内置）</h2>
 				<p>
-					模块名：<code>storage</code>，路径：<code
-						>src/component/mytsa/module/storage.js</code
-					>
-				</p>
-				<p>
-					同时作为 Layui 模块与 iframe 子页全局（<code>window.MytsaStorage</code>）提供。
+					本地偏好与标签会话直接使用 Layui 内核提供的
+					<code>layui.data(table, settings)</code>（localStorage）与
+					<code>layui.sessionData(table, settings)</code
+					>（sessionStorage），无需额外引入存储模块。
 				</p>
 				<div class="docs-table-wrap">
 					<table>
 						<thead>
 							<tr>
-								<th>方法</th>
-								<th>说明</th>
+								<th>用途</th>
+								<th>接口</th>
+								<th>表名</th>
 							</tr>
 						</thead>
 						<tbody>
 							<tr>
-								<td><code>local(prefix?)</code></td>
-								<td>创建带前缀的 localStorage 包装</td>
+								<td>主题偏好（按 <code>site.scope</code> 隔离）</td>
+								<td><code>layui.data</code></td>
+								<td>
+									<code>mytsa-theme</code> 或
+									<code>mytsa:&lt;scope&gt;:mytsa-theme</code>
+								</td>
 							</tr>
 							<tr>
-								<td><code>session(prefix?)</code></td>
-								<td>创建带前缀的 sessionStorage 包装</td>
-							</tr>
-							<tr>
-								<td><code>createStore(type, prefix)</code></td>
-								<td>通用创建方法</td>
+								<td>标签页会话缓存</td>
+								<td><code>layui.sessionData</code></td>
+								<td><code>mytsa-tab-page</code></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 				<p>
-					返回的 store 对象提供：<code>get(key)</code>、<code>set(key, value)</code
-					>、<code>setMany(values)</code>、<code>remove(key)</code>、<code>getJSON(key)</code>、<code
-						>setJSON(key, value)</code
-					>。
-				</p>
-				<p>
-					所有读写方法均做 try/catch，存储不可用时静默降级。方法不依赖
-					<code>this</code>，可安全解构使用。
+					写入使用 <code>settings = { key: name, value: data }</code>，删除使用
+					<code>{ key: name, remove: true }</code>，读取不传
+					<code>settings</code> 即返回整张表对象。 iframe 首屏预置脚本在
+					<code>layui.js</code> 加载前执行，因此按同一表结构直接解析
+					<code>localStorage</code> 中的 <code>theme-iframe-vars</code> 字段。
 				</p>
 				<h2>frame（iframe 加载状态）</h2>
 				<p>
@@ -777,7 +774,6 @@
 			</div>
 		</div>
 		<script src="../component/layui/layui.js"></script>
-		<script src="../component/mytsa/module/storage.js"></script>
 		<script src="../component/iframe/iframe.js"></script>
 	</body>
 </html>

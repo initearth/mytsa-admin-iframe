@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { contrastOn } from '../scripts/lib/color.mjs';
 import { getNeutralSurfaces, validateColorContrast } from '../scripts/lib/validate.mjs';
-import { runThemeModule, storageKey } from '../scripts/lib/theme-runtime.mjs';
+import { runThemeModule, createThemeStorage } from '../scripts/lib/theme-runtime.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -26,10 +26,10 @@ const data = {
 const scope = `mytsa:${config.site.scope}`;
 
 async function runTheme(schemeId, preset) {
-	const storage = { [storageKey(scope, 'theme-color')]: schemeId };
+	const fields = { 'theme-color': schemeId };
 	if (preset) {
 		for (const target of ['side', 'header', 'tabs', 'logo']) {
-			storage[storageKey(scope, `theme-layout-${target}`)] = preset;
+			fields[`theme-layout-${target}`] = preset;
 		}
 	}
 	const { vars } = await runThemeModule({
@@ -37,7 +37,7 @@ async function runTheme(schemeId, preset) {
 		themeColorSource,
 		config,
 		data,
-		storage,
+		storage: createThemeStorage(scope, fields),
 	});
 	return vars;
 }

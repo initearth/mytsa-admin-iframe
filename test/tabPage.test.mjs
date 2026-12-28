@@ -568,20 +568,25 @@ function loadModule() {
 			layer: { msg() {}, open() {} },
 			scope: loadScopeModule(),
 			frame: loadFrameModule(),
-			storage: {
-				session() {
-					return {
-						get(key) {
-							return windowStub.sessionStorage.getItem(key);
-						},
-						set(key, value) {
-							windowStub.sessionStorage.setItem(key, value);
-						},
-						remove(key) {
-							windowStub.sessionStorage.removeItem(key);
-						},
-					};
-				},
+			sessionData(table, settings) {
+				const name = table || 'layui';
+				let fields;
+				try {
+					fields = JSON.parse(windowStub.sessionStorage.getItem(name) || '{}');
+				} catch (error) {
+					fields = {};
+				}
+				if (settings === null || settings === undefined) {
+					return fields;
+				}
+				if ('value' in settings) {
+					fields[settings.key] = settings.value;
+				}
+				if (settings.remove) {
+					delete fields[settings.key];
+				}
+				windowStub.sessionStorage.setItem(name, JSON.stringify(fields));
+				return settings.key ? fields[settings.key] : fields;
 			},
 		},
 		window: windowStub,
@@ -729,7 +734,10 @@ describe('tabPage 加载守卫', () => {
 		const env = loadModule();
 		addPage(env, 'grid', { session: true });
 		assert.ok(
-			env.storageWrites.some(([key]) => key.includes('-mytsa-tab-page-data')),
+			env.storageWrites.some(
+				([key, value]) =>
+					key === 'mytsa-tab-page' && value.includes('content-mytsa-tab-page-data')
+			),
 			'开启会话时应写入标签缓存'
 		);
 	});
@@ -767,12 +775,11 @@ describe('tabPage 官方 tabs API', () => {
 		assert.equal(env.titles.length, 0);
 		assert.equal(tab.state.tabs.length, 0);
 		assert.ok(
-			env.storageWrites.some(
-				([key, value]) =>
-					key.endsWith('-mytsa-tab-page-data') &&
-					value === '[]' &&
-					!key.endsWith('-current')
-			),
+			env.storageWrites.some(([key, value]) => {
+				if (key !== 'mytsa-tab-page') return false;
+				const fields = JSON.parse(value);
+				return fields['content-mytsa-tab-page-data'] === '[]';
+			}),
 			'关闭后应写回空标签缓存'
 		);
 	});
@@ -802,9 +809,10 @@ describe('tabPage 官方 tabs API', () => {
 			'首页内容区应显示'
 		);
 		assert.ok(
-			env.storageWrites.some(
-				([key, value]) => key.endsWith('-mytsa-tab-page-data-current') && value === '10'
-			),
+			env.storageWrites.some(([key, value]) => {
+				if (key !== 'mytsa-tab-page') return false;
+				return JSON.parse(value)['content-mytsa-tab-page-data-current'] === '10';
+			}),
 			'会话中的当前标签应写回首页'
 		);
 	});

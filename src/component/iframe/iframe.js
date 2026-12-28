@@ -278,8 +278,17 @@
 	syncSkinFromParent();
 
 	// 首屏必须同步读取，避免等待 layui 模块加载造成明暗切换闪烁
-	var themeStore = window.MytsaStorage.local(themeStoragePrefix);
-	var cachedTheme = themeStore.getJSON('theme-iframe-vars');
+	var cachedRaw = layui.data(themeStoragePrefix + 'mytsa-theme')['theme-iframe-vars'];
+	var cachedTheme = null;
+	if (typeof cachedRaw === 'string') {
+		try {
+			cachedTheme = JSON.parse(cachedRaw);
+		} catch (error) {
+			cachedTheme = null;
+		}
+	} else if (cachedRaw && typeof cachedRaw === 'object') {
+		cachedTheme = cachedRaw;
+	}
 	if (cachedTheme) {
 		applyThemeVars(cachedTheme);
 	}

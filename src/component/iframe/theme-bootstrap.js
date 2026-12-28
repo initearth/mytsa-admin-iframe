@@ -39,12 +39,18 @@
 		return '';
 	}
 
+	// 首屏执行于 layui.js 之前，按 layui.data 的表结构直接读取主题缓存
 	function readCachedTheme() {
 		try {
 			var scope = getThemeScope();
 			var prefix = scope ? 'mytsa:' + scope + ':' : '';
-			var raw = window.localStorage.getItem(prefix + 'theme-iframe-vars');
-			return raw ? JSON.parse(raw) : null;
+			var raw = window.localStorage.getItem(prefix + 'mytsa-theme');
+			var table = raw ? JSON.parse(raw) : null;
+			var cached = table && table['theme-iframe-vars'];
+			if (!cached) {
+				return null;
+			}
+			return typeof cached === 'string' ? JSON.parse(cached) : cached;
 		} catch (error) {
 			return null;
 		}

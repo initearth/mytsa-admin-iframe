@@ -130,27 +130,11 @@ npm run lint:fix      # ESLint 检查并自动修复</code></pre>
 							</tr>
 							<tr>
 								<td><code>tooling.test.mjs</code></td>
-								<td>工具链守卫（格式范围、lint 范围一致性）</td>
+								<td>工具链守卫（测试发现方式）</td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-				<h2>Git 钩子</h2>
-				<p>项目使用 Husky 管理 Git 钩子：</p>
-				<ul>
-					<li>
-						<strong>pre-commit</strong>（lint-staged）— 暂存文件提交前自动格式化与检查
-					</li>
-					<li>
-						<strong>commit-msg</strong>（commitlint）— 校验提交信息符合 Conventional
-						Commits
-					</li>
-				</ul>
-				<p>
-					lint-staged 覆盖的文件范围与 CI 的 <code>format:check</code>、<code>lint</code>
-					保持一致，由 <code>test/tooling.test.mjs</code> 的守卫用例校验，避免钩子放行但
-					CI 失败。
-				</p>
 				<h2>提交规范</h2>
 				<p>项目使用 Conventional Commits，提交信息格式：</p>
 				<pre><code>&lt;type&gt;: &lt;subject&gt;</code></pre>
@@ -309,7 +293,6 @@ npm run e2e</code></pre>
 			</div>
 		</div>
 		<script src="../component/layui/layui.js"></script>
-		<script src="../component/mytsa/module/storage.js"></script>
 		<script src="../component/iframe/iframe.js"></script>
 	</body>
 </html>

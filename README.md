@@ -99,7 +99,7 @@ test/                    # node --test 自动化测试
 | `npm run format`        | 格式化源码、脚本、测试、配置与文档         |
 | `npm run format:check`  | 检查格式但不写入文件                       |
 
-发布前依次执行 `format:check`、`lint`、`test`、`build`、`check`、`check:package`、`e2e`。`npm test` 使用 `node --test` 自动发现 `test/` 下的测试文件；提交前通过 lint-staged 与 commitlint 钩子（Conventional Commits）。CI 在 Node 20 / 22 / 24 上执行依赖审计、格式、Lint、测试、构建与产物校验。
+发布前依次执行 `format:check`、`lint`、`test`、`build`、`check`、`check:package`、`e2e`。`npm test` 使用 `node --test` 自动发现 `test/` 下的测试文件；提交信息建议遵循 Conventional Commits。CI 在 Node 20 / 22 / 24 上执行依赖审计、格式、Lint、测试、构建与产物校验。
 
 ## 许可证
 

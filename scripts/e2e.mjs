@@ -1054,17 +1054,18 @@ try {
 
 	async function runTheme({ scheme, presets = {}, mode = 'light', extra = {} } = {}) {
 		const scope = `mytsa:${configData?.site?.scope || ''}:`;
-		const storage = {};
+		const fields = {};
 		if (scheme !== undefined && scheme !== null) {
-			storage[`${scope}theme-color`] = String(scheme);
+			fields['theme-color'] = String(scheme);
 		}
 		if (mode) {
-			storage[`${scope}theme-mode`] = mode;
+			fields['theme-mode'] = mode;
 		}
 		for (const [target, value] of Object.entries(presets)) {
-			storage[`${scope}theme-layout-${target}`] = value;
+			fields[`theme-layout-${target}`] = value;
 		}
-		Object.assign(storage, extra);
+		Object.assign(fields, extra);
+		const storage = { [`${scope}mytsa-theme`]: JSON.stringify(fields) };
 		const result = await runThemeModule({
 			themeSource: themeModule.raw,
 			themeColorSource: themeColorModule.raw,
@@ -1561,7 +1562,7 @@ try {
 	);
 	ok(
 		'主题模式只由开关写入，不被浅色配色方案覆盖',
-		!/store\.set\('theme-mode',\s*tsa\.id\)/.test(sideTextThemeSource) &&
+		!/writeTheme\('theme-mode',\s*tsa\.id\)/.test(sideTextThemeSource) &&
 			/form\.on\('switch\(header-theme-mode\)'/.test(sideTextThemeSource) &&
 			/payload\.mode\s*=\s*isDarkTsa\(\)\s*\?\s*'dark'\s*:\s*'light'/.test(
 				sideTextThemeSource
@@ -2317,22 +2318,22 @@ try {
 	// 切换配色方案后，四个区域的显式预设与背景皮肤都应被清除
 	const switchRuntime = await runTheme({
 		presets: { side: 'dark', header: 'dark', logo: 'dark', tabs: 'dark' },
-		extra: { [`${themeScope}skin-background`]: '0' },
+		extra: { 'skin-background': '0' },
 	});
 	switchRuntime.fire('click', '[data-select-color]', { 'data-select-color': '1' });
+	const switchFields = JSON.parse(switchRuntime.storage[`${themeScope}mytsa-theme`] || '{}');
 	ok(
 		'切换配色方案时 LOGO 预设同步为跟随方案',
-		!switchRuntime.storage[`${themeScope}theme-layout-logo`] &&
-			!switchRuntime.storage[`${themeScope}theme-layout-side`] &&
-			!switchRuntime.storage[`${themeScope}theme-layout-header`] &&
-			!switchRuntime.storage[`${themeScope}theme-layout-tabs`] &&
-			switchRuntime.storage[`${themeScope}theme-color`] === '1',
+		!switchFields['theme-layout-logo'] &&
+			!switchFields['theme-layout-side'] &&
+			!switchFields['theme-layout-header'] &&
+			!switchFields['theme-layout-tabs'] &&
+			switchFields['theme-color'] === '1',
 		'切换配色未清除各区域的显式预设或未切换配色方案'
 	);
 	ok(
 		'切换配色方案时背景皮肤还原为无背景',
-		!switchRuntime.storage[`${themeScope}skin-background`] &&
-			switchRuntime.vars['--skin-image'] === 'none',
+		!switchFields['skin-background'] && switchRuntime.vars['--skin-image'] === 'none',
 		'切换配色未将背景皮肤还原为无背景'
 	);
 	ok(
@@ -2669,10 +2670,10 @@ try {
 			/data-layout-value="/.test(themeSource) &&
 			/syncLayoutPresets\(\)/.test(themeSource) &&
 			/var layoutHtml = buildLayoutHtml\(\);/.test(themeSource) &&
-			/store\.remove\(LAYOUT_SIDE_KEY\)/.test(themeSource) &&
-			/store\.remove\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
-			/store\.remove\(LAYOUT_TABS_KEY\)/.test(themeSource) &&
-			/store\.remove\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
+			/removeTheme\(LAYOUT_SIDE_KEY\)/.test(themeSource) &&
+			/removeTheme\(LAYOUT_HEADER_KEY\)/.test(themeSource) &&
+			/removeTheme\(LAYOUT_TABS_KEY\)/.test(themeSource) &&
+			/removeTheme\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
 			/\.layout-preset-list/.test(adminBundle.text) &&
 			/grid-template-columns:repeat\(3/.test(adminBundle.text) &&
 			/\.layout-preset-list li\.layout-preset-light\{background-color:#fff;color:#1a1a1a\}/.test(

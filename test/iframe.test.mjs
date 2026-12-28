@@ -18,7 +18,7 @@ function loadIframe(options = {}) {
 		inlineVars: [],
 		styleElement,
 		styleCreated: false,
-		storagePrefix: null,
+		storageTable: null,
 	};
 
 	const documentElement = {
@@ -59,21 +59,6 @@ function loadIframe(options = {}) {
 				state.listeners[type] = handler;
 			},
 			console,
-			MytsaStorage: {
-				local(prefix) {
-					state.storagePrefix = prefix;
-					return {
-						getJSON() {
-							return options.cachedTheme || null;
-						},
-						setJSON() {},
-						get() {
-							return null;
-						},
-						set() {},
-					};
-				},
-			},
 		},
 		document: {
 			currentScript: { src: 'http://localhost/component/iframe/iframe.js' },
@@ -104,6 +89,12 @@ function loadIframe(options = {}) {
 			body: {},
 		},
 		layui: {
+			data(table) {
+				state.storageTable = table;
+				return options.cachedTheme
+					? { 'theme-iframe-vars': JSON.stringify(options.cachedTheme) }
+					: {};
+			},
 			config() {
 				return {
 					extend() {
@@ -228,7 +219,11 @@ describe('iframe 主题消息', () => {
 			},
 			cachedTheme: { mode: 'light', vars: { '--brand': 'red' } },
 		});
-		assert.equal(env.state.storagePrefix, 'mytsa:default:', '应回退父页面 scope 读取缓存');
+		assert.equal(
+			env.state.storageTable,
+			'mytsa:default:mytsa-theme',
+			'应回退父页面 scope 读取缓存'
+		);
 		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '应应用缓存主题变量');
 	});
 
