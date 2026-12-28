@@ -7,7 +7,7 @@
 	--docs-muted: var(--iframe-muted-text, var(--tsa-text-muted, #777));
 	--docs-text: var(--iframe-text, var(--tsa-text, #333));
 	--docs-card: var(--iframe-card-bg, var(--tsa-card-bg, #fff));
-	--docs-primary: var(--iframe-primary, var(--global-selected-color, #24262f));
+	--docs-primary: var(--iframe-primary, #24262f);
 	--docs-code-bg: var(--iframe-code-bg, var(--docs-fill));
 }
 

@@ -461,7 +461,7 @@ layui.define(
 			};
 		}
 
-		// 应用当前配色方案；暗黑模式同步给 iframe 和未显式选择的标签栏
+		// 应用当前配色方案；iframe 使用自身样式，不接收主题同步
 		function applyActiveTheme() {
 			var mode = resolveMode(config);
 			var color = resolveColor(config);
@@ -469,7 +469,6 @@ layui.define(
 			applyRootMode();
 			applyColor(tsa);
 			applyTsa(tsa);
-			syncToIframe('full');
 			writeThemeMany({
 				'theme-mode': mode.id,
 				'theme-color': color.id,
@@ -479,31 +478,6 @@ layui.define(
 			});
 			return color;
 		}
-
-		// 旧版本曾把配色方案派生的底色/文字写入 iframe，现由 iframe 的 light/dark 样式自行决定。
-		// 保留名单仅为清理历史缓存，不再下发；所有配色方案在此保持一致。
-		var IFRAME_LEGACY_SURFACE_VARS = [
-			'--tsa-body-bg',
-			'--tsa-card-bg',
-			'--tsa-text',
-			'--tsa-border-muted',
-		];
-		var IFRAME_ACCENT_VARS = [
-			'--skin-alpha',
-			'--tsa-side-border',
-			'--tsa-selected-text',
-			'--global-selected-color',
-			'--tsa-indicator',
-			'--global-accent-color',
-			'--global-tab-color',
-			'--global-header-color',
-			'--global-color-1',
-			'--global-color-2',
-			'--global-color-3',
-			'--global-color-4',
-			'--global-color-5',
-		];
-		var IFRAME_VARS = IFRAME_LEGACY_SURFACE_VARS.concat(IFRAME_ACCENT_VARS);
 
 		// 侧栏/顶栏/标签栏/LOGO 预设：亮色、暗色、主色；未选择时沿用当前配色方案
 		var LAYOUT_SIDE_KEY = 'theme-layout-side';
@@ -698,7 +672,7 @@ layui.define(
 			return normalizeOpacity(stored === null || stored === '' ? fallback : stored, fallback);
 		}
 
-		function applySkin(syncMode) {
+		function applySkin() {
 			var skinId = readTheme('skin-background');
 			var skin = skinId ? getItemById(getSkins(), skinId) : null;
 			var fallbackOpacity = skin ? DEFAULT_SKIN_OPACITY : 0;
@@ -722,10 +696,6 @@ layui.define(
 				SKIN_BODY_OPACITY_KEY,
 				getSkinOpacity(skin, 'body', fallbackOpacity)
 			);
-			var iframeOpacity = readOpacity(
-				IFRAME_SKIN_OPACITY_KEY,
-				getSkinOpacity(skin, 'iframe', fallbackOpacity)
-			);
 			var style = getThemeStyle();
 			var maskColor = readTheme('skin-mask-color');
 			if (!maskColor && skin && skin.mask) {
@@ -744,11 +714,7 @@ layui.define(
 			// 兼容旧版样式读取的合并变量，继续跟随顶栏
 			style.setProperty('--skin-header-tab-alpha', String(1 - headerOpacity / 100));
 			style.setProperty('--skin-body-alpha', String(1 - bodyOpacity / 100));
-			// 兼容旧版直接读取 --skin-alpha 的 iframe 页面
-			style.setProperty('--skin-alpha', String(1 - bodyOpacity / 100));
-			style.setProperty('--iframe-skin-alpha', String(1 - iframeOpacity / 100));
 			style.setProperty('--skin-mask-color', maskColor || getDefaultMaskColor());
-			syncToIframe('accent', syncMode);
 		}
 
 		function getDefaultMaskColor() {
@@ -1076,84 +1042,6 @@ layui.define(
 
 		function getCurrentTsa() {
 			return buildEffectiveTsa(resolveColor(config));
-		}
-
-		function collectIframeVars(names) {
-			var style = getThemeStyle();
-			var computed = window.getComputedStyle(document.documentElement);
-			var vars = {};
-			$.each(names || IFRAME_ACCENT_VARS, function (i, name) {
-				// iframe 的 --skin-alpha 取父页面独立的 iframe 透明度，主框架透明度不外传
-				var source = name === '--skin-alpha' ? '--iframe-skin-alpha' : name;
-				var value = style.getPropertyValue(source).trim();
-				if (!value) {
-					value = computed.getPropertyValue(source).trim();
-				}
-				if (name === '--skin-alpha' && !value) {
-					value = style.getPropertyValue('--skin-alpha').trim();
-				}
-				if (value) {
-					vars[name] = value;
-				}
-			});
-			return vars;
-		}
-
-		// 只向当前可见的 iframe 推送，拖拽滑块时避免遍历所有标签页
-		function getVisibleIframes() {
-			var frames = [];
-			$.each(document.querySelectorAll('iframe'), function (i, frame) {
-				if (frame.offsetParent !== null) {
-					frames.push(frame);
-				}
-			});
-			return frames;
-		}
-
-		// full: 同步明暗意图与强调色；accent: 仅强调色；reset: 兼容旧缓存清理
-		// 配色方案的底色/文字不下发，iframe 由 light.css/dark.css 统一控制
-		// syncMode=visible 时不写缓存且只推可见 iframe，供滑块拖拽这类高频更新使用
-		function syncToIframe(scope, syncMode) {
-			var origin = window.location.origin;
-			if (!origin || origin === 'null') {
-				origin = '*';
-			}
-			var visibleOnly = syncMode === 'visible';
-			var payload;
-			if (scope === 'reset') {
-				removeTheme('theme-iframe-vars');
-				payload = { type: 'mytsa-theme', reset: true, names: IFRAME_VARS };
-			} else {
-				var vars = collectIframeVars(IFRAME_ACCENT_VARS);
-				payload = { type: 'mytsa-theme', vars: vars };
-				if (scope === 'full') {
-					payload.mode = isDarkTsa() ? 'dark' : 'light';
-					writeTheme('theme-iframe-vars', JSON.stringify(payload));
-				} else if (!visibleOnly) {
-					var stored = readTheme('theme-iframe-vars');
-					if (stored) {
-						try {
-							var previous = JSON.parse(stored);
-							$.each(vars, function (name, value) {
-								previous.vars[name] = value;
-							});
-							writeTheme('theme-iframe-vars', JSON.stringify(previous));
-						} catch (error) {
-							// 缓存损坏时保留已推送的强调色
-						}
-					}
-				}
-			}
-			var frames = visibleOnly ? getVisibleIframes() : document.querySelectorAll('iframe');
-			try {
-				$.each(frames, function (i, frame) {
-					if (frame.contentWindow) {
-						frame.contentWindow.postMessage(payload, origin);
-					}
-				});
-			} catch (error) {
-				// 跨域 iframe 不可推送，子页仍可在加载时读取同源存储
-			}
 		}
 
 		// 主题色同步到 theme-color，移动端状态栏颜色跟随当前方案
@@ -2070,7 +1958,7 @@ layui.define(
 				}
 				writeTheme(pendingOpacity.key, String(pendingOpacity.value));
 				pendingOpacity = null;
-				applySkin('visible');
+				applySkin();
 			});
 		}
 
@@ -2081,7 +1969,7 @@ layui.define(
 			}
 			pendingOpacity = null;
 			writeTheme(key, String(value));
-			applySkin('all');
+			applySkin();
 		}
 
 		body.on('input', '.skin-opacity-range', function () {
@@ -2124,12 +2012,11 @@ layui.define(
 			writeTheme('theme-color-color', color.primary || color.selected);
 			writeTheme('theme-color-second', color.tab || '');
 			writeTheme('theme-color-value', JSON.stringify(color));
-			// 后台外壳使用所选配色，暗黑模式同步给 iframe 与标签栏
+			// 后台外壳使用所选配色，iframe 使用自身静态样式
 			var tsa = buildEffectiveTsa(color);
 			applyRootMode();
 			applyColor(tsa);
 			applyTsa(tsa);
-			syncToIframe('full');
 			applyLayoutPreset();
 			renderMaskPicker();
 			syncLayoutPresets();

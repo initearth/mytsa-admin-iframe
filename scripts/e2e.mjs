@@ -902,12 +902,10 @@ try {
 			!/(?:theme\/admin|component\/login|theme\/login)\//.test(response.text)
 		);
 		ok(`${page} 引入 iframe 水印组件入口`, /component\/iframe\/iframe\.js/.test(response.text));
-		const bootstrapIndex = response.text.indexOf('theme-bootstrap.js');
-		const bodyIndex = response.text.indexOf('<body');
 		ok(
-			`${page} 在正文前同步预置主题`,
-			bootstrapIndex !== -1 && bodyIndex !== -1 && bootstrapIndex < bodyIndex,
-			'首屏主题预置脚本未在正文前加载'
+			`${page} 不加载主题预置脚本`,
+			!/theme-bootstrap\.js/.test(response.text),
+			'子页仍加载首屏主题预置脚本'
 		);
 		ok(
 			`${page} 由统一水印默认配置渲染且不内联重复配置`,
@@ -1103,7 +1101,7 @@ try {
 		default: await runTheme(),
 		white: await runTheme({ scheme: '0' }),
 		black: await runTheme({ scheme: '1' }),
-		amber: await runTheme({ scheme: '7' }),
+		amber: await runTheme({ scheme: '3' }),
 		lightPreset: await runTheme({
 			presets: { side: 'light', header: 'light', logo: 'light', tabs: 'light' },
 		}),
@@ -1119,7 +1117,7 @@ try {
 	const defaultScheme = rawThemeData.find((color) => String(color.id) === '0');
 	const whiteScheme = rawThemeData.find((color) => String(color.id) === '0');
 	const blackScheme = rawThemeData.find((color) => String(color.id) === '1');
-	const amberScheme = rawThemeData.find((color) => String(color.id) === '7');
+	const amberScheme = rawThemeData.find((color) => String(color.id) === '3');
 	ok(
 		'登录页主按钮取指示色作底、文字取 roles.selectedText',
 		/\.login-submit\{[^}]*color:var\(--tsa-selected-text/.test(loginCss.text) &&
@@ -1169,7 +1167,7 @@ try {
 		'tabPage 仍在用旧 element.tab API 或残留临时容器'
 	);
 	ok(
-		'指示色与品牌表面色分离，白色方案由配置提供深色指示色',
+		'指示色与品牌表面色分离，浅色方案由配置提供深色指示色',
 		themes.white.vars['--tsa-indicator'] === whiteScheme.indicator &&
 			themes.white.vars['--tsa-indicator'] !== themes.white.vars['--global-selected-color'] &&
 			themes.white.vars['--tsa-surface'] === whiteScheme.primary &&
@@ -1494,20 +1492,20 @@ try {
 		`CSS HTTP ${adminBundle.status} / JS HTTP ${themeModule.status}`
 	);
 	ok(
-		'默认主色为 #FAFAFA（知予白）',
+		'默认主色为 #F4F6F8（浅）',
 		Boolean(configData && String(configData.theme.defaultColor) === '0') &&
 			themeData.some(
 				(color) =>
 					String(color.id) === '0' &&
-					String(color.label) === '知予白' &&
+					String(color.label) === '浅' &&
 					String(color.side).toLowerCase() === '#ffffff' &&
-					String(color.logo).toLowerCase() === '#fafafa' &&
-					String(color.logoBg).toLowerCase() === '#fafafa' &&
+					String(color.logo).toLowerCase() === '#f4f6f8' &&
+					String(color.logoBg).toLowerCase() === '#f4f6f8' &&
 					String(color.logoText).toLowerCase() === 'rgba(0, 0, 0, 0.8)' &&
-					String(color.primary).toLowerCase() === '#fafafa' &&
+					String(color.primary).toLowerCase() === '#f4f6f8' &&
 					String(color.header).toLowerCase() === '#ffffff' &&
 					String(color.headerText).toLowerCase() === 'rgba(26, 26, 26, 0.8)' &&
-					String(color.tab).toLowerCase() === '#fafafa' &&
+					String(color.tab).toLowerCase() === '#f4f6f8' &&
 					String(color.body).toLowerCase() === 'rgba(255, 255, 255, 0.7)'
 			) &&
 			/--global-selected-color:/.test(adminBundle.text) &&
@@ -1564,10 +1562,8 @@ try {
 		'主题模式只由开关写入，不被浅色配色方案覆盖',
 		!/writeTheme\('theme-mode',\s*tsa\.id\)/.test(sideTextThemeSource) &&
 			/form\.on\('switch\(header-theme-mode\)'/.test(sideTextThemeSource) &&
-			/payload\.mode\s*=\s*isDarkTsa\(\)\s*\?\s*'dark'\s*:\s*'light'/.test(
-				sideTextThemeSource
-			),
-		'主题模式被配色方案写回 light 或 iframe 明暗推送缺失'
+			!/payload\.mode|syncToIframe|postMessage/.test(sideTextThemeSource),
+		'主题模式被配色方案写回 light 或 iframe 明暗推送未移除'
 	);
 	ok(
 		'亮主色表面保持配置的白字声明，深色表面仍使用配置浅色文字',
@@ -1970,6 +1966,7 @@ try {
 		resolve(root, 'src', 'theme', 'iframe', 'css', 'light.css'),
 		'utf8'
 	);
+	const docsCssSource = await readFile(resolve(root, 'src', 'docs', 'docs.css'), 'utf8');
 	const iframePages = await Promise.all(
 		['home.html', 'color.html', 'request.html', 'workbench.html'].map((file) =>
 			readFile(resolve(root, 'src', 'iframe', file), 'utf8')
@@ -2384,32 +2381,30 @@ try {
 		'水印未按 .watermark 容器存在性条件执行'
 	);
 	ok(
-		'主题模式按 mode 拆分且 iframe 按作用域同步',
+		'主题模式按 mode 拆分且 iframe 不接收主题同步',
 		iframeEntry.status === 200 &&
 			configData.theme.modes.every((mode) => ['light', 'dark'].includes(mode.mode)) &&
 			configData.theme.modes.some((mode) => mode.mode === 'dark') &&
-			/theme-iframe-vars/.test(iframeEntry.text) &&
-			/mytsa-theme/.test(iframeEntry.text) &&
-			/addEventListener\(['"]message['"]/.test(iframeEntry.text) &&
-			/reset/.test(iframeEntry.text) &&
-			/accent/.test(themeModule.text) &&
-			/full/.test(themeModule.text) &&
-			/theme-iframe-vars/.test(themeModule.text) &&
-			/postMessage/.test(themeModule.text) &&
+			!/theme-iframe-vars/.test(iframeEntry.text) &&
+			!/mytsa-theme/.test(iframeEntry.text) &&
+			!/addEventListener\(['"]message['"]/.test(iframeEntry.text) &&
+			!/postMessage/.test(themeSource) &&
+			!/syncToIframe/.test(themeSource) &&
 			/watermark/.test(iframeEntry.text),
 		`HTTP ${iframeEntry.status}`
 	);
 	ok(
-		'iframe 主题变量写入独立样式节点',
+		'iframe 不注入主题样式节点或动态暗色样式',
 		iframeEntry.status === 200 &&
-			/mytsa-theme-vars/.test(iframeEntry.text) &&
-			/:root,html\.dark\{/.test(iframeEntry.text) &&
-			/getComputedStyle/.test(iframeEntry.text) &&
+			!/mytsa-theme-vars/.test(iframeEntry.text) &&
+			!/createElement\(['"]style['"]\)/.test(iframeEntry.text) &&
+			!/createElement\(['"]link['"]\)/.test(iframeEntry.text) &&
+			!/dark\.css/.test(iframeEntry.text) &&
 			!/document\.documentElement\.style\.setProperty/.test(iframeSource),
-		'iframe 主题仍写入 html style 或未适配父页面样式表模式'
+		'iframe 仍写入主题变量或动态加载暗色样式'
 	);
 	ok(
-		'iframe 暗黑模式由 Layui 风格 dark 类驱动',
+		'iframe 暗黑示例页由静态 dark.css 驱动',
 		darkCss.status === 200 &&
 			/:root\.dark/.test(darkCss.text) &&
 			/--lay-color-bg-1/.test(darkCss.text) &&
@@ -2417,8 +2412,8 @@ try {
 			/--lay-color-primary/.test(darkCss.text) &&
 			/\.dark\s+\.layui-card/.test(darkCss.text) &&
 			/\.dark\s+\.layui-colla-title/.test(darkCss.text) &&
-			/classList\.add\(['"]dark['"]\)/.test(iframeEntry.text) &&
-			/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
+			/classList\.add\(['"]light['"]\)/.test(iframeEntry.text) &&
+			!/classList\.remove\(['"]dark['"]\)/.test(iframeEntry.text),
 		`CSS HTTP ${darkCss.status} / JS HTTP ${iframeEntry.status}`
 	);
 	ok(
@@ -2440,7 +2435,7 @@ try {
 					/\.\.\/theme\/iframe\/css\/light\.css/.test(html)
 			) &&
 			/classList\.add\(['"]light['"]\)/.test(iframeEntry.text) &&
-			/classList\.remove\(['"]light['"]\)/.test(iframeEntry.text),
+			!/classList\.remove\(['"]light['"]\)/.test(iframeEntry.text),
 		`浅色 CSS HTTP ${lightCss.status} / bundle HTTP ${iframeBundle.status} / 暗色 CSS HTTP ${darkCss.status}`
 	);
 	ok(
@@ -2453,45 +2448,41 @@ try {
 			/--iframe-card-bg/.test(iframeBundle.text) &&
 			!/--tsa-body-bg/.test(iframeBundle.text) &&
 			!/--tsa-text/.test(iframeBundle.text) &&
-			/IFRAME_LEGACY_SURFACE_VARS/.test(themeSource) &&
-			!/IFRAME_BACKGROUND_VARS/.test(themeSource) &&
-			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
-			/IFRAME_ACCENT_VARS\s*=\s*\[[\s\S]*?'--global-accent-color'/.test(themeSource) &&
-			/legacySurfaceVars/.test(iframeSource) &&
-			/legacySurfaceVars\.indexOf\(name\)/.test(iframeSource),
-		'iframe 仍在消费配色方案底色/文字，或旧缓存未清理'
+			!/syncToIframe|collectIframeVars|IFRAME_ACCENT_VARS|IFRAME_LIGHT_VARS/.test(
+				themeSource
+			) &&
+			!/legacySurfaceVars|theme-iframe-vars/.test(iframeSource),
+		'iframe 仍在消费配色方案底色/文字或旧同步逻辑'
 	);
 	ok(
-		'iframe 强调色跟随配色方案且默认回退 #24262F',
-		/--iframe-primary:\s*var\(--tsa-indicator,\s*var\(--global-selected-color,\s*#24262F\)\)/i.test(
-			iframeLightSource
-		) &&
-			/--iframe-success:\s*var\(--tsa-indicator,\s*var\(--global-selected-color,\s*#24262F\)\)/i.test(
-				iframeLightSource
-			) &&
-			/IFRAME_ACCENT_VARS\s*=\s*\[[\s\S]*?'--tsa-indicator'/.test(themeSource) &&
+		'配色方案与明暗切换均不向 iframe/docs 注入 CSS',
+		/--iframe-primary:\s*#24262f/i.test(iframeLightSource) &&
+			/--iframe-success:\s*#24262f/i.test(iframeLightSource) &&
+			/--docs-primary:\s*var\(--iframe-primary,\s*#24262f\)/i.test(docsCssSource) &&
+			!/--global-selected-color|--tsa-indicator/.test(iframeLightSource) &&
+			!/--global-selected-color|--tsa-indicator/.test(docsCssSource) &&
+			!/syncToIframe|postMessage/.test(themeSource) &&
+			!/writeTheme\(['"]theme-iframe-vars/.test(themeSource) &&
 			/--lay-color-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(
 				iframeBundle.text
 			) &&
 			/\.layui-btn\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/\.layui-progress-bar\s*\{[^}]*--global-selected-color/.test(iframeBundle.text) &&
 			/--lay-color-primary:\s*var\(--global-selected-color,\s*#24262F\)/i.test(darkCss.text),
-		'iframe 强调色未映射到配色方案指示色或未回退默认主色'
+		'配色方案或明暗切换仍向 iframe/docs 注入 CSS'
 	);
 	ok(
-		'暗黑模式作用于 iframe 与标签栏，后台其余外壳保持浅色',
+		'暗黑模式只作用于标签栏，iframe 不做同步适配',
 		!configData.theme?.dark &&
 			!/theme\.dark|getDarkPalette|DARK_SURFACE_FALLBACK|root\.classList\.toggle\(['"]dark['"]/.test(
 				themeSource
 			) &&
 			/root\.classList\.remove\(['"]dark['"]\)/.test(themeSource) &&
 			/darkTab \? DARK_LAYOUT_COLOR : LIGHT_LAYOUT_COLOR/.test(themeSource) &&
-			/payload\.mode = isDarkTsa\(\) \? ['"]dark['"] : ['"]light['"]/.test(themeSource) &&
-			/collectIframeVars\(IFRAME_ACCENT_VARS\)/.test(themeSource) &&
+			!/syncToIframe|postMessage|loadDarkStyles\(\)/.test(themeSource + iframeSource) &&
 			/:root\.dark/.test(darkCss.text) &&
-			/loadDarkStyles\(\)/.test(iframeSource) &&
 			!/html\.dark/.test(adminBundle.text),
-		'标签栏未随暗黑模式切换或 iframe 暗色同步缺失'
+		'标签栏未随暗黑模式切换或 iframe 仍在做同步适配'
 	);
 	ok(
 		'四区文字色由配色方案 token 驱动',
@@ -2776,29 +2767,11 @@ try {
 			/palette-swatch[^>]*style="background: [^;]+; color: [^;]+;"/.test(themeModule.text) &&
 			/\.palette-swatch\{[^}]*display:flex/.test(adminBundle.text) &&
 			Array.isArray(themeData) &&
-			themeData.length === 9 &&
-			[
-				'知予白',
-				'高级黑',
-				'拂晓蓝',
-				'极客蓝',
-				'极光绿',
-				'酱紫色',
-				'火山红',
-				'日暮橙',
-				'薄暮蓝',
-			].every((label, index) => themeData[index].label === label) &&
-			[
-				'#FAFAFA',
-				'#2F363C',
-				'#1677FF',
-				'#2F54EB',
-				'#1AB394',
-				'#9333EA',
-				'#F5686F',
-				'#F59B00',
-				'#5F80C7',
-			].every(
+			themeData.length === 7 &&
+			['浅', '深', '红', '橙', '绿', '蓝', '紫'].every(
+				(label, index) => themeData[index].label === label
+			) &&
+			['#F4F6F8', '#263238', '#E53935', '#FB8C00', '#43A047', '#1E88E5', '#8E24AA'].every(
 				(primary, index) => String(themeData[index].primary).toUpperCase() === primary
 			) &&
 			themeData.every(
@@ -2815,7 +2788,7 @@ try {
 					!('maskColor' in color.global)
 			) &&
 			!/darkConfig/.test(themeSource),
-		'随机入口残留、色块文字缺失或配色方案不是指定的 9 套'
+		'随机入口残留、色块文字缺失或配色方案不是指定的 7 套'
 	);
 	ok(
 		'配色面板已移除自定义取色入口',

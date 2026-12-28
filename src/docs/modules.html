@@ -15,7 +15,6 @@
 		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
 		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
 		<link href="./docs.css" rel="stylesheet" media="all" />
-		<script src="../component/iframe/theme-bootstrap.js"></script>
 	</head>
 	<body class="iframe-container">
 		<div class="layui-card watermark docs-page">
@@ -586,9 +585,8 @@
 				<p>
 					写入使用 <code>settings = { key: name, value: data }</code>，删除使用
 					<code>{ key: name, remove: true }</code>，读取不传
-					<code>settings</code> 即返回整张表对象。 iframe 首屏预置脚本在
-					<code>layui.js</code> 加载前执行，因此按同一表结构直接解析
-					<code>localStorage</code> 中的 <code>theme-iframe-vars</code> 字段。
+					<code>settings</code> 即返回整张表对象。iframe
+					子页不读取主题缓存，使用自身静态样式。
 				</p>
 				<h2>frame（iframe 加载状态）</h2>
 				<p>
@@ -620,11 +618,7 @@
 					</table>
 				</div>
 				<h2>iframe（子页入口）</h2>
-				<p>
-					入口文件：<code>src/component/iframe/iframe.js</code>，首屏预置：<code
-						>src/component/iframe/theme-bootstrap.js</code
-					>
-				</p>
+				<p>入口文件：<code>src/component/iframe/iframe.js</code></p>
 				<p>iframe 子页引入后自动完成：</p>
 				<ol>
 					<li>
@@ -632,34 +626,13 @@
 						<code>mytsa-embedded</code> 类使背景透明
 					</li>
 					<li>
-						同步读取父页面的 iframe 专用皮肤透明度（<code>--iframe-skin-alpha</code>）
+						页面未声明 <code>.dark</code> 时补 <code>light</code> 类；<code
+							>data-theme-mode</code
+						>
+						可锁定静态示例模式
 					</li>
-					<li>
-						同步读取同源 localStorage
-						中的主题缓存（<code>theme-iframe-vars</code>），首屏无闪烁
-					</li>
-					<li>
-						监听 <code>message</code> 事件，仅接受<strong>父窗口</strong>下发的同源
-						<code>mytsa-theme</code> 消息
-					</li>
-					<li>
-						按需加载 <code>dark.css</code>（深色模式才下载），样式就绪后再挂
-						<code>.dark</code> 类
-					</li>
+					<li>按需加载并绘制水印，不接收父窗口的配色方案或明暗切换同步</li>
 				</ol>
-				<h3>postMessage 协议</h3>
-				<p>主框架 <code>theme.js</code> 向 iframe 发送的消息格式：</p>
-				<pre><code>{
-  type: 'mytsa-theme',
-  mode?: 'dark',          // full 同步时携带
-  vars?: { '--skin-alpha': '0.85', ... },  // CSS 变量键值对
-  reset?: true,           // 重置时为 true
-  names?: string[]        // reset 时要清除的变量名列表
-}</code></pre>
-				<p>
-					子页校验：<code>event.origin === window.location.origin</code> 且
-					<code>event.source === window.parent</code>。
-				</p>
 				<h2>watermark（水印）</h2>
 				<p>
 					模块名：<code>watermark</code>，路径：<code

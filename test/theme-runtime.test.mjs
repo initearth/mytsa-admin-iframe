@@ -141,7 +141,7 @@ describe('主题运行时桩', () => {
 				'mytsa:default:theme-layout-side': 'light',
 			},
 		});
-		assert.equal(light.vars['--tsa-indicator-side'], '#050505');
+		assert.equal(light.vars['--tsa-indicator-side'], '#0B0907');
 
 		const dark = await runTheme({
 			storage: {

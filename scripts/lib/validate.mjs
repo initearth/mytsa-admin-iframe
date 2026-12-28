@@ -632,7 +632,7 @@ export function validateColorContrast(colors, colorsPath, errors, layouts) {
 			contrastOn(primary, surfaces.light) < NEAR_WHITE_RATIO &&
 			contrastOn(indicator, surfaces.light) < MIN_INDICATOR_CONTRAST
 		) {
-			// 近白主色（如知予白）不能继续兼任指示色，否则顶栏导航条、选中菜单等在浅色面上不可见
+			// 近白主色（如浅色方案）不能继续兼任指示色，否则顶栏导航条、选中菜单等在浅色面上不可见
 			const ratio = contrastOn(indicator, surfaces.light);
 			errors.push(
 				`${label} 的主色 ${primary} 在 ${surfaces.light} 上几乎不可见，指示色 ${indicator} 对比度仅 ${ratio.toFixed(2)}:1，低于 ${MIN_INDICATOR_CONTRAST}:1`

@@ -101,26 +101,6 @@ export async function stampMytsaBuild(distDir) {
 	return version;
 }
 
-// iframe.js 与首屏预置脚本都会注入暗色样式，HTML 侧无法直接给动态地址加戳；
-// 构建期把 dark.css 的内容哈希写入这两个脚本，样式更新后子页仍能刷新缓存。
-export async function stampIframeStyles(distDir) {
-	const cssPath = join(distDir, 'theme', 'iframe', 'css', 'dark.css');
-	const stamp = await hashFile(cssPath);
-	const files = [
-		join(distDir, 'component', 'iframe', 'iframe.js'),
-		join(distDir, 'component', 'iframe', 'theme-bootstrap.js'),
-	];
-	for (const file of files) {
-		const content = await readFile(file, 'utf8');
-		const next = content.replace(/__MYTSA_DARK_CSS_STAMP__/g, stamp);
-		if (next === content) {
-			throw new Error(`构建失败：未能在 ${relative(distDir, file)} 中定位暗色样式构建标记`);
-		}
-		await writeFile(file, next);
-	}
-	return stamp;
-}
-
 // 给本地资源追加构建标记；外链、锚点与已带标记的地址保持原样
 export function withStamp(url, stamp) {
 	if (EXTERNAL_URL.test(url) || /[?&]t=/.test(url)) {

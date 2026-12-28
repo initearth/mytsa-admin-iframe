@@ -9,16 +9,11 @@ const source = await readFile(
 );
 
 function loadIframe(options = {}) {
-	const styleElement = { id: '', textContent: '', setAttribute() {} };
 	const state = {
 		listeners: {},
-		removed: [],
 		classes: options.initialClasses || [],
-		linksCreated: [],
-		inlineVars: [],
-		styleElement,
-		styleCreated: false,
-		storageTable: null,
+		created: [],
+		storageRead: 0,
 	};
 
 	const documentElement = {
@@ -36,25 +31,12 @@ function loadIframe(options = {}) {
 				return state.classes.indexOf(name) !== -1;
 			},
 		},
-		style: {
-			setProperty(name, value) {
-				state.inlineVars.push([name, value]);
-			},
-			removeProperty(name) {
-				state.removed.push(name);
-			},
-			getPropertyValue() {
-				return '';
-			},
-		},
 	};
-
-	const parentWindow = options.parent || { name: 'parent-window' };
 
 	const sandbox = {
 		window: {
-			parent: parentWindow,
-			location: { origin: 'http://localhost', search: options.search || '' },
+			parent: options.parent || { name: 'parent-window' },
+			location: { origin: 'http://localhost', search: '' },
 			addEventListener(type, handler) {
 				state.listeners[type] = handler;
 			},
@@ -64,47 +46,42 @@ function loadIframe(options = {}) {
 			currentScript: { src: 'http://localhost/component/iframe/iframe.js' },
 			scripts: [],
 			querySelector(selector) {
-				if (selector.indexOf('data-mytsa-dark-style') !== -1 && options.existingDarkLink) {
-					return options.existingDarkLink;
-				}
-				return null;
+				return selector === '.watermark' ? options.watermarkContainer || null : null;
 			},
 			documentElement,
-			getElementById(id) {
-				return id === 'mytsa-theme-vars' && state.styleCreated ? styleElement : null;
+			head: {
+				appendChild(element) {
+					state.created.push(element);
+				},
 			},
-			head: { appendChild() {} },
 			createElement(tagName) {
-				if (tagName === 'style') {
-					state.styleCreated = true;
-					return styleElement;
-				}
-				if (tagName === 'link') {
-					const link = { setAttribute() {}, href: '', rel: '' };
-					state.linksCreated.push(link);
-					return link;
-				}
-				return { setAttribute() {}, href: '', rel: '' };
+				const element = { tagName, textContent: '', id: '', href: '', rel: '' };
+				state.created.push(element);
+				return element;
 			},
 			body: {},
 		},
 		layui: {
-			data(table) {
-				state.storageTable = table;
-				return options.cachedTheme
-					? { 'theme-iframe-vars': JSON.stringify(options.cachedTheme) }
-					: {};
+			data() {
+				state.storageRead += 1;
+				return {};
 			},
 			config() {
 				return {
 					extend() {
 						return {
 							use(deps, callback) {
+								state.deps = deps;
 								callback();
 							},
 						};
 					},
 				};
+			},
+			watermark: {
+				render() {
+					state.watermarkRendered = true;
+				},
 			},
 		},
 		console,
@@ -125,116 +102,37 @@ function loadIframe(options = {}) {
 	vm.createContext(sandbox);
 	vm.runInContext(source, sandbox);
 
-	return { state, sandbox, parent: parentWindow };
+	return { state, sandbox };
 }
 
-describe('iframe 主题消息', () => {
-	it('只接受父窗口下发的消息', () => {
+describe('iframe 入口脚本', () => {
+	it('不注入主题样式、不读主题缓存、不监听父窗口消息', () => {
 		const env = loadIframe();
-		const handler = env.state.listeners.message;
-		assert.equal(typeof handler, 'function', '应注册 message 监听');
-
-		// 同源但非父窗口的其他窗口：不应被采纳
-		handler({
-			origin: 'http://localhost',
-			source: { name: 'other-window' },
-			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
-		});
-		assert.ok(
-			!/--brand/.test(env.state.styleElement.textContent),
-			'非父窗口来源的消息应被忽略'
-		);
-
-		// 父窗口下发的消息：正常应用
-		handler({
-			origin: 'http://localhost',
-			source: env.parent,
-			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
-		});
-		assert.equal(env.state.styleCreated, true, '应创建独立样式节点');
-		assert.equal(env.state.styleElement.id, 'mytsa-theme-vars');
-		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '父窗口的消息应被应用');
-		assert.deepEqual(env.state.inlineVars, [], '主题变量不应写入 html style');
+		assert.equal(env.state.listeners.message, undefined, '不应监听主题消息');
+		assert.equal(env.state.storageRead, 0, '不应读取主题缓存');
+		assert.deepEqual(env.state.created, [], '不应创建 style 或 link 节点');
+		assert.ok(env.state.classes.includes('light'), '默认使用自身浅色样式');
 	});
 
-	it('跨域消息仍被忽略', () => {
-		const env = loadIframe();
-		const handler = env.state.listeners.message;
-
-		handler({
-			origin: 'http://evil.example.com',
-			source: env.parent,
-			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
-		});
-		assert.ok(!/--brand/.test(env.state.styleElement.textContent), '跨域消息应被忽略');
-		assert.deepEqual(env.state.inlineVars, []);
+	it('嵌入后台时标记 mytsa-embedded 且不注入 CSS', () => {
+		const env = loadIframe({ top: { name: 'parent-frame' } });
+		assert.ok(env.state.classes.includes('mytsa-embedded'));
+		assert.deepEqual(env.state.created, []);
 	});
 
-	it('非主题消息不触发样式变更', () => {
-		const env = loadIframe();
-		const handler = env.state.listeners.message;
-
-		handler({
-			origin: 'http://localhost',
-			source: env.parent,
-			data: { type: 'other-message', vars: { '--brand': 'red' } },
-		});
-		assert.ok(!/--brand/.test(env.state.styleElement.textContent));
-		assert.deepEqual(env.state.inlineVars, []);
-	});
-
-	it('data-theme-mode 锁定暗黑模式时不被父窗口消息覆盖', () => {
+	it('data-theme-mode 锁定暗黑模式时只保留静态 dark 类', () => {
 		const env = loadIframe({ themeMode: 'dark' });
-		const handler = env.state.listeners.message;
-
-		assert.equal(env.state.classes.indexOf('light'), -1, '锁定暗黑模式时不应添加 light 类');
-
-		handler({
-			origin: 'http://localhost',
-			source: env.parent,
-			data: { type: 'mytsa-theme', mode: 'light', vars: { '--brand': 'red' } },
-		});
-		assert.equal(env.state.classes.indexOf('light'), -1, '父窗口下发浅色模式时仍保持锁定');
-		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '强调色仍应正常同步');
-		assert.deepEqual(env.state.inlineVars, []);
+		assert.equal(env.state.classes.includes('light'), false);
+		assert.deepEqual(env.state.created, []);
 	});
 
-	it('主题变量写入独立样式节点而非 html style', () => {
-		const env = loadIframe();
-		env.state.listeners.message({
-			origin: 'http://localhost',
-			source: env.parent,
-			data: { type: 'mytsa-theme', vars: { '--brand': 'red' } },
-		});
-		assert.equal(env.state.styleElement.id, 'mytsa-theme-vars');
-		assert.equal(env.state.styleElement.textContent, ':root,html.dark{--brand:red;}');
-		assert.deepEqual(env.state.inlineVars, []);
-	});
+	it('仍按需渲染水印', () => {
+		const container = { name: 'watermark' };
+		const env = loadIframe({ watermarkContainer: container });
+		assert.deepEqual(Array.from(env.state.deps), ['watermark']);
+		assert.equal(env.state.watermarkRendered, true);
 
-	it('iframe 内部跳转丢失 scope 时回退父页面 scope', () => {
-		const env = loadIframe({
-			search: '',
-			parent: {
-				location: { href: 'http://localhost/panel.html?mytsa_scope=default' },
-			},
-			cachedTheme: { mode: 'light', vars: { '--brand': 'red' } },
-		});
-		assert.equal(
-			env.state.storageTable,
-			'mytsa:default:mytsa-theme',
-			'应回退父页面 scope 读取缓存'
-		);
-		assert.ok(/--brand:red/.test(env.state.styleElement.textContent), '应应用缓存主题变量');
-	});
-
-	it('复用预置暗色样式且不再补 light 类', () => {
-		const env = loadIframe({
-			initialClasses: ['dark'],
-			existingDarkLink: { sheet: {}, addEventListener() {} },
-			cachedTheme: { mode: 'dark', vars: { '--brand': 'red' } },
-		});
-		assert.equal(env.state.classes.indexOf('light'), -1, '首屏已暗时不应补 light');
-		assert.equal(env.state.linksCreated.length, 0, '不应重复注入 dark.css');
-		assert.ok(/--brand:red/.test(env.state.styleElement.textContent));
+		const plain = loadIframe();
+		assert.equal(plain.state.watermarkRendered, undefined);
 	});
 });

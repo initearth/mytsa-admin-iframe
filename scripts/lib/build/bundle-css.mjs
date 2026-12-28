@@ -86,7 +86,7 @@ export async function bundleIframeCss(distDir) {
 	await writeFile(join(cssDir, 'iframe.bundle.css'), content);
 
 	// 子页统一改为引用合并后的样式；extend.css 没有其他引用后从产物删除
-	// light.css 留在产物中作为浅色模式样式源，暗色 dark.css 由 iframe.js 动态加载
+	// light.css 与 dark.css 留在产物中，供 iframe/dark.html 等静态页面使用
 	for (const dirName of ['iframe', 'docs']) {
 		const htmlDir = join(distDir, dirName);
 		if (!(await exists(htmlDir))) continue;

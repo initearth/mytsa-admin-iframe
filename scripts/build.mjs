@@ -3,7 +3,6 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
 	stampMytsaBuild,
-	stampIframeStyles,
 	stampHtmlAssets,
 	stampConfiguration,
 	stampMenuData,
@@ -33,9 +32,6 @@ try {
 	await bundleAdminCss(staging);
 	await bundleIframeCss(staging);
 	await trimIconFont(staging);
-
-	// 动态加载的暗色样式需要先写入内容哈希，再计算 HTML 引用的资源戳
-	await stampIframeStyles(staging);
 
 	// 以最终产物内容计算每文件哈希，HTML 引用的资源按各自内容加戳
 	const assetHashes = await hashTree(staging);

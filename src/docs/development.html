@@ -15,7 +15,6 @@
 		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
 		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
 		<link href="./docs.css" rel="stylesheet" media="all" />
-		<script src="../component/iframe/theme-bootstrap.js"></script>
 	</head>
 	<body class="iframe-container">
 		<div class="layui-card watermark docs-page">
@@ -107,10 +106,6 @@ npm run lint:fix      # ESLint 检查并自动修复</code></pre>
 							<tr>
 								<td><code>tabPage.test.mjs</code></td>
 								<td>惰性加载、加载守卫与官方 tabs API</td>
-							</tr>
-							<tr>
-								<td><code>theme-bootstrap.test.mjs</code></td>
-								<td>iframe 首屏主题预置</td>
 							</tr>
 							<tr>
 								<td><code>theme-contrast.test.mjs</code></td>
@@ -284,11 +279,13 @@ npm run e2e</code></pre>
 				<ul>
 					<li>iframe 首次激活时才创建，避免会话恢复时并发加载全部页面</li>
 					<li>
-						iframe 浅色样式 <code>light.css</code> 并入首屏 bundle，深色模式
-						<code>dark.css</code> 按需加载
+						iframe 浅色样式 <code>light.css</code> 并入首屏 bundle，<code
+							>dark.css</code
+						>
+						仅供 <code>iframe/dark.html</code> 静态引用，不随主题切换注入
 					</li>
 					<li>图标字体构建期裁剪，只保留 woff2 / woff</li>
-					<li>滑块拖拽按帧合并更新，只同步可见 iframe</li>
+					<li>滑块拖拽按帧合并更新，只重绘后台外壳</li>
 				</ul>
 			</div>
 		</div>

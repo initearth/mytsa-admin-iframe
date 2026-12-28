@@ -15,7 +15,6 @@
 		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
 		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
 		<link href="./docs.css" rel="stylesheet" media="all" />
-		<script src="../component/iframe/theme-bootstrap.js"></script>
 	</head>
 	<body class="iframe-container">
 		<div class="layui-card watermark docs-page">
@@ -390,8 +389,8 @@
 				</div>
 				<h2>colors.json</h2>
 				<p>
-					配色数据为数组，每组方案的所有配色角色显式写死，运行时不做对比度改写。当前 9
-					组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认方案为「知予白」。
+					配色数据为数组，每组方案的所有配色角色显式写死，运行时不做对比度改写。当前 7
+					组方案：浅（#F4F6F8）、深（#263238）、红（#E53935）、橙（#FB8C00）、绿（#43A047）、蓝（#1E88E5）、紫（#8E24AA），默认方案为「浅」。
 				</p>
 				<div class="docs-table-wrap">
 					<table>
@@ -563,9 +562,9 @@
 					</table>
 				</div>
 				<p>
-					除「知予白」外，其余 8 组方案的顶层 <code>header.switch</code> 统一采用白色系
+					除「浅」外，其余 6 组方案的顶层 <code>header.switch</code> 统一采用白色系
 					<code>rgba(255, 255, 255, 0.85)</code
-					>；「知予白」因顶栏为浅色，顶层开关采用深色系。切换亮色 / 暗色 /
+					>；「浅」因顶栏为浅色，顶层开关采用深色系。切换亮色 / 暗色 /
 					主色顶栏预设时，分别取 <code>header.switch.light</code> /
 					<code>header.switch.dark</code> / <code>header.switch</code>。
 				</p>

@@ -92,8 +92,8 @@ describe('配色方案对比度校验', () => {
 });
 
 describe('配色角色直接由 colors.json 写死', () => {
-	it('五套亮主色保持白字声明，不被运行时对比度逻辑改写', async () => {
-		for (const id of ['2', '3', '4', '6', '7']) {
+	it('五套彩色主色保持白字声明，不被运行时对比度逻辑改写', async () => {
+		for (const id of ['2', '3', '4', '5', '6']) {
 			const scheme = colors.find((item) => String(item.id) === id);
 			const vars = await runTheme(id);
 			assert.equal(vars['--tsa-side-text'], scheme.side.text, `${scheme.label} 侧栏文字`);
@@ -152,9 +152,9 @@ describe('配色角色直接由 colors.json 写死', () => {
 	it('白色方案的指示色与品牌表面色分离', async () => {
 		const scheme = colors.find((item) => String(item.id) === '0');
 		const vars = await runTheme(scheme.id);
-		assert.equal(vars['--tsa-indicator'], '#050505');
+		assert.equal(vars['--tsa-indicator'], '#0B0907');
 		assert.notEqual(vars['--tsa-indicator'], vars['--global-selected-color']);
-		assert.ok(contrastOn(vars['--tsa-indicator'], '#FAFAFA') >= 3);
+		assert.ok(contrastOn(vars['--tsa-indicator'], '#F4F6F8') >= 3);
 	});
 
 	it('标签栏普通态与选中态保持层级差', async () => {

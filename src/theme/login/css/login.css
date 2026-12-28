@@ -1,6 +1,6 @@
 :root {
 	/* 跟随后台主题方案：JS 加载前保留静态兜底值 */
-	/* 强调色取指示色角色而非品牌表面色，近白主色（知予白）下按钮才不会是白底白字 */
+	/* 强调色取指示色角色而非品牌表面色，近白主色（浅）下按钮才不会是白底白字 */
 	--login-primary: var(--tsa-indicator, var(--global-selected-color, #16b8aa));
 	--login-primary-hover: color-mix(in srgb, var(--login-primary) 82%, #ffffff);
 	--login-primary-active: color-mix(in srgb, var(--login-primary) 82%, #000000);

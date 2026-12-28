@@ -153,3 +153,270 @@ body {
 		transparent
 	);
 }
+
+/* 仪表盘页配色（取自 layui.eleadmin.com 工作台）：仅浅色模式生效，暗色模式沿用 dark.css */
+html.light body[data-workplace] {
+	--wp-primary: #2f54eb;
+	--wp-primary-tint: #f0f5ff;
+	--wp-primary-tint-strong: #d6e4ff;
+	--wp-primary-ring: #d5ddfb;
+	--wp-success: #52c41a;
+	--wp-warning: #faad14;
+	--wp-danger: #ff4d4f;
+	--wp-error: #ff5722;
+	--wp-muted: #909399;
+	--wp-text: rgba(0, 0, 0, 0.88);
+	--wp-text-heading: rgba(0, 0, 0, 0.92);
+	--wp-text-strong: rgba(0, 0, 0, 0.94);
+	--wp-text-secondary: rgba(0, 0, 0, 0.6);
+	--wp-text-muted: rgba(0, 0, 0, 0.36);
+	--wp-border: rgba(0, 0, 0, 0.08);
+	--wp-border-strong: rgba(0, 0, 0, 0.12);
+	--wp-border-input: rgba(0, 0, 0, 0.14);
+	--wp-fill: hsla(0, 0%, 60%, 0.13);
+	--wp-fill-hover: hsla(0, 0%, 50%, 0.08);
+	--wp-table-header-bg: hsla(0, 0%, 68%, 0.08);
+	--wp-surface: hsl(0, 0%, 97.44%);
+	--wp-icon-cyan: #69c0ff;
+	--wp-chart-2: #95de64;
+	--wp-chart-3: #ff9c6e;
+	--wp-chart-4: #b37feb;
+	--wp-chart-5: #ffc069;
+	--wp-chart-6: #5cdbd3;
+	--wp-chart-7: #ff85c0;
+	--wp-chart-8: #ffd666;
+	color: var(--wp-text);
+}
+
+html.light body[data-workplace] .layui-card {
+	border: 1px solid var(--wp-border);
+	box-shadow: none;
+}
+
+html.light body[data-workplace] .layui-card-header {
+	color: var(--wp-text-heading);
+	border-bottom-color: var(--wp-border-strong);
+}
+
+html.light body[data-workplace] .layui-card-body {
+	color: var(--wp-text);
+}
+
+html.light body[data-workplace] .layui-font-gray {
+	color: var(--wp-text-muted) !important;
+}
+
+html.light body[data-workplace] .layui-font-blue {
+	color: var(--wp-primary) !important;
+}
+
+html.light body[data-workplace] .layui-font-green {
+	color: var(--wp-success) !important;
+}
+
+html.light body[data-workplace] .layui-font-orange {
+	color: var(--wp-warning) !important;
+}
+
+html.light body[data-workplace] .layui-font-red {
+	color: var(--wp-danger) !important;
+}
+
+html.light body[data-workplace] .layui-btn {
+	background-color: var(--wp-primary);
+	border-color: var(--wp-primary);
+}
+
+html.light body[data-workplace] .layui-btn.layui-btn-primary {
+	background-color: transparent;
+	border-color: var(--wp-border-strong);
+	color: var(--wp-text);
+}
+
+html.light body[data-workplace] .layui-btn.layui-btn-primary:hover {
+	border-color: var(--wp-primary);
+	background-color: var(--wp-fill-hover);
+}
+
+html.light body[data-workplace] .layui-btn.layui-btn-normal {
+	background-color: var(--wp-primary) !important;
+	border-color: var(--wp-primary);
+}
+
+html.light body[data-workplace] .layui-btn.layui-btn-warm {
+	background-color: var(--wp-warning) !important;
+	border-color: var(--wp-warning);
+}
+
+html.light body[data-workplace] .layui-btn.layui-btn-danger {
+	background-color: var(--wp-danger) !important;
+	border-color: var(--wp-danger);
+}
+
+html.light body[data-workplace] .layui-bg-blue {
+	background-color: var(--wp-primary) !important;
+	color: #ffffff !important;
+}
+
+html.light body[data-workplace] .layui-bg-green {
+	background-color: var(--wp-success) !important;
+	color: #ffffff !important;
+}
+
+html.light body[data-workplace] .layui-bg-orange {
+	background-color: var(--wp-warning) !important;
+	color: #ffffff !important;
+}
+
+html.light body[data-workplace] .layui-bg-red {
+	background-color: var(--wp-danger) !important;
+	color: #ffffff !important;
+}
+
+html.light body[data-workplace] .layui-badge.layui-bg-blue {
+	background-color: rgba(47, 84, 235, 0.12) !important;
+	border: 1px solid rgba(47, 84, 235, 0.42);
+	color: rgb(47, 84, 235) !important;
+}
+
+html.light body[data-workplace] .layui-badge.layui-bg-green {
+	background-color: rgba(82, 196, 26, 0.12) !important;
+	border: 1px solid rgba(82, 196, 26, 0.42);
+	color: rgb(82, 196, 26) !important;
+}
+
+html.light body[data-workplace] .layui-badge.layui-bg-orange {
+	background-color: rgba(250, 173, 20, 0.12) !important;
+	border: 1px solid rgba(250, 173, 20, 0.42);
+	color: rgb(250, 173, 20) !important;
+}
+
+html.light body[data-workplace] .layui-badge.layui-bg-red {
+	background-color: rgba(255, 77, 79, 0.12) !important;
+	border: 1px solid rgba(255, 77, 79, 0.42);
+	color: rgb(255, 77, 79) !important;
+}
+
+html.light body[data-workplace] .layui-progress-bar {
+	background-color: var(--wp-primary);
+}
+
+html.light body[data-workplace] .layui-progress-bar.layui-bg-green {
+	background-color: var(--wp-success);
+}
+
+html.light body[data-workplace] .layui-progress-bar.layui-bg-orange {
+	background-color: var(--wp-warning);
+}
+
+html.light body[data-workplace] .layui-progress-bar.layui-bg-red {
+	background-color: var(--wp-danger);
+}
+
+html.light body[data-workplace] .layui-table,
+html.light body[data-workplace] .layui-table[lay-skin='line'] {
+	border-color: var(--wp-border-strong);
+}
+
+html.light body[data-workplace] .layui-table th {
+	color: var(--wp-text-heading);
+	font-weight: 500;
+}
+
+html.light body[data-workplace] .layui-table-header,
+html.light body[data-workplace] .layui-table-tool {
+	background: var(--wp-table-header-bg);
+}
+
+html.light body[data-workplace] .layui-table tbody tr:hover,
+html.light body[data-workplace] .layui-table-click,
+html.light body[data-workplace] .layui-table-hover {
+	background: var(--wp-fill);
+}
+
+html.light body[data-workplace] .layui-table-checked {
+	background: var(--wp-primary-tint);
+}
+
+html.light body[data-workplace] .layui-table-checked.layui-table-hover {
+	background: var(--wp-primary-tint-strong);
+}
+
+html.light body[data-workplace] .layui-input:focus,
+html.light body[data-workplace] .layui-textarea:focus {
+	border-color: var(--wp-primary) !important;
+	box-shadow: 0 0 0 2px var(--wp-primary-ring);
+}
+
+html.light body[data-workplace] .layui-input:not(.layui-form-danger):hover,
+html.light body[data-workplace] .layui-textarea:not(.layui-form-danger):hover {
+	border-color: var(--wp-primary) !important;
+}
+
+html.light body[data-workplace] .layui-input.layui-form-danger:hover,
+html.light body[data-workplace] .layui-textarea.layui-form-danger:hover {
+	border-color: var(--wp-error) !important;
+	box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.08);
+}
+
+html.light body[data-workplace] .layui-timeline-title {
+	color: var(--wp-text-strong);
+}
+
+html.light body[data-workplace] .layui-timeline-title > span:first-child {
+	color: var(--wp-text-secondary);
+}
+
+html.light body[data-workplace] .layui-timeline-item::before {
+	background-color: var(--wp-border-strong);
+}
+
+html.light body[data-workplace] .layui-timeline-axis {
+	color: var(--wp-primary);
+}
+
+/* 工作台页专属区域 */
+html.light body[data-workplace] .workbench-hero {
+	border-color: var(--wp-border-strong);
+	background: linear-gradient(120deg, var(--wp-primary-tint), var(--iframe-card-bg, #ffffff));
+}
+
+html.light body[data-workplace] .workbench-hero h1 {
+	color: var(--wp-text-strong);
+}
+
+html.light body[data-workplace] .workbench-hero p,
+html.light body[data-workplace] .workbench-stat-top,
+html.light body[data-workplace] .workbench-stat-trend,
+html.light body[data-workplace] .workbench-card-header span:last-child,
+html.light body[data-workplace] .workbench-progress-percent {
+	color: var(--wp-text-secondary);
+}
+
+html.light body[data-workplace] .workbench-stat-value,
+html.light body[data-workplace] .workbench-strong {
+	color: var(--wp-text-strong);
+}
+
+html.light body[data-workplace] .workbench-stat-top .layui-icon,
+html.light body[data-workplace] .workbench-timeline .layui-timeline-axis {
+	color: var(--wp-primary);
+}
+
+html.light body[data-workplace] .workbench-stat-trend .layui-icon {
+	color: var(--wp-success);
+}
+
+html.light body[data-workplace] .workbench-trend-down .layui-icon {
+	color: var(--wp-danger);
+}
+
+html.light body[data-workplace] .workbench-time {
+	color: var(--wp-muted);
+}
+
+html.light body[data-workplace] .workbench-notice {
+	border: 1px solid var(--wp-border-strong);
+	background: var(--wp-fill-hover);
+	color: var(--wp-text);
+}

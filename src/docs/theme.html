@@ -15,7 +15,6 @@
 		<link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
 		<link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
 		<link href="./docs.css" rel="stylesheet" media="all" />
-		<script src="../component/iframe/theme-bootstrap.js"></script>
 	</head>
 	<body class="iframe-container">
 		<div class="layui-card watermark docs-page">
@@ -51,41 +50,40 @@
 								<td><code>light</code></td>
 								<td>浅色模式</td>
 								<td>
-									默认；后台外壳按配色方案着色，iframe 使用
-									<code>light.css</code> 浅色样式，仅强调色随配色方案变化
+									默认；后台外壳按配色方案着色，iframe 与文档页使用
+									<code>light.css</code> 浅色样式，不注入配色方案变量
 								</td>
 							</tr>
 							<tr>
 								<td><code>dark</code></td>
 								<td>深色模式</td>
 								<td>
-									后台外壳保持不变；iframe 按需加载 <code>dark.css</code> 并挂
-									<code>.dark</code>，强调色仍随配色方案变化
+									后台外壳保持不变；未显式选择预设时标签栏使用暗色底，iframe
+									使用自身静态样式，不做同步
 								</td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-				<p>暗黑模式作用于 iframe 子页：</p>
+				<p>暗黑模式仅作用于后台外壳：</p>
 				<ul>
 					<li>
 						后台侧栏、顶栏、内容区与主题面板保持所选配色；标签栏未显式选择预设时，深色模式默认暗色底，浅色模式默认取
 						<code>tabs.bg</code> / <code>tabs.text</code>
 					</li>
 					<li>
-						iframe 浅色样式由 <code>light.css</code> 提供并并入首屏样式，暗色样式由
-						<code>dark.css</code> 按需加载；样式就绪后再挂 <code>.dark</code> 类并移除
-						<code>.light</code>，避免闪烁
+						iframe 与 <code>src/docs/</code> 页面使用自身静态 <code>light.css</code> /
+						<code>docs.css</code> 样式，配色方案调整与 light/dark 切换均不向其注入 CSS
 					</li>
 					<li>
-						配色方案不改写 iframe 的底色与文字，各方案在 iframe
-						内保持一致；仅主色、强调色等变量继续联动
+						<code>dark.css</code> 仅由
+						<code>iframe/dark.html</code> 静态引用，用于展示暗色示例
 					</li>
 				</ul>
 				<h2>配色方案</h2>
 				<p>
-					<code>src/api/colors.json</code> 提供 9
-					组方案：知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认「知予白」。每组方案写全品牌角色、内容角色与四区角色，所有值由配置直接指定，不做运行时对比度改写。
+					<code>src/api/colors.json</code> 提供 7
+					组方案：浅（#F4F6F8）、深（#263238）、红（#E53935）、橙（#FB8C00）、绿（#43A047）、蓝（#1E88E5）、紫（#8E24AA），默认「浅」。每组方案写全品牌角色、内容角色与四区角色，所有值由配置直接指定，不做运行时对比度改写。
 				</p>
 				<h3>品牌与内容角色</h3>
 				<div class="docs-table-wrap">
@@ -281,7 +279,7 @@
 					顶栏开关的 <code>fg</code> / <code>border</code> / <code>thumb</code> /
 					<code>onBg</code> 写入 <code>--tsa-header-switch-*</code> 后由
 					<code>admin.css</code> 的
-					<code>--header-switch-*</code> 别名读取。除「知予白」外，其余 8 组方案的顶层
+					<code>--header-switch-*</code> 别名读取。除「浅」外，其余 6 组方案的顶层
 					<code>header.switch</code> 统一为白色系
 					<code>rgba(255, 255, 255, 0.85)</code>；选择亮色 / 暗色 / 主色顶栏预设时，分别取
 					<code>header.switch.light</code> / <code>header.switch.dark</code> /
@@ -309,10 +307,10 @@
 				<figure class="docs-figure">
 					<img
 						src="./images/theme-logo-contrast.webp"
-						alt="9 组配色方案 LOGO 块渲染核验"
+						alt="7 组配色方案 LOGO 块渲染核验"
 					/>
 					<figcaption>
-						9 组配色方案 LOGO 块渲染核验：皮肤透明度 15%，WCAG AA 正文下限 4.5:1
+						7 组配色方案 LOGO 块渲染核验：皮肤透明度 15%，WCAG AA 正文下限 4.5:1
 					</figcaption>
 				</figure>
 				<h2>布局预设</h2>
@@ -524,71 +522,12 @@
 					<code>skin-mask-color</code>。未设置时使用默认蒙层
 					<code>rgba(222, 242, 249, 0.4)</code>。
 				</p>
-				<h2>iframe 主题同步</h2>
+				<h2>iframe 样式独立</h2>
 				<p>
-					主框架通过 <code>postMessage</code> 向 iframe 推送主题变化，消息类型
-					<code>mytsa-theme</code>。
-				</p>
-				<h3>同步变量</h3>
-				<p>
-					主框架向 iframe 推送三组变量（仅强调与透明度相关，不透传后台外壳底色与文字）：
-				</p>
-				<ul>
-					<li>
-						<code>--skin-alpha</code>（取父页面
-						<code>--iframe-skin-alpha</code>）、<code>--tsa-side-border</code>、<code
-							>--tsa-selected-text</code
-						>
-					</li>
-					<li>
-						<code>--global-selected-color</code
-						>、<code>--global-accent-color</code>、<code>--tsa-indicator</code>、<code>--global-tab-color</code>、<code
-							>--global-header-color</code
-						>
-					</li>
-					<li><code>--global-color-1</code> ~ <code>--global-color-5</code></li>
-				</ul>
-				<h3>同步模式</h3>
-				<div class="docs-table-wrap">
-					<table>
-						<thead>
-							<tr>
-								<th>模式</th>
-								<th>触发场景</th>
-								<th>行为</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td><code>full</code></td>
-								<td>切换主题模式</td>
-								<td>推送模式意图 + 强调变量，写缓存</td>
-							</tr>
-							<tr>
-								<td><code>accent</code></td>
-								<td>配色 / 透明度变化</td>
-								<td>只推强调变量，合并缓存</td>
-							</tr>
-							<tr>
-								<td><code>reset</code></td>
-								<td>重置主题偏好</td>
-								<td>清除 iframe 主题缓存并恢复默认模式</td>
-							</tr>
-							<tr>
-								<td><code>visible</code></td>
-								<td>滑块拖拽</td>
-								<td>只推可见 iframe，不写缓存</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-				<h3>子页首屏</h3>
-				<p>
-					iframe 子页加载时同步读取同源 localStorage 中的
-					<code>theme-iframe-vars</code> 缓存，避免等待
-					<code>postMessage</code> 造成的明暗闪烁；皮肤透明度直接读取父页面的
-					<code>--iframe-skin-alpha</code>。子页只接受父窗口下发的同源消息（同时校验
-					<code>event.origin</code> 与 <code>event.source</code>）。
+					主框架不通过 <code>postMessage</code> 或本地存储向 iframe / 文档页注入
+					CSS；配色方案调整与 light/dark 切换只重绘后台外壳，子页始终使用自身静态
+					<code>light.css</code> / <code>docs.css</code> 与
+					<code>iframe.bundle.css</code>，无需同步适配。
 				</p>
 				<h2>存储键</h2>
 				<p>
@@ -623,10 +562,6 @@
 							<tr>
 								<td><code>theme-color-second</code></td>
 								<td>当前标签栏色</td>
-							</tr>
-							<tr>
-								<td><code>theme-iframe-vars</code></td>
-								<td>iframe 主题缓存</td>
 							</tr>
 							<tr>
 								<td><code>theme-layout-side</code></td>

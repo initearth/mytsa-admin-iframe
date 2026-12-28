@@ -8,7 +8,7 @@
 
 - **后台布局**：左侧菜单、顶部导航、多标签页，支持侧栏折叠与移动端适配
 - **标签页**：按需创建 iframe，支持会话恢复、iframe 状态保留、数量上限与右键菜单
-- **主题系统**：`light` / `dark` 模式、9 组配色方案、四区布局预设；角色全部由 `src/api/colors.json` 显式声明，不做运行时对比度改写
+- **主题系统**：`light` / `dark` 模式、7 组配色方案、四区布局预设；角色全部由 `src/api/colors.json` 显式声明，不做运行时对比度改写
 - **背景皮肤**：独立于主题与配色，提供六区独立透明度与整页蒙层，默认不加载
 - **主题同步**：主框架通过 `postMessage` 向 iframe 推送模式与强调变量，按 `site.scope` 隔离本地存储并缓存首屏变量避免闪烁
 - **登录与请求**：自有 axios 实例、token / session 双凭据策略、受控 API 注入、401 统一处理与浏览器端静态 Mock
@@ -58,7 +58,7 @@ test/                    # node --test 自动化测试
 
 **配置**：`src/api/mytsa.config.json` 定义站点标识、LOGO、菜单、标签页、主题模式与数据源；`menu.json`、`colors.json`、`layouts.json`、`skins.json` 可替换为后端接口。
 
-**主题**：`light` / `dark` 仅控制 iframe 子页样式，后台外壳保持所选配色方案；9 组方案为知予白、高级黑、拂晓蓝、极客蓝、极光绿、酱紫色、火山红、日暮橙、薄暮蓝，默认「知予白」。右侧「主题风格设置」面板提供配色、四区布局、皮肤、六区透明度、蒙层与重置。
+**主题**：`light` / `dark` 仅控制后台标签栏与界面状态，配色方案调整与明暗切换均不向 iframe、`src/docs/` 注入 CSS，子页使用自身静态样式；后台外壳保持所选配色方案；7 组方案为浅 `#F4F6F8`、深 `#263238`、红 `#E53935`、橙 `#FB8C00`、绿 `#43A047`、蓝 `#1E88E5`、紫 `#8E24AA`，默认「浅」。右侧「主题风格设置」面板提供配色、四区布局、皮肤、六区透明度、蒙层与重置。
 
 **鉴权**：`src/theme/request/js/auth.js` 默认 `both` 模式，token 与 session 任一有效即通过，也支持 `token` / `session` 单通道。凭据仅注入 `/admin`、`/api` 等受控 API；静态 Mock 由 `mock-adapter.js` 基于 `src/api/mock/api.json` 提供 `/admin/login`、`/admin/me`、`/admin/logout`、`/api/dashboard`、`/api/user.json` 等接口。接入真实后端时在加载 `mock-adapter.js` 前设置 `window.MYTSA_MOCK_API = false`。
 
