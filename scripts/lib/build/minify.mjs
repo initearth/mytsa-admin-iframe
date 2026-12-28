@@ -25,6 +25,22 @@ const HTML_OPTIONS = {
 	minifyJS: false,
 };
 
+// 在内存中按构建口径压缩单份源码，供校验脚本对齐正则断言，不改写产物文件
+export async function minifySource(content, ext) {
+	if (ext === '.html') {
+		return (await htmlMinify(content, HTML_OPTIONS)) || content;
+	}
+	if (ext === '.js') {
+		const result = await terserMinify(content, { compress: true, mangle: true });
+		return result.code || content;
+	}
+	if (ext === '.css') {
+		const result = cleanCss.minify(content);
+		return result.errors.length ? content : result.styles;
+	}
+	return content;
+}
+
 // 压缩 JS/CSS/HTML，跳过第三方目录
 export async function minify(distDir) {
 	const files = await walk(distDir);
@@ -36,15 +52,7 @@ export async function minify(distDir) {
 		if (ext !== '.js' && ext !== '.css' && ext !== '.html') continue;
 
 		const content = await readFile(file, 'utf8');
-		if (ext === '.html') {
-			const result = await htmlMinify(content, HTML_OPTIONS);
-			if (result) await writeFile(file, result);
-		} else if (ext === '.js') {
-			const result = await terserMinify(content, { compress: true, mangle: true });
-			if (result.code) await writeFile(file, result.code);
-		} else {
-			const result = cleanCss.minify(content);
-			if (!result.errors.length) await writeFile(file, result.styles);
-		}
+		const result = await minifySource(content, ext);
+		if (result !== content) await writeFile(file, result);
 	}
 }

@@ -35,8 +35,8 @@
 				<p>
 					Layui 的模块加载依赖
 					<code>document.currentScript</code>
-					与动态模块路径，因此构建流程采用<strong>静态拷贝、合并与压缩</strong>，而不是将源码打入单个
-					bundle。Vite 仅用于本地开发服务。
+					与动态模块路径，因此构建流程采用<strong>静态拷贝与合并</strong>，保留未压缩的
+					<code>dist/</code> 产物，而不是将源码打入单个 bundle。Vite 仅用于本地开发服务。
 				</p>
 				<h3>构建流程</h3>
 				<p>构建入口：<code>scripts/build.mjs</code>，产物输出到 <code>dist/</code>。</p>
@@ -57,10 +57,6 @@
 					<li>
 						<strong>裁剪图标字体</strong> — <code>trimIconFont</code> 删除 eot / svg /
 						ttf，只保留 woff2 / woff（产物减少约 430KB）
-					</li>
-					<li>
-						<strong>压缩</strong> — <code>minify</code> 压缩 HTML、CSS
-						与项目脚本（terser / clean-css / html-minifier-terser）
 					</li>
 					<li>
 						<strong>iframe 样式哈希</strong> —
@@ -159,7 +155,7 @@
 						<tbody>
 							<tr>
 								<td>文档 HTML（docs/*.html）</td>
-								<td>≤ 24KB</td>
+								<td>≤ 32KB</td>
 							</tr>
 							<tr>
 								<td>HTML</td>
@@ -167,11 +163,11 @@
 							</tr>
 							<tr>
 								<td>项目脚本（非 layui / axios / plugin）</td>
-								<td>≤ 48KB</td>
+								<td>≤ 80KB</td>
 							</tr>
 							<tr>
 								<td>项目 CSS（非 layui / plugin）</td>
-								<td>≤ 30KB</td>
+								<td>≤ 40KB</td>
 							</tr>
 							<tr>
 								<td>皮肤图片</td>

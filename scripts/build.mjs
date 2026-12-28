@@ -14,7 +14,6 @@ import {
 } from './lib/build/stamp.mjs';
 import { bundleMytsaCss, bundleAdminCss, bundleIframeCss } from './lib/build/bundle-css.mjs';
 import { trimIconFont } from './lib/build/icon-font.mjs';
-import { minify } from './lib/build/minify.mjs';
 import { removePathWithRetry, replaceDirectory } from './lib/build/replace.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -34,7 +33,6 @@ try {
 	await bundleAdminCss(staging);
 	await bundleIframeCss(staging);
 	await trimIconFont(staging);
-	await minify(staging);
 
 	// 动态加载的暗色样式需要先写入内容哈希，再计算 HTML 引用的资源戳
 	await stampIframeStyles(staging);
@@ -64,4 +62,4 @@ try {
 
 await replaceDirectory(staging, target);
 
-console.log(`构建完成（已压缩）：${target}`);
+console.log(`构建完成（未压缩）：${target}`);

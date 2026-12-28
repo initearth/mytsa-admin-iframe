@@ -99,8 +99,8 @@ const BUDGETS = [
 	{
 		label: '文档 HTML',
 		match: (path) => /^docs\/.*\.html$/.test(path),
-		// 项目文档转为 HTML 后内容较长，单独放宽预算
-		limit: 24 * 1024,
+		// 项目文档转为 HTML 且产物不压缩，单独放宽预算
+		limit: 32 * 1024,
 	},
 	{ label: 'HTML', match: (path) => path.endsWith('.html'), limit: 9 * 1024 },
 	{
@@ -110,8 +110,8 @@ const BUDGETS = [
 			!path.startsWith('component/layui/') &&
 			!path.startsWith('component/axios/') &&
 			!path.startsWith('theme/plugin/'),
-		// component-demo.js 含 axios 请求模块的演示、控制台与完整示例，放宽到 48KB
-		limit: 48 * 1024,
+		// 产物不压缩，theme.js 等核心模块原始体积约 71KB
+		limit: 80 * 1024,
 	},
 	{
 		label: '项目 CSS',
@@ -119,8 +119,8 @@ const BUDGETS = [
 			path.endsWith('.css') &&
 			!path.startsWith('component/layui/') &&
 			!path.startsWith('theme/plugin/'),
-		// 当前打包产物约 30KB（含基础主题色色板、皮肤透明度与顶栏/侧栏皮肤态底色规则），留出发布余量
-		limit: 30 * 1024,
+		// 产物不压缩，admin.bundle.css 约 35KB（含基础主题色色板、皮肤透明度与顶栏/侧栏皮肤态底色规则）
+		limit: 40 * 1024,
 	},
 	{
 		label: '皮肤图片',
@@ -377,5 +377,5 @@ console.log(
 	`检查通过：${htmlFiles.length} 个 HTML、${cssFiles.length} 个 CSS、${jsonFiles.length} 个 JSON，${REQUIRED_FILES.length} 个必要文件`
 );
 console.log(
-	'尺寸预算：文档 HTML≤24KB、HTML≤9KB、项目脚本≤48KB、项目 CSS≤30KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
+	'尺寸预算：文档 HTML≤32KB、HTML≤9KB、项目脚本≤80KB、项目 CSS≤40KB、图片≤40KB、皮肤图片≤80KB、JSON≤20KB（api/colors.json≤32KB、chinese-colors≤80KB；component/layui/、component/axios/、theme/plugin/ 不参与）'
 );

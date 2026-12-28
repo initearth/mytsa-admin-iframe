@@ -9,6 +9,7 @@ import {
 	TSA_SHADE_FIELDS,
 } from './lib/validate.mjs';
 import { runThemeModule } from './lib/theme-runtime.mjs';
+import { minifySource } from './lib/build/minify.mjs';
 import { computedStyle, parseStylesheet, resolveRootVariables } from './lib/css-style.mjs';
 import { contrastOn, parseColor, relativeLuminance } from './lib/color.mjs';
 
@@ -96,13 +97,18 @@ function startServer() {
 	});
 }
 
+// 产物不压缩，但静态结构断言沿用构建期压缩口径；raw 保留原始内容供模块运行
 async function request(base, path) {
 	const response = await fetch(`${base}${path}`, { headers: { accept: '*/*' } });
-	const text = await response.text();
+	const contentType = response.headers.get('content-type') || '';
+	const raw = await response.text();
+	const ext = extname(path.split(/[?#]/)[0]).toLowerCase();
+	const text = ['.html', '.css', '.js'].includes(ext) ? await minifySource(raw, ext) : raw;
 	return {
 		status: response.status,
 		text,
-		contentType: response.headers.get('content-type') || '',
+		raw,
+		contentType,
 	};
 }
 
@@ -1060,8 +1066,8 @@ try {
 		}
 		Object.assign(storage, extra);
 		const result = await runThemeModule({
-			themeSource: themeModule.text,
-			themeColorSource: themeColorModule.text,
+			themeSource: themeModule.raw,
+			themeColorSource: themeColorModule.raw,
 			config: configData,
 			data: {
 				'api/colors.json': rawThemeData,

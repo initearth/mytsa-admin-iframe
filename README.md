@@ -45,7 +45,7 @@ npm run preview
 | 命令                    | 说明                                       |
 | ----------------------- | ------------------------------------------ |
 | `npm run dev`           | 启动 Vite 开发服务器                       |
-| `npm run build`         | 构建压缩产物到 `dist/`                     |
+| `npm run build`         | 构建未压缩静态产物到 `dist/`               |
 | `npm run preview`       | 本地预览 `dist/`                           |
 | `npm run check`         | 校验产物文件、资源引用、主题配置与体积预算 |
 | `npm run check:package` | 校验 npm 包名、版本、文件清单与包体上限    |
@@ -200,7 +200,7 @@ MyTSA
 
 ## 构建与部署
 
-Layui 模块加载依赖 `document.currentScript` 与动态模块路径，构建采用静态拷贝、合并与压缩，Vite 仅用于本地开发服务。构建流程依次完成：构建标记注入 → CSS 合并 → 图标字体裁剪（仅保留 woff2 / woff）→ HTML / CSS / 脚本压缩 → iframe 样式哈希 → 资源内容哈希与 HTML 加戳 → 菜单与配置加戳 → 原子替换 `dist/`。
+Layui 模块加载依赖 `document.currentScript` 与动态模块路径，构建采用静态拷贝与合并，保留未压缩的 HTML / CSS / 脚本产物，Vite 仅用于本地开发服务。构建流程依次完成：构建标记注入 → CSS 合并 → 图标字体裁剪（仅保留 woff2 / woff）→ iframe 样式哈希 → 资源内容哈希与 HTML 加戳 → 菜单与配置加戳 → 原子替换 `dist/`。
 
 将 `dist/` 部署到任意静态服务器，默认首页指向 `panel.html`，404 指向 `404.html`；HTML 使用短缓存，带哈希资源使用长期缓存。详见 [构建与部署](./src/docs/build-deploy.html)。
 
