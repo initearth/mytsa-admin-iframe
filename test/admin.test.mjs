@@ -17,7 +17,7 @@ const VALID_CONFIG = {
 		index: { id: 'home', href: 'iframe/home.html', title: '首页' },
 	},
 	theme: {},
-	other: { keepLoad: 3000, links: { repository: 'https://example.com' } },
+	other: { keepLoad: 3000 },
 };
 
 function createChainable(overrides = {}) {
@@ -219,7 +219,6 @@ describe('admin 配置读取', () => {
 		env.admin.apply(VALID_CONFIG);
 		const configuration = env.admin.getConfiguration();
 		assert.equal(configuration, VALID_CONFIG, 'getConfiguration 应返回本次加载的配置');
-		assert.equal(configuration.other.links.repository, 'https://example.com');
 	});
 
 	it('未加载任何配置时返回空对象', () => {
@@ -275,13 +274,5 @@ describe('admin 首屏收尾', () => {
 		env.admin.keepLoad(null);
 		await flush();
 		assert.equal(env.state.loaderFadeOut.length, 1, '重复调用 keepLoad 不应重复收尾');
-	});
-
-	it('报错后清理首屏兜底定时器', () => {
-		const env = loadAdmin();
-		env.admin.startLoaderGuard(5000);
-		assert.notEqual(env.admin.loaderGuard, null);
-		env.admin.reportError('配置加载失败', new Error('boom'));
-		assert.equal(env.admin.loaderGuard, null, '报错后不应残留兜底定时器');
 	});
 });

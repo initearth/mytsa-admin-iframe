@@ -176,7 +176,7 @@ try {
 	ok(
 		'panel.html 内联后台引导逻辑',
 		/<script(?![^>]*\bsrc=)[^>]*>/i.test(index.text) &&
-			index.text.includes('admin.setConfigurationPath') &&
+			index.text.includes('admin.setConfigurationProvider') &&
 			index.text.includes('admin.render()') &&
 			!index.text.includes('theme/admin/js/bootstrap.js')
 	);
@@ -993,7 +993,7 @@ try {
 		requestIndex.status === 200 &&
 			/window\.axios/.test(requestIndex.text) &&
 			/window\.MYTSA_HTTP/.test(requestIndex.text) &&
-			/\(['"]request['"],\s*window\.MYTSA_HTTP\|\|/.test(requestIndex.text) &&
+			/\(['"]request['"],\s*window\.MYTSA_HTTP\)/.test(requestIndex.text) &&
 			!/createHttp/.test(requestIndex.text),
 		`HTTP ${requestIndex.status}`
 	);
@@ -2764,7 +2764,7 @@ try {
 			/removeTheme\(LAYOUT_LOGO_KEY\)/.test(themeSource) &&
 			/\.layout-color-row\{[^}]*justify-content:space-between/.test(adminBundle.text) &&
 			!/\.layout-color-row\{[^}]*border:/.test(adminBundle.text) &&
-			/\.layout-color-info\{[^}]*flex:1[^}]*height:38px[^}]*box-shadow:inset 0 0 0 6px var\(--tsa-side-border\),inset 0 0 0 5px #fff/.test(
+			/\.layout-color-info\{[^}]*flex:1[^}]*height:38px[^}]*box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 5px #fff/.test(
 				adminBundle.text
 			) &&
 			!/\.layout-color-label\{[^}]*mix-blend-mode/.test(adminBundle.text) &&
@@ -2800,12 +2800,10 @@ try {
 			/\.tsa-content li:hover:after\{border-color:color-mix\(in srgb,var\(--global-selected-color\) 35%,transparent\)\}/.test(
 				adminBundle.text
 			) &&
-			/\.tsa-content li\.layui-this \.palette-swatch:after[^}]*content:['"]✓['"][^}]*color:var\(--global-accent-color\)/.test(
+			/\.tsa-content li\.layui-this \.palette-swatch:after\{[^}]*content:['"]['"][^}]*border-radius:50%[^}]*background-color:var\(--global-accent-color\)[^}]*box-shadow:0 0 0 2px rgba\(255,255,255,\.9\)/.test(
 				adminBundle.text
 			) &&
-			!/\.tsa-content li\.layui-this \.palette-swatch:after\{[^}]*background-color:/.test(
-				adminBundle.text
-			) &&
+			!/content:['"]✓['"]/.test(adminBundle.text) &&
 			/\.layui-layer\.layer-anim-right \.skin-content \.skin-thumb\{[^}]*position:relative[^}]*width:100%[^}]*height:100%[^}]*border-radius:3px/.test(
 				mytsaBundle.text
 			) &&
@@ -2835,13 +2833,10 @@ try {
 			!/\.skin-content \.skin-list li\.layui-this \.skin-thumb\{[^}]*outline:/.test(
 				mytsaBundle.text
 			) &&
-			/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*content:['"]✓['"][^}]*position:absolute[^}]*z-index:20[^}]*top:0[^}]*right:0[^}]*box-sizing:border-box[^}]*width:18px[^}]*height:18px[^}]*color:var\(--global-accent-color\)/.test(
+			/\.layui-layer\.layer-anim-right \.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*content:['"]['"][^}]*position:absolute[^}]*z-index:20[^}]*top:6px[^}]*right:6px[^}]*border-radius:50%[^}]*background-color:var\(--global-accent-color\)[^}]*box-shadow:0 0 0 2px rgba\(255,255,255,\.9\)/.test(
 				mytsaBundle.text
 			) &&
-			!/\.skin-content \.skin-list li\.layui-this \.skin-thumb:after\{[^}]*background-color:/.test(
-				mytsaBundle.text
-			),
-		'皮肤色块未复用配色方案尺寸，色块阴影、选中描边外扩、皮肤图片越界不符合预期'
+			'皮肤色块未复用配色方案尺寸，色块阴影、选中描边外扩、皮肤图片越界不符合预期'
 	);
 	ok(
 		'配色方案已移除随机入口且色块显示色名',

@@ -220,7 +220,7 @@ export function resolveVars(value, vars, depth = 0) {
 /**
  * 取出匹配选择器的声明，按来源顺序与 !important 决定最终生效声明
  */
-export function findDeclaration(rules, selector, property) {
+function findDeclaration(rules, selector, property) {
 	const target = normalizeSelector(selector);
 	const candidates = [];
 	for (const rule of rules) {
@@ -259,7 +259,7 @@ export function computedStyle(rules, selector, property, vars) {
 /**
  * 收集 :root 上声明的自定义属性
  */
-export function rootVariables(rules) {
+function rootVariables(rules) {
 	const variables = {};
 	for (const rule of rules) {
 		if (!rule.selectors.includes(':root')) {

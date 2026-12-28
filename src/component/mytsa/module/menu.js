@@ -13,13 +13,9 @@ layui.define(['jquery', 'element'], function (exports) {
 		var option = {
 			elem: opt.elem,
 			async: typeof opt.async === 'undefined' ? true : opt.async,
-			parseData: opt.parseData,
 			url: opt.url,
 			method: opt.method ? opt.method : 'GET',
 			defaultOpen: opt.defaultOpen,
-			defaultSelect: opt.defaultSelect,
-
-			defaultMenu: opt.defaultMenu || 0,
 			accordion: opt.accordion,
 			height: opt.height || '100%',
 			theme: opt.theme || 'dark-theme',
@@ -30,12 +26,6 @@ layui.define(['jquery', 'element'], function (exports) {
 		};
 
 		this.option = option;
-
-		var tempDone = option.done;
-
-		option.done = function () {
-			tempDone();
-		};
 
 		if (option.async) {
 			requestData(option.url, option.method).then(
@@ -105,13 +95,6 @@ layui.define(['jquery', 'element'], function (exports) {
 		}
 		return d;
 	}
-
-	menu.prototype.skin = function (skin) {
-		var menu = $(".mytsa-nav-tree[lay-filter='" + this.option.elem + "']").parent();
-		menu.removeClass('dark-theme');
-		menu.removeClass('light-theme');
-		menu.addClass(skin);
-	};
 
 	function findMenuLink(elem, id) {
 		return $('#' + elem + ' a[menu-id]').filter(function () {
@@ -219,22 +202,7 @@ layui.define(['jquery', 'element'], function (exports) {
 		}
 	};
 
-	// 请求失败时面向用户的提示文案
-	function requestErrorMessage(xhr, status) {
-		if (status === 'timeout') {
-			return '菜单加载失败（请求超时）';
-		}
-		if (status === 'parsererror') {
-			return '菜单加载失败（返回内容不是有效的 JSON）';
-		}
-		var code = xhr && xhr.status;
-		if (!code) {
-			return '菜单加载失败（网络不可达）';
-		}
-		return '菜单加载失败（HTTP ' + code + '）';
-	}
-
-	// axios 错误转换为可读文案
+	// 错误转换为可读文案
 	function axiosErrorMessage(error) {
 		if (!error) {
 			return '菜单加载失败（网络不可达）';
@@ -252,10 +220,9 @@ layui.define(['jquery', 'element'], function (exports) {
 		return '菜单加载失败（网络不可达）';
 	}
 
-	// 通过 axios 拉取菜单：全局拦截器自动携带鉴权头
-	function requestDataByAxios(url, method) {
-		var axios = layui.request;
-		return axios
+	// 通过 layui.request 拉取菜单：全局拦截器自动携带鉴权头
+	function requestData(url, method) {
+		return layui.request
 			.request({
 				url: url,
 				method: method || 'GET',
@@ -269,37 +236,8 @@ layui.define(['jquery', 'element'], function (exports) {
 			});
 	}
 
-	// axios 组件缺席时回退到 jQuery.ajax，保证本组件可独立使用
-	function requestDataByAjax(url, method) {
-		return new Promise(function (resolve, reject) {
-			$.ajax({
-				url: url,
-				type: method || 'GET',
-				dataType: 'json',
-				timeout: 8000,
-			})
-				.done(function (result) {
-					resolve(result);
-				})
-				.fail(function (xhr, status) {
-					reject(new Error(requestErrorMessage(xhr, status)));
-				});
-		});
-	}
-
-	function requestData(url, method) {
-		var request = layui.request;
-		if (request && typeof request.request === 'function') {
-			return requestDataByAxios(url, method);
-		}
-		return requestDataByAjax(url, method);
-	}
-
 	function renderMenu(option) {
 		try {
-			if (option.parseData != false) {
-				option.parseData(option.data);
-			}
 			if (!$.isArray(option.data)) {
 				throw new Error('菜单数据格式错误，应为数组');
 			}

@@ -46,38 +46,19 @@ function createJquery(handlers, swatches, labelColors, iconColors) {
 			element: element || null,
 		};
 		const chain = [
-			'on',
 			'each',
 			'find',
 			'closest',
-			'children',
-			'parent',
-			'siblings',
-			'filter',
-			'not',
-			'eq',
-			'first',
-			'last',
-			'map',
-			'slice',
 			'addClass',
 			'removeClass',
 			'toggleClass',
 			'removeAttr',
 			'prop',
 			'val',
-			'html',
-			'css',
 			'empty',
 			'remove',
-			'append',
 			'animate',
 			'click',
-			'trigger',
-			'blur',
-			'focus',
-			'show',
-			'hide',
 		];
 		for (const name of chain) {
 			collection[name] = () => collection;
@@ -104,15 +85,6 @@ function createJquery(handlers, swatches, labelColors, iconColors) {
 		collection.text = function () {
 			return element && element.__text ? element.__text : '';
 		};
-		collection.ready = function (callback) {
-			if (typeof callback === 'function') {
-				callback();
-			}
-			return collection;
-		};
-		collection.hasClass = () => false;
-		collection.is = () => false;
-		collection.index = () => -1;
 		collection.on = function (event, selectorOrHandler, maybeHandler) {
 			const selector = typeof selectorOrHandler === 'string' ? selectorOrHandler : null;
 			const handler =

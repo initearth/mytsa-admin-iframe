@@ -213,20 +213,8 @@ layui.define(
 			);
 		}
 
-		// 归一化主题模式（仅 light/dark，不含配色）
-		function normalizeMode(mode) {
-			return {
-				id: mode.id,
-				label: mode.label,
-				mode: mode.mode || (mode.id === 'dark' ? 'dark' : 'light'),
-			};
-		}
-
 		function getModeList() {
-			var list = config && config.theme && config.theme.modes;
-			return list && list.length
-				? list.map(normalizeMode)
-				: [normalizeMode({ id: 'light', label: '浅色模式', mode: 'light' })];
+			return config.theme.modes;
 		}
 
 		function resolveMode(option) {
@@ -241,9 +229,7 @@ layui.define(
 		}
 
 		function getCurrentMode() {
-			var id =
-				readTheme('theme-mode') || (config && config.theme && config.theme.defaultMode);
-			return getItemById(getModeList(), id) || getModeList()[0];
+			return getItemById(getModeList(), readTheme('theme-mode') || config.theme.defaultMode);
 		}
 
 		// 后台外壳始终使用所选配色方案的角色配置，暗黑模式只作用于默认标签栏
@@ -446,12 +432,11 @@ layui.define(
 
 		function isLayoutData(data) {
 			return (
-				Array.isArray(data) ||
-				(data &&
-					typeof data === 'object' &&
-					LAYOUT_TARGETS.some(function (target) {
-						return Array.isArray(data[target]);
-					}))
+				data &&
+				typeof data === 'object' &&
+				LAYOUT_TARGETS.some(function (target) {
+					return Array.isArray(data[target]);
+				})
 			);
 		}
 
@@ -1422,21 +1407,6 @@ layui.define(
 		var opacityFrame = null;
 		var pendingOpacity = null;
 
-		var requestFrame = window.requestAnimationFrame
-			? function (callback) {
-					return window.requestAnimationFrame(callback);
-				}
-			: function (callback) {
-					return window.setTimeout(callback, 16);
-				};
-		var cancelFrame = window.cancelAnimationFrame
-			? function (id) {
-					window.cancelAnimationFrame(id);
-				}
-			: function (id) {
-					window.clearTimeout(id);
-				};
-
 		function readOpacityValue(input) {
 			var value = Number($(input).val());
 			if (isNaN(value)) {
@@ -1458,7 +1428,7 @@ layui.define(
 			if (opacityFrame !== null) {
 				return;
 			}
-			opacityFrame = requestFrame(function () {
+			opacityFrame = window.requestAnimationFrame(function () {
 				opacityFrame = null;
 				if (!pendingOpacity) {
 					return;
@@ -1471,7 +1441,7 @@ layui.define(
 
 		function flushOpacityApply(key, value) {
 			if (opacityFrame !== null) {
-				cancelFrame(opacityFrame);
+				window.cancelAnimationFrame(opacityFrame);
 				opacityFrame = null;
 			}
 			pendingOpacity = null;

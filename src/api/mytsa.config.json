@@ -54,10 +54,6 @@
 		}
 	},
 	"other": {
-		"keepLoad": 3000,
-		"links": {
-			"repository": "https://github.com/initearth/mytsa-admin-iframe",
-			"preview": "https://initearth.github.io/mytsa-admin-iframe/"
-		}
+		"keepLoad": 3000
 	}
 }

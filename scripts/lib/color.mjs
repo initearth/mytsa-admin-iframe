@@ -158,38 +158,8 @@ export function contrastOn(foreground, background) {
 }
 
 /**
- * 转成十六进制字符串
- */
-export function toHex(color) {
-	const parsed = typeof color === 'string' ? parseColor(color) : color;
-	if (!parsed) {
-		return '';
-	}
-	return `#${parsed.rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
-}
-
-/**
- * 在给定底色上可读的黑白文字色（与 themeColor.getReadableTextColor 同口径）
- */
-export function readableTextColor(background) {
-	const luminance = relativeLuminance(background);
-	const withBlack = (luminance + 0.05) / 0.05;
-	const withWhite = 1.05 / (luminance + 0.05);
-	return withBlack >= withWhite ? '#000000' : '#FFFFFF';
-}
-
-/**
  * 判断颜色是否为合法颜色值（十六进制或 rgba/rgb）
  */
 export function isColorValue(value) {
 	return typeof value === 'string' && parseColor(value) !== null;
-}
-
-/**
- * 亮色判断，与 themeColor.isLightSurface 同口径（WCAG 相对亮度 > 0.179）
- * 半透明颜色先合成到白底上再判断
- */
-export function isLightColor(value) {
-	const base = compositeOver(value, { rgb: [255, 255, 255], alpha: 1 });
-	return base ? relativeLuminance(base) > 0.179 : false;
 }

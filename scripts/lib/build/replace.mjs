@@ -17,7 +17,7 @@ async function pathExists(target) {
 	}
 }
 
-export async function withRetry(action, label, attempts = RETRY_DELAYS.length + 1) {
+async function withRetry(action, label, attempts = RETRY_DELAYS.length + 1) {
 	let lastError = null;
 	for (let i = 0; i < attempts; i += 1) {
 		try {

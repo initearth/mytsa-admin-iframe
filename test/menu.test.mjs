@@ -93,41 +93,31 @@ function createJQuery(state) {
 	return $;
 }
 
-function createAjaxMock(state, options) {
-	return function (settings) {
-		state.ajax.push(settings);
-		const handlers = { done: [], fail: [] };
-		const chain = {
-			done(callback) {
-				handlers.done.push(callback);
-				return chain;
-			},
-			fail(callback) {
-				handlers.fail.push(callback);
-				return chain;
-			},
-		};
-		Promise.resolve().then(() => {
-			if (options.fail) {
-				handlers.fail.forEach((callback) => callback({ status: 0 }, options.fail));
-			} else {
-				handlers.done.forEach((callback) => callback(options.data || []));
+function createRequestMock(state, options) {
+	return {
+		request(settings) {
+			state.requests.push(settings);
+			if (options.fail === 'timeout') {
+				return Promise.reject({ code: 'ECONNABORTED', message: 'timeout exceeded' });
 			}
-		});
-		return chain;
+			if (options.fail === 'status') {
+				return Promise.reject({ response: { status: 500, data: 'boom' } });
+			}
+			return Promise.resolve({ data: options.data || [] });
+		},
 	};
 }
 
 function loadMenu(options = {}) {
-	const state = { html: '', ajax: [], handlers: {}, currentAttrs: {} };
+	const state = { html: '', requests: [], handlers: {}, currentAttrs: {} };
 
 	const $ = createJQuery(state);
-	$.ajax = createAjaxMock(state, options);
 
 	const sandbox = {
 		layui: {
 			jquery: $,
 			element: { init() {} },
+			request: createRequestMock(state, options),
 			define(deps, factory) {
 				const exports = (name, value) => {
 					sandbox.exported = value;
@@ -148,10 +138,9 @@ function loadMenu(options = {}) {
 
 // 载入真实 axios 配置与模块入口，验证菜单请求经过 axios 并携带鉴权头
 async function loadMenuWithRequest(options = {}) {
-	const state = { html: '', ajax: [], handlers: {}, currentAttrs: {} };
+	const state = { html: '', handlers: {}, currentAttrs: {} };
 
 	const $ = createJQuery(state);
-	$.ajax = createAjaxMock(state, options);
 
 	const store = new Map();
 	const localStorageMock = {
@@ -299,7 +288,6 @@ describe('menu 渲染', () => {
 		env.api.render({
 			elem: 'nav',
 			async: false,
-			parseData: false,
 			data: [],
 			done() {
 				done++;
@@ -308,7 +296,7 @@ describe('menu 渲染', () => {
 
 		assert.match(env.state.html, /暂无菜单数据/);
 		assert.equal(done, 1);
-		assert.equal(env.state.ajax.length, 0);
+		assert.equal(env.state.requests.length, 0);
 	});
 
 	it('默认使用 GET 请求并渲染菜单', async () => {
@@ -320,14 +308,13 @@ describe('menu 渲染', () => {
 		env.api.render({
 			elem: 'nav',
 			url: 'api/menu.json',
-			parseData: false,
 			done() {
 				done++;
 			},
 		});
 		await flush();
 
-		assert.equal(env.state.ajax[0].type, 'GET');
+		assert.equal(env.state.requests[0].method, 'GET');
 		assert.match(env.state.html, /首页/);
 		assert.equal(done, 1);
 	});
@@ -339,12 +326,11 @@ describe('menu 渲染', () => {
 			elem: 'nav',
 			url: 'api/menu',
 			method: 'POST',
-			parseData: false,
 		});
 		await flush();
 
-		assert.equal(env.state.ajax[0].type, 'POST');
-		assert.equal(env.state.ajax[0].dataType, 'json');
+		assert.equal(env.state.requests[0].method, 'POST');
+		assert.equal(env.state.requests[0].timeout, 8000);
 	});
 
 	it('请求失败时返回可读错误文案', async () => {
@@ -354,7 +340,6 @@ describe('menu 渲染', () => {
 		env.api.render({
 			elem: 'nav',
 			url: 'api/menu.json',
-			parseData: false,
 			error(error) {
 				message = error.message;
 			},
@@ -376,14 +361,12 @@ describe('menu 菜单请求', () => {
 		env.api.render({
 			elem: 'nav',
 			url: 'api/menu.json',
-			parseData: false,
 			done() {
 				done++;
 			},
 		});
 		await flush();
 
-		assert.equal(env.state.ajax.length, 0, '不应再使用裸 $.ajax');
 		assert.equal(env.calls.length, 1, '菜单请求应经 axios 发出');
 		assert.equal(env.calls[0].url, 'api/menu.json');
 		assert.equal(env.calls[0].headers.Authorization, undefined);
@@ -401,7 +384,6 @@ describe('menu 菜单请求', () => {
 		env.api.render({
 			elem: 'nav',
 			url: '/api/menu.json',
-			parseData: false,
 		});
 		await flush();
 
@@ -416,7 +398,6 @@ describe('menu 菜单请求', () => {
 		env.api.render({
 			elem: 'nav',
 			url: 'api/menu.json',
-			parseData: false,
 			error(error) {
 				message = error.message;
 			},
@@ -436,7 +417,6 @@ describe('menu 交互回调', () => {
 		env.api.render({
 			elem: 'nav',
 			async: false,
-			parseData: false,
 			data: [{ id: '1', title: '首页', icon: 'layui-icon-home', type: 1 }],
 			change() {
 				changed++;

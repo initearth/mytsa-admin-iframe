@@ -81,12 +81,8 @@
 								</td>
 							</tr>
 							<tr>
-								<td><code>setConfigurationPath(path)</code></td>
-								<td>设置配置文件路径</td>
-							</tr>
-							<tr>
 								<td><code>setConfigurationProvider(provider)</code></td>
-								<td>替换配置加载实现（返回 Promise）</td>
+								<td>设置配置加载实现（返回 Promise）</td>
 							</tr>
 							<tr>
 								<td><code>refresh()</code></td>
@@ -108,10 +104,6 @@
 				</div>
 				<h3>初始化流程</h3>
 				<ol>
-					<li>
-						<code>startLoaderGuard()</code> 启动首屏兜底定时器（默认 10 秒强制结束
-						loading）
-					</li>
 					<li>
 						加载配置（<code>configurationProvider</code>），失败时
 						<code>reportError</code> 弹出可重试的错误面板
@@ -159,13 +151,6 @@
 							<tr>
 								<td><code>collapse()</code></td>
 								<td>折叠 / 展开侧栏</td>
-							</tr>
-							<tr>
-								<td><code>skin(skin)</code></td>
-								<td>
-									切换菜单主题（<code>dark-theme</code> /
-									<code>light-theme</code>）
-								</td>
 							</tr>
 						</tbody>
 					</table>
@@ -223,12 +208,6 @@
 								<td><code>number</code></td>
 								<td>—</td>
 								<td>默认展开的根菜单索引</td>
-							</tr>
-							<tr>
-								<td><code>defaultSelect</code></td>
-								<td><code>string</code></td>
-								<td>—</td>
-								<td>默认选中的菜单 id</td>
 							</tr>
 							<tr>
 								<td><code>theme</code></td>

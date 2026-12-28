@@ -54,7 +54,6 @@ function loadIframe(options = {}) {
 		},
 		document: {
 			currentScript: { src: 'http://localhost/component/iframe/iframe.js' },
-			scripts: [],
 			querySelector(selector) {
 				return selector === '.watermark' ? options.watermarkContainer || null : null;
 			},

@@ -11,8 +11,6 @@ export const SKIP_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 // CSS url() 中的变量与模板占位符无需校验
 export const SKIP_URL_PATTERN = /^(?:var\(|\$\{)/i;
 
-export const TSA_FIELDS = ['id', 'label'];
-
 // 展开后的配色字段必须全部在 colors.json 中显式声明
 export const TSA_COLOR_FIELDS = [
 	'primary',
@@ -447,9 +445,6 @@ export const LAYOUT_TOKENS = new Set([
 // 与 light.css 的 --global-color-white / --global-color-bg-1 保持一致
 export const NEUTRAL_LIGHT = '#FAFAFA';
 export const NEUTRAL_DARK = '#17171A';
-// 右侧主题面板固定表面色（admin.css 的 --panel-surface-bg）
-export const PANEL_SURFACE = '#f2f2f2';
-
 // 从 layouts.json 的 side 预设取中性亮/暗表面，避免校验与配置双源漂移
 export function getNeutralSurfaces(layouts) {
 	const presets = layouts && Array.isArray(layouts.side) ? layouts.side : [];

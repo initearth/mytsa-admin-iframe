@@ -179,12 +179,6 @@ function loadModule() {
 				});
 				return api;
 			},
-			removeData(name) {
-				list.forEach((node) => {
-					if (node.data) delete node.data[name];
-				});
-				return api;
-			},
 			parent() {
 				return wrapper(list.map((node) => node.parent).filter(Boolean));
 			},
@@ -565,7 +559,6 @@ function loadModule() {
 					state.dropdowns.push(options);
 					return { config: { id: 1 } };
 				},
-				close() {},
 			},
 			layer: { msg() {}, open() {} },
 			scope: loadScopeModule(),

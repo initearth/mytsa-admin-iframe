@@ -218,57 +218,6 @@ html:not(.dark) .mytsa-admin .layui-side .mytsa-nav-tree .layui-nav-item a:hover
 	) !important;
 }
 
-.light-theme {
-	background-color: color-mix(
-		in srgb,
-		var(--tsa-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
-		transparent
-	) !important;
-}
-
-.light-theme .mytsa-nav-tree,
-.light-theme .mytsa-nav-tree .layui-nav-hover:before,
-.light-theme .mytsa-nav-tree .layui-nav-child {
-	background-color: color-mix(
-		in srgb,
-		var(--tsa-card-bg) calc(var(--skin-menu-alpha, 1) * 100%),
-		transparent
-	) !important;
-}
-
-.light-theme .mytsa-nav-tree a,
-.light-theme .mytsa-nav-tree .layui-nav-more {
-	color: var(--tsa-text) !important;
-	border-top-color: var(--tsa-text);
-}
-
-.light-theme .mytsa-nav-tree .layui-nav-itemed > a > .layui-nav-more {
-	border-top-color: var(--tsa-card-bg) !important;
-	border-bottom-color: var(--tsa-text) !important;
-}
-
-.light-theme .mytsa-nav-tree .layui-this a,
-.light-theme .mytsa-nav-tree .layui-this {
-	color: var(--tsa-selected-text, #073b26) !important;
-	background-color: color-mix(
-		in srgb,
-		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),
-		transparent
-	) !important;
-}
-
-.light-theme .mytsa-nav-tree .layui-this a:hover {
-	background-color: color-mix(
-		in srgb,
-		var(--global-selected-color) calc(var(--skin-menu-alpha, 1) * 100%),
-		transparent
-	) !important;
-}
-
-.light-theme .mytsa-nav-tree .layui-nav-bar {
-	display: block;
-}
-
 /** 下 拉 图 标 */
 .mytsa-nav-tree.arrow .layui-nav-more {
 	font-family: layui-icon !important;

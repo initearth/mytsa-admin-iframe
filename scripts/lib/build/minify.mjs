@@ -1,12 +1,6 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { extname, relative } from 'node:path';
 import { minify as terserMinify } from 'terser';
 import { minify as htmlMinify } from 'html-minifier-terser';
 import CleanCSS from 'clean-css';
-import { walk } from '../fs-utils.mjs';
-
-// 第三方目录：原样拷贝，不压缩
-const SKIP_PREFIXES = ['component/layui/', 'theme/plugin/'];
 
 const cleanCss = new CleanCSS({ level: 2 });
 
@@ -39,20 +33,4 @@ export async function minifySource(content, ext) {
 		return result.errors.length ? content : result.styles;
 	}
 	return content;
-}
-
-// 压缩 JS/CSS/HTML，跳过第三方目录
-export async function minify(distDir) {
-	const files = await walk(distDir);
-	for (const file of files) {
-		const rel = relative(distDir, file).replace(/\\/g, '/');
-		if (SKIP_PREFIXES.some((prefix) => rel.startsWith(prefix))) continue;
-
-		const ext = extname(file).toLowerCase();
-		if (ext !== '.js' && ext !== '.css' && ext !== '.html') continue;
-
-		const content = await readFile(file, 'utf8');
-		const result = await minifySource(content, ext);
-		if (result !== content) await writeFile(file, result);
-	}
 }

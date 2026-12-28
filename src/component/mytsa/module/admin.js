@@ -36,18 +36,13 @@ layui.define(
 		var mytsaAdmin = new (function () {
 			this.configuration = {};
 
-			this.configurationPath = 'api/mytsa.config.json';
+			this.configurationProvider = null;
 
 			this.instances = {};
 
 			this.menuReady = Promise.resolve();
 
 			this.frameReady = Promise.resolve();
-
-			/**
-			 * 首屏加载兜底定时器
-			 */
-			this.loaderGuard = null;
 
 			/**
 			 * 错误面板是否已展示，避免重复弹出
@@ -88,18 +83,9 @@ layui.define(
 				var detail = error && error.message ? error.message : String(error || '未知错误');
 				detail = String(detail).replace(/\s+/g, ' ').slice(0, 200);
 				mytsaAdmin.hideLoader();
-				// 错误已提示，不再等待首屏兜底定时器
-				if (mytsaAdmin.loaderGuard) {
-					clearTimeout(mytsaAdmin.loaderGuard);
-					mytsaAdmin.loaderGuard = null;
-				}
 				logError(title, error);
 
 				if (mytsaAdmin.errorVisible) {
-					return;
-				}
-				if (!layer || typeof layer.open !== 'function') {
-					window.alert(title + '：' + detail);
 					return;
 				}
 				mytsaAdmin.errorVisible = true;
@@ -146,70 +132,7 @@ layui.define(
 			};
 
 			/**
-			 * 兜底：初始化流程异常或请求悬挂时，强制结束 loading
-			 *
-			 * @param ms 等待时长，默认 10 秒
-			 */
-			this.startLoaderGuard = function (ms) {
-				if (mytsaAdmin.loaderGuard) {
-					clearTimeout(mytsaAdmin.loaderGuard);
-				}
-				var wait = typeof ms === 'number' && ms > 0 ? ms : 10000;
-				mytsaAdmin.loaderGuard = setTimeout(function () {
-					var loader = $('.loader-wrapper');
-					if (loader.length && loader.is(':visible')) {
-						logError(
-							'首屏加载超时',
-							'超过 ' + wait + 'ms 仍未完成初始化，已强制结束 loading'
-						);
-						loader.fadeOut(200);
-					}
-				}, wait);
-			};
-
-			/**
-			 * @since MyTSA Admin 4.0
-			 *
-			 * 获取 mytsa.config 实现 [ default ]
-			 */
-			this.configurationProvider = () => {
-				return new Promise((resolve, reject) => {
-					$.ajax({
-						type: 'get',
-						url: this.configurationPath,
-						dataType: 'json',
-						timeout: 8000,
-						success: (result) => {
-							resolve(result);
-						},
-						error: (xhr, status) => {
-							if (status === 'timeout') {
-								reject(new Error('配置文件加载失败（请求超时）'));
-							} else if (status === 'parsererror') {
-								reject(new Error('配置文件加载失败（不是有效的 JSON）'));
-							} else if (!xhr || !xhr.status) {
-								reject(new Error('配置文件加载失败（网络不可达）'));
-							} else {
-								reject(new Error('配置文件加载失败（HTTP ' + xhr.status + '）'));
-							}
-						},
-					});
-				});
-			};
-
-			/**
-			 * @since MyTSA Admin 4.0
-			 *
-			 * 配置 mytsa.config 路径
-			 */
-			this.setConfigurationPath = (path) => {
-				this.configurationPath = path;
-			};
-
-			/**
-			 * @since MyTSA Admin 4.0
-			 *
-			 * 获取 mytsa.config 实现 [ implement ]
+			 * 设置 mytsa.config 加载器
 			 */
 			this.setConfigurationProvider = (provider) => {
 				this.configurationProvider = provider;
@@ -231,13 +154,7 @@ layui.define(
 			 *
 			 * @param {*} options
 			 */
-			this.render = (options) => {
-				mytsaAdmin.startLoaderGuard();
-
-				if (options !== undefined) {
-					mytsaAdmin.apply(options);
-					return Promise.resolve(options);
-				}
+			this.render = () => {
 				return this.configurationProvider()
 					.then((result) => {
 						mytsaAdmin.apply(result);
@@ -327,8 +244,6 @@ layui.define(
 						accordion: param.menu.accordion,
 						data: param.menu.data,
 						url: param.menu.data,
-						parseData: false,
-						defaultMenu: 0,
 						change: function () {
 							collapseOnNarrowScreen();
 						},
@@ -380,7 +295,6 @@ layui.define(
 							id: param.tab.index.id,
 							url: param.tab.index.href,
 							title: param.tab.index.title,
-							type: param.tab.index.type,
 							close: false,
 						},
 					],
@@ -420,7 +334,6 @@ layui.define(
 						mytsaAdmin.instances.tabPage.changePage({
 							id: data.menuId,
 							title: data.menuTitle,
-							type: data.menuOpenType,
 							url: data.menuUrl,
 							close: true,
 						});
@@ -459,10 +372,6 @@ layui.define(
 				function done() {
 					if (timer) {
 						clearTimeout(timer);
-					}
-					if (mytsaAdmin.loaderGuard) {
-						clearTimeout(mytsaAdmin.loaderGuard);
-						mytsaAdmin.loaderGuard = null;
 					}
 					mytsaAdmin.hideLoader();
 				}
@@ -525,7 +434,6 @@ layui.define(
 					id: data.id,
 					title: data.title,
 					url: data.url,
-					type: data.type,
 					close: true,
 				});
 			};
@@ -597,15 +505,12 @@ layui.define(
 		});
 
 		body.on('click', '[user-menu-id]', function () {
-			mytsaAdmin.instances.tabPage.changePage(
-				{
-					id: $(this).attr('user-menu-id'),
-					title: $(this).attr('user-menu-title'),
-					url: $(this).attr('user-menu-url'),
-					close: true,
-				},
-				300
-			);
+			mytsaAdmin.instances.tabPage.changePage({
+				id: $(this).attr('user-menu-id'),
+				title: $(this).attr('user-menu-title'),
+				url: $(this).attr('user-menu-url'),
+				close: true,
+			});
 		});
 
 		function collapseOnNarrowScreen() {

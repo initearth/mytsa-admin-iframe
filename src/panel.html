@@ -214,7 +214,6 @@
 					window.location.href = loginUrl();
 				});
 
-				admin.setConfigurationPath(configPath);
 				admin.setConfigurationProvider(function () {
 					return http.get(configPath).then(function (response) {
 						var config = response.data || {};

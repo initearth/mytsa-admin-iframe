@@ -1,10 +1,6 @@
 (function () {
-	var rootPath = (function (src) {
-		src = document.currentScript
-			? document.currentScript.src
-			: document.scripts[document.scripts.length - 1].src;
-		return src.substring(0, src.lastIndexOf('/') + 1);
-	})();
+	var src = document.currentScript.src;
+	var rootPath = src.substring(0, src.lastIndexOf('/') + 1);
 
 	// 样式由组件入口按 layui 约定注入，页面无需直接引入
 	layui.link([

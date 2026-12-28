@@ -98,12 +98,8 @@
 		}
 
 		function loadMockData(config) {
-			if (typeof fetch !== 'function') {
-				return Promise.reject(new Error('当前浏览器不支持 fetch，无法加载 Mock 数据'));
-			}
 			if (!mockDataPromise) {
-				var controller =
-					typeof AbortController === 'function' ? new AbortController() : null;
+				var controller = new AbortController();
 				var timer = null;
 				var timeout = Number(config && config.timeout) || 10000;
 				var externalSignal = config && config.signal;
@@ -115,7 +111,7 @@
 
 				mockDataPromise = fetch(resolveMockDataUrl(), {
 					cache: 'no-store',
-					signal: controller ? controller.signal : undefined,
+					signal: controller.signal,
 				})
 					.then(function (response) {
 						if (!response.ok) {
@@ -131,21 +127,19 @@
 						if (timer) {
 							clearTimeout(timer);
 						}
-						if (controller && externalSignal && onExternalAbort) {
+						if (externalSignal && onExternalAbort) {
 							externalSignal.removeEventListener('abort', onExternalAbort);
 						}
 					});
 
-				if (controller) {
-					timer = setTimeout(function () {
+				timer = setTimeout(function () {
+					controller.abort();
+				}, timeout);
+				if (externalSignal) {
+					onExternalAbort = function () {
 						controller.abort();
-					}, timeout);
-					if (externalSignal) {
-						onExternalAbort = function () {
-							controller.abort();
-						};
-						externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-					}
+					};
+					externalSignal.addEventListener('abort', onExternalAbort, { once: true });
 				}
 			}
 			return mockDataPromise;
@@ -159,18 +153,13 @@
 				data: null,
 				error: null,
 			});
-			var error;
-			if (typeof axios.AxiosError === 'function') {
-				error = new axios.AxiosError(
-					message,
-					status >= 500 ? 'ERR_BAD_RESPONSE' : 'ERR_BAD_REQUEST',
-					config,
-					null,
-					response
-				);
-			} else {
-				error = new Error(message);
-			}
+			var error = new axios.AxiosError(
+				message,
+				status >= 500 ? 'ERR_BAD_RESPONSE' : 'ERR_BAD_REQUEST',
+				config,
+				null,
+				response
+			);
 			error.isAxiosError = true;
 			error.config = config;
 			error.response = response;

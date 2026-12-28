@@ -393,14 +393,6 @@ layui.define(
 			}
 		}
 
-		// tab.max 可能是数字、false 或未配置，只有正整数才截断
-		function limitTabsByMax(list, max) {
-			if (typeof max !== 'number' || max <= 0) {
-				return list;
-			}
-			return list.slice(0, max);
-		}
-
 		// 关闭事件由 layui.tabs 自己触发，这里只同步项目状态与会话缓存
 		function syncStateAfterClose(option, state) {
 			var ids = [];
@@ -487,7 +479,7 @@ layui.define(
 					}
 					var $header = $(data.headerItem);
 					decorateHeaderItem($header);
-					bindTabContextMenu(option, state, $header);
+					bindTabContextMenu(option, $header);
 				},
 			});
 			if (activate) {
@@ -548,7 +540,7 @@ layui.define(
 			}
 		}
 
-		function bindTabContextMenu(option, state, $tab) {
+		function bindTabContextMenu(option, $tab) {
 			if (!$tab || !$tab.length || $tab.data('mytsaContextMenu')) {
 				return;
 			}
@@ -668,12 +660,9 @@ layui.define(
 				loadingElem: opt.loadingElem || opt.elem + '-loading',
 				data: opt.data,
 				index: opt.index,
-				tool: opt.tool !== false,
 				roll: opt.roll !== false,
 				success: opt.success ? opt.success : function () {},
 				session: opt.session ? opt.session : false,
-				height: opt.height || '100%',
-				width: opt.width || '100%',
 				closeEvent: opt.closeEvent,
 				tabMax: opt.tabMax,
 				scope: opt.scope,
@@ -694,10 +683,8 @@ layui.define(
 			if (option.session) {
 				var storedTabs = readTabSession(option.elem);
 				if (storedTabs.length > 0) {
-					// 会话里的标签可能来自旧版本（此前上限更宽），恢复时同样要受 tabMax 约束
-					var restoredTabs = limitTabsByMax(storedTabs, option.tabMax);
-					state.tabs = restoredTabs;
-					option.data = restoredTabs;
+					state.tabs = storedTabs;
+					option.data = storedTabs;
 					state.current = readTab(option.elem + '-mytsa-tab-page-data-current');
 					var matched = false;
 					state.tabs.forEach(function (item, index) {
@@ -710,9 +697,6 @@ layui.define(
 						state.current = state.tabs[0].id;
 						option.index = 0;
 						writeTab(option.elem + '-mytsa-tab-page-data-current', state.current);
-					}
-					if (restoredTabs.length !== storedTabs.length) {
-						saveTabSession(option, state);
 					}
 				} else {
 					state.tabs = opt.data || [];
@@ -740,7 +724,7 @@ layui.define(
 			headerRoot(option.elem)
 				.children('li[lay-id]')
 				.each(function () {
-					bindTabContextMenu(option, state, $(this));
+					bindTabContextMenu(option, $(this));
 				});
 
 			// 标签首次激活时才创建 iframe，避免会话恢复时并发加载全部页面
@@ -850,11 +834,6 @@ layui.define(
 		tabPage.prototype.changePage = function (opt) {
 			var state = this.state;
 			var option = this.option;
-
-			if (opt.type === '_blank') {
-				return;
-			}
-			opt.type = '_iframe';
 
 			if (!findTabTitle(option.elem, opt.id).length) {
 				var count = headerRoot(option.elem).children('li[lay-id]').length;
